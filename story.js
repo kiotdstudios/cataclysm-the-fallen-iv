@@ -1,0 +1,195 @@
+"use strict";
+/* Story Mode, the opening: Shadow wakes in the ruined square. Loads after everything else and only acts while STORY.on is true, so Swarm is untouched.
+   story_menu.js (the home menu) starts it with startStory(). Add ?opening to the address to jump straight in while testing. All pictures are PixelLab. */
+var STORY={on:false,img:{},room:"village",mode:"play",t:0,flags:{},talk:null,near:null,fade:0,fadeTo:null,npcs:[],cam:{x:700,y:560,z:1.12},look:null,card:null,seen:new Set(),dev:"kb0"};
+const SX=132,SY=170,MW=1376,MH=768;/* where the 2x map sits in the world */
+{let need=0;STORY.load=()=>{if(need++)return;for(const n of["village","shrine","shelter","home"]){const i=new Image();i.src="assets/story/"+n+".png";STORY.img[n]=i}for(const n in STORY_SHEETS){const i=new Image();i.src="assets/story/"+n+".png";STORY.img["n_"+n]=i}};
+STORY.ready=()=>Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
+
+/* ---------- places: floor outline, solid things, things drawn in front, doors ---------- */
+const lanternCut=(x,b)=>({b,p:[[x-2,b-74],[x+3,b-74],[x+19,b-56],[x+13,b-46],[x+12,b-32],[x+8,b-28],[x+9,b-16],[x+19,b],[x-19,b],[x-9,b-16],[x-8,b-28],[x-12,b-32],[x-13,b-46],[x-18,b-56]]});
+const box=(x0,y0,x1,y1)=>({b:y1,p:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]});
+const ROOMS={
+village:{floor:[[268,292],[330,266],[392,248],[470,188],[604,188],[645,248],[700,222],[850,212],[930,256],[985,190],[1068,140],[1078,106],[1136,106],[1136,175],[1075,215],[1190,238],[1262,288],[1250,296],[1160,262],[1094,320],[1092,450],[1225,512],[1376,540],[1376,626],[1180,622],[1062,602],[930,662],[925,694],[765,694],[748,768],[640,768],[612,694],[530,694],[512,652],[470,628],[425,690],[330,662],[232,636],[190,570],[180,440],[296,430],[298,300]],
+  solid:[[320,362,20,10],[416,296,20,10],[567,697,24,12],[810,697,24,12],[293,548,50,34],[738,230,40,13],[672,236,26,11],[866,236,40,14],[635,236,9,6],[921,254,9,6],[1080,343,9,6],[367,236,20,10],[1290,508,56,20]],
+  front:[lanternCut(320,368),lanternCut(416,300),lanternCut(567,702),lanternCut(810,702),box(629,110,641,239),box(916,124,927,257),box(1075,214,1085,346),{b:580,p:[[262,444],[330,458],[341,470],[326,474],[326,508],[338,518],[336,566],[295,580],[256,566],[253,520],[264,508],[264,480],[247,486]]}],
+  doors:[{x:302,y:290,to:"shelter",name:"Enter the healers' house"},{x:792,y:224,to:"shrine",name:"Enter the shrine"},{x:1246,y:286,to:"home",name:"Enter the house"}],
+  spawn:[690,436],fires:[[862,232,54,1],[98,634,40,0],[66,684,34,0],[1228,142,26,0]],lamps:[[380,122],[320,328],[416,262],[567,652],[810,652],[1242,208],[1198,178]],dark:.12,snow:1},
+shrine:{floor:[[225,348],[530,348],[592,402],[786,402],[832,412],[960,398],[1062,412],[1150,430],[1150,690],[872,690],[872,618],[756,626],[752,742],[624,742],[618,626],[505,616],[505,690],[232,690]],
+  solid:[[252,692,28,12],[470,692,28,12],[903,692,28,12],[1120,692,28,12],[288,630,14,8]],
+  front:[box(229,446,276,702),box(447,476,493,702),box(881,514,927,702),box(1097,456,1144,702)],
+  doors:[{x:688,y:732,to:"village",at:[792,242],name:"Leave the shrine",auto:1}],spawn:[688,690],fires:[],lamps:[[860,250]],dark:.1,snow:.35},
+shelter:{floor:[[505,346],[862,346],[880,432],[1130,440],[1170,520],[975,556],[985,684],[776,690],[772,524],[602,524],[600,690],[520,690],[516,584],[408,560],[440,480]],solid:[],front:[],
+  doors:[{x:687,y:516,to:"village",at:[318,302],name:"Go outside",auto:1}],spawn:[687,470],fires:[],lamps:[[455,290],[690,240],[1048,250],[207,250]],dark:.05,snow:0},
+home:{floor:[[440,372],[520,310],[640,276],[740,290],[800,290],[762,352],[880,362],[965,402],[1080,430],[1010,478],[880,520],[850,590],[772,600],[772,524],[606,524],[592,500],[470,506],[350,486],[300,462]],solid:[],front:[],
+  doors:[{x:687,y:516,to:"village",at:[1226,276],name:"Go outside",auto:1}],spawn:[687,470],fires:[],lamps:[[696,200]],dark:.05,snow:.5}};
+const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+function stFree(x,y){const R=ROOMS[STORY.room];x-=SX;y-=SY;if(!inPoly(R.floor,x,y))return false;for(const s of R.solid){const a=(x-s[0])/(s[2]+12),b=(y-s[1])/(s[3]+5);if(a*a+b*b<1)return false}
+  for(const n of STORY.npcs)if(!n.path&&!n.flat&&!n.ghost){const a=(x-n.x)/26,b=(y-n.y)/13;if(a*a+b*b<1)return false}return true}
+
+/* ---------- words ---------- */
+const E_="Elder Whiskers",S_="Shadow";
+const TALK={
+wake:[[E_,"Easy now. Slowly. You took the worst of it, and you were still swinging when the rest of us had stopped."],
+  [S_,"The hounds. Where are they?"],
+  [E_,"Gone, for tonight. Look around you. This is what they left of our village.",{pan:[690,300]}],
+  [E_,"Their master came himself. Nobody knows what he's called, so folks just say No Name.",{pan:[790,250]}],
+  [E_,"He tore the back off the shrine and swallowed the Ninth Light whole. That was our power, and it held the barrier up. There's no getting it back.",{pan:[790,250]}],
+  [S_,"Mochi. Biscuit. Cloud."],
+  [E_,"Taken. Their stones too. He handed one to each of his three chiefs."],
+  [S_,"Then I'm going to get them.",{spark:1}],
+  [E_,"I'd bet on you over all of them. But he broke your moon stone, and without it that sword is only a sword."],
+  [E_,"The pieces fell along the Vermilion Stair. Look for the Purification Bowls. Kneel at each one, and what's yours comes back to you."],
+  [E_,"See the shrine first. You should know what he did. Then take the gate road. Mochi is the closest.",{pan:[1100,190]}]],
+elder:[[[E_,"The shrine is the one with the red pillars. Go and look."]],[[E_,"The gate road leads to the Vermilion Stair. Follow the lanterns and find the first bowl."],[E_,"And Shadow? They ran from you once already. They remember it."]]],
+stone:[["","The Ninth Light rested here. Now there's a crack down the middle, and the stone is cold."],[S_,"He carried it off inside himself."],[S_,"Fine. I know where to find it."]],
+claw:[["","Four gouges, each one as long as a cat. They run from the hole in the wall straight to the stone."]],
+hole:[["","He didn't use the door. Snow is blowing in through what's left of the back wall."]],
+blocked:[["","The beams have come down across the door. Nobody is getting in this way."]],
+board:[["","The festival notices are still up. Someone has pinned a list of missing cats over them."]],
+gate0:[[S_,"Not yet. I need to see the shrine first."]],
+nurse:[["Healer","Eleven hurt, and we'll keep all eleven. You did that. You held the square long enough for us to carry them in."],["Healer","Bring the others home, will you? Mochi still owes me a kettle."]],
+helper:[["Healer's helper","Hold still, nearly done. Sorry, not you, Shadow. You go on."]],
+crutch:[["Wounded cat","I saw you go through four of them at once. Four! I've been telling everyone."],["Wounded cat","If this leg worked I'd be coming with you."]],
+cry:[["Kitten","The big dog was so loud. Is he coming back?"],[S_,"No. I'm going to him."]],
+patient:[["Sleeping cat","Zzz... get the lanterns up... festival's tomorrow..."]],
+patient2:[["Wounded cat","The barrier's really gone, isn't it? You can feel how cold it's got."]],
+carp:[["Carpenter","Roof first, then the walls. If I stop hammering I start thinking, so I'm not stopping."]],
+boss:[["Foreman","Planks to the shrine! Mind the embers! Oh, Shadow. You're up. Good. That'll put some heart in them."]],
+plank:[["Builder","Coming through! Heavy!"]],
+bucket:[["Water carrier","Well's still good. One more bucket and that fire's out."]],
+sweep:[["Sweeper","It's silly, isn't it? Half the roofs are gone and I'm sweeping. But it's our square."]],
+sad:[["Old cat","Sixty winters that light burned over my house. What's the point in building it all again?"],[S_,"Leave the door open. I'll be back with the others."],["Old cat","...You really mean that."]],
+fish:[["Fishmonger","Hounds flattened the roof and never touched the fish. No taste at all. Take one for the road.",{heal:1}]],
+fish2:[["Fishmonger","Eat while it's cold. Everything's cold."]],
+lamp:[["Lamplighter","It won't bring the Light back. But nobody should have to pray in the dark."]],
+rock:[["Young mother","He slept through all of it. Can you believe that? Every bit of it."],["Young mother","I'd like him to grow up under a barrier. If that's a thing you can still do."]],
+frame:[["Older sister","It was the only picture we had of all of us."],[S_,"Keep the pieces."]],
+wave:[["Neighbour","That's the Hanakos gone. Three houses empty on this side now."]],
+stone1:[["Stonemason","One stone at a time. That's how it went up, and that's how it goes up again."]],
+monk:[["Shrine keeper","I lit this lantern from the Ninth Light every evening. Tonight I had to use a match."],["Shrine keeper","The bowls on the mountain are older than this shrine. He may not even know they're there."]],
+mother:[["Mother","We're leaving at first light. I can't put her to bed under a hole in the roof and tell her it's safe."],[S_,"I understand."],["Mother","If you do bring it back... send word down the valley."]],
+father:[["Father","Built this place with my own paws. Now I'm deciding which half of it fits on a cart."]],
+kitten:[["Kitten","I'm bringing Mister Fish. Mum says there's no barrier where we're going either, so what's the difference?"]],
+leave:[["Villager","Don't try to stop us, Shadow. There's nothing left to stay for."]],
+leave2:[["Wounded traveller","There's a doctor over the pass. We'll come back if the lights do."]],
+hug:[["Two sisters","We thought we'd lost each other. We're all right. We're all right now."]],
+warm:[["Night watch","Sit if you like. No? Didn't think so. You never could sit still."]],
+saw:[["Carpenter's mate","Measure twice, cut once, cry later. That's the plan."]],
+end:[["","The gate road climbs into the dark. Somewhere up there is the first Purification Bowl."],[S_,"Hold on, Mochi."]]};
+
+/* ---------- who stands where (map pixels) ---------- */
+const N=(sh,x,y,talk,o={})=>Object.assign({sh,x,y,talk,fl:1,ph:Math.random()*9},o);
+const CAST={
+village:()=>[N("sweep",512,296,"sweep"),N("carp",716,276,"carp",{fl:1}),N("boss",985,306,"boss",{fl:-1}),N("sad",392,372,"sad"),N("fish",1060,440,"fish",{fl:1}),
+  N("plank",1035,400,"plank",{path:[[1035,400],[800,334]],sp:46,wait:2}),N("bucket",360,556,"bucket",{path:[[360,556],[475,410],[655,336],[842,288]],sp:52,wait:1.6}),
+  ...(STORY_SHEETS.cart?[N("cart",1376,590,"leave",{path:[[1376,590],[900,560],[700,610],[694,790]],sp:34,once:1,wait:5,back:-1}),N("limp",1376,606,"leave2",{path:[[1376,606],[930,585],[712,630],[700,800]],sp:27,once:1,wait:7,t0:3,back:-1})]:[]),
+  ...(STORY_SHEETS.hug?[N("hug",850,520,"hug"),N("warm",470,560,"warm"),N("saw",590,236,"saw"),...(STORY_SHEETS.wave?[N("wave",862,618,"wave",{fl:-1})]:[]),N("stone",975,480,"stone1",{path:[[1010,500],[890,380]],sp:26,wait:3})]:[])],
+shrine:()=>[N("monk",860,470,"monk",{fl:-1}),...(STORY_SHEETS.lamp?[N("lamp",1010,560,"lamp",{fl:-1}),N("rock",355,520,"rock")]:[])],
+shelter:()=>[N("nurse",560,400,"nurse"),N("helper",830,420,"helper",{fl:1}),N("crutch",900,520,"crutch",{fl:-1}),N("cry",545,560,"cry"),
+  ...(STORY_SHEETS.lie1?[N("lie1",345,385,"patient",{flat:1}),N("lie2",335,470,"patient2",{flat:1}),N("lie3",250,625,null,{flat:1}),N("sit",985,378,"patient2",{flat:1}),N("lie1",1115,620,"patient",{flat:1,fl:-1})]:[])],
+home:()=>[N("father",500,455,"father",{still:1}),N("mother",850,440,"mother",{still:1}),N("kitten",930,455,"kitten",{still:1,small:1}),...(STORY_SHEETS.frame?[N("frame",570,345,"frame")]:[])]};
+const SPOTS={village:[{x:510,y:192,r:44,talk:"blocked",name:"Look"},{x:306,y:428,r:46,talk:"board",name:"Read"},{x:1106,y:128,r:52,gate:1,name:"Take the gate road"}],
+shrine:[{x:688,y:414,r:64,talk:"stone",name:"Look at the stone",key:"stone"},{x:800,y:560,r:46,talk:"claw",name:"Look at the marks"},{x:960,y:410,r:52,talk:"hole",name:"Look at the wall"}],shelter:[],home:[]};
+
+/* ---------- starting and leaving ---------- */
+function startStory(want){
+  if(NET.role)return false;STORY.load();const dev=want||(slots.find(q=>q.dev&&!isNet(q.dev))||{}).dev||(TOUCH.on?"touch":"kb0");
+  slots.forEach((q,i)=>{q.dev=null;q.ready=false;joined[i]=false});Object.assign(slots[0],{dev,ch:2,cos:0,ready:true});joined[0]=true;
+  newGame();Object.assign(STORY,{on:true,dev,title:null,slide:1,hold:false,px:null,py:null,flags:{},talk:null,near:null,fade:1,fadeTo:null,card:null,mode:"intro",t:0,press:0,wk:15,seen:new Set(),look:null});
+  const k=cats[0];k.lv=0;k.shield=false;k.pw=null;breakT=1e9;STORY.elder=N("elder",792,226,"elder",{ghost:1,elder:1});stRoom("village",[686,440]);STORY.cam={x:SX+686,y:SY+400,z:1.7};return true}
+function endStory(){STORY.talk=null;STORY.card=null;STORY.fadeTo=null;toMenu();STORY.on=false;slots.forEach(q=>q.dev=null);resetProps()}
+function stRoom(room,at){STORY.room=room;const R=ROOMS[room],k=cats[0],p=at||R.spawn;k.x=SX+p[0];k.y=SY+p[1];k.vx=k.vy=0;k.dash=0;k.rush=null;STORY.npcs=CAST[room]();if(room=="village"&&STORY.elder)STORY.npcs.push(STORY.elder);
+  debris=[];parts=[];fxs=[];waves=[];ghosts=[];drops=[];dogs=[];spawnQ=0;stProps();STORY.cam.x=k.x;STORY.cam.y=k.y-30}
+/* villagers and foreground pieces ride along in the game's own depth sorting */
+function stProps(){const R=ROOMS[STORY.room],q=o=>Object.assign({t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false},o);
+  props=STORY.npcs.map(n=>q({n,get x(){return SX+n.x},get y(){return SY+n.y-(n.flat?60:0)},f:()=>stNpc(n)})).map((p,i)=>{const n=STORY.npcs[i];Object.defineProperty(p,"x",{get:()=>SX+n.x,set(){}});Object.defineProperty(p,"y",{get:()=>SY+n.y-(n.flat?60:0),set(){}});return p})
+  .concat(R.front.map(c=>q({x:-9999,y:SY+c.b,f:()=>{g.save();g.beginPath();c.p.forEach((a,i)=>i?g.lineTo(SX+a[0],SY+a[1]):g.moveTo(SX+a[0],SY+a[1]));g.clip();g.drawImage(STORY.img[STORY.room],SX,SY,MW,MH);g.restore()}})))}
+function stNpc(n){const S=STORY_SHEETS[n.sh],im=STORY.img["n_"+n.sh];if(!S||!im.complete||n.hide)return;const s=S.s*(n.small?.92:1),fr=n.still||(n.path&&n.wt>0)?0:Math.floor(time*(n.fps||S.fps||11)+n.ph*3)%S.n,br=n.still||n.wt>0?1+Math.sin(time*2.4+n.ph)*.012:1;
+  if(!n.flat)shadow(SX+n.x,SY+n.y+3,24,.42);g.save();g.translate(SX+n.x,SY+n.y+6);g.scale((n.fl*(S.dir||1)),br);g.drawImage(im,fr*S.w,0,S.w,S.h,-S.cx*s,-S.by*s,S.w*s,S.h*s);g.restore()}
+
+/* ---------- the running story ---------- */
+let stIn={tp:false,x:0,y:0};
+const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);let o=null;for(const d of allDevs()){const q=readDev(d);if(!o||q.tp||q.ap||q.ep||Math.hypot(q.x,q.y)>.2||q.t){if(!o||Math.hypot(q.x,q.y)+(q.t||q.a||q.e?1:0)>=Math.hypot(o.x,o.y)+(o.t||o.a||o.e?1:0))o=q;if(q.tp||q.ap||Math.hypot(q.x,q.y)>.3)STORY.dev=d}}
+  if(STORY.tapQ){STORY.tapQ=false;o.tp=true}stIn=Object.assign({},o);const lock=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card;if(lock||(STORY.near&&(o.tp||STORY.hold))){if(o.tp)STORY.hold=true;o.t=o.tp=false;if(lock){o.x=o.y=o.ax=o.ay=0;o.a=o.ap=o.ep=o.run=false}}if(!stIn.t)STORY.hold=false;return o};
+/* a quick tap can begin and end between two frames, so taps are remembered; tapping the picture also moves the talk along */
+addEventListener('pointerdown',e=>{if(!STORY.on||paused)return;const id=e.target.id;if(id=='bT'||(id=='c'&&(STORY.talk||STORY.card||STORY.mode=='wake'))){STORY.tapQ=true;if(e.pointerType=='touch')STORY.dev='touch'}},true);
+const stKey=()=>{const f=devKind(STORY.dev);return f=="kb1"?"[/]":f=="pad"?"[A]":f=="touch"?"[Attack]":"[F]"};
+const say=(id,then)=>{STORY.talk={L:Array.isArray(id)?id:TALK[id],i:0,c:0,then,t:0};stLine()};
+function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pan?{x:SX+o.pan[0],y:SY+o.pan[1],z:1.3}:null;const k=cats[0];
+  if(o.spark){for(let i=0;i<14;i++)P({x:k.x+rnd(-20,20),y:k.y-30+rnd(-14,14),vx:rnd(-60,60),vy:rnd(-120,-20),grav:260,life:rnd(.3,.7),size:3,col:"#8a7ab8",shape:"q"});fxSpr(6,k.x+14,k.y-34,60,.7,{vy:-30});tone(320,.25,"triangle",.05,-240);noise(.2,.03,900)}
+  if(o.heal){if(k.hp<k.mhp)k.hp++;burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
+function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;breakT=1e9;spawnQ=0;combo=0;const press=stIn.tp;
+  // keep Shadow on the floor
+  if(!stFree(k.x,k.y)){const a=STORY.px,b=STORY.py;if(a!=null){const dx=k.x-a,dy=k.y-b;let ok=false;const sd=STORY.slide||1;// glance off walls and people instead of stopping dead
+      for(const q of[.35,-.35,.75,-.75,1.15,-1.15,1.5,-1.5]){const r=q*sd,c=Math.cos(r),n=Math.sin(r),m=Math.max(.45,c),x=a+(dx*c-dy*n)*m,y=b+(dx*n+dy*c)*m;if(stFree(x,y)){k.x=x;k.y=y;STORY.slide=Math.sign(r);ok=true;break}}if(!ok){k.x=a;k.y=b;k.vx*=.5;k.vy*=.5}}}else if(Math.random()<.02)STORY.slide=1;STORY.px=k.x;STORY.py=k.y;
+  for(const n of STORY.npcs){if(n.path)stWalk(n,dt)}
+  STORY.fade+=((STORY.fadeTo?1:0)-STORY.fade)*0;if(STORY.fadeTo){STORY.fade=Math.min(1,STORY.fade+dt*3.4);if(STORY.fade>=1){const f=STORY.fadeTo;STORY.fadeTo=null;f()}}else if(STORY.mode!="intro")STORY.fade=Math.max(0,STORY.fade-dt*2.6);
+  // dialogue
+  const T=STORY.talk;if(T){T.t+=dt;const s=T.L[T.i][1],c0=Math.floor(T.c);T.c=Math.min(s.length,T.c+dt*46);if(Math.floor(T.c)!=c0&&Math.floor(T.c)%3==0&&T.L[T.i][0])tone(T.L[T.i][0]==S_?250:T.L[T.i][0]==E_?190:330,.03,"square",.012);
+    if(press&&T.t>.15){if(T.c<s.length)T.c=s.length;else if(++T.i<T.L.length)stLine();else{STORY.talk=null;STORY.look=null;STORY.hold=true;T.then&&T.then()}tone(520,.04,"triangle",.03)}return}
+  if(STORY.card){STORY.card.t+=dt;if(STORY.card.t>1.2&&press){endStory()}return}
+  if(STORY.mode=="intro"){const e=STORY.elder,t=STORY.t;k.x=SX+686;k.y=SY+440;k.inv=0;STORY.look={x:SX+690,y:SY+410,z:1.62};
+    if(t>4.6)STORY.fade=1-clamp((t-4.6)/.5,0,1)*.55+(t>5.3?clamp((t-5.3)/.25,0,1)*.55:0)-(t>5.9?clamp((t-5.9)/1.1,0,1):0);
+    if(t>4.4&&!e.go){e.go=true;e.x=800;e.y=262;e.sh="elderwalk"}
+    if(e.go&&!e.there){const dx=764-e.x,dy=424-e.y,q=Math.hypot(dx,dy),v=52*dt;e.fl=-1;if(q<v+1){e.there=true;e.sh="elder"}else{e.x+=dx/q*v;e.y+=dy/q*v}}
+    if(e.there&&t>7){STORY.mode="wake";STORY.fade=0;STORY.t=0}return}
+  if(STORY.mode=="wake"){const want=[15,12.4,8.6,3.9][STORY.press];STORY.wk+=(want-STORY.wk)*(1-Math.exp(-dt*5));if(press&&STORY.press<3&&Math.abs(STORY.wk-want)<.7){STORY.press++;burst(k.x,k.y+4,"#dfe8ff",10,120,{life:.5,size:4});tone(160+STORY.press*70,.16,"triangle",.06,60);addShake(2)}
+    if(STORY.press==3&&STORY.wk<4.2){STORY.mode="play";k.fx=1;k.fy=.4;k.still=0;ring(k.x,k.y,80,"#dfe8ff");SFX.revive&&SFX.revive();say("wake",()=>{F.woke=1;STORY.elder.ghost=0;STORY.title=0})}return}
+  if(STORY.title!=null){STORY.title+=dt;if(STORY.title>4.5)STORY.title=null}
+  // what is close enough to use
+  let best=null,bd=1e9;const mx=k.x-SX,my=k.y-SY,see=(x,y,r,o)=>{const q=Math.hypot(mx-x,(my-y)*1.25);if(q<r&&q<bd){bd=q;best=o}};
+  for(const n of STORY.npcs)if(!n.hide&&n.talk)see(n.x,n.y,n.flat?176:62,{n,name:"Talk",x:n.x,y:n.y-(n.flat?46:92)});
+  for(const s of SPOTS[STORY.room])see(s.x,s.y,s.r,{s,name:s.name,x:s.x,y:s.y-74});
+  for(const d of ROOMS[STORY.room].doors){if(d.auto){if(Math.hypot(mx-d.x,my-d.y)<(d.y>600?30:26)&&stIn.y>.2&&!STORY.fadeTo){stGo(d);return}}see(d.x,d.y,46,{d,name:d.name,x:d.x,y:d.y-84})}
+  STORY.near=best;if(!best||!press||STORY.fadeTo)return;
+  if(best.d)stGo(best.d);else if(best.s){const s=best.s;if(s.gate){if(!F.stone)say("gate0");else say("end",()=>{STORY.card={t:0};tone(220,.8,"triangle",.06,110)})}else say(s.talk,()=>{if(s.key&&!F[s.key]){F[s.key]=1;SFX.perfect&&SFX.perfect()}})}
+  else{const n=best.n;if(!n.path&&n.sh!="fish")n.fl=n.face0?n.fl:n.fl;if(!STORY.seen.has(n.talk)&&!n.elder){STORY.seen.add(n.talk)}k.fx=n.x>mx?1:-1;k.fy=.3;n.wt=n.path?Math.max(n.wt||0,.1):n.wt;STORY.held=n;
+    say(n.elder?TALK.elder[F.stone?1:0]:n.talk=="fish"&&F.fish?"fish2":n.talk)}}
+function stGo(d){SFX.dash&&SFX.dash();noise(.12,.04,500);STORY.near=null;STORY.title=null;STORY.fadeTo=()=>stRoom(d.to,d.at)}
+function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(STORY.talk&&STORY.held===n)return;if(n.wt>0){n.wt-=dt;if(n.wt>0)return;if(n.hide){n.hide=false}}
+  if(n.i==null){n.i=1;n.d=1;[n.x,n.y]=n.path[0]}const p=n.path[n.i],dx=p[0]-n.x,dy=p[1]-n.y,q=Math.hypot(dx,dy),v=n.sp*dt;if(Math.hypot(k.x-SX-n.x-dx/(q||1)*30,k.y-SY-n.y-dy/(q||1)*18)<34)return void(n.wt=.12);
+  if(Math.abs(dx)>6)n.fl=dx>0?1:-1;if(q<=v){n.x=p[0];n.y=p[1];n.i+=n.d;if(n.i>=n.path.length||n.i<0){if(n.once){n.i=1;n.hide=true;n.wt=n.wait;[n.x,n.y]=n.path[0]}else{n.d*=-1;n.i+=n.d*2;n.wt=n.wait}}}else{n.x+=dx/q*v;n.y+=dy/q*v}}
+const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
+const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
+  const tx=L?L.x:k.x+k.vx*.16,ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):0),tz=L?L.z:tk?1.34:1.18,f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
+  const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+MW-hw);C.y=clamp(C.y,SY+hh,SY+MH-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
+
+/* ---------- drawing ---------- */
+const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete)g.drawImage(im,SX,SY,MW,MH)};
+const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX,SY,MW,MH);
+  for(const l of R.lamps)glow(SX+l[0],SY+l[1],74+Math.sin(time*5+l[0])*5,"#ff9a4a",.34+.05*Math.sin(time*9+l[1]));
+  for(const f of R.fires){const x=SX+f[0],y=SY+f[1];glow(x,y-10,f[2]*2.6,"#ff6a1f",.42+.1*Math.sin(time*11+f[0]));if(f[3])for(let i=0;i<3;i++)vfx(11,x+(i-1)*17,y-14+Math.abs(i-1)*7,f[2]*(.85+.16*Math.sin(time*(9+i*2)+i*2)),Math.sin(time*7+i)*.08,.92,i%2?-1:1,1+.12*Math.sin(time*13+i));
+    if(!paused&&Math.random()<UI.dt*9)P({x:x+rnd(-20,20),y:y-10,vx:rnd(-12,26),vy:rnd(-90,-35),life:rnd(.8,1.9),size:rnd(2,4),col:pick(["#ff8a1f","#ffd24a","#ff5a2a"]),glow:true,drag:.99})
+   for(let i=0;i<4;i++){const u=(time*.22+i/4+f[0]*.013)%1;g.save();g.filter="none";vfx(6,x+u*46+Math.sin(time+i)*6,y-30-u*110,34+u*60,i,.2*Math.sin(u*Math.PI));g.restore()}}
+  if(STORY.room=="shrine"&&!STORY.flags.stone)glow(SX+688,SY+250,120,"#9fc4ff",.2+.08*Math.sin(time*2))};
+const _petals=drawPetals;drawPetals=()=>{if(!STORY.on)return _petals();const s=ROOMS[STORY.room].snow;if(!s)return;g.fillStyle="#eaf2ff";const n=Math.floor(petals.length*s);for(let i=0;i<n;i++){const p=petals[i],x=(p.x*.9+SX+time*(14+i%5*6))%MW+SX,y=SY+(p.y+time*(34+i%7*8))%MH;if(STORY.room!="village"&&(x<SX+760||y>SY+440))continue;g.globalAlpha=.35+.5*(i%3)/2;g.fillRect(x+Math.sin(time*1.6+i)*10,y,i%4?3:4,i%4?3:4)}g.globalAlpha=1};
+const _prop=drawProp;drawProp=p=>p.f?p.f():_prop(p);
+const _cat=drawCat;drawCat=k=>{if(!STORY.on||(STORY.mode!="intro"&&STORY.mode!="wake")){if(STORY.on&&!k.charging){g.save();g.beginPath();g.rect(k.x-600,k.y-87,1200,700);g.clip();_cat(k);g.restore();return}return _cat(k)}shadow(k.x+6,k.y+12,44,.4);sprite(AN.black.ko,k.x,k.y,0,1,Math.round(STORY.wk),1.7)};
+function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measureText(l+q).width>w&&l){o.push(l.trim());l=""}l+=q+" "}o.push(l.trim());return o}
+function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
+const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
+  if(F.woke&&!T&&!STORY.card){drawPlate(k,0);
+    const R=ROOMS[STORY.room],q=F.stone?"Take the gate road to the Vermilion Stair":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
+    if(STORY.seen.size)txt("Villagers met  "+STORY.seen.size,TOUCH.on?W/2:W-34,128,16,"#bcd0ee",TOUCH.on?"center":"right");stArrow()}
+  const nr=STORY.near;if(nr&&STORY.title==null&&!T&&!STORY.card&&!STORY.fadeTo&&STORY.mode=="play"){const p=stScreen(SX+nr.x,SY+nr.y);const y=clamp(p[1]+Math.sin(UI.rt*4)*3,130,H-60);hintRow(stKey()+"  "+nr.name,p[0],y,22)}
+  if(STORY.fade>0){g.fillStyle="rgba(4,4,12,"+clamp(STORY.fade,0,1)+")";g.fillRect(0,0,W,H)}
+  if(STORY.mode=="intro"){const t=STORY.t,L=[["The hounds came at dusk.",.4],["By midnight, the Ninth Light was gone.",2.3]];for(const[l,a]of L){const o=clamp((t-a)*2,0,1)*clamp((4.5-t)*2.4,0,1);if(o>0){g.save();g.globalAlpha=o;txt(l,W/2,a<1?H/2-14:H/2+34,30,a<1?"#e8eefc":"#ffcf8a");g.restore()}}
+    if(t>5.2&&t<7.4){g.save();g.globalAlpha=clamp((t-5.2)*3,0,1);txt(t<6.4?"\u201cShadow...\u201d":"\u201cShadow! Open your eyes!\u201d",W/2,H-90,30,"#9fe0a8");g.restore()}}
+  if(STORY.mode=="wake"){const p=1+Math.sin(UI.rt*6)*.05;g.save();g.translate(W/2,H-96);g.scale(p,p);hintRow(stKey()+"  "+["Open your eyes","Get up","Stand"][Math.min(2,STORY.press)],0,0,30);g.restore();for(let i=0;i<3;i++){g.fillStyle=i<STORY.press?"#ffd98a":"#3a3350";g.beginPath();g.arc(W/2+(i-1)*26,H-52,7,0,TAU);g.fill()}}
+  if(T){const l=T.L[T.i],who=l[0],e=back(clamp(T.t/.28,0,1),1.2),y=TOUCH.on?22-(1-e)*220:540+(1-e)*220;g.fillStyle="#05060f";g.fillRect(0,0,W,TOUCH.on?0:46*clamp(T.t*5,0,1));nine("panel",150,y,980,166,2.4);const px=who?300:200;if(who)stPortrait(who,STORY.held,232,y+84);
+    if(who)txt(who,px,y+44,24,who==E_?"#9fe0a8":who==S_?PC[2].glow:"#ffd98a","left");g.font=25*BZ+"px "+BODY;const L=stWrap(l[1],1090-px);let left=Math.floor(T.c);L.forEach((s,i)=>{txt(s.slice(0,Math.max(0,left)),px,y+(who?78:62)+i*29,25,who?"#fff4e0":"#cfe0ff","left");left-=s.length+1});
+    if(T.c>=l[1].length)hintRow(stKey(),1088,y+142+Math.sin(UI.rt*6)*3,20)}
+  if(STORY.title!=null&&!T&&F.woke){const t=STORY.title,o=clamp(t*2,0,1)*clamp((4.4-t)*1.6,0,1);drawNinemoon(t,"Chapter I.  The night the light went out")}
+  if(STORY.card){const t=STORY.card.t,o=clamp(t*1.6,0,1);g.fillStyle="rgba(4,4,12,"+o*.94+")";g.fillRect(0,0,W,H);g.save();g.globalAlpha=clamp((t-.5)*2,0,1);big("The Vermilion Stair",W/2,H/2-10,84,{});txt("The first Purification Bowl is waiting. This part comes next.",W/2,H/2+44,25,"#ffcf8a");if(t>1.2)hintRow(stKey()+"  Back to the menu",W/2,H/2+120,24);g.restore()}};
+function stScreen(x,y){const z=cam.z;return[(x-cam.x)*z+W/2,(y-cam.y)*z+H/2]}
+/* points at the next place to go: over it when it is on screen, at the edge when it is not */
+function stArrow(){const F=STORY.flags;if(STORY.near)return;let p=STORY.room=="village"?(F.stone?[1106,60]:[792,130]):STORY.room=="shrine"&&!F.stone?[688,190]:null;if(!p){const d=ROOMS[STORY.room].doors[0],k=cats[0];p=[d.x,d.y+(d.y>600?-70:46)];if(Math.hypot(k.x-SX-d.x,k.y-SY-d.y)<70)return}
+  const s=stScreen(SX+p[0],SY+p[1]),x=clamp(s[0],60,W-60),y=clamp(s[1],150,H-60),b=Math.sin(UI.rt*4)*6;glow(x,y+b,52,"#ffb060",.5);icon("lantern",x,y+b,44,Math.sin(UI.rt*2)*.1);if(x!=s[0]||y!=s[1]){const a=Math.atan2(s[1]-y,s[0]-x);g.save();g.translate(x+Math.cos(a)*36,y+b+Math.sin(a)*36);g.rotate(a);g.fillStyle="#ffd98a";g.beginPath();g.moveTo(10,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.fill();g.restore()}}
+const _pause=drawPause;drawPause=()=>{_pause();if(STORY.on)hintRow("[Esc]  Leave the story",W/2,H/2+190,22)};
+/* the title card, designed for the menu build */
+function drawNinemoon(T,sub){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
+  g.fillStyle="#0a0610b8";g.fillRect(0,H/2-230,W,170);g.fillStyle="#b57cff";g.fillRect(0,H/2-230,W,3);g.fillRect(0,H/2-63,W,3);
+  letters("NINEMOON",W/2,H/2-126,104,T-.2,{gap:.06,side:"#2a0a3a",a:"#f4eaff",b:"#c9a0ff",c:"#9a6ae0",e:"#e0ccff"});
+  if(T>1)txt(sub,W/2,H/2-82,26,"#e8d6c0");g.restore()}
+if(/[?&]opening\b/.test(location.search)||window.STORY_BOOT){STORY.load();const go=setInterval(()=>{if(window.SH&&animAll&&animGot>=animAll&&STORY.ready()&&state=="menu"){clearInterval(go);startStory()}},120)}

@@ -2,6 +2,10 @@
 
 Co-op (1-4 players) wave survival. Cozy cats with katanas, Demon Slayer style breathing techniques, hordes of zombie dogs. Art by PixelLab. Open `index.html` through any static server (e.g. `python -m http.server`).
 
+## Modes
+- **Story Mode**: Shadow wakes up in Ninemoon Village after the attack. The opening is playable, with more on the way.
+- **Swarm Mode**: survive the demon waves with 1 to 4 players.
+
 ## Controls
 | | Move | Attack | Dash |
 |---|---|---|---|
