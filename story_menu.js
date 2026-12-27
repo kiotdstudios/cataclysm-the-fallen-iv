@@ -18,7 +18,7 @@ Object.assign(STORY,{page:"home",pick:0,wait:null});
   /* the menu's Enter, Space and touch Start all land in startGame */
   startGame=(f=>()=>{if(homeOn()){if(NET.panel)return;choose(STORY.pick,slots[0].dev||firstOn());return}f()})(startGame);
   menuInput=(f=>()=>{if(homeOn()&&!shopOn()){if(!NET.panel)homeInput()}else f()})(menuInput);
-  drawMenu=(f=>()=>{if(!homeOn()||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow("[Esc]  Back to modes",20,28,14,"left");return}drawHome()})(drawMenu);
+  drawMenu=(f=>()=>{if((!homeOn()&&!STORY.on)||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow("[Esc]  Back to modes",20,28,14,"left");return}drawHome()})(drawMenu);
   toMenu=(f=>()=>{f();STORY.page=STORY.on?"home":"select";STORY.on=false})(toMenu);
   addEventListener("keydown",e=>{if(e.code!="Escape"||NET.role||(typeof SHOP!="undefined"&&SHOP.open))return;
     if(state=="menu"&&STORY.page=="select"){STORY.page="home";UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false});tone(300,.08)}
