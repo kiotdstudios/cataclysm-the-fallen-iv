@@ -47,7 +47,7 @@ function muSet(d){MU.vol=((MU.vol+d)%4+4)%4;MU.say=1.6;try{localStorage.setItem(
 addEventListener("keydown",e=>{if(e.code=="KeyM"&&!e.repeat&&!(e.target.closest&&e.target.closest("input,textarea")))muSet(1)});
 /* the line on the pause panel: M, a tap or click, or left and right on a controller */
 const muLine=()=>({x:W/2,y:H/2-(STORY.on?48:0)*.62-22+128+(STORY.on?48:0)});
-addEventListener("pointerdown",e=>{if(!paused||state!="play"||e.target!==c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=muLine();if(Math.abs(x-q.x)<200&&Math.abs(y-6-q.y)<18){muSet(1);e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=muLine();if(Math.abs(x-q.x)<200&&Math.abs(y-6-q.y)<18){muSet(1);e.stopImmediatePropagation();e.preventDefault()}},true);
 let muPad=0;
 drawPause=(f=>()=>{f();const n=pads().length,q=muLine(),e=back(UI.pauseT/.38,1.5);hintRow((n?"[\u2190] [\u2192]":TOUCH.on?"Tap here.":"[M]")+"  Music: "+MUN[MU.vol],q.x,q.y+(1-e)*-520,19);
   let d=0;for(const p of pads())d=d||((p.buttons[15]&&p.buttons[15].pressed)?1:(p.buttons[14]&&p.buttons[14].pressed)?-1:0);if(d&&d!=muPad)muSet(d);muPad=d})(drawPause);

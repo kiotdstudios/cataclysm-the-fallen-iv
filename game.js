@@ -69,7 +69,7 @@ function readDev(dev){
   const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false};
   if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(tapped);for(const n in k.b)for(const q of k.b[n])KQ[q]=0;o.run=k.run.some(q=>keys[q]);
     if(dev=="kb0"){for(const n in MSB)if(MS.b[MSB[n]]||MS.q[MSB[n]])o[n]=true;if(state=="play")mouseAim(o);MS.q=[0,0,0]}}
-  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.run=TOUCH.run}
+  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.k=TOUCH.k;o.run=TOUCH.run}
   else if(dev&&dev.startsWith("pad")){const p=pads().find(q=>"pad"+q.index==dev);
     if(p){const B=n=>!!(p.buttons[n]&&(p.buttons[n].pressed||p.buttons[n].value>.4));
       const px=dz(p.axes[0]||0),py=dz(p.axes[1]||0);o.x=px;o.y=py;

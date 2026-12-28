@@ -14,9 +14,9 @@ stLead=(f=>()=>HP.food?[HP.food.x-SX,HP.food.y-SY-96]:f())(stLead);
 update=(f=>dt=>{f(dt);if(state!="play")return;const F=HP.food,k=cats[0];if(!hpWait())HP.t+=dt;if(HP.tip&&HP.t>7)HP.tip=null;
   if(F&&k&&STORY.mode=="play"){const q=dist(F,k);if(q<125&&q>1){const v=Math.min(q,(140+(125-q)*4)*dt);F.pull=1;F.x+=(k.x-F.x)/q*v;F.y+=(k.y-F.y)/q*v}}
   /* the heartbeat is only heard when something is there to land that hit */
-  if(hpLow()&&dogs.length&&!paused){HP.beat-=dt;if(HP.beat<=0){HP.beat=.95;tone(62,.13,"sine",.13,-18);setTimeout(()=>tone(54,.16,"sine",.1,-16),190)}}else HP.beat=.3})(update);
+  if(hpLow()&&(STORY.on?AMBUSH:dogs.length)&&!paused){HP.beat-=dt;if(HP.beat<=0){HP.beat=.95;tone(62,.13,"sine",.13,-18);setTimeout(()=>tone(54,.16,"sine",.1,-16),190)}}else HP.beat=.3})(update);
 let HPV=null;function hpEdge(){if(HPV)return HPV;const[k,c]=mkc(320,180),r=c.createRadialGradient(160,90,70,160,90,186);r.addColorStop(0,"rgba(190,16,44,0)");r.addColorStop(.55,"rgba(190,16,44,.16)");r.addColorStop(1,"rgba(170,8,34,.8)");c.fillStyle=r;c.fillRect(0,0,320,180);return HPV=k}
-drawHUD=(f=>()=>{const k=hpLow();if(k&&!(STORY.on&&(STORY.card||STORY.mode=="intro"||STORY.mode=="wake"))){const b=Math.pow(Math.max(0,Math.sin(UI.rt*6.6)),3),hot=dogs.length;g.save();g.globalAlpha=hot?.4+.35*b:.07+.07*b;g.imageSmoothingEnabled=true;g.drawImage(hpEdge(),0,0,W,H);g.restore()}
+drawHUD=(f=>()=>{const k=hpLow();if(k&&!(STORY.on&&(STORY.card||STORY.mode=="intro"||STORY.mode=="wake"))){const b=Math.pow(Math.max(0,Math.sin(UI.rt*6.6)),3),hot=STORY.on?AMBUSH:dogs.length;g.save();g.globalAlpha=hot?.4+.35*b:.07+.07*b;g.imageSmoothingEnabled=true;g.drawImage(hpEdge(),0,0,W,H);g.restore()}
   f();const T=HP.tip;if(!T||!STORY.on||hpWait()||STORY.card||STORY.mode=="wake")return;
   const e=back(clamp(HP.t/.35,0,1),1.2)*clamp((7-HP.t)*4,0,1);g.save();g.font=17*BZ+"px "+BODY;const w=g.measureText(T.b).width;g.font=21*BZ+"px "+BODY;const w2=Math.max(w,g.measureText(T.a).width)+96;g.globalAlpha=clamp(e,0,1);g.translate(-(1-e)*60,0);nine("panel",20,122,w2,78,1.4);
   const z=1+Math.max(0,Math.sin(UI.rt*9))*.2;icon(T.ic,56,161,42*z);txt(T.a,86,154,21,"#ffd98a","left");txt(T.b,86,180,17,"#fff4e0","left");

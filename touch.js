@@ -1,5 +1,5 @@
 /* On-screen stick and buttons, shown only on touch screens. game.js reads TOUCH through readDev("touch"). */
-const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,run:false};
+const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,k:false,run:false};
 (()=>{
   if(!matchMedia("(any-pointer:coarse)").matches)return;
   const css=document.createElement("style");css.textContent=`
@@ -12,13 +12,14 @@ const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,run:false};
 #bT{right:24px;bottom:34px;width:108px;height:108px;font-size:18px!important}
 #bA{right:142px;bottom:22px;width:78px;height:78px}
 #bH{right:36px;bottom:156px;width:84px;height:84px}
+#bK{right:140px;bottom:112px;width:66px;height:66px;font-size:13px!important}#pad #bK.on{border-color:#ff6b6b;background:#5a1420cc}
 #bP,#bS{top:12px;height:44px;border-radius:22px!important;min-width:84px;padding:0 16px!important}
 #bP{right:14px}#bS{left:50%;transform:translateX(-50%);background:#ffb070ee!important;color:#1a0f0a!important}
 @media(orientation:landscape){#bS{left:auto;right:14px;transform:none}}
 @media(orientation:portrait){body.touch{align-items:flex-start!important;padding-top:64px;box-sizing:border-box}}`;
   document.head.append(css);document.body.classList.add("touch");
   const p=document.createElement("div");p.id="pad";
-  p.innerHTML='<div id="stick"><div id="nub"></div></div><button id="bT">Attack</button><button id="bA">Dodge</button><button id="bH">Heavy</button><button id="bP">Pause</button><button id="bS">Start</button>';
+  p.innerHTML='<div id="stick"><div id="nub"></div></div><button id="bT">Attack</button><button id="bA">Dodge</button><button id="bH">Heavy</button><button id="bK">Target</button><button id="bP">Pause</button><button id="bS">Start</button>';
   document.body.append(p);TOUCH.on=true;
   const $=i=>document.getElementById(i),st=$("stick"),nub=$("nub");let id=null;
   const move=e=>{const r=st.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.72),y=(e.clientY-r.top-R)/(R*.72);const m=Math.hypot(x,y);TOUCH.run=m>1.25;if(m>1){x/=m;y/=m}if(m<.2)x=y=0;TOUCH.x=x;TOUCH.y=y;nub.style.transform=`translate(${x*40}px,${y*40}px)`};
@@ -26,7 +27,7 @@ const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,run:false};
   st.addEventListener("pointermove",e=>{if(e.pointerId==id)move(e)});
   const end=e=>{if(e.pointerId!=id)return;id=null;TOUCH.x=TOUCH.y=0;TOUCH.run=false;nub.style.transform=""};
   st.addEventListener("pointerup",end);st.addEventListener("pointercancel",end);
-  for(const[b,k]of[["bT","t"],["bA","a"],["bH","h"]]){const B=$(b),up=()=>{TOUCH[k]=false;B.classList.remove("dn")};
+  for(const[b,k]of[["bT","t"],["bA","a"],["bH","h"],["bK","k"]]){const B=$(b),up=()=>{TOUCH[k]=false;B.classList.remove("dn")};
     B.addEventListener("pointerdown",e=>{B.setPointerCapture(e.pointerId);TOUCH[k]=true;B.classList.add("dn");const a=actx();a.resume&&a.resume();e.preventDefault()});
     B.addEventListener("pointerup",up);B.addEventListener("pointercancel",up)}
   $("bP").addEventListener("click",()=>togglePause());
