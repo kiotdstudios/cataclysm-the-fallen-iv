@@ -11,10 +11,10 @@ const lanternCut=(x,b)=>({b,p:[[x-2,b-74],[x+3,b-74],[x+19,b-56],[x+13,b-46],[x+
 const box=(x0,y0,x1,y1)=>({b:y1,p:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]});
 const ROOMS={
 village:{floor:[[268,292],[330,266],[392,248],[470,188],[604,188],[645,248],[700,222],[850,212],[930,256],[985,190],[1068,140],[1078,106],[1136,106],[1136,175],[1075,215],[1190,238],[1262,288],[1250,296],[1160,262],[1094,320],[1092,450],[1225,512],[1376,540],[1376,626],[1180,622],[1062,602],[930,662],[925,694],[765,694],[748,768],[640,768],[612,694],[530,694],[512,652],[470,628],[425,690],[330,662],[232,636],[190,570],[180,440],[296,430],[298,300]],
-  solid:[[320,362,20,10],[416,296,20,10],[567,697,24,12],[810,697,24,12],[295,549,66,37],[738,230,40,13],[672,236,26,11],[862,240,48,16],[635,236,9,6],[921,254,9,6],[1080,343,9,6],[367,236,20,10],[1290,508,56,20],[1022,268,42,8,"carp"],[955,276,26,6,"carp"],[496,232,38,9],[632,246,14,6,"saw"],[960,482,30,11,"stone"]],
+  solid:[[320,362,20,10],[416,296,20,10],[567,697,24,12],[810,697,24,12],[295,549,66,37],[738,230,40,13],[672,236,26,11],[862,240,48,16,"bonfire"],[635,236,9,6],[921,254,9,6],[1080,343,9,6],[367,236,20,10],[1290,508,56,20],[1022,268,42,8,"carp"],[955,276,26,6,"carp"],[496,232,38,9],[632,246,14,6,"saw"],[960,482,30,11,"stone"]],
   front:[lanternCut(320,368),lanternCut(416,300),lanternCut(567,702),lanternCut(810,702),box(629,110,641,239),box(916,124,927,257),box(1075,214,1085,346),{b:580,p:[[262,444],[330,458],[341,470],[326,474],[326,508],[338,518],[336,566],[295,580],[256,566],[253,520],[264,508],[264,480],[247,486]]}],
   doors:[{x:302,y:290,to:"shelter",name:"Enter the healers' house"},{x:792,y:224,to:"shrine",name:"Enter the shrine"},{x:1246,y:286,to:"home",name:"Enter the house"}],
-  spawn:[690,436],fires:[[862,232,54,1],[98,634,40,0],[66,684,34,0],[1228,142,26,0]],lamps:[[380,122],[320,328],[416,262],[567,652],[810,652],[1242,208],[1198,178]],dark:.12,snow:1},
+  spawn:[690,436],fires:[[862,232,54,1,"bonfire"],[98,634,40,0],[66,684,34,0],[1228,142,26,0]],lamps:[[380,122],[320,328],[416,262],[567,652],[810,652],[1242,208],[1198,178]],dark:.12,snow:1},
 shrine:{floor:[[225,348],[530,348],[592,402],[786,402],[832,412],[960,398],[1062,412],[1150,430],[1150,690],[872,690],[872,618],[756,626],[752,742],[624,742],[618,626],[505,616],[505,690],[232,690]],
   solid:[[252,692,28,12],[470,692,28,12],[903,692,28,12],[1120,692,28,12],[288,630,14,8]],
   front:[box(229,446,276,702),box(447,476,493,702),box(881,514,927,702),box(1097,456,1144,702)],
@@ -100,16 +100,16 @@ function startStory(want){
   newGame();Object.assign(STORY,{on:true,dev,title:null,slide:1,hold:false,px:null,py:null,flags:{},talk:null,near:null,fade:1,fadeTo:null,card:null,mode:"intro",t:0,press:0,wk:15,seen:new Set(),look:null});
   const k=cats[0];k.lv=0;k.shield=false;k.pw=null;breakT=1e9;STORY.job={wood:3,boards:1,hits:0,stones:2,done:0,saw:0,fr:-1};STORY.elder=N("elder",792,226,"elder",{ghost:1,elder:1});stRoom("village",[686,440]);STORY.cam={x:SX+686,y:SY+400,z:1.7};return true}
 function endStory(){STORY.talk=null;STORY.card=null;STORY.fadeTo=null;toMenu();STORY.on=false;slots.forEach(q=>q.dev=null);resetProps()}
-/* villagers sent away for now, to keep the square clear: foreman, night watch, carpenter, his mate at the saw, stone carrier, the traveller with the cart, fish seller.
+/* villagers sent away for now, to keep the square clear: foreman, night watch, carpenter, his mate at the saw, stone carrier, the traveller with the cart, fish seller; and the bonfire by the shrine.
    Take a name out to bring that cat back; their benches and heaps, marked with the same name, come and go with them. */
-const AWAY=new Set(["boss","warm","carp","saw","stone","cart","fish"]);
+const AWAY=new Set(["boss","warm","carp","saw","stone","cart","fish","bonfire"]);
 function stRoom(room,at){STORY.room=room;const R=ROOMS[room],k=cats[0],p=at||R.spawn;k.x=SX+p[0];k.y=SY+p[1];k.vx=k.vy=0;k.dash=0;k.rush=null;STORY.npcs=CAST[room]().filter(n=>!AWAY.has(n.sh));if(room=="village"&&STORY.elder)STORY.npcs.push(STORY.elder);
   debris=[];parts=[];fxs=[];waves=[];ghosts=[];drops=[];dogs=[];spawnQ=0;stProps();STORY.cam.x=k.x;STORY.cam.y=k.y-30}
 /* villagers and foreground pieces ride along in the game's own depth sorting */
 function stProps(){const R=ROOMS[STORY.room],q=o=>Object.assign({t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false},o);
   props=STORY.npcs.map(n=>q({n,get x(){return SX+n.x},get y(){return SY+n.y-(n.flat?60:0)},f:()=>stNpc(n)})).map((p,i)=>{const n=STORY.npcs[i];Object.defineProperty(p,"x",{get:()=>SX+n.x,set(){}});Object.defineProperty(p,"y",{get:()=>SY+n.y-(n.flat?60:0),set(){}});return p})
   .concat(R.front.map(c=>q({x:-9999,y:SY+c.b,f:()=>{g.save();g.beginPath();c.p.forEach((a,i)=>i?g.lineTo(SX+a[0],SY+a[1]):g.moveTo(SX+a[0],SY+a[1]));g.clip();g.drawImage(STORY.img[STORY.room],SX,SY,MW,MH);g.restore()}})),
-    R.fires.filter(f=>f[3]).map(f=>q({x:-9999,y:SY+f[1]+4,f:()=>stFire(f)})),(THINGS[STORY.room]||[]).filter(o=>!AWAY.has(o[3])).map(o=>q({x:-9999,y:SY+o[1],f:()=>o[2](SX+o[0],SY+o[1])})))}
+    R.fires.filter(f=>f[3]&&!AWAY.has(f[4])).map(f=>q({x:-9999,y:SY+f[1]+4,f:()=>stFire(f)})),(THINGS[STORY.room]||[]).filter(o=>!AWAY.has(o[3])).map(o=>q({x:-9999,y:SY+o[1],f:()=>o[2](SX+o[0],SY+o[1])})))}
 /* grown villagers stand as tall as Shadow; kittens stay little, and cats in bed still fit the bed */
 const BIG={kitten:.92,cry:1,father:1.14,mother:1.14,elder:1.16,elderwalk:1.16,lie1:1.12,lie2:1.12,lie3:1.12,sit:1.16},stBig=n=>BIG[n.sh]||1.28;
 function stNpc(n){if(n.hide)return;let S=STORY_SHEETS[n.sh],im=STORY.img["n_"+n.sh];if(!S||!im.complete)return;if(n.empty){if(n.sh=="bucket")[S,im]=handsFree();else{S=STORY_SHEETS[n.sh+"free"]||S;im=STORY.img["n_"+n.sh+"free"]||im}}const s=S.s*stBig(n),fr=n.still||(n.path&&n.wt>0)?0:Math.floor(time*(n.fps||S.fps||11)+n.ph*3)%S.n,br=n.still||n.wt>0?1+Math.sin(time*2.4+n.ph)*.012:1;
@@ -230,7 +230,7 @@ const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,men
 const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete)g.drawImage(im,SX,SY,MW,MH)};
 const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX,SY,MW,MH);
   for(const l of R.lamps)glow(SX+l[0],SY+l[1],74+Math.sin(time*5+l[0])*5,"#ff9a4a",.34+.05*Math.sin(time*9+l[1]));
-  for(const f of R.fires){const x=SX+f[0],y=SY+f[1];/* the big blaze is drawn among the cats by stFire; here it only warms whoever is near */
+  for(const f of R.fires){if(AWAY.has(f[4]))continue;const x=SX+f[0],y=SY+f[1];/* the big blaze is drawn among the cats by stFire; here it only warms whoever is near */
     if(f[3]){glow(x,y-10,f[2]*2.8,"#ff6a1f",.13+.05*Math.sin(time*11+f[0]));continue}
     glow(x,y-10,f[2]*2.6,"#ff6a1f",.42+.1*Math.sin(time*11+f[0]));
     if(!paused&&Math.random()<UI.dt*9)P({x:x+rnd(-20,20),y:y-10,vx:rnd(-12,26),vy:rnd(-90,-35),life:rnd(.8,1.9),size:rnd(2,4),col:pick(["#ff8a1f","#ffd24a","#ff5a2a"]),glow:true,drag:.99});
