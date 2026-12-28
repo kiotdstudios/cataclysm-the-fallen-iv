@@ -8,11 +8,14 @@ var AMBUSH=false;
 const SCOUT={t:"ronin",mini:1,hp:9,gd:2,sc:1.32};
 const PACKS={stair:[
   {id:"scout",when:F=>!F.amb_clearing,back:[250,430],foes:[{...SCOUT,x:470,y:600,look:[-1,-.4],les:1}]},
-  {id:"clearing",back:[420,640],foes:[{...SCOUT,path:[[720,430],[900,400]]},{...SCOUT,path:[[900,570],[740,590]]},{...SCOUT,x:955,y:480,look:[-1,.2]}]},
+  {id:"clearing",back:[420,640],foes:[{...SCOUT,path:[[650,430],[800,410]]},{...SCOUT,path:[[820,590],[700,600]]}]},
+  {id:"e1",back:[420,640],foes:[{t:"poodle",x:955,y:480,look:[-1,.2]}]},
+  {id:"e2",back:[930,1040],foes:[{t:"poodle",x:380,y:1025,look:[1,.1]}]},
+  {id:"e3",back:[1500,455],foes:[{t:"poodle",x:1835,y:625,look:[-.6,1]}]},
   {id:"bank",back:[960,446],foes:[{t:"breaker",x:1560,y:455,look:[-1,.1]}]},
   {id:"low",back:[930,1040],foes:[{...SCOUT,x:1500,y:1085,look:[-1,-.2]},{...SCOUT,path:[[1330,1030],[1470,1040]]}]},
-  {id:"bowl",when:F=>!F.bowl,back:[1330,1030],foes:[{t:"ronin",x:1790,y:930,look:[-.3,-1]},{...SCOUT,path:[[1630,1050],[1650,1175]]}]},
-  {id:"gate",when:F=>F.bowl,back:[1780,860],foes:[{t:"poodle",x:1985,y:330,look:[-1,.5]}]}]};
+  {id:"bowl",back:[1330,1030],foes:[{t:"ronin",x:1790,y:930,look:[-.3,-1]},{...SCOUT,path:[[1630,1050],[1650,1175]]}]},
+  {id:"e4",back:[1780,860],foes:[{t:"poodle",x:2000,y:315,look:[-1,.3]}]}]};
 const NAMES={ronin:["BLIND RONIN","He hears every step. Strike after his third dash!","#ff6b6b"],breaker:["BONE BREAKER","Dodge the big smash, then hit him while his sword is stuck!","#ff9a4a"],poodle:["CRIMSON THREAD","Slash the glowing threads before he pulls them!","#ff2b4a"]};
 const AMB={on:new Set(),tries:{},from:null,go:0,down:0,left:0};
 const packOf=id=>(PACKS[STORY.room]||[]).find(p=>p.id==id),packDogs=id=>dogs.filter(d=>d.gp==id&&!d.dead),hunting=()=>dogs.filter(d=>!d.dead&&d.gm&&!d.nap);
@@ -20,13 +23,13 @@ const packOf=id=>(PACKS[STORY.room]||[]).find(p=>p.id==id),packDogs=id=>dogs.fil
 function wetLine(x1,y1,x2,y2){for(let i=1;i<16;i++)if(isWet(x1+(x2-x1)*i/16-SX,y1+(y2-y1)*i/16-SY))return true;return false}
 function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map(a=>a.slice());roninMet=breakerMet=true;if(p.foes.some(f=>f.t=="poodle")){poodleMet=true;pdMeet()}
   for(const f of p.foes){const a=f.path?f.path[0]:[f.x,f.y];spawnDog(f.t,{x:SX+a[0],y:SY+a[1]});const d=dogs[dogs.length-1];Object.assign(d,{gp:p.id,nap:1,see:0,spawn:0,el:false,hx:d.x,hy:d.y,path:f.path,pi:1,pw:rnd(0,1.5),les:f.les,mini:f.mini,lx:(f.look||[1,.3])[0],ly:(f.look||[1,.3])[1],hold:0});
-    if(f.hp)d.hp=d.max=f.hp;if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc}
+    if(f.hp)d.hp=d.max=Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc}
   [fxs,parts,rings,callouts]=keepF}
 function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
-  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?96:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
+  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?96:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
   tone(150,.3,"sawtooth",.05,-60);tone(620,.14,"square",.03,260);addShake(3);
   /* a pack that has beaten him before leaves food lying about */
-  const t=first?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
+  const t=first&&dm().food?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
 function ambWipe(){dogs=[];zones=[];eps=[];shocks=[];threads=[];cages=[];fires=[];AMB.on.clear();AMBUSH=false}
 function ambHome(d){const f=packOf(d.gp);d.x=d.hx;d.y=d.hy;d.nap=1;d.see=0;d.hp=d.max;d.gd=d.gm;d.vx=d.vy=0;d.stun=0;d.far=0;d.pi=1;aiReset(d,9);if(d.rage){d.rage=0;d.sh="poodle";d.spd=d.sp0}}
 function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(0,AMB.go-dt);
@@ -39,7 +42,7 @@ function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(
       if(d.path){const t=d.path[d.pi],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y);if(m<6){d.pw-=dt;d.vx=d.vy=0;if(d.pw<=0){d.pi=1-d.pi;d.pw=rnd(1,2.2)}}else{d.lx=x/m;d.ly=y/m;d.vx=d.lx*62;d.vy=d.ly*62}}
       else{d.vx=d.vy=0;if(Math.abs(d.x-d.hx)+Math.abs(d.y-d.hy)>3){d.x+=(d.hx-d.x)*dt*2;d.y+=(d.hy-d.y)*dt*2}}
       d.fx=d.lx;d.fy=d.ly;if(calm)continue;
-      const front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.25,R=front?235:k.sprint?170:84,sees=q<R&&!wetLine(d.x,d.y,k.x,k.y);
+      const front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.25,R=(front?235:k.sprint?170:84)*dm().see,sees=q<R&&!wetLine(d.x,d.y,k.x,k.y);
       d.see=clamp((d.see||0)+(sees?dt*(q<150?4:1.5):-dt*.6),0,1);if(d.see>=1)ambWake(d.gp,d);continue}
     /* on the hunt: round by the bridge when the river is in the way */
     if(!(d.stun>0)&&d.ai.st=="chase"&&wetLine(d.x,d.y,k.x,k.y)){let b=null,bs=1e9;const W0=d.x-SX<1130;for(const[a,e]of[[[1012,446],[1290,440]],[[978,1028],[1230,1028]]]){const n=W0?a:e,f=W0?e:a,s=Math.hypot(n[0]+SX-d.x,n[1]+SY-d.y)+Math.hypot(f[0]+SX-k.x,f[1]+SY-k.y);if(s<bs){bs=s;b=[n,f,a[1]]}}
@@ -55,7 +58,7 @@ readPlayer=(f=>i=>{const o=f(i);if(AMBUSH)stIn.okp=false;return o})(readPlayer);
 stRoom=(f=>(r,at)=>{AMBUSH=false;AMB.on.clear();AMB.go=0;AMB.down=0;f(r,at);threads=[];cages=[];zones=[];eps=[]})(stRoom);
 startStory=(f=>w=>{AMB.tries={};AMB.on.clear();return f(w)})(startStory);
 endStory=(f=>()=>{ambWipe();f()})(endStory);
-/* his power only grows at the bowls, so no scrolls fall here */
+/* his power only comes back with the shards, so no scrolls fall here */
 mkDrop=(f=>(x,y,t)=>{const d=f(x,y,t);if(STORY.on&&d.t=="scroll")d.t="fish";return d})(mkDrop);
 /* a question mark fills while a dog is making up his mind */
 drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
