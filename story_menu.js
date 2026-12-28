@@ -14,7 +14,7 @@ Object.assign(STORY,{page:"home",pick:0,wait:null});
     if(STORY.wait&&STORY.ready()){choose(0,STORY.wait);return}
     for(const dev of allDevs()){const o=readDev(dev);
       if(o.nxp){STORY.pick=(STORY.pick+o.nxp+2)%2;tone(600+STORY.pick*120,.06,"triangle",.05)}
-      if(o.tp||(o.sp&&dev.startsWith("pad"))){choose(STORY.pick,dev);return}}}
+      if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(STORY.pick,dev);return}}}
   /* the menu's Enter, Space and touch Start all land in startGame */
   startGame=(f=>()=>{if(homeOn()){if(NET.panel)return;choose(STORY.pick,slots[0].dev||firstOn());return}f()})(startGame);
   menuInput=(f=>()=>{if(homeOn()&&!shopOn()){if(!NET.panel)homeInput()}else f()})(menuInput);
@@ -43,5 +43,5 @@ Object.assign(STORY,{page:"home",pick:0,wait:null});
       txt(m.n,0,CH/2-62,30,on?"#fff6da":"#e8d6c0");txt(m.sub,0,CH/2-32,17,on?"#ffd98a":"#a08e7c");
       g.restore();inBox(x-CW/2,y-CH/2,CW,CH,()=>choose(i,firstOn()))});
     if(t>1.6){const u=out3((t-1.6)/.4);g.save();g.globalAlpha=u;
-      hintRow(STORY.wait?"Lighting the lanterns...":TOUCH.on?"Tap a mode to begin":"[A] [D]  Choose      [F] [Enter]  Confirm",W/2,620,22);g.restore()}}
+      hintRow(STORY.wait?"Lighting the lanterns...":TOUCH.on?"Tap a mode to begin":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm",W/2,620,22);g.restore()}}
 }

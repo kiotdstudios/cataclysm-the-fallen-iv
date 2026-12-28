@@ -130,16 +130,20 @@ function stFire(f){const{w,h,n,fps}=FIRE,s=fireSheet(),x=SX+f[0],y=SY+f[1],fl=.5
 
 /* ---------- the running story ---------- */
 let stIn={tp:false,x:0,y:0};
-const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);let o=null;for(const d of allDevs()){const q=readDev(d);if(!o||q.tp||q.ap||q.ep||Math.hypot(q.x,q.y)>.2||q.t){if(!o||Math.hypot(q.x,q.y)+(q.t||q.a||q.e?1:0)>=Math.hypot(o.x,o.y)+(o.t||o.a||o.e?1:0))o=q;if(q.tp||q.ap||Math.hypot(q.x,q.y)>.3)STORY.dev=d}}
-  if(STORY.tapQ){STORY.tapQ=false;o.tp=true}stIn=Object.assign({},o);const lock=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card;if(lock||(STORY.near&&(o.tp||STORY.hold))){if(o.tp)STORY.hold=true;o.t=o.tp=false;if(lock){o.x=o.y=o.ax=o.ay=0;o.a=o.ap=o.ep=o.run=false}}if(!stIn.t)STORY.hold=false;return o};
+const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);let o=null,b=-1;
+  // whichever controller is doing the most drives Shadow
+  for(const d of allDevs()){const q=readDev(d),m=Math.hypot(q.x,q.y),any=ACTS.some(n=>q[n+"p"]),s=m+(any?2:0)+(ACTS.some(n=>q[n])?1:0)+(d==STORY.dev?.1:0);if(any||m>.3)STORY.dev=d;if(s>b){b=s;o=q}}
+  if(STORY.tapQ){STORY.tapQ=false;o.tp=o.okp=true}stIn=Object.assign({},o);const lock=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card;if(lock&&o.tp)stIn.okp=true;
+  // the press that talks must not also swing or dodge
+  if(stIn.okp&&(lock||STORY.near))STORY.hold=true;if(lock||STORY.hold){for(const n of ACTS)o[n]=o[n+"p"]=false;if(lock){o.x=o.y=o.ax=o.ay=0;o.run=false}}if(!stIn.ok&&!stIn.t)STORY.hold=false;return o};
 /* a quick tap can begin and end between two frames, so taps are remembered; tapping the picture also moves the talk along */
 addEventListener('pointerdown',e=>{if(!STORY.on||paused)return;const id=e.target.id;if(id=='bT'||(id=='c'&&(STORY.talk||STORY.card||STORY.mode=='wake'))){STORY.tapQ=true;if(e.pointerType=='touch')STORY.dev='touch'}},true);
-const stKey=()=>{const f=devKind(STORY.dev);return f=="kb1"?"[/]":f=="pad"?"[A]":f=="touch"?"[Attack]":"[F]"};
+const stKey=()=>{const f=devKind(STORY.dev);return f=="kb1"?"[/]":f=="pad"?pb("ok"):f=="touch"?"[Attack]":"[E]"};
 const say=(id,then)=>{STORY.talk={L:Array.isArray(id)?id:TALK[id],i:0,c:0,then,t:0};stLine()};
 function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pan?{x:SX+o.pan[0],y:SY+o.pan[1],z:1.3}:null;const k=cats[0];
   if(o.spark){for(let i=0;i<14;i++)P({x:k.x+rnd(-20,20),y:k.y-30+rnd(-14,14),vx:rnd(-60,60),vy:rnd(-120,-20),grav:260,life:rnd(.3,.7),size:3,col:"#8a7ab8",shape:"q"});fxSpr(6,k.x+14,k.y-34,60,.7,{vy:-30});tone(320,.25,"triangle",.05,-240);noise(.2,.03,900)}
   if(o.heal){if(k.hp<k.mhp)k.hp++;burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
-function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;breakT=1e9;spawnQ=0;combo=0;const press=stIn.tp;
+function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;breakT=1e9;spawnQ=0;combo=0;const press=stIn.okp;
   // keep Shadow on the floor
   if(!stFree(k.x,k.y)){const a=STORY.px,b=STORY.py;if(a!=null){const dx=k.x-a,dy=k.y-b;let ok=false;const sd=STORY.slide||1;// glance off walls and people instead of stopping dead
       for(const q of[.35,-.35,.75,-.75,1.15,-1.15,1.5,-1.5]){const r=q*sd,c=Math.cos(r),n=Math.sin(r),m=Math.max(.45,c),x=a+(dx*c-dy*n)*m,y=b+(dx*n+dy*c)*m;if(stFree(x,y)){k.x=x;k.y=y;STORY.slide=Math.sign(r);ok=true;break}}if(!ok){k.x=a;k.y=b;k.vx*=.5;k.vy*=.5}}}else if(Math.random()<.02)STORY.slide=1;STORY.px=k.x;STORY.py=k.y;

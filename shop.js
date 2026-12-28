@@ -118,7 +118,7 @@ function shopAct(){const z=shopItem();SHOP.msg="";
   SAVE.coins-=z.cost;SAVE.own.push(z.id);keep(true);SHOP.pop=0;SFX.perfect();putOn(z);sendOwn()}
 function shopMove(x,y){const L=GOODS[TABS[SHOP.tab][0]].length;if(y){SHOP.tab=(SHOP.tab+y+4)%4}if(x)SHOP.sel[SHOP.tab]=(SHOP.sel[SHOP.tab]+x+L)%L;SHOP.msg="";tone(x?760:560,.05,"triangle",.04)}
 function shopInput(L){for(const o of L){if(o.nxp||o.nyp){const y=o.nyp||0,i=SHOP.sel[2]+y*5;/* the power-ups fill two rows: go between them before changing shelf */
-    if(y&&TABS[SHOP.tab][0]=="powers"&&i>=0&&i<GOODS.powers.length)shopMove(y*5,0);else shopMove(o.nxp||0,y)}if(o.tp)shopAct();if(o.ap){shopToggle(false);return}}}
+    if(y&&TABS[SHOP.tab][0]=="powers"&&i>=0&&i<GOODS.powers.length)shopMove(y*5,0);else shopMove(o.nxp||0,y)}if(o.okp)shopAct();if(o.bkp){shopToggle(false);return}}}
 function inBox(x,y,w,h,f){SHOP.hits.push({x,y,w,h,f})}
 function drawShop(){
   SHOP.t+=UI.dt;SHOP.pop+=UI.dt;SHOP.no+=UI.dt;SHOP.hits=[];const e=back(SHOP.t/.36,1.2),T=TABS[SHOP.tab][0],L=GOODS[T],sel=SHOP.sel[SHOP.tab];
@@ -147,7 +147,7 @@ function drawShop(){
   const lab=own?(SHOP.tab>1?"Owned":wearing(z)?(SHOP.tab?"Using":"Wearing"):(SHOP.tab?"Use this":"Wear this")):"Buy for "+z.cost,live=!own||(SHOP.tab<2&&!wearing(z)),p=live?1+Math.sin(UI.rt*4)*.02:1;
   g.save();g.translate(1066,532);g.scale(p,p);if(!live)g.globalAlpha=.55;nine("btn",-122,-32,244,64,3);txt(lab,0,10,25,"#fff6da");g.restore();inBox(944,500,244,64,shopAct);
   if(TOUCH.on){nine("btn",92,606,190,56,2.4);txt("Back",187,642,24,"#fff6da");inBox(92,606,190,56,()=>shopToggle(false));txt("Tap something to look, tap again to buy or wear it",320,641,19,"#e8d6c0","left")}
-  else{const pd=mySlots()[0];hintRow(pd&&devKind(pd.dev)=="pad"?"[Stick]  Look around      [A]  Buy or wear      [B]  Back":"[A] [D]  Look around      [W] [S]  Change shelf      [F]  Buy or wear      [B]  Back",W/2,640,19);inBox(W/2+250,612,220,56,()=>shopToggle(false))}
+  else{const pd=mySlots()[0];hintRow(pd&&devKind(pd.dev)=="pad"?"[Stick]  Look around      "+pb("ok")+"  Buy or wear      "+pb("bk")+"  Back":"[A] [D]  Look around      [W] [S]  Change shelf      [F]  Buy or wear      [B]  Back",W/2,640,19);inBox(W/2+250,612,220,56,()=>shopToggle(false))}
   g.restore()}
 /* the way in, from the menu and from the results */
 function shopBtn(x,y){const p=1+Math.max(0,.3-(UI.rt-(SHOP.gain||-9)))*.5;g.save();g.translate(x,y);g.scale(p,p);nine("btn",-104,-27,208,54,2.4);

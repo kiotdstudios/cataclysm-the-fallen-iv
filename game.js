@@ -29,9 +29,23 @@ function buildSheets(){
   for(let c=0;c<4;c++)for(const L of[SH.cats,SH.slash,SH.run,SH.dash,SH.extra])fit(L[c],c,0);
   buildStage();
 }
-const keys={},KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",t:"KeyF",a:"KeyG",e:"KeyE"},{u:"ArrowUp",d:"ArrowDown",l:"ArrowLeft",r:"ArrowRight",t:"Slash",a:"Period",e:"Comma"}];
-addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP")togglePause();if(e.code=="KeyV")calm=!calm;actx().resume&&actx().resume()});
+const keys={},/* The layout follows Black Myth: Wukong. t light attack, h heavy attack, a dodge, l sword spin, k lock on, e emote;
+   ok, bk and sw are confirm, back and swap sword in the menus. Each lists the keys that do it. */
+KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",run:["ShiftLeft"],b:{t:["KeyF"],h:["KeyQ"],a:["Space","KeyG"],l:["KeyV"],k:["KeyT"],e:["KeyR"],ok:["KeyE","KeyF"],bk:["KeyG"],sw:["KeyR"]}},
+ {u:"ArrowUp",d:"ArrowDown",l:"ArrowLeft",r:"ArrowRight",run:["ShiftRight","ControlRight"],b:{t:["Slash"],h:["Quote"],a:["Period"],l:["Semicolon"],k:["KeyL"],e:["Comma"],ok:["Slash"],bk:["Period"],sw:["Comma"]}}],
+ ACTS=["t","a","h","l","k","e","ok","bk","sw"];
+addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP")togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
 addEventListener("keyup",e=>keys[e.code]=0);
+/* the mouse belongs to player one: left light, right heavy, middle locks on. A click swings toward the pointer. */
+const MS={x:0,y:0,b:[0,0,0],q:[0,0,0],at:-1e9},MSB={t:0,k:1,h:2};
+addEventListener("mousemove",e=>{MS.x=e.clientX;MS.y=e.clientY});
+addEventListener("mousedown",e=>{if(e.target!==c||state!="play"||paused||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)||e.button>2)return;e.preventDefault();MS.x=e.clientX;MS.y=e.clientY;MS.b[e.button]=MS.q[e.button]=1;const a=actx();a.resume&&a.resume()});
+addEventListener("mouseup",e=>{if(e.button<3&&MS.b[e.button]){MS.b[e.button]=0;MS.at=performance.now()}});
+c.addEventListener("contextmenu",e=>e.preventDefault());
+/* keys let go while the window is not in front never report it, so forget them all */
+addEventListener("blur",()=>{for(const k in keys)keys[k]=0;MS.b=[0,0,0];MS.q=[0,0,0]});
+function mouseAim(o){if(!MS.b[0]&&!MS.b[2]&&!MS.q[0]&&!MS.q[2]&&performance.now()-MS.at>160)return;const k=cats.find(z=>slots[z.i].dev=="kb0")||(STORY.on?cats[0]:null);if(!k||k.lk)return;
+  const r=c.getBoundingClientRect(),dx=((MS.x-r.left)/r.width*W-W/2)/cam.z+cam.x-k.x,dy=((MS.y-r.top)/r.height*H-H/2)/cam.z+cam.y-k.y+16,m=Math.hypot(dx,dy);if(m>12){o.ax=dx/m;o.ay=dy/m}}
 const dz=v=>Math.abs(v)>.22?v:0;
 const pst=[{},{},{},{}];
 const CATK=["orange","gray","black","white"],COSN=["Dojo Gi","Night Watch","Painted Haori","Samurai","Shinobi","Festival","Shark Onesie","Storm Mage"];
@@ -45,38 +59,43 @@ let padSt=false;
 function padPause(){const b=pads().some(p=>p.buttons[9]&&p.buttons[9].pressed);if(b&&!padSt&&state=="play")togglePause();padSt=b}
 /* what those two buttons are called on the controller in use */
 function padNames(){const id=pads().map(p=>p.id).join(" ");return/dualsense/i.test(id)?["Options","Create"]:/054c|dualshock|playstation/i.test(id)?["Options","Share"]:["Start","Select"]}
+/* PlayStation pads get their own shapes in the hints, others get letters */
+const isPS=()=>pads().some(p=>/054c|dualsense|dualshock|playstation/i.test(p.id));
+const PBN={ok:["Cross","A"],bk:["Circle","B"],t:["Square","X"],h:["Triangle","Y"],a:["Circle","B"],run:["R1","RB"],l:["L2","LT"],k:["R3","RS"],e:["L1","LB"]},pb=n=>"["+PBN[n][isPS()?0:1]+"]";
 function pads(){const a=navigator.getGamepads?navigator.getGamepads():[];return[...a].filter(Boolean)}
 function readDev(dev){
-  const o={x:0,y:0,ax:0,ay:0,t:false,a:false,st:false,run:false};
-  if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);o.t=!!keys[k.t];o.a=!!keys[k.a];o.e=!!keys[k.e];o.run=dev=="kb0"?!!(keys.ShiftLeft||keys.shiftleft||keys.Shift||keys.shift):!!(keys.ControlRight||keys.ShiftRight)}
-  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=TOUCH.t;o.a=TOUCH.a;o.run=TOUCH.run}
+  const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false};
+  if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(q=>keys[q]);o.run=k.run.some(q=>keys[q]);
+    if(dev=="kb0"){for(const n in MSB)if(MS.b[MSB[n]]||MS.q[MSB[n]])o[n]=true;if(state=="play")mouseAim(o);MS.q=[0,0,0]}}
+  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.run=TOUCH.run}
   else if(dev&&dev.startsWith("pad")){const p=pads().find(q=>"pad"+q.index==dev);
     if(p){const B=n=>!!(p.buttons[n]&&(p.buttons[n].pressed||p.buttons[n].value>.4));
       const px=dz(p.axes[0]||0),py=dz(p.axes[1]||0);o.x=px;o.y=py;
       if(B(12))o.y=-1;if(B(13))o.y=1;if(B(14))o.x=-1;if(B(15))o.x=1;
       o.ax=dz(p.axes[2]||0);o.ay=dz(p.axes[3]||0);
-      o.t=B(0)||B(5)||B(7);o.a=B(1)||B(2)||B(4);o.e=B(3);o.run=B(6)||B(10);o.st=B(9)}}
+      /* Square, Triangle, Circle. There is no jump here, so Cross talks and confirms, and dodges otherwise. */
+      o.t=B(2);o.h=B(3);o.a=B(1)||B(0);o.l=B(6);o.k=B(11);o.e=B(4);o.run=B(5)||B(10);o.st=B(9);o.ok=B(0);o.bk=B(1);o.sw=B(3)}}
   const m=Math.hypot(o.x,o.y);if(m>1){o.x/=m;o.y/=m}
-  const pv=dst[dev]||(dst[dev]={});o.tp=o.t&&!pv.t;o.ap=o.a&&!pv.a;o.ep=o.e&&!pv.e;pv.e=o.e;o.sp=o.st&&!pv.st;o.nx=(o.x>.6?1:o.x<-.6?-1:0);o.nxp=o.nx&&o.nx!=pv.nx?o.nx:0;o.ny=(o.y>.6?1:o.y<-.6?-1:0);o.nyp=o.ny&&o.ny!=pv.ny?o.ny:0;pv.ny=o.ny;
-  pv.t=o.t;pv.a=o.a;pv.st=o.st;pv.nx=o.nx;return o}
+  const pv=dst[dev]||(dst[dev]={});for(const n of ACTS){o[n+"p"]=o[n]&&!pv[n];pv[n]=o[n]}o.sp=o.st&&!pv.st;o.nx=(o.x>.6?1:o.x<-.6?-1:0);o.nxp=o.nx&&o.nx!=pv.nx?o.nx:0;o.ny=(o.y>.6?1:o.y<-.6?-1:0);o.nyp=o.ny&&o.ny!=pv.ny?o.ny:0;pv.ny=o.ny;
+  pv.st=o.st;pv.nx=o.nx;return o}
 function readPlayer(i){const d=slots[i].dev||(i<2?"kb"+i:null);const o=readDev(d);if(o.sp&&state!="menu"&&state!="play")startGame();return o}
 function allDevs(){return["kb0","kb1"].concat(TOUCH.on?["touch"]:[],pads().map(p=>"pad"+p.index))}
 function menuInput(){
   const ps=pads();padInfo=ps.length?ps.map(p=>p.id.slice(0,34)+" ["+p.mapping+"]").join(" | "):"";
   for(const p of ps)p.buttons.forEach((b,n)=>{if(b.pressed)lastBtn="pad"+p.index+" button "+n});
   for(const dev of allDevs()){const o=readDev(dev);let sl=slots.findIndex(q=>q.dev==dev);
-    if(sl<0){if(o.tp){sl=slots.findIndex(q=>!q.dev);if(sl>=0){const q=slots[sl];q.dev=dev;q.ready=false;const used=slots.filter(z=>z!==q&&z.dev).map(z=>z.ch);q.ch=[0,1,2,3].find(c=>!used.includes(c));wearStart(q);SFX.join()}}continue}
+    if(sl<0){if(o.okp){sl=slots.findIndex(q=>!q.dev);if(sl>=0){const q=slots[sl];q.dev=dev;q.ready=false;const used=slots.filter(z=>z!==q&&z.dev).map(z=>z.ch);q.ch=[0,1,2,3].find(c=>!used.includes(c));wearStart(q);SFX.join()}}continue}
     const q=slots[sl];
     if(!q.ready){if(o.nxp){const used=slots.filter(z=>z!==q&&z.dev).map(z=>z.ch);let c=q.ch;for(let n=0;n<4;n++){c=(c+o.nxp+4)%4;if(!used.includes(c))break}q.ch=c;q.cos=0;tone(600+c*80,.06,"triangle",.05)}
       if(o.nyp){let cs=q.cos;const N=COSN.length;for(let n=0;n<N;n++){cs=(cs+o.nyp+N)%N;if(cosAllowed(q.dev,q.ch,cs))break}q.cos=cs;remember(q);tone(800+cs*60,.06,"square",.04)}
-      if(o.ep){nextSword(q);remember(q)}
-      if(o.tp){q.ready=true;SFX.perfect()}if(o.ap){q.dev=null;tone(200,.1)}}
-    else{if(o.ap){q.ready=false;tone(300,.08)}if(o.sp)startGame()}
+      if(o.swp){nextSword(q);remember(q)}
+      if(o.okp){q.ready=true;SFX.perfect()}if(o.bkp){q.dev=null;tone(200,.1)}}
+    else{if(o.bkp){q.ready=false;tone(300,.08)}if(o.sp)startGame()}
     if(o.sp&&!q.ready){q.ready=true}
     if(o.sp&&q.ready&&slots.every(z=>!z.dev||z.ready))startGame()}
   for(let i=0;i<4;i++)joined[i]=!!(slots[i].dev&&slots[i].ready)}
 const PC=[{n:"Mochi",col:"#ff8a3c",glow:"#ffb070"},{n:"Biscuit",col:"#5fb3d6",glow:"#a5dcf5"},{n:"Shadow",col:"#b57cff",glow:"#d9b8ff"},{n:"Cloud",col:"#ffd24a",glow:"#fff0a0"}];
-const LVN=["BASIC SLASH","COMBO SLASH","CHARGED TECHNIQUE","FLASH STEP + PARRY","BLADE WAVES","FINAL FORM UNLOCKED"],LVD=["","Tap attack to chain 3 slashes","Hold attack to charge, release to rush","Dash cuts through demons, slash to parry","Combo finisher fires a wave, stronger rush","Full charge unleashes your Final Form"];
+const LVN=["BASIC SLASH","COMBO SLASH","CHARGED TECHNIQUE","FLASH STEP + PARRY","BLADE WAVES","FINAL FORM UNLOCKED"],LVD=["","Tap attack to chain 3 slashes","Hold heavy attack to charge, release to rush","Dash cuts through demons, slash to parry","Combo finisher fires a wave, stronger rush","Full charge unleashes your Final Form"];
 const PW={scroll:{col:"#fff2b0",n:"TECHNIQUE SCROLL",ch:0},triple:{col:"#ffd24a",n:"TRIPLE WAVE",ch:10},fire:{col:"#ff6a1f",n:"FLAME BLADE",ch:10},giant:{col:"#c9a0ff",n:"GIANT BLADE",ch:8},bomb:{col:"#ff4a4a",n:"BLAST SLASH",ch:8},shock:{col:"#7fe6ff",n:"THUNDER BLADE",ch:10},bounce:{col:"#6dff9a",n:"RICOCHET WAVE",ch:10},shield:{col:"#7fb7ff",n:"SHIELD",ch:1},ice:{col:"#8fe6ff",n:"FROST WAVE",ch:10},vamp:{col:"#ff7fa8",n:"HEART BLADE",ch:12},time:{col:"#8fb4ff",n:"SLOW CLOCK",ch:0},coin:{col:"#ffd24a",n:"COIN",ch:0},bheart:{col:"#ff4a5e",n:"WARLORD'S HEART",ch:0}};
 const MAXHP=8;/* most hearts one cat can hold */
 let chrono=0;/* seconds of slow motion left for the demons */
@@ -90,7 +109,7 @@ function newGame(){
   for(let i=0;i<4;i++)if(joined[i]){const kk=mkCat(i,WW/2+spots[i][0],(AY0+AY1)/2+spots[i][1]);kk.c=slots[i].ch;kk.cos=slots[i].cos;gear(kk,slots[i]);cats.push(kk)}
   state="play";tone(440,.1);
 }
-function mkCat(i,x,y){return{i,c:i,lv:0,bl:0,mhp:3,x,y,vx:0,vy:0,fx:0,fy:1,hp:3,inv:0,out:0,chg:0,charging:false,dash:0,dashCd:0,dx:0,dy:0,anim:0,pw:null,pwc:0,shield:false,down:false,rev:0,sq:1,hurt:0,kills:0,catchBuf:0,afterT:0,atk:0,atkM:.18,atkN:0,atkS:1,atkA:0,atkR:80,atkBuf:0,cm:0,cmT:0,holdT:0,rush:null,swA:0,swTr:[],lastA:null,hitSet:new Set(),dashSet:new Set(),atkT:null,atkD:1}}
+function mkCat(i,x,y){return{i,c:i,lv:0,bl:0,mhp:3,x,y,vx:0,vy:0,fx:0,fy:1,hp:3,inv:0,out:0,chg:0,charging:false,dash:0,dashCd:0,dx:0,dy:0,anim:0,pw:null,pwc:0,shield:false,down:false,rev:0,sq:1,hurt:0,kills:0,catchBuf:0,afterT:0,atk:0,atkM:.18,atkN:0,atkS:1,atkA:0,atkR:80,atkBuf:0,cm:0,cmT:0,holdT:0,rush:null,hv:0,lk:0,bufK:"",swA:0,swTr:[],lastA:null,hitSet:new Set(),dashSet:new Set(),atkT:null,atkD:1}}
 function P(o){parts.push(Object.assign({x:0,y:0,vx:0,vy:0,life:.5,size:4,col:"#fff",grav:0,drag:.9,glow:false,shrink:true,shape:"c"},o,{max:o.life||.5}))}
 function burst(x,y,col,n=10,sp=200,o={}){for(let i=0;i<n;i++){const a=rnd(0,TAU),s=rnd(.25,1)*sp;P(Object.assign({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.25,.6),size:rnd(3,8),col},o))}}
 function ring(x,y,r,col,t=.35,w=6){rings.push({x,y,r:6,max:r,col,t,m:t,w})}
@@ -111,7 +130,7 @@ function spawnDog(type){
   fxSpr(15,x,y-20,150,.45,{grow:.8});burst(x,y,"#b04aff",12,160,{life:.5,glow:true});ring(x,y,60,"#b04aff",.3,4);
 }
 function dashCat(k,inp){
-  if(k.dashCd>0||k.down){k.dashBuf=.16;return}k.dashBuf=0;let dx=inp.x,dy=inp.y;if(!dx&&!dy){dx=k.fx;dy=k.fy}const m=Math.hypot(dx,dy)||1;k.dx=dx/m;k.dy=dy/m;k.dash=.2;k.dA=.34;k.dashCd=.6;k.dashSet=new Set();k.charging=false;k.chg=0;pulse(k.x,k.y,240,PC[k.c].glow,.2);k.inv=Math.max(k.inv,.22);SFX.dash();k.sq=.7;fxSpr(13,k.x-k.dx*26,k.y-6,92,.34,{vx:-k.dx*46,vy:-10,fl:k.dx<0?-1:1,grow:.55});endSwing(k);gust(k.x,k.y-20,170,k.dx*420,k.dy*420);kick(k.dx,k.dy,.9);
+  if(k.dashCd>0||k.down){k.dashBuf=.16;return}k.dashBuf=0;let dx=inp.x,dy=inp.y;if(!dx&&!dy){dx=k.fx;dy=k.fy}const m=Math.hypot(dx,dy)||1;k.dx=dx/m;k.dy=dy/m;k.dash=.2;k.dA=.34;k.dashCd=.6;k.dashSet=new Set();k.charging=false;k.chg=0;k.hv=0;pulse(k.x,k.y,240,PC[k.c].glow,.2);k.inv=Math.max(k.inv,.22);SFX.dash();k.sq=.7;fxSpr(13,k.x-k.dx*26,k.y-6,92,.34,{vx:-k.dx*46,vy:-10,fl:k.dx<0?-1:1,grow:.55});endSwing(k);gust(k.x,k.y-20,170,k.dx*420,k.dy*420);kick(k.dx,k.dy,.9);
   burst(k.x,k.y+8,"#f3e2b8",10,120,{life:.4,size:6});
 }
 const STY=[{n:"FLAME STYLE",f:["Ember Swipe","Tiger Blaze","Wildfire Pounce"]},{n:"WATER STYLE",f:["River Cut","Whirling Tide","Endless Rain"]},{n:"MOON STYLE",f:["New Moon","Midnight Prowl","Moonlit Fang"]},{n:"STORM STYLE",f:["Spark Step","Static Cage","Nine-Tail Thunder"]}];
@@ -120,6 +139,7 @@ const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;r
 Object.assign(SFX,{slash:n=>{noise(.12,.08,2600+n*700);tone(1000+n*250,.1,"sawtooth",.025,-600)},parry:()=>{tone(2200,.07,"square",.05);tone(3300,.14,"triangle",.04);noise(.06,.07,6000)},rush:()=>{noise(.4,.12,1600);tone(180,.35,"sawtooth",.06,1000);tone(90,.4,"square",.05,-30)},charge:()=>tone(260,.5,"sine",.035,600),thunder:()=>{noise(.9,.16,140);tone(55,.9,"sawtooth",.08,-20);setTimeout(()=>noise(.5,.08,300),180)}});
 function aimAngle(k,rng=240){const i=k.inp||{x:0,y:0,ax:0,ay:0};let dx=k.fx,dy=k.fy,man=false;
   if(Math.hypot(i.ax,i.ay)>.35){dx=i.ax;dy=i.ay;man=true}else if(Math.hypot(i.x,i.y)>.2){dx=i.x;dy=i.y}
+  const L=lockOf(k);if(L)return Math.atan2(L.y-k.y,L.x-k.x);
   let a=Math.atan2(dy,dx);
   if(!man){let bd=rng,bt=null;for(const d of dogs){if(d.spawn>0)continue;const q=dist(k,d);if(q<bd&&(q<110||Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),a))<.9)){bd=q;bt=d}}if(bt)a=Math.atan2(bt.y-k.y,bt.x-k.x)}
   return a}
@@ -139,17 +159,38 @@ function pulse(x,y,r,col,t=.25,a=1){pulses.push({x,y,r,col,t,m:t,a})}
 function fireWaves(k,a,type,dmg,spd,life,force){
   const ds=type=="triple"?[-.4,0,.4]:[0];
   for(const da of ds){const aa=a+da;waves.push({o:k,x:k.x+Math.cos(aa)*34,y:k.y-6+Math.sin(aa)*26,vx:Math.cos(aa)*spd,vy:Math.sin(aa)*spd,a:aa,type,dmg:type=="giant"?Math.max(dmg,3):dmg,sz:(type=="giant"?1.8:1)*(force||1),t:0,life,hits:new Set(),b:0,tr:[]})}}
-function startSlash(k){
-  const type=k.pw&&k.pwc>0?k.pw:null,a=aimAngle(k),n=k.lv>=1?k.cm%3:0,dur=n==2?.36:.24,sgn=n==1?-1:1;
-  k.dash=0;k.charging=false;k.chg=0;k.atk=dur;k.atkM=dur;k.atkA=a;k.atkN=n;k.atkS=sgn;k.hitSet=new Set();k.atkT=type;k.atkD=type=="giant"?3:n==2?2:1;
-  k.lastA=n==2?a+sgn*-.9:a+sgn*-1.45;k.swTr=[];k.cm++;k.cmT=.6;k.atkBuf=0;k.atkR=(type=="giant"?1.75:1)*(k.bl==5?1.25:1)*(n==2?92:82);
+/* ---------- lock on: face and strike one demon until it falls, then move to the next ---------- */
+function lockOf(k){return k.lk?dogs.find(d=>d.id==k.lk):null}
+function lockNear(k,R,ang,from=k){let b=null,bs=1e9;for(const d of dogs){if(d.spawn>0||d===from||dist(k,d)>R)continue;const q=dist(from,d),off=ang==null?0:Math.abs(angDiff(Math.atan2(d.y-from.y,d.x-from.x),ang));if(from!==k&&off>1)continue;const s=q*(1+off*.6);if(s<bs){bs=s;b=d}}if(b&&!b.id)b.id=nid++;return b}
+function lockStep(k,inp){
+  if(inp.kp){if(k.lk)k.lk=0;else{const d=lockNear(k,700,Math.atan2(k.fy,k.fx));k.lk=d?d.id:0}tone(k.lk?880:360,.06,"triangle",.05,k.lk?220:-80)}
+  if(!k.lk)return;let d=lockOf(k);if(!d||dist(k,d)>860){d=lockNear(k,560);k.lk=d?d.id:0;if(!d)return}
+  const m=Math.hypot(inp.ax,inp.ay);if(m>.6&&!k.flk){k.flk=true;const n=lockNear(k,860,Math.atan2(inp.ay,inp.ax),d);if(n){k.lk=n.id;tone(980,.05,"triangle",.04,120)}}else if(m<.35)k.flk=false}
+function lockFace(k){if(k.atk>0||k.sprint||k.dash>0)return;const d=lockOf(k);if(!d)return;const q=dist(k,d);if(q>4){k.fx=(d.x-k.x)/q;k.fy=(d.y-k.y)/q}}
+function drawLocks(){for(const k of cats){const d=!k.down&&mineCat(k)&&lockOf(k);if(!d)continue;const s=(d.r+17)*(1+Math.sin(time*7)*.05),x=d.x,y=d.y-16-(d.z||0);
+  g.save();g.translate(x,y);glow(0,0,20,"#fff6da",.5);g.rotate(time*1.1);for(const[w,col]of[[6,"#12080ecc"],[3,"#fff6da"]]){g.lineWidth=w;g.strokeStyle=col;for(let i=0;i<4;i++){const a=i*TAU/4;g.beginPath();g.arc(0,0,s,a-.34,a+.34);g.stroke()}}g.rotate(-time*1.1+Math.PI/4);g.fillStyle="#fff6da";g.fillRect(-3.5,-3.5,7,7);g.restore()}}
+/* ---------- asking for a swing: "" light, "h" heavy, "s" the spin, which costs sprint energy. True when it starts now. ---------- */
+const SPINCOST=.3;
+function swingAsk(k,kind){
+  if(kind=="s"&&(k.tired||(k.sta==null?1:k.sta)<SPINCOST)){if(NET.role!="client")floatText(k.x,k.y-60,"winded","#ffd1dc");return false}
+  if(k.atk>.07&&k.dash<=0){k.atkBuf=.25;k.bufK=kind;return false}startSlash(k,kind);return true}
+/* a tap is one strong cut. Held (from level 2) it charges the rush, which only the host starts. */
+function heavyStep(k,inp,dt){
+  if(inp.hp){if(k.lv<2||!inp.h){k.hv=0;return swingAsk(k,"h")}k.hv=.001;return false}
+  if(!(k.hv>0)||k.charging)return false;if(!inp.h){k.hv=0;return swingAsk(k,"h")}
+  k.hv+=dt;if(k.hv>.2&&k.atk<=0&&k.dash<=0){k.hv=0;if(NET.role!="client"){k.charging=true;k.chg=0;SFX.charge()}}return false}
+function startSlash(k,kind=""){
+  const heavy=kind=="h",spin=kind=="s";
+  const type=k.pw&&k.pwc>0?k.pw:null,a=aimAngle(k),n=spin?2:heavy?0:k.lv>=1?k.cm%3:0,dur=heavy?.44:n==2?.36:.24,sgn=n==1?-1:1;
+  k.dash=0;k.charging=false;k.chg=0;k.hv=0;k.atk=dur;k.atkM=dur;k.atkA=a;k.atkN=n;k.atkS=sgn;k.hitSet=new Set();k.atkT=type;k.atkD=type=="giant"?(heavy?4:3):heavy?2:n==2&&!spin?2:1;k.atkK=heavy?640:n==2?560:400;
+  k.lastA=n==2?a+sgn*-.9:a+sgn*-1.45;k.swTr=[];k.cm=kind?0:k.cm+1;k.cmT=.6;k.atkBuf=0;if(spin)k.sta=Math.max(0,(k.sta==null?1:k.sta)-SPINCOST);k.atkR=(type=="giant"?1.75:1)*(k.bl==5?1.25:1)*(n==2?92:heavy?100:82);
   let near=1e9;for(const d of dogs){if(d.spawn>0)continue;const q=dist(k,d);if(q<near&&Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),a))<.5)near=q}
-  const sp=near<270?clamp((near-52)*5.4,160,900):n==2?700:540;endSwing(k);gust(k.x+Math.cos(a)*50,k.y-20+Math.sin(a)*40,190,Math.cos(a+sgn*.9)*340,Math.sin(a+sgn*.9)*300);kick(Math.cos(a),Math.sin(a),n==2?.8:.4);
-  {const w=(n==2?46:38)*(type=="giant"?1.5:1)*(k.lv?1:.62);k.sw={k:"sw",x:k.x,y:k.y-16,a0:k.lastA,a1:k.lastA,R:k.atkR+w*.3,w,st:type=="fire"?0:styOf(k),sd:rnd(0,6),t:.13,m:.13,live:true,own:!!wearAn(k.c,k.cos)};k.swL=k.sw;fxs.push(k.sw)}
+  const sp=(near<270?clamp((near-52)*5.4,160,900):n==2?700:540)*(spin?.35:1);endSwing(k);gust(k.x+Math.cos(a)*50,k.y-20+Math.sin(a)*40,190,Math.cos(a+sgn*.9)*340,Math.sin(a+sgn*.9)*300);kick(Math.cos(a),Math.sin(a),n==2?.8:heavy?1.1:.4);
+  {const w=(heavy?54:n==2?46:38)*(type=="giant"?1.5:1)*(k.lv?1:.62);k.sw={k:"sw",x:k.x,y:k.y-16,a0:k.lastA,a1:k.lastA,R:k.atkR+w*.3,w,st:type=="fire"?0:styOf(k),sd:rnd(0,6),t:.13,m:.13,live:true,own:!!wearAn(k.c,k.cos)};k.swL=k.sw;fxs.push(k.sw)}
   k.vx=Math.cos(a)*sp;k.vy=Math.sin(a)*sp;k.fx=Math.cos(a);k.fy=Math.sin(a);k.sq=.8;k.sqv=0;
-  SFX.slash(n);pulse(k.x,k.y,260,PC[k.c].glow,.2,.8);
+  SFX.slash(heavy?2:n);pulse(k.x,k.y,260,PC[k.c].glow,.2,.8);
   if(type){k.pwc--;fireWaves(k,a,type,1,720,.6);if(k.pwc<=0)k.pw=null}
-  else if(n==2&&k.lv>=4)fireWaves(k,a,null,1,700,.5);
+  else if(n==2&&!spin&&k.lv>=4)fireWaves(k,a,null,1,700,.5);
 }
 function endSwing(k){if(k.sw){const f=k.sw;f.live=false;f.t=f.m=Math.abs(f.a1-f.a0)>1.2?SWOUT:.1;k.sw=null}}
 function swingStep(k,dt){
@@ -165,7 +206,7 @@ function swingStep(k,dt){
   else if(k.c==2){P({x:tx,y:ty,vx:rnd(-60,60),vy:rnd(-60,60),life:.5,size:rnd(4,9),col:"#c9a0ff",glow:true,shape:"star"})}
   else{if(Math.random()<.35)mkBolt({x:tx,y:ty},{x:tx+rnd(-70,70),y:ty+rnd(-70,70)},"#ffe35a",3,.12,0)}
   if(p>.1)for(const d of dogs){if(d.spawn>0||k.hitSet.has(d))continue;const q=dist(k,d);if(q<k.atkR+d.r*.8){
-      if(n==2||Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),ang))<1.1){k.hitSet.add(d);const dx=(d.x-k.x)/(q||1),dy=(d.y-k.y)/(q||1);slashHit(k,d,{type:k.atkT,dmg:k.atkD,dx,dy,kb:n==2?560:400})}}}
+      if(n==2||Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),ang))<1.1){k.hitSet.add(d);const dx=(d.x-k.x)/(q||1),dy=(d.y-k.y)/(q||1);slashHit(k,d,{type:k.atkT,dmg:k.atkD,dx,dy,kb:k.atkK||400})}}}
 }
 function startRush(k,ch){
   const a=aimAngle(k,420),D=180+440*ch,T=.14+.12*ch,type=k.pw&&k.pwc>0?k.pw:null;
@@ -324,7 +365,7 @@ function update(rdt){
   tscale+=((slow>0?.35:1)-tscale)*(1-Math.exp(-rdt*(slow>0?22:6)));const dt=rdt*(hitstop>0?.04:1)*tscale;updateStage(dt);updateFx(dt,rdt);hitstop-=rdt;slow-=rdt;time+=dt;
   for(const k of cats){const inp=readPlayer(k.i);k.inp=inp;
     if(k.down){const t0=k.dnT||0;k.dnT=t0+dt;if(t0<FALL&&k.dnT>=FALL){burst(k.x-24,k.y+10,"#e8d6aa",14,190,{life:.45,size:6});addShake(6);tone(90,.14,"sine",.07,-40)}const mates=cats.filter(m=>!m.down&&dist(m,k)<70);if(mates.length){k.rev+=dt*mates.length;if(k.rev>=2){k.down=false;k.hp=2;k.inv=2;k.rev=0;SFX.revive();burst(k.x,k.y,"#ffd1dc",24,260,{glow:true});ring(k.x,k.y,120,"#ffd1dc");floatText(k.x,k.y-60,"BACK IN THE FIGHT!","#ffd1dc",true)}}else k.rev=Math.max(0,k.rev-dt);continue}
-    const mv2=Math.hypot(inp.x,inp.y)>.2||inp.tp||inp.ap||k.atk>0||k.rush||k.charging||k.dash>0||k.hurt>0;k.still=mv2?0:(k.still||0)+dt;if(mv2)k.emo=null;else if(k.emo){k.emo.t+=dt;if(k.emo.t>1.9){k.emo=null;k.still=1.2}}
+    const mv2=Math.hypot(inp.x,inp.y)>.2||inp.tp||inp.ap||inp.hp||inp.lp||k.hv>0||k.atk>0||k.rush||k.charging||k.dash>0||k.hurt>0;k.still=mv2?0:(k.still||0)+dt;if(mv2)k.emo=null;else if(k.emo){k.emo.t+=dt;if(k.emo.t>1.9){k.emo=null;k.still=1.2}}
     if(inp.ep&&!mv2&&poseRow(k,1)){k.emN=(k.emN||0)+1;k.emo={row:1+k.emN%2,t:0};burst(k.x,k.y-60,PC[k.c].glow,10,160,{glow:true,life:.5,shape:"star"});tone(700+k.c*90,.1,"triangle",.05,300)}
     k.atk=Math.max(0,k.atk-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;k.atkBuf=Math.max(0,k.atkBuf-dt);
     if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);continue}
@@ -337,24 +378,23 @@ function update(rdt){
       P({x:k.x+rnd(-12,12),y:k.y-rnd(4,44),vx:-k.dx*260,vy:-k.dy*260,life:.22,size:3,col:col.glow,glow:true})}
     else{const turn=k.atk<=0&&inp.x*k.vx+inp.y*k.vy<0,f=1-Math.exp(-dt*(k.atk>0?4.5:turn?26:Math.hypot(inp.x,inp.y)>.1?15:11));if(turn&&Math.hypot(k.vx,k.vy)>200&&!k.skid){k.skid=.18;k.sq=.84;fxSpr(13,k.x,k.y,58,.3,{vx:k.vx*.1,grow:.5,fl:k.vx<0?-1:1});burst(k.x,k.y+12,"#e8d6aa",6,110,{life:.35,size:5})}k.skid=Math.max(0,(k.skid||0)-dt);k.vx+=(inp.x*spd-k.vx)*f;k.vy+=(inp.y*spd-k.vy)*f}
     k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1);
-    if(k.atk<=0){if(Math.hypot(inp.x,inp.y)>.2){k.fx=inp.x;k.fy=inp.y}if(Math.hypot(inp.ax,inp.ay)>.35){k.fx=inp.ax;k.fy=inp.ay}}
+    lockStep(k,inp);if(k.atk<=0){if(Math.hypot(inp.x,inp.y)>.2){k.fx=inp.x;k.fy=inp.y}if(!k.lk&&Math.hypot(inp.ax,inp.ay)>.35){k.fx=inp.ax;k.fy=inp.ay}}lockFace(k);
     k.dA=Math.max(0,(k.dA||0)-dt);k.anim+=dt*(Math.hypot(k.vx,k.vy)/22);k.inv=Math.max(0,k.inv-dt);k.dashCd=Math.max(0,k.dashCd-dt);k.hurt=Math.max(0,k.hurt-dt);
     k.sqv=(k.sqv||0)+((1-k.sq)*420-(k.sqv||0)*22)*dt;k.sq=clamp(k.sq+k.sqv*dt,.55,1.3);{const v=clamp(k.vx/420,-1.6,1.6)*.13;k.lean=(k.lean||0)+(v-(k.lean||0))*(1-Math.exp(-dt*13))}
     if(Math.hypot(k.vx,k.vy)>150&&Math.random()<dt*14)P({x:k.x+rnd(-6,6),y:k.y+16,vx:rnd(-20,20),vy:rnd(-30,-5),life:.35,size:rnd(3,6),col:"#e8d6aa"});
     if(Math.hypot(k.vx,k.vy)>420&&k.afterT<=0){k.afterT=.04;ghost(k,.4,.18)}
     k.dashBuf=Math.max(0,(k.dashBuf||0)-rdt);if(inp.ap||(k.dashBuf>0&&k.dashCd<=0))dashCat(k,inp);
-    if(inp.tp){k.holdT=0;if(k.atk>.07&&k.dash<=0)k.atkBuf=.25;else startSlash(k)}
-    if(k.atk<=0&&k.atkBuf>0)startSlash(k);
+    if(inp.tp)swingAsk(k,"");if(inp.lp)swingAsk(k,"s");heavyStep(k,inp,rdt);
+    if(k.atk<=0&&k.atkBuf>0)startSlash(k,k.bufK);
     if(k.atk>0)swingStep(k,dt);
     else{
       const sd=k.fx<-.2?-1:k.fx>.2?1:(k.sd||1),run0=Math.hypot(k.vx,k.vy)>60;k.sd=sd;const low=run0||k.charging?Math.PI-.3:.42,idle=(sd>0?low:Math.PI-low)+Math.sin(time*2+k.i)*.05;k.swA+=angDiff(idle,k.swA)*Math.min(1,dt*14);
-      if(inp.t){k.holdT+=dt;if(k.holdT>.28&&!k.charging&&k.dash<=0&&k.lv>=2){k.charging=true;k.chg=0;SFX.charge()}}
       if(k.charging){k.chg=Math.min(k.lv>=5?1:k.lv>=4?.98:.49,k.chg+dt/.7);
         if(Math.random()<dt*(10+k.chg*50)){const a=rnd(0,TAU),r=rnd(20,50);mkBolt({x:k.x+Math.cos(a)*r,y:k.y-14+Math.sin(a)*r},{x:k.x+Math.cos(a)*(r+rnd(20,50)),y:k.y-14+Math.sin(a)*(r+rnd(20,50))},col.glow,3,.12,0)}
         if(k.chg>=1&&Math.random()<dt*20)P({x:k.x+rnd(-18,18),y:k.y-30,vy:-80,life:.4,size:5,col:"#fff",glow:true});
-        if(!inp.t){k.charging=false;const c=k.chg;k.chg=0;if(c>.2)startRush(k,c)}}
+        if(!inp.h){k.charging=false;const c=k.chg;k.chg=0;if(c>.2)startRush(k,c);else startSlash(k,"h")}}
     }
-    if(!inp.t&&k.charging){k.charging=false;k.chg=0}
+    if(!inp.h&&k.charging){k.charging=false;k.chg=0}
   }
   for(const w of waves){w.t+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;const sp=Math.hypot(w.vx,w.vy)||1;w.vx*=Math.pow(.55,dt);w.vy*=Math.pow(.55,dt);
     w.tr.push({x:w.x,y:w.y});if(w.tr.length>8)w.tr.shift();w.a=Math.atan2(w.vy,w.vx);
@@ -444,7 +484,7 @@ function hurtCat(k,d){
   if(k.shield){k.shield=false;k.inv=1;ring(k.x,k.y,90,"#7fb7ff",.4,8);burst(k.x,k.y,"#7fb7ff",22,260,{glow:true});SFX.hit();addShake(5);const q=dist(k,d)||1;d.vx+=(d.x-k.x)/q*500;d.vy+=(d.y-k.y)/q*500;d.stun=.5;return}
   k.hp--;k.inv=1.3;k.hurt=.35;SFX.hurt();addShake(12);stop(.06);flashA=.1;hudKick=1;k.hudK=1;endSwing(k);zoom=Math.max(zoom,.02);
   const q=dist(k,d)||1;k.vx=(k.x-d.x)/q*520;k.vy=(k.y-d.y)/q*520;k.sq=.6;burst(k.x,k.y,"#ff6b81",16,260,{glow:true});floatText(k.x,k.y-60,"-1","#ff6b81");ring(k.x,k.y,80,"#ff6b81",.3,5);
-  if(k.hp<=0){k.down=true;k.dnT=0;k.rev=0;k.charging=false;floatText(k.x,k.y-70,"DOWN! stand close to revive","#fff",true);addShake(16)}
+  if(k.hp<=0){k.down=true;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;floatText(k.x,k.y-70,"DOWN! stand close to revive","#fff",true);addShake(16)}
 }
 function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"#fff6a0",14,200,{glow:true});
   if(p.t=="scroll"){if(k.lv<5){k.lv++;SFX.perfect();callouts.push({s:LVN[k.lv],sub:PC[k.c].n+" learned a NEW TECHNIQUE",col:PC[k.c].col,t:2.2,m:2.2,o:callouts.length});floatText(k.x,k.y-60,LVD[k.lv],"#fff2b0");ring(k.x,k.y,180,PC[k.c].glow,.5,8);pulse(k.x,k.y,400,PC[k.c].glow,.4)}else{score+=50;floatText(k.x,k.y-60,"+50","#fff6a0")}}
@@ -572,7 +612,7 @@ function draw(){
   const act=[];for(const k of cats)act.push({y:k.y,f:()=>drawCat(k)});for(const d of dogs)act.push({y:d.y,f:()=>drawDog(d)});for(const p of drops)act.push({y:p.y,f:()=>drawDrop(p)});for(const p of props)act.push({y:p.y-(p.t=="cushion"?30:0),f:()=>drawProp(p)});for(const d of debris)act.push({y:d.y,f:()=>drawDebris(d)});for(const c of corpses)act.push({y:c.y,f:()=>drawCorpse(c)});
   act.sort((a,b)=>a.y-b.y);act.forEach(o=>o.f());
   for(const e of eps)drawEp(e);
-  lightPass();for(const p of props)if(p.t=="lamp")glow(p.x,p.y-34,46,"#ffc070",.55);drawGhosts();
+  lightPass();for(const p of props)if(p.t=="lamp")glow(p.x,p.y-34,46,"#ffc070",.55);drawGhosts();drawLocks();
   for(const f of fxs)if(f.k!='screen'){if(f.own){if(f.st<4){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3;const w=f.x;drawFx(Object.assign({},f,{soft:1}));g.restore()}}else drawFx(f)}
   for(const w of waves)drawWave(w);
   for(const b of bolts)drawBolt(b);
@@ -588,16 +628,24 @@ function draw(){
   drawBanner();
 }
 /* one line of plain words and key caps, centred on x. "[F]" draws a key. */
+const PSK={Square:"#f0a0d8",Triangle:"#6fe0b8",Circle:"#ff7a86",Cross:"#8fb8ff"};
 function hintRow(str,x,y,sz=22,al="center"){
   const parts=str.split(/(\[[^\]]+\])/).filter(Boolean).map(t=>t[0]=="["?{k:t.slice(1,-1)}:{t}),h=sz*1.55;let w=0;
-  for(const p of parts){g.font=(p.k?sz*.95:sz)*BZ+"px "+BODY;p.w=p.k?Math.max(h,g.measureText(p.k).width+sz*.8):g.measureText(p.t).width;w+=p.w}
+  for(const p of parts){g.font=(p.k?sz*.95:sz)*BZ+"px "+BODY;p.w=PSK[p.k]?h:p.k?Math.max(h,g.measureText(p.k).width+sz*.8):g.measureText(p.t).width;w+=p.w}
   let q=al=="left"?x:al=="right"?x-w:x-w/2;
   for(const p of parts){
-    if(p.k){g.fillStyle="#0a0610";g.beginPath();g.roundRect(q,y-h/2+4,p.w,h,6);g.fill();g.fillStyle="#fff4e0";g.beginPath();g.roundRect(q,y-h/2,p.w,h-2,6);g.fill();
+    if(p.k&&PSK[p.k]){// a PlayStation button: dark disc, coloured shape
+      const X=q+h/2,Y=y,z=h*.25;g.fillStyle="#0a0610";g.beginPath();g.arc(X,Y+3,h/2,0,TAU);g.fill();g.fillStyle="#2c2a38";g.beginPath();g.arc(X,Y,h/2,0,TAU);g.fill();g.strokeStyle=PSK[p.k];g.lineWidth=Math.max(2,h*.09);g.lineJoin="round";g.lineCap="round";g.beginPath();
+      if(p.k=="Square")g.rect(X-z*.85,Y-z*.85,z*1.7,z*1.7);else if(p.k=="Circle")g.arc(X,Y,z,0,TAU);else if(p.k=="Triangle"){g.moveTo(X,Y-z*1.1);g.lineTo(X+z*1.05,Y+z*.75);g.lineTo(X-z*1.05,Y+z*.75);g.closePath()}else{g.moveTo(X-z*.8,Y-z*.8);g.lineTo(X+z*.8,Y+z*.8);g.moveTo(X+z*.8,Y-z*.8);g.lineTo(X-z*.8,Y+z*.8)}g.stroke()}
+    else if(p.k){g.fillStyle="#0a0610";g.beginPath();g.roundRect(q,y-h/2+4,p.w,h,6);g.fill();g.fillStyle="#fff4e0";g.beginPath();g.roundRect(q,y-h/2,p.w,h-2,6);g.fill();
       g.font=sz*.95*BZ+"px "+BODY;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#2a1620";g.fillText(p.k,q+p.w/2,y);g.textBaseline="alphabetic"}
     else{g.font=sz*BZ+"px "+BODY;g.textAlign="left";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=4;g.strokeStyle="#12080e";g.strokeText(p.t,q,y);g.fillStyle="#fff4e0";g.fillText(p.t,q,y);g.textBaseline="alphabetic"}
     q+=p.w}}
-const KEYS={kb0:"[W] [A] [S] [D]  Move      [F]  Attack, hold to charge      [G]  Dash      [Shift]  Sprint      [E]  Emote",kb1:"[\u2190] [\u2191] [\u2193] [\u2192]  Move      [/]  Attack, hold to charge      [.]  Dash      [Right Shift]  Sprint      [,]  Emote",pad:"[Left stick]  Move      [A]  Attack, hold to charge      [B]  Dash      [LT]  Sprint      [Y]  Emote      [Start]  Pause"};
+/* the two lines of controls shown on the cat menu and while paused */
+function keyRows(k){
+  if(k=="pad")return["[Left stick]  Move      "+pb("t")+"  Attack      "+pb("h")+"  Heavy, hold to charge      "+pb("a")+"  Dodge",pb("run")+"  Sprint      "+pb("l")+"  Spin      "+pb("k")+"  Lock on      "+pb("e")+"  Emote      ["+padNames()[0]+"]  Pause"];
+  if(k=="kb1")return["[\u2190] [\u2191] [\u2193] [\u2192]  Move      [/]  Attack      [']  Heavy, hold to charge      [.]  Dodge","[Right Shift]  Sprint      [;]  Spin      [L]  Lock on      [,]  Emote"];
+  return["[W] [A] [S] [D]  Move      [Left click]  Attack      [Right click]  Heavy, hold to charge      [Space]  Dodge","[Shift]  Sprint      [V]  Spin      [Middle click]  Lock on      [R]  Emote      No mouse: [F] [Q] [T]"]}
 function devKind(d){return d&&d.startsWith("pad")?"pad":isNet(d)?"net":d}
 let last=performance.now();
 function frame(n){

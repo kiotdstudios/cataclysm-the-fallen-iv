@@ -7,18 +7,30 @@ Co-op (1-4 players) wave survival. Cozy cats with katanas, each with their own B
 - **Swarm Mode**: survive the demon waves with 1 to 4 players.
 
 ## Controls
-| | Move | Attack | Dash |
-|---|---|---|---|
-| P1 | WASD | F | G |
-| P2 | Arrows | / | . |
-| P3-P4 / pads | Left stick | A / RB / RT (right stick aims) | B / X / LB / LT |
+The layout follows Black Myth: Wukong.
 
-Press Attack on the menu to join. Space / Enter / Start (Options) begins. P, or Options / Start on a controller, pauses and resumes.
+| | PlayStation | Xbox | Player 1 | Player 2 |
+|---|---|---|---|---|
+| Move | Left stick | Left stick | WASD | Arrows |
+| Light attack | Square | X | Left click or F | / |
+| Heavy attack (hold to charge) | Triangle | Y | Right click or Q | ' |
+| Dodge | Circle | B | Space or G | . |
+| Sprint | R1 or L3 | RB or LS | Shift | Right Shift |
+| Spin | L2 | LT | V | ; |
+| Lock on | R3 | RS | Middle click or T | L |
+| Emote | L1 | LB | R | , |
+| Talk, confirm | Cross | A | E | / |
+| Pause | Options | Start | P | P |
+
+The right stick aims, or picks another target while locked on. In menus Cross / A confirms and Circle / B goes back. Enter / Options begins a fight. C turns down the shake.
 
 ## Combat
 - **Tap Attack**: 3-hit combo, each slash lunges forward with aim assist. The 3rd is a spin. Mash to chain.
-- **Hold Attack**: charge your cat's Blade Style, release to rush through the hounds. A full charge is the Final Form.
-- **Dash**: flash step with i-frames that cuts dogs it passes through. You can cancel it into a slash.
+- **Heavy Attack**: one slow, wide cut for double damage.
+- **Hold Heavy**: charge your cat's Blade Style, release to rush through the hounds. A full charge is the Final Form.
+- **Spin**: cuts all around you and costs sprint energy.
+- **Lock on**: face and strike one demon. When it falls, the lock moves to the next.
+- **Dodge**: flash step with i-frames that cuts dogs it passes through. You can cancel it into a slash.
 - **Parry**: if a dog touches you mid-slash, it is deflected and stunned.
 - **Revive**: stand next to a downed cat for 2s.
 - **Blade Styles**: every cat has its own, and the move gets stronger the longer you charge.

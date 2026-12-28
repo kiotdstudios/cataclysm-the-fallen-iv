@@ -83,7 +83,7 @@ function drawCard(i,t){
     if(!q.ready){const n=Math.sin(UI.rt*6)*5;for(const e2 of[-1,1]){g.fillStyle="#ffd98a";g.strokeStyle="#14080f";g.lineWidth=6;g.lineJoin="round";g.beginPath();g.moveTo(e2*(104+n),30);g.lineTo(e2*(86+n),16);g.lineTo(e2*(86+n),44);g.closePath();g.stroke();g.fill()}txt("Choosing",0,PH/2-26,19,"#e8d6c0")}
     else{const u=clamp(K.rT/.18,0,1),s=lerp(2.6,1,in3(u)),r=(1-u)*.5-.05,jl=K.rT>.18?Math.exp(-(K.rT-.18)*9)*Math.sin((K.rT-.18)*50)*4:0;g.save();g.translate(jl,PH/2-32);g.rotate(r);g.scale(s,s);g.globalAlpha=u;nine("btn",-68,-21,136,42,2);txt("Ready",0,9,25,"#fff6da");g.restore()}}
   else{const nx=slots.findIndex(z=>!z.dev)==i,bp=1+Math.sin(UI.rt*4.5)*.05;
-    if(nx){const free=["kb0","kb1"].filter(d=>!slots.some(z=>z.dev==d)).map(d=>d=="kb0"?"[F]":"[/]").join("  ");g.save();g.translate(0,62);g.scale(bp,bp);if(TOUCH.on)txt("Tap Attack",0,6,24);else if(free)hintRow(free,0,0,25);g.restore();txt(TOUCH.on?"to join":free?"to join, or A on a controller":"Connect a controller",0,104,16,"#e8d6c0")}
+    if(nx){const free=["kb0","kb1"].filter(d=>!slots.some(z=>z.dev==d)).map(d=>d=="kb0"?"[E]":"[/]").join("  ");g.save();g.translate(0,62);g.scale(bp,bp);if(TOUCH.on)txt("Tap Attack",0,6,24);else if(free)hintRow(free,0,0,25);g.restore();txt(TOUCH.on?"to join":free?"to join, or "+(isPS()?"Cross":"A")+" on a pad":"Connect a controller",0,104,16,"#e8d6c0")}
     else txt("Open seat",0,78,19,"#a08e7c")}
   g.restore()}
 function drawMenu(){
@@ -95,14 +95,14 @@ function drawMenu(){
 const TIPS2=["Scrolls teach your cat stronger techniques, up to level 5.","Slash just as a demon touches you to parry it.","Dash through a demon to cut it without getting hurt.","Stand next to a fallen friend to bring them back.","Fish heal one heart.","Beat the Oni Warlord and grab its horned heart to gain an extra heart.","Defeated demons drop coins. Spend them in the shop on outfits, swords and more.","Clear a wave and every coin left on the floor flies to you."];
 function drawMenuFoot(){
   const on=slots.filter(q=>q.dev),wait=on.find(q=>!q.ready&&!isNet(q.dev))||on.find(q=>!q.ready),nPad=pads().length,touch=TOUCH.on,f=wait&&devKind(wait.dev);
-  const ok=f=="kb1"?"[/]":f=="pad"?"[A]":"[F]",pick=f=="kb1"?"[\u2190] [\u2192]  Cat    [\u2191] [\u2193]  Outfit":f=="pad"||f=="touch"?"[Stick]  Cat and outfit":"[A] [D]  Cat    [W] [S]  Outfit",y=574,sw=wait&&!isNet(wait.dev)&&f!="touch"&&SWORDS.some((_,n)=>n&&has(wait.dev,"s"+n))?"    "+(f=="kb1"?"[,]":f=="pad"?"[Y]":"[E]")+"  Sword":"";
+  const ok=f=="kb1"?"[/]":f=="pad"?pb("ok"):"[E]",pick=f=="kb1"?"[\u2190] [\u2192]  Cat    [\u2191] [\u2193]  Outfit":f=="pad"||f=="touch"?"[Stick]  Cat and outfit":"[A] [D]  Cat    [W] [S]  Outfit",y=574,sw=wait&&!isNet(wait.dev)&&f!="touch"&&SWORDS.some((_,n)=>n&&has(wait.dev,"s"+n))?"    "+(f=="kb1"?"[,]":f=="pad"?pb("h"):"[R]")+"  Sword":"";
   if(wait&&f=="net")hintRow("Waiting for your friends to get ready",W/2,y,24);
   else if(wait)hintRow(f=="touch"?"Stick picks cat and outfit.  Tap Attack when ready":pick+sw+"    "+ok+"  Ready",W/2,y,24);
   else{const p=spr("go",on.length?1:.9)*(1+Math.sin(UI.rt*4)*(on.length?.03:.012)),w=on.length?360:330;g.save();g.translate(W/2,y);g.scale(p,p);if(on.length)glow(0,0,230,"#ff6a3a",.35+.15*Math.sin(UI.rt*4));nine("btn",-w/2,-31,w,62,3);
     hintRow(touch&&(!on.length||on[0].dev=="touch")?"Tap Start to fight":nPad&&on.length&&devKind(on[0].dev)=="pad"?"["+padNames()[0]+"]  Fight":on.length?"[Enter]  Fight":"[Enter]  Quick start",0,0,26);g.restore()}
-  let two=false;if(!touch){const kinds=[...new Set(on.map(q=>devKind(q.dev)))].filter(k=>k!="net").slice(0,2);if(!kinds.length)kinds.push(nPad?"pad":"kb0");two=kinds.length>1;kinds.forEach((k,i)=>hintRow((two?"P"+(slots.findIndex(q=>devKind(q.dev)==k)+1)+":   ":"")+KEYS[k].replace("Start",padNames()[0]),W/2,two?632+i*34:640,two?15.5:17.5))}
+  let two=false;if(!touch){const kinds=[...new Set(on.map(q=>devKind(q.dev)))].filter(k=>k!="net").slice(0,2);if(!kinds.length)kinds.push(nPad?"pad":"kb0");two=kinds.length>1;kinds.forEach((k,i)=>{const R=keyRows(k);if(two)hintRow("P"+(slots.findIndex(q=>devKind(q.dev)==k)+1)+":   "+R[0],W/2,632+i*34,15.5);else R.forEach((s,j)=>hintRow(s,W/2,628+j*33,16.5))})}
   if(!two){const u=(UI.rt%6)/6,a=Math.min(1,Math.sin(u*Math.PI)*4),n=Math.floor(UI.rt/6)%TIPS2.length;g.save();g.globalAlpha*=a;txt(TIPS2[n],W/2+(1-out3(u*8))*50-in3((u-.88)*8)*50,692,18,"#ffd98a");g.restore()}
-  if(!touch)hintRow("[V]  Less shake: "+(calm?"on":"off"),W-20,704,13,"right");if(best)txt("Best score  "+best,20,708,16,"#ffe6b0","left")}
+  if(!touch)hintRow("[C]  Less shake: "+(calm?"on":"off"),W-20,704,13,"right");if(best)txt("Best score  "+best,20,708,16,"#ffe6b0","left")}
 
 /* ---------- in game ---------- */
 function drawPlate(k,idx){
@@ -145,7 +145,8 @@ function drawBanner(){if(!banner)return;const t=banner.m-banner.t,o=in3(1-clamp(
 function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1)),y=196+c.o*92;g.save();g.globalAlpha=(1-o)*b;g.translate(W/2-(1-b)*420+o*260,y);g.transform(1,0,-.2,1,0,0);
   g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
 function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5);g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,-150,500,300,3);icon("katanas",0,-150,120,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,-20,92,t-.12,{bob:2,from:-60});
-  hintRow((pads().length?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!pads().length?"":"  Keep fighting"),0,40,26);hintRow("[V]  Less shake and flash: "+(calm?"on":"off"),0,94,19);g.restore()}
+  hintRow((pads().length?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!pads().length?"":"  Keep fighting"),0,40,26);hintRow("[C]  Less shake and flash: "+(calm?"on":"off"),0,94,19);g.restore();
+  if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,572+(1-e)*160+j*40,19))}}
 let drawOver=()=>{};/* over.js */
 /* while the sheets come in */
 function drawLoading(){const p=animAll?animGot/animAll:0;g.fillStyle="#0a0610";g.fillRect(0,0,W,H);txt("Sharpening the katanas",W/2,H/2-26,28,"#ffd98a");g.fillStyle="#3a1a20";g.fillRect(W/2-200,H/2,400,14);g.fillStyle="#ffb040";g.fillRect(W/2-200,H/2,400*p,14)}

@@ -3,7 +3,7 @@
    Nothing can be picked until the results are up and the players have stopped mashing Attack. */
 const OV={on:false,t:0,sel:0,quiet:0,armed:false,nb:false,thud:false,pop:9},OVSHOW=1.9,OVREADY=2.9;
 {const s=document.createElement("style");s.textContent="body.ending #pad>*{display:none!important}";document.head.append(s)}
-function overBegin(){Object.assign(OV,{on:true,t:0,sel:0,quiet:0,armed:false,thud:false,pop:9});UI.overT=0;banner=null;callouts=[];TOUCH.t=TOUCH.a=TOUCH.run=false;TOUCH.x=TOUCH.y=0;
+function overBegin(){Object.assign(OV,{on:true,t:0,sel:0,quiet:0,armed:false,thud:false,pop:9});UI.overT=0;banner=null;callouts=[];TOUCH.t=TOUCH.a=TOUCH.h=TOUCH.run=false;TOUCH.x=TOUCH.y=0;
   OV.nb=score>0&&score>best;if(OV.nb){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}
   tone(220,.5,"sawtooth",.05,-120);tone(110,.9,"triangle",.09,-60)}
 const overWait=()=>NET.role=="client";
@@ -22,8 +22,8 @@ function overTick(dt){
   if(!calm)zoom=Math.max(zoom,.2*out3(OV.t/1.4));
   const open=shopOn(),L=overWait()?Object.values(NET.loc||{}):allDevs().map(d=>[d,readDev(d)]).filter(q=>!isNet(q[0])).map(q=>q[1]);
   if(open){if(!overWait())shopInput(L);return}
-  OV.quiet=L.some(o=>o.t||o.a)?0:OV.quiet+dt;if(!OV.armed){if(OV.t>OVREADY&&OV.quiet>.45){OV.armed=true;tone(520,.09,"triangle",.05,200)}for(const o of L)if(o.sp)overEnter();return}
-  for(const o of L){if(o.nxp)overMove(o.nxp);if(o.tp||o.sp){overGo(OV.sel);return}}}
+  OV.quiet=L.some(o=>o.t||o.a||o.h||o.ok)?0:OV.quiet+dt;if(!OV.armed){if(OV.t>OVREADY&&OV.quiet>.45){OV.armed=true;tone(520,.09,"triangle",.05,200)}for(const o of L)if(o.sp)overEnter();return}
+  for(const o of L){if(o.nxp)overMove(o.nxp);if(o.okp||o.sp){overGo(OV.sel);return}}}
 /* what the coins are heading for */
 function overGoal(){const z=Object.values(GOODS).flat().filter(z=>!bought(z)).sort((a,b)=>a.cost-b.cost)[0];return z&&{n:z.n,c:z.cost,ok:SAVE.coins>=z.cost,p:clamp(SAVE.coins/z.cost,0,1)}}
 drawOver=()=>{const t=OV.t,s=out3((t-OVSHOW+.5)/.5),X=W/2;
@@ -44,7 +44,7 @@ drawOver=()=>{const t=OV.t,s=out3((t-OVSHOW+.5)/.5),X=W/2;
     if(on)glow(x,y,170,"#ffd24a",.35);g.save();g.translate(x,y);g.scale(m,m);g.globalAlpha=OV.armed?1:.5;nine("btn",-bw/2,-32,bw,64,3);
     if(b[0]=="Shop"){const s=String(SAVE.coins);txt("Shop",-46,10,26,on?"#fff6da":"#e8d6c0");txt(s,96,9,22,"#ffe27a","right");g.font=22*BZ+"px "+BODY;icon("coin",80-g.measureText(s).width,0,28)}else txt(b[0],0,10,26,on?"#fff6da":"#e8d6c0");
     g.restore();if(OV.armed)inBox(x-bw/2,y-32,bw,64,()=>overGo(i))});
-  if(T>1&&OV.armed){const d=slots.find(q=>q.dev&&!isNet(q.dev)),k=d&&devKind(d.dev);if(overWait())txt("Waiting for the host to start the next fight",X,690,20,"#e8d6c0");else if(TOUCH.on)txt("Tap to choose",X,690,19,"#e8d6c0");else hintRow(k=="pad"?"[Stick]  Choose      [A]  Confirm":k=="kb1"?"[\u2190] [\u2192]  Choose      [/]  Confirm":"[A] [D]  Choose      [F]  Confirm",X,686,19)}};
+  if(T>1&&OV.armed){const d=slots.find(q=>q.dev&&!isNet(q.dev)),k=d&&devKind(d.dev);if(overWait())txt("Waiting for the host to start the next fight",X,690,20,"#e8d6c0");else if(TOUCH.on)txt("Tap to choose",X,690,19,"#e8d6c0");else hintRow(k=="pad"?"[Stick]  Choose      "+pb("ok")+"  Confirm":k=="kb1"?"[\u2190] [\u2192]  Choose      [/]  Confirm":"[A] [D]  Choose      [F]  Confirm",X,686,19)}};
 /* a tap counts as mashing until the buttons wake up; the mouse can point at a button */
 addEventListener("pointerdown",()=>{if(!OV.armed)OV.quiet=0},true);
 addEventListener("pointermove",e=>{if(state!="over"||!OV.armed||SHOP.open)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,i=SHOP.hits.findIndex(z=>x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);if(i>=0)OV.sel=i});
