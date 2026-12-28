@@ -33,14 +33,14 @@ function muStep(t,n,sp){const L=MU.L,b=n%16,bar=Math.floor(n/16)%8,r=ROOT[bar],B
   if(L[4]>.03){const m=TUNE[bar][b];if(m!=null){play(B.sham,t,.36*L[4]*h(),deg(m)/D4,.3,.08);if(boss)play(B.sham,t,.12*L[4],deg(m-5)/D4,0,-.1)}}
   if(L[5]>.03)for(const q of HIGH[bar])if(q[0]==b){hold(t,deg(q[1]),sp*q[2]*.95,.085*L[5],"triangle",2600,1);hold(t,deg(q[1])*2,sp*q[2]*.9,.014*L[5],"sine",4000,1)}}
 /* how hot the fight is: the combo lifts it at once, and it cools down slowly so the tune does not cut out */
-function muHeat(){if(state!="play")return 0;if(STORY.on)return typeof AMB!="undefined"&&AMB.on?1+(combo>=3)+(combo>=8)+(combo>=15):0;if(PICK.on)return 1;return 1+(combo>=3)+(combo>=8)+(combo>=15)+(combo>=25)}
+function muHeat(){if(state!="play")return 0;if(STORY.on)return window.AMBUSH?1+(combo>=3)+(combo>=8)+(combo>=15):0;if(PICK.on)return 1;return 1+(combo>=3)+(combo>=8)+(combo>=15)+(combo>=25)}
 let muLast=0;
 function muTick(){if(!AC||AC.state!="running")return;if(!MU.on){if(!MU.vol)return;muBuild()}
   const now=performance.now(),dt=Math.min(.3,(now-muLast)/1000||.05),t=AC.currentTime;muLast=now;MU.boss=state=="play"&&dogs.some(d=>d.type=="boss"||d.type=="poodle");
   const H=Math.max(muHeat(),MU.boss&&!STORY.on?3:0);MU.heat=H>MU.heat?H:Math.max(H,MU.heat-dt*.42);for(let i=1;i<6;i++){const w=clamp(MU.heat-i+1,0,1);MU.L[i]+=(w-MU.L[i])*(1-Math.exp(-dt*(w>MU.L[i]?5:2.2)))}
   const slowed=chrono>0&&state=="play",quiet=document.hidden&&!NET.role?0:paused?.4:state=="over"?.5:STORY.on&&STORY.talk?.6:1;MU.g.gain.setTargetAtTime(MUV[MU.vol]*quiet,t,.18);MU.f.frequency.setTargetAtTime(paused?650:slowed?520:state=="over"?1100:9500,t,slowed?.05:.25);
   if(!MU.vol){MU.at=0;return}if(MU.at<t-.2){MU.at=t+.06}
-  while(MU.at<t+.22){if(MU.step%16==0)MU.bpm=state!="play"?84:STORY.on&&!(typeof AMB!="undefined"&&AMB.on)?76:MU.boss?122:104+Math.min(10,MU.heat*2);const sp=60/(MU.bpm||84)/4;muStep(MU.at+(MU.step%2?sp*.06:0),MU.step,sp);MU.at+=sp;MU.step++}}
+  while(MU.at<t+.22){if(MU.step%16==0)MU.bpm=state!="play"?84:STORY.on&&!(window.AMBUSH)?76:MU.boss?122:104+Math.min(10,MU.heat*2);const sp=60/(MU.bpm||84)/4;muStep(MU.at+(MU.step%2?sp*.06:0),MU.step,sp);MU.at+=sp;MU.step++}}
 setInterval(()=>{try{muTick()}catch(e){MU.err=String(e)}},60);
 newGame=(f=>()=>{f();MU.step=0;MU.heat=0})(newGame);
 function muSet(d){MU.vol=((MU.vol+d)%4+4)%4;MU.say=1.6;try{localStorage.setItem("kc_music",MU.vol)}catch(e){}const a=actx();a.resume&&a.resume();tone(500+MU.vol*120,.07,"triangle",.04)}

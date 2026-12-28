@@ -467,7 +467,7 @@ function update(rdt){
     if(spawnQ>0){spawnT-=dt;if(spawnT<=0){spawnDog();spawnQ--;spawnT=Math.max(.2,1.0-wave*.05)*(Math.random()<.2?.3:1)}}
     else if(!dogs.length&&!(window.STORY&&STORY.on)){if(wave>0&&UI.cheer!=wave){UI.cheer=wave;for(const k of cats)if(!k.down){k.cheer=.5}}for(const k of cats)if(k.cheer>0){k.cheer-=dt;if(k.cheer<=0&&(k.still||0)>.2&&poseRow(k,2))k.emo={row:1+wave%2,t:0}}if(!pickHold(dt))breakT-=dt;if(breakT<=0){breakT=3;nextWave();if(wave>1)for(const k of cats){if(k.down){k.down=false;k.hp=1;k.inv=2}else if(k.hp<k.mhp)k.hp++}}}
     if(spawnQ==0&&dogs.length==1&&wave>0&&slow<=0&&dogs[0].spawn<=0&&!dogs[0].announced){dogs[0].announced=true;slow=.7}
-    if(cats.length&&cats.every(k=>k.down)){state="over";SFX.hurt()}
+    if(cats.length&&cats.every(k=>k.down)&&!(window.STORY&&STORY.on)){/* the story picks Shadow up again, see ambush.js */state="over";SFX.hurt()}
   }
   comboT-=dt;if(comboT<=0)combo=0;
   tickFx(dt,rdt);
