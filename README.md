@@ -1,4 +1,4 @@
-# Katana Cats
+# Cataclysm: The Fallen IV
 
 Co-op (1-4 players) wave survival. Cozy cats with katanas, each with their own Blade Style, against hordes of demon hounds. Art by PixelLab. Open `index.html` through any static server (e.g. `python -m http.server`).
 

@@ -55,8 +55,8 @@ function drawTitle(t){
   // the crossed blades swing in and ring behind the name
   g.save();g.translate(0,-6);const wob=Math.exp(-Math.max(0,t-clash)*5)*Math.sin((t-clash)*40)*.12;icon("katanas",0,10,236,(1-sl)*2.6+(t>clash?wob:0),.4+.6*sl,.4+.6*sl,clamp(t*3,0,1)*.95);g.restore();
   if(hit<1&&t>clash){g.save();g.globalCompositeOperation="lighter";glow(0,-6,380*hit+80,"#fff2c0",1-hit);g.restore()}
-  letters("KATANA CATS",0,42,150,t-.42,{shine:true,bob:3,gap:.05});g.restore();
-  const w=430*back((t-1.15)/.45,1.4);if(t>1.15&&w>20){const y=182;nine("btn",W/2-w/2,y-21,w,42,2);if(w>330)txt("Versus the demon hounds",W/2,y+8,22,"#fff4d6");icon("oni",W/2-w/2-6,y,52,Math.sin(UI.rt*2)*.08);icon("oni",W/2+w/2+6,y,52,-Math.sin(UI.rt*2)*.08,-1)}}
+  letters("CATACLYSM",0,42,150,t-.42,{shine:true,bob:3,gap:.05});g.restore();
+  const w=430*back((t-1.15)/.45,1.4);if(t>1.15&&w>20){const y=182;nine("btn",W/2-w/2,y-21,w,42,2);if(w>330)txt("THE FALLEN IV",W/2,y+9,26,"#fff4d6");icon("oni",W/2-w/2-6,y,52,Math.sin(UI.rt*2)*.08);icon("oni",W/2+w/2+6,y,52,-Math.sin(UI.rt*2)*.08,-1)}}
 function drawCard(i,t){
   const q=slots[i],K=UI.cards[i]||(UI.cards[i]={dev:null,ch:q.ch,cos:0,rd:false,jT:9,cT:9,oT:9,rT:9,pose:0}),j=!!q.dev,col=PC[q.ch],x=190+i*300,PW2=258,PH=302;
   if(j&&!K.dev)K.jT=0;if(j&&q.ch!=K.ch)K.cT=0;if(j&&q.cos!=K.cos&&q.ch==K.ch)K.oT=0;if(q.ready&&!K.rd){K.rT=0;nudge("cs"+i,3.2)}K.dev=q.dev;K.ch=q.ch;K.cos=q.cos;K.rd=q.ready;for(const n of["jT","cT","oT","rT"])K[n]+=UI.dt;

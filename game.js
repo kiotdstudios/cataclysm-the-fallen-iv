@@ -1,5 +1,5 @@
 "use strict";
-/* Katana Cats: co-op wave survival (1-4 players). stage.js holds the room, fx.js the camera and effects. */
+/* Cataclysm: The Fallen IV: co-op wave survival (1-4 players). stage.js holds the room, fx.js the camera and effects. */
 const W=1280,H=720,c=document.getElementById("c"),g=c.getContext("2d");
 const AX0=70,AX1=WW-70,AY0=274,AY1=WH-62;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
