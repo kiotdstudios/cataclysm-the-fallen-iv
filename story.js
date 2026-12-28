@@ -183,7 +183,7 @@ const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);let o=null,b=
 addEventListener('pointerdown',e=>{if(!STORY.on||paused)return;const id=e.target.id;if(id=='bT'||(id=='c'&&(STORY.talk||STORY.card||STORY.mode=='wake'))){STORY.tapQ=true;if(e.pointerType=='touch')STORY.dev='touch'}},true);
 const stKey=()=>{const f=devKind(STORY.dev);return f=="kb1"?"[/]":f=="pad"?pb("ok"):f=="touch"?"[Attack]":"[E]"};
 const say=(id,then)=>{STORY.talk={L:Array.isArray(id)?id:TALK[id],i:0,c:0,then,t:0};stLine()};
-function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pan?{x:SX+o.pan[0],y:SY+o.pan[1],z:1.3}:null;const k=cats[0];
+function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pan?{x:SX+o.pan[0],y:SY+o.pan[1],z:1.105}:null;const k=cats[0];
   if(o.spark){for(let i=0;i<14;i++)P({x:k.x+rnd(-20,20),y:k.y-30+rnd(-14,14),vx:rnd(-60,60),vy:rnd(-120,-20),grav:260,life:rnd(.3,.7),size:3,col:"#8a7ab8",shape:"q"});fxSpr(6,k.x+14,k.y-34,60,.7,{vy:-30});tone(320,.25,"triangle",.05,-240);noise(.2,.03,900)}
   if(o.heal){if(k.hp<k.mhp)k.hp++;burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
 function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;breakT=1e9;spawnQ=0;combo=0;const press=stIn.okp;
@@ -219,7 +219,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
   if(Math.abs(dx)>6)n.fl=dx>0?1:-1;if(q<=v){n.x=p[0];n.y=p[1];n.i+=n.d;if(n.i>=n.path.length||n.i<0){if(n.once){n.i=1;n.hide=true;n.wt=n.wait;[n.x,n.y]=n.path[0]}else{n.d*=-1;n.i+=n.d*2;{const e=n.d<0?1:0;n.wt=Array.isArray(n.wait)?n.wait[e]:n.wait;if(n.inn&&n.inn[e])n.hide=true;if(n.job)n.job(e,n)}}}}else{n.x+=dx/q*v;n.y+=dy/q*v}}
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
-  const tx=L?L.x:k.x+k.vx*.16,ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):0),tz=L?L.z:tk?1.34:1.18,f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
+  const tx=L?L.x:k.x+k.vx*.16,ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):0),tz=L?L.z:tk?1.14:1.003,f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
   const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+MW-hw);C.y=clamp(C.y,SY+hh,SY+MH-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
