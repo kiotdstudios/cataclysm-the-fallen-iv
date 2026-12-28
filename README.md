@@ -23,6 +23,8 @@ The layout follows Black Myth: Wukong.
 | Emote | L1 | LB | R | , |
 | Talk, confirm | Cross | A | E | / |
 | Pause | Options | Start | P | P |
+| Quit (while paused, press twice in Swarm) | Triangle | Y | Esc | Esc |
+| Back to Story or Swarm from the cat menu | Circle | B | Esc | Esc |
 
 The right stick aims, or picks another target while locked on. In menus Cross / A confirms and Circle / B goes back. Enter / Options begins a fight. C turns down the shake.
 

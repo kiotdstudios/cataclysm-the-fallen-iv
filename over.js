@@ -7,8 +7,8 @@ function overBegin(){Object.assign(OV,{on:true,t:0,sel:0,quiet:0,armed:false,thu
   OV.nb=score>0&&score>best;if(OV.nb){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}
   tone(220,.5,"sawtooth",.05,-120);tone(110,.9,"triangle",.09,-60)}
 const overWait=()=>NET.role=="client";
-const OVB=[["Fight again",()=>newGame()],["Choose cats",()=>toMenu()],["Shop",()=>shopToggle(true)]];
-const overList=()=>overWait()?OVB.slice(2):OVB;
+const OVB=[["Fight again",()=>newGame()],["Choose cats",()=>toMenu()],["Shop",()=>shopToggle(true)],["Main menu",()=>{toMenu();goHome()}]];
+const overList=()=>overWait()?OVB.slice(2,3):NET.role?OVB.slice(0,3):OVB;
 function overGo(i){if(!OV.armed)return;const b=overList()[i];if(!b)return;OV.sel=i;OV.pop=0;tone(700,.08,"triangle",.05,240);b[1]()}
 function overMove(d){const n=overList().length;OV.sel=(OV.sel+d+n)%n;tone(620,.05,"triangle",.04)}
 /* Enter, Space or the controller's Start button */

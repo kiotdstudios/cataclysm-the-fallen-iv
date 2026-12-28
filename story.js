@@ -345,9 +345,16 @@ function stLead(){const x=cats[0].x-SX,y=cats[0].y-SY;if(STORY.flags.bowl)return
 /* points at the next place to go: over it when it is on screen, at the edge when it is not */
 function stArrow(){const F=STORY.flags;if(STORY.near)return;if(STORY.mode=="walk")return;let p=STORY.room=="stair"?stLead():STORY.room=="village"?(F.stone?[1106,60]:[792,130]):STORY.room=="shrine"&&!F.stone?[688,190]:null;if(!p){const d=ROOMS[STORY.room].doors[0],k=cats[0];p=[d.x,d.y+(d.y>600?-70:46)];if(Math.hypot(k.x-SX-d.x,k.y-SY-d.y)<70)return}
   const s=stScreen(SX+p[0],SY+p[1]),x=clamp(s[0],60,W-60),y=clamp(s[1],150,H-60),b=Math.sin(UI.rt*4)*6;glow(x,y+b,52,"#ffb060",.5);icon("lantern",x,y+b,44,Math.sin(UI.rt*2)*.1);if(x!=s[0]||y!=s[1]){const a=Math.atan2(s[1]-y,s[0]-x);g.save();g.translate(x+Math.cos(a)*36,y+b+Math.sin(a)*36);g.rotate(a);g.fillStyle="#ffd98a";g.beginPath();g.moveTo(10,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.fill();g.restore()}}
-/* leaving from the pause panel: Triangle (Y) on a pad, or a tap on its line; Esc is in story_menu.js */
-let lvSt=true;const _padPause=padPause;padPause=()=>{_padPause();const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed),on=STORY.on&&state=="play"&&paused;if(on&&b&&!lvSt){lvSt=true;endStory();return}lvSt=b};
-addEventListener("pointerdown",e=>{if(!STORY.on||!paused||!TOUCH.on||state!="play"||e.target.closest&&e.target.closest("button,#stick"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&Math.abs(y-(H/2-52+92))<26){e.preventDefault();endStory()}},true);
+/* the way out of a fight, in both modes: Triangle (Y) on a pad, Esc, or a tap on its line in the pause panel. The story is saved, so it leaves at once.
+   A Swarm run would be lost, so that one asks a second time. A room's host takes everyone back to choosing cats. */
+const QT={at:-9};
+const quitSure=()=>UI.rt-QT.at<3.5;
+function quitLabel(){return STORY.on?"Leave the story":quitSure()?"Press again to end this run":NET.role=="host"?"End this fight":"Quit to the main menu"}
+function quitFight(){if(state!="play"||NET.role=="client")return;if(STORY.on){endStory();return}
+  if(!quitSure()){QT.at=UI.rt;tone(330,.1,"triangle",.06);return}
+  QT.at=-9;tone(300,.12);if(score>best){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}toMenu();if(!NET.role)goHome()}
+let lvSt=true;padPause=(f=>()=>{f();if(!paused)QT.at=-9;const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed);if(b&&!lvSt&&state=="play"&&paused&&!NET.panel)quitFight();lvSt=b})(padPause);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&Math.abs(y-(H/2-52+86))<20){e.preventDefault();quitFight()}},true);
 /* the title card, designed for the menu build */
 function drawPlace(T,sub,name="THE KINGDOM OF BASTET",sz=72,dy=0){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
   g.translate(0,dy);g.fillStyle="#0a0610b8";g.fillRect(0,H/2-230,W,170);g.fillStyle="#b57cff";g.fillRect(0,H/2-230,W,3);g.fillRect(0,H/2-63,W,3);

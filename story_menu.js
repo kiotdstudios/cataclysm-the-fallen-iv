@@ -1,5 +1,6 @@
 "use strict";
 /* The home menu with Story and Swarm (see STORY_MODE.md), on for everyone since 2026-12-27. The story itself is in story.js. */
+let goHome=()=>{};/* back to Story or Swarm */
 Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,fresh:false,dsub:null});
 {
   STORY.load();
@@ -26,15 +27,22 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,fresh:false,d
       if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(STORY.pick,dev);return}}}
   /* the menu's Enter, Space and touch Start all land in startGame */
   startGame=(f=>()=>{if(homeOn()){if(NET.panel)return;choose(STORY.pick,slots[0].dev||firstOn());return}f()})(startGame);
-  menuInput=(f=>()=>{if(homeOn()&&!shopOn()){if(!NET.panel)homeInput()}else f()})(menuInput);
-  drawMenu=(f=>()=>{if((!homeOn()&&!STORY.on)||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow("[Esc]  Back to modes",20,28,14,"left");return}drawHome()})(drawMenu);
+  /* on the cat menu, Circle (B) first gives up the outfit, then the seat, and with nobody seated it goes back to the modes */
+  let bkSt=true;
+  menuInput=(f=>()=>{const b=pads().some(p=>p.buttons[1]&&p.buttons[1].pressed),hit=b&&!bkSt;bkSt=b;
+    if(homeOn()&&!shopOn()){if(!NET.panel)homeInput();return}
+    if(hit&&STORY.page=="select"&&!NET.role&&!NET.panel&&!shopOn()&&!slots.some(q=>q.dev)){goHome();tone(300,.08);for(const d of allDevs())readDev(d);return}f()})(menuInput);
+  drawMenu=(f=>()=>{if((!homeOn()&&!STORY.on)||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow(pads().length?pb("bk")+"  Back":"[Esc]  Back to modes",20,28,pads().length?18:14,"left");return}drawHome()})(drawMenu);
   toMenu=(f=>()=>{f();STORY.sub=STORY.dsub=null;STORY.page=STORY.on?"home":"select";STORY.on=false})(toMenu);
   addEventListener("keydown",e=>{if(e.code!="Escape"||NET.role||(typeof SHOP!="undefined"&&SHOP.open))return;
     if(state=="menu"&&STORY.dsub!=null){STORY.dsub=null;tone(300,.08)}
     else if(state=="menu"&&STORY.sub!=null){STORY.sub=null;tone(300,.08)}
-    else if(state=="menu"&&STORY.page=="select"){STORY.page="home";UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false});tone(300,.08)}
-    else if(state=="play"&&STORY.on){endStory()}});
+    else if(state=="menu"&&STORY.page=="select"){goHome();tone(300,.08)}
+    else if(state=="play"&&STORY.on){endStory()}
+    else if(state=="play"){paused?quitFight():togglePause()}});
+  addEventListener("keydown",e=>{if(e.code=="Escape"&&!e.repeat&&NET.role=="host"&&!NET.panel&&state=="play")paused?quitFight():togglePause()});
 
+  goHome=()=>{STORY.page="home";STORY.on=false;UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false})};
   function drawHome(){
     const t=UI.menuT;SHOP.hits=[];
     g.imageSmoothingEnabled=false;g.save();applyCam(g);drawStage();[...props].sort((a,b)=>a.y-b.y).forEach(drawProp);lightPass();drawPetals();g.restore();
