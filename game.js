@@ -175,8 +175,7 @@ function lockStep(k,inp){
   if(!k.lk)return;let d=lockOf(k);if(!d||dist(k,d)>860){d=lockNear(k,560);k.lk=d?d.id:0;if(!d)return}
   const m=Math.hypot(inp.ax,inp.ay);if(m>.6&&!k.flk){k.flk=true;const n=lockNear(k,860,Math.atan2(inp.ay,inp.ax),d);if(n){k.lk=n.id;tone(980,.05,"triangle",.04,120)}}else if(m<.35)k.flk=false}
 function lockFace(k){if(k.atk>0||k.sprint||k.dash>0)return;const d=lockOf(k);if(!d)return;const q=dist(k,d);if(q>4){k.fx=(d.x-k.x)/q;k.fy=(d.y-k.y)/q}}
-function drawLocks(){for(const k of cats){const d=!k.down&&mineCat(k)&&lockOf(k);if(!d)continue;const s=(d.r+17)*(1+Math.sin(time*7)*.05),x=d.x,y=d.y-16-(d.z||0);
-  g.save();g.translate(x,y);glow(0,0,20,"#fff6da",.5);g.rotate(time*1.1);for(const[w,col]of[[6,"#12080ecc"],[3,"#fff6da"]]){g.lineWidth=w;g.strokeStyle=col;for(let i=0;i<4;i++){const a=i*TAU/4;g.beginPath();g.arc(0,0,s,a-.34,a+.34);g.stroke()}}g.rotate(-time*1.1+Math.PI/4);g.fillStyle="#fff6da";g.fillRect(-3.5,-3.5,7,7);g.restore()}}
+function drawLocks(){for(const k of cats){const d=!k.down&&mineCat(k)&&lockOf(k);if(d)tgGem(d,1)}}
 /* ---------- asking for a swing: "" light, "h" heavy, "s" the spin, which costs sprint energy. True when it starts now. ---------- */
 const SPINCOST=.3;
 function swingAsk(k,kind){
