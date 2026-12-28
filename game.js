@@ -532,7 +532,7 @@ function drawCat(k){
     if(k.pw)glow(k.x,k.y-20,50,PW[k.pw].col,.25+.1*Math.sin(time*8));
   }
   g.globalAlpha=1;
-  const ty=k.y-98;g.save();g.fillStyle=col.col;g.beginPath();g.moveTo(k.x-8,ty);g.lineTo(k.x+8,ty);g.lineTo(k.x,ty+10);g.fill();txt(NET.role&&mineCat(k)?"You":"P"+(k.i+1),k.x,ty-4,20,col.col);g.restore();
+  if(!STORY.on){const ty=k.y-98;g.save();g.fillStyle=col.col;g.beginPath();g.moveTo(k.x-8,ty);g.lineTo(k.x+8,ty);g.lineTo(k.x,ty+10);g.fill();txt(NET.role&&mineCat(k)?"You":"P"+(k.i+1),k.x,ty-4,20,col.col);g.restore()}
   if(k.charging&&!k.down){const m=Math.hypot(k.fx,k.fy)||1,ax=k.fx/m,ay=k.fy/m,L=170+k.chg*430;
     g.save();g.strokeStyle=col.glow;g.lineWidth=4;g.globalAlpha=.55;g.setLineDash([2,16]);g.lineCap="round";g.beginPath();g.moveTo(k.x+ax*40,k.y-8+ay*40);g.lineTo(k.x+ax*L,k.y-8+ay*L);g.stroke();g.setLineDash([]);
     g.globalAlpha=.9;g.lineWidth=6;g.beginPath();g.arc(k.x,k.y-8,46,-Math.PI/2,-Math.PI/2+TAU*k.chg);g.stroke();

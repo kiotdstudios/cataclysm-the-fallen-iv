@@ -81,11 +81,11 @@ end:[["","The gate road climbs into the dark. Somewhere up there is the first Pu
 /* ---------- who stands where (map pixels) ---------- */
 const N=(sh,x,y,talk,o={})=>Object.assign({sh,x,y,talk,fl:1,ph:Math.random()*9},o);
 const CAST={
-village:()=>[N("sweep",765,500,"sweep"),N("carp",955,268,"carp",{fl:1}),N("boss",886,326,"boss",{fl:1}),N("sad",392,372,"sad"),N("fish",1060,440,"fish",{fl:1}),
+village:()=>[N("sweep",765,500,"sweep"),N("carp",955,268,"carp",{fl:1}),N("boss",884,350,"boss",{fl:1}),N("sad",392,372,"sad"),N("fish",1060,440,"fish",{fl:1}),
   N("plank",1035,400,"plank",{path:[[704,800],[712,640],[640,540],[622,420],[590,306],[548,262]],sp:50,wait:[2.5,1.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){const J=STORY.job;J.wood=Math.min(9,J.wood+2);stPuff(496,232);stTap(496,232,150)}}}),
   N("bucket",386,566,"bucket",{path:[[386,566],[475,440],[655,352],[768,302],[792,238]],sp:52,wait:[2.2,6],inn:[0,1],job:(e,n)=>{n.empty=e;if(!e){stTap(330,548,520);for(let i=0;i<8;i++)P({x:SX+346+rnd(-8,8),y:SY+548,vx:rnd(-50,50),vy:rnd(-110,-40),grav:380,life:.5,size:3,col:"#9fd0ff",shape:"q"})}}}),
   ...(STORY_SHEETS.cart?[N("cart",1376,590,"leave",{path:[[1376,590],[900,560],[700,610],[694,790]],sp:34,once:1,wait:5,back:-1}),N("limp",1376,606,"leave2",{path:[[1376,606],[930,585],[712,630],[700,800]],sp:27,once:1,wait:7,t0:3,back:-1})]:[]),
-  ...(STORY_SHEETS.hug?[N("hug",850,520,"hug"),N("warm",470,560,"warm"),N("saw",572,240,"saw"),...(STORY_SHEETS.wave?[N("wave",862,618,"wave",{fl:-1})]:[]),N("stone",930,482,"stone1",{path:[[930,482],[930,400],[990,306]],sp:30,wait:[1.6,1.6],job:(e,n)=>{n.empty=e;if(e){STORY.job.stones=Math.min(8,STORY.job.stones+1);stPuff(1015,276);stTap(1015,276,90)}}})]:[])],
+  ...(STORY_SHEETS.hug?[N("hug",874,536,"hug"),N("warm",470,560,"warm"),N("saw",572,240,"saw"),...(STORY_SHEETS.wave?[N("wave",900,640,"wave",{fl:-1})]:[]),N("stone",930,482,"stone1",{path:[[930,482],[930,400],[990,306]],sp:30,wait:[1.6,1.6],job:(e,n)=>{n.empty=e;if(e){STORY.job.stones=Math.min(8,STORY.job.stones+1);stPuff(1015,276);stTap(1015,276,90)}}})]:[])],
 shrine:()=>[N("monk",860,470,"monk",{fl:-1}),N("bucket",688,728,"bucket",{t0:1.5,path:[[688,728],[688,612],[612,600]],sp:46,wait:[8,2.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){stTap(556,588,520);for(let i=0;i<14;i++)P({x:SX+566+rnd(-12,12),y:SY+562,vx:rnd(-60,60),vy:rnd(-150,-50),grav:420,life:.55,size:3,col:"#9fd0ff",shape:"q"})}}}),...(STORY_SHEETS.lamp?[N("lamp",1010,560,"lamp",{fl:-1}),N("rock",355,520,"rock")]:[])],
 shelter:()=>[N("nurse",560,400,"nurse"),N("helper",830,420,"helper",{fl:1}),N("crutch",900,520,"crutch",{fl:-1}),N("cry",545,560,"cry"),
   ...(STORY_SHEETS.lie1?[N("lie1",345,385,"patient",{flat:1}),N("lie2",335,470,"patient2",{flat:1}),N("lie3",250,625,null,{flat:1}),N("sit",985,378,"patient2",{flat:1}),N("lie1",1115,620,"patient",{flat:1,fl:-1})]:[])],
@@ -107,8 +107,10 @@ function stProps(){const R=ROOMS[STORY.room],q=o=>Object.assign({t:"story",r:-1e
   props=STORY.npcs.map(n=>q({n,get x(){return SX+n.x},get y(){return SY+n.y-(n.flat?60:0)},f:()=>stNpc(n)})).map((p,i)=>{const n=STORY.npcs[i];Object.defineProperty(p,"x",{get:()=>SX+n.x,set(){}});Object.defineProperty(p,"y",{get:()=>SY+n.y-(n.flat?60:0),set(){}});return p})
   .concat(R.front.map(c=>q({x:-9999,y:SY+c.b,f:()=>{g.save();g.beginPath();c.p.forEach((a,i)=>i?g.lineTo(SX+a[0],SY+a[1]):g.moveTo(SX+a[0],SY+a[1]));g.clip();g.drawImage(STORY.img[STORY.room],SX,SY,MW,MH);g.restore()}})),
     R.fires.filter(f=>f[3]).map(f=>q({x:-9999,y:SY+f[1]+4,f:()=>stFire(f)})),(THINGS[STORY.room]||[]).map(o=>q({x:-9999,y:SY+o[1],f:()=>o[2](SX+o[0],SY+o[1])})))}
-function stNpc(n){if(n.hide)return;let S=STORY_SHEETS[n.sh],im=STORY.img["n_"+n.sh];if(!S||!im.complete)return;if(n.empty)[S,im]=handsFree(n.sh);const s=S.s*(n.small?.92:1),fr=n.still||(n.path&&n.wt>0)?0:Math.floor(time*(n.fps||S.fps||11)+n.ph*3)%S.n,br=n.still||n.wt>0?1+Math.sin(time*2.4+n.ph)*.012:1;
-  if(!n.flat)shadow(SX+n.x,SY+n.y+3,24,.42);g.save();g.translate(SX+n.x,SY+n.y+6);g.scale((n.fl*(S.dir||1)),br);g.drawImage(im,fr*S.w,0,S.w,S.h,-S.cx*s,-S.by*s,S.w*s,S.h*s);g.restore()}
+/* grown villagers stand as tall as Shadow; kittens stay little, and cats in bed still fit the bed */
+const BIG={kitten:.92,cry:1,father:1.14,mother:1.14,elder:1.16,elderwalk:1.16,lie1:1.12,lie2:1.12,lie3:1.12,sit:1.16},stBig=n=>BIG[n.sh]||1.28;
+function stNpc(n){if(n.hide)return;let S=STORY_SHEETS[n.sh],im=STORY.img["n_"+n.sh];if(!S||!im.complete)return;if(n.empty){if(n.sh=="bucket")[S,im]=handsFree();else{S=STORY_SHEETS[n.sh+"free"]||S;im=STORY.img["n_"+n.sh+"free"]||im}}const s=S.s*stBig(n),fr=n.still||(n.path&&n.wt>0)?0:Math.floor(time*(n.fps||S.fps||11)+n.ph*3)%S.n,br=n.still||n.wt>0?1+Math.sin(time*2.4+n.ph)*.012:1;
+  if(!n.flat)shadow(SX+n.x,SY+n.y+3,24*stBig(n),.42);g.save();g.translate(SX+n.x,SY+n.y+6);g.scale((n.fl*(S.dir||1)),br);g.drawImage(im,fr*S.w,0,S.w,S.h,-S.cx*s,-S.by*s,S.w*s,S.h*s);g.restore()}
 
 /* ---------- the villagers' work: props drawn at the map's own pixel size, twice as big on screen ---------- */
 const WD={o:"#170d14",d:"#4a2b26",m:"#6d4333",l:"#8e5f43",h:"#b58a62"},ST={o:"#14131d",d:"#3d3f50",m:"#5d6072",l:"#858999",h:"#aab0bd"};
@@ -135,19 +137,16 @@ village:[[955,277,(x,y)=>stArt("bench",x,y+6)],[1022,262,(x,y)=>{shadow(x,y+6,40
   [572,232,(x,y)=>stArt("deck",x+4,y+26)],[632,250,(x,y)=>{shadow(x,y+2,18,.4);stArt("stump",x,y+4)}],[496,236,(x,y)=>{shadow(x,y+2,42,.4);stArt("pile"+STORY.job.wood,x,y+4)}],
   [960,484,(x,y)=>{shadow(x,y+3,36,.4);stRock(x-20,y+4);stRock(x+20,y+4);stRock(x,y-12);stRock(x+2,y+9)}]],
 shrine:[[556,592,(x,y)=>{shadow(x,y+2,38,.4);stArt("tub",x,y+6);g.fillStyle="#cfe8ff";g.globalAlpha=.7;for(let i=0;i<3;i++){const u=(time*.5+i/3)%1;g.fillRect(Math.round(x-22+i*15+u*8),y-34+(i%2)*2,6,2)}g.globalAlpha=1}]]};
-/* the same cat on the way back, with nothing in its paws: made once from its own picture */
-const FREE={};function handsFree(sh){if(FREE[sh])return FREE[sh];const src=sh=="stone"?"bucket":sh,S=STORY_SHEETS[src],[k,c]=mkc(S.w*S.n,S.h);c.drawImage(STORY.img["n_"+src],0,0);const m=c.getImageData(0,0,k.width,k.height),d=m.data,at=(X,Y)=>(Y*k.width+X)*4;
-  for(let f=0;f<S.n;f++)for(let y=0;y<S.h;y++)for(let i=0;i<S.w;i++){const o=at(f*S.w+i,y),R=d[o],G=d[o+1],B=d[o+2];if(!d[o+3])continue;
-    if(sh=="plank"){const wood=R>G*1.18&&R-B>22;if(y<24&&(i<20||i>45))d[o+3]=0;else if(y<28&&(i<21||i>43)&&wood)d[o+3]=0}
-    else if(sh=="bucket"){if(B>R+14&&B>70){d[o]=38;d[o+1]=24;d[o+2]=26}}
-    else{if(i>37&&y>36)d[o+3]=0;else if(R>50){d[o]=Math.min(255,R*1.22);d[o+1]=Math.min(255,G*1.16);d[o+2]=Math.min(255,B*1.12)}}}
-  c.putImageData(m,0,0);return FREE[sh]=[S,k]}
+/* the water carrier on the way back: the same picture with the water gone from the bucket (the wood and stone cats have pictures of their own for this) */
+let FREE=null;function handsFree(){if(FREE)return FREE;const S=STORY_SHEETS.bucket,[k,c]=mkc(S.w*S.n,S.h);c.drawImage(STORY.img.n_bucket,0,0);const m=c.getImageData(0,0,k.width,k.height),d=m.data;
+  for(let o=0;o<d.length;o+=4)if(d[o+3]&&d[o+2]>d[o]+14&&d[o+2]>70){d[o]=38;d[o+1]=24;d[o+2]=26}
+  c.putImageData(m,0,0);return FREE=[S,k]}
 /* sounds of work are quiet, and only heard close by */
 function stTap(x,y,f){const k=cats[0],q=Math.hypot(k.x-SX-x,k.y-SY-y);if(q>330||STORY.talk||STORY.mode!="play")return;const v=1-q/330;noise(.045,.028*v,f*9);tone(f,.05,"triangle",.03*v,-f*.4)}
 function stPuff(x,y){for(let i=0;i<8;i++)P({x:SX+x+rnd(-26,26),y:SY+y+rnd(-4,6),vx:rnd(-40,40),vy:rnd(-50,-10),life:rnd(.4,.8),size:rnd(3,6),col:"#cfd6e6"})}
 /* the hammer comes down four times in each loop of the carpenter's picture; ten good knocks nail on one board */
 function stJobs(dt){const J=STORY.job,c=STORY.npcs.find(n=>n.sh=="carp"),s=STORY.npcs.find(n=>n.sh=="saw");
-  if(c){const S=STORY_SHEETS.carp,f=Math.floor(time*(S.fps||11)+c.ph*3)%S.n;if(f!=J.fr&&[5,12,19,27].includes(f)){const x=c.x+(f==5||f==27?-4:4);for(let i=0;i<4;i++)P({x:SX+x,y:SY+c.y-28,vx:rnd(-90,90),vy:rnd(-110,-20),grav:300,life:.3,size:2.5,col:i%2?"#ffd98a":"#d8b184",shape:"q"});stTap(c.x,c.y,430+(f&1)*70);
+  if(c){const S=STORY_SHEETS.carp,f=Math.floor(time*(S.fps||11)+c.ph*3)%S.n;if(f!=J.fr&&[5,12,19,27].includes(f)){const x=c.x+(f==5||f==27?-4:4);for(let i=0;i<4;i++)P({x:SX+x,y:SY+c.y-36,vx:rnd(-90,90),vy:rnd(-110,-20),grav:300,life:.3,size:2.5,col:i%2?"#ffd98a":"#d8b184",shape:"q"});stTap(c.x,c.y,430+(f&1)*70);
       if(J.boards<8&&++J.hits>=10){J.hits=0;J.boards++;for(let i=0;i<6;i++)P({x:SX+1022+rnd(-34,34),y:SY+262-J.boards*8+rnd(-4,4),vx:rnd(-30,30),vy:rnd(-50,0),life:.5,size:3,col:"#d8b184"})}}J.fr=f}
   /* a finished wall is carried off to the shrine and the next one begins */
   if(J.boards>=8&&(J.done+=dt)>16){J.done=0;J.boards=0;J.stones=1;stPuff(1022,262);stPuff(1022,232)}
@@ -207,7 +206,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;breakT=1e9;spawnQ=
   if(STORY.title!=null){STORY.title+=dt;if(STORY.title>4.5)STORY.title=null}
   // what is close enough to use
   let best=null,bd=1e9;const mx=k.x-SX,my=k.y-SY,see=(x,y,r,o)=>{const q=Math.hypot(mx-x,(my-y)*1.25);if(q<r&&q<bd){bd=q;best=o}};
-  for(const n of STORY.npcs)if(!n.hide&&n.talk)see(n.x,n.y,n.flat?176:62,{n,name:"Talk",x:n.x,y:n.y-(n.flat?46:92)});
+  for(const n of STORY.npcs)if(!n.hide&&n.talk)see(n.x,n.y,n.flat?176:62,{n,name:"Talk",x:n.x,y:n.y-(n.flat?46:16+76*stBig(n))});
   for(const s of SPOTS[STORY.room])see(s.x,s.y,s.r,{s,name:s.name,x:s.x,y:s.y-74});
   for(const d of ROOMS[STORY.room].doors){if(d.auto){if(Math.hypot(mx-d.x,my-d.y)<(d.y>600?30:26)&&stIn.y>.2&&!STORY.fadeTo){stGo(d);return}}see(d.x,d.y,46,{d,name:d.name,x:d.x,y:d.y-84})}
   STORY.near=best;if(!best||!press||STORY.fadeTo)return;
@@ -235,7 +234,7 @@ const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS
   if(STORY.room=="shrine"&&!STORY.flags.stone)glow(SX+688,SY+250,120,"#9fc4ff",.2+.08*Math.sin(time*2))};
 const _petals=drawPetals;drawPetals=()=>{if(!STORY.on)return _petals();const s=ROOMS[STORY.room].snow;if(!s)return;g.fillStyle="#eaf2ff";const n=Math.floor(petals.length*s);for(let i=0;i<n;i++){const p=petals[i],x=(p.x*.9+SX+time*(14+i%5*6))%MW+SX,y=SY+(p.y+time*(34+i%7*8))%MH;if(STORY.room!="village"&&(x<SX+760||y>SY+440))continue;g.globalAlpha=.35+.5*(i%3)/2;g.fillRect(x+Math.sin(time*1.6+i)*10,y,i%4?3:4,i%4?3:4)}g.globalAlpha=1};
 const _prop=drawProp;drawProp=p=>p.f?p.f():_prop(p);
-const _cat=drawCat;drawCat=k=>{if(!STORY.on||(STORY.mode!="intro"&&STORY.mode!="wake")){if(STORY.on&&!k.charging){g.save();g.beginPath();g.rect(k.x-600,k.y-87,1200,700);g.clip();_cat(k);g.restore();return}return _cat(k)}shadow(k.x+6,k.y+12,44,.4);sprite(AN.black.ko,k.x,k.y,0,1,Math.round(STORY.wk),1.7)};
+const _cat=drawCat;drawCat=k=>{if(!STORY.on||(STORY.mode!="intro"&&STORY.mode!="wake"))return _cat(k);shadow(k.x+6,k.y+12,44,.4);sprite(AN.black.ko,k.x,k.y,0,1,Math.round(STORY.wk),1.7)};
 function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measureText(l+q).width>w&&l){o.push(l.trim());l=""}l+=q+" "}o.push(l.trim());return o}
 function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
 const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
