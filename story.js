@@ -104,9 +104,29 @@ function stRoom(room,at){STORY.room=room;const R=ROOMS[room],k=cats[0],p=at||R.s
 /* villagers and foreground pieces ride along in the game's own depth sorting */
 function stProps(){const R=ROOMS[STORY.room],q=o=>Object.assign({t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false},o);
   props=STORY.npcs.map(n=>q({n,get x(){return SX+n.x},get y(){return SY+n.y-(n.flat?60:0)},f:()=>stNpc(n)})).map((p,i)=>{const n=STORY.npcs[i];Object.defineProperty(p,"x",{get:()=>SX+n.x,set(){}});Object.defineProperty(p,"y",{get:()=>SY+n.y-(n.flat?60:0),set(){}});return p})
-  .concat(R.front.map(c=>q({x:-9999,y:SY+c.b,f:()=>{g.save();g.beginPath();c.p.forEach((a,i)=>i?g.lineTo(SX+a[0],SY+a[1]):g.moveTo(SX+a[0],SY+a[1]));g.clip();g.drawImage(STORY.img[STORY.room],SX,SY,MW,MH);g.restore()}})))}
+  .concat(R.front.map(c=>q({x:-9999,y:SY+c.b,f:()=>{g.save();g.beginPath();c.p.forEach((a,i)=>i?g.lineTo(SX+a[0],SY+a[1]):g.moveTo(SX+a[0],SY+a[1]));g.clip();g.drawImage(STORY.img[STORY.room],SX,SY,MW,MH);g.restore()}})),
+    R.fires.filter(f=>f[3]).map(f=>q({x:-9999,y:SY+f[1]+4,f:()=>stFire(f)})))}
 function stNpc(n){const S=STORY_SHEETS[n.sh],im=STORY.img["n_"+n.sh];if(!S||!im.complete||n.hide)return;const s=S.s*(n.small?.92:1),fr=n.still||(n.path&&n.wt>0)?0:Math.floor(time*(n.fps||S.fps||11)+n.ph*3)%S.n,br=n.still||n.wt>0?1+Math.sin(time*2.4+n.ph)*.012:1;
   if(!n.flat)shadow(SX+n.x,SY+n.y+3,24,.42);g.save();g.translate(SX+n.x,SY+n.y+6);g.scale((n.fl*(S.dir||1)),br);g.drawImage(im,fr*S.w,0,S.w,S.h,-S.cx*s,-S.by*s,S.w*s,S.h*s);g.restore()}
+
+/* ---------- fire ---------- */
+/* One looping blaze, worked out once at the size of the map's own pixels: rising noise bends and tears three tongues of flame, then heat picks the colour. */
+const FIRE={w:46,h:60,n:60,fps:22,sheet:null};
+function fireSheet(){if(FIRE.sheet)return FIRE.sheet;const{w,h,n}=FIRE,[k,x]=mkc(w*n,h),im=x.createImageData(w*n,h),R=[];let sd=7;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;R.push(sd/2147483647)}
+  const at=(X,Y,o)=>R[((X&15)+(Y&15)*16+o*256)&4095],sm=t=>t*t*(3-2*t),nz=(X,Y,o)=>{const a=Math.floor(X),b=Math.floor(Y),u=sm(X-a),v=sm(Y-b);return lerp(lerp(at(a,b,o),at(a+1,b,o),u),lerp(at(a,b+1,o),at(a+1,b+1,o),u),v)};
+  const T=[[-.02,.27,1,0],[-.46,.17,.6,2.1],[.42,.18,.7,4.2]],C=[[.05,96,20,22,150],[.13,168,34,20,225],[.25,222,70,20,250],[.4,245,122,28,255],[.58,255,178,48,255],[.78,255,224,110,255],[1.02,255,248,206,255]];
+  for(let f=0;f<n;f++){const p=f/n;for(let j=0;j<h;j++){for(let i=0;i<w;i++){const X=(i+.5)/w*2-1,up=(h-1-j)/(h-1)-.05*X*X-.035*nz(X*6+30,p*8,5);if(up<0)continue;
+    const sway=(nz(3+X*.8,up*2.6-p*16,1)-.5)*.62*up+(nz(9+X*2.4,up*6-p*32,2)-.5)*.26*Math.min(1,up*2);let b=0;
+    for(const[c,r,t,a]of T){const top=t*(.84+.12*Math.sin(p*TAU*3+a)+.07*Math.sin(p*TAU*7+a*2)),q=up/top;if(q>=1.15)continue;const wd=r*(up<.1?.72+up*2.8:1)*Math.pow(Math.max(0,1.15-q),.72),d=Math.abs(X+sway-c*(1-up*.75))/Math.max(.02,wd);b=Math.max(b,(1-d*d)*(1.18-q*.72))}
+    if(up<.2&&Math.abs(X)<.74)b=Math.max(b,(1-(X/.74)**2)*(1.12-up*5.2));/* the bed the tongues rise from */
+    const tear=nz(X*4.2+20,up*5.5-p*32,3)*.62+nz(X*8+5,up*11-p*48,4)*.38;let v=b-tear*(.22+up*1.02)+.1;if(up<.05)v-=(.05-up)*9;
+    let c=null;for(const q of C)if(v>q[0])c=q;if(!c)continue;const o=(j*w*n+f*w+i)*4;im.data[o]=c[1];im.data[o+1]=c[2];im.data[o+2]=c[3];im.data[o+3]=c[4]}}}
+  x.putImageData(im,0,0);return FIRE.sheet=k}
+function stFire(f){const{w,h,n,fps}=FIRE,s=fireSheet(),x=SX+f[0],y=SY+f[1],fl=.5+.3*Math.sin(time*11+f[0])+.2*Math.sin(time*17.3),fr=Math.floor(time*fps)%n,z=2;
+  g.save();g.translate(x,y+12);g.scale(1,.42);glow(0,0,f[2]*2.5,"#ff7a24",.34+.12*fl);g.restore();glow(x,y-26,f[2]*1.9,"#ff6a1f",.26+.1*fl);
+  for(let i=0;i<5;i++){const u=(time*.17+i/5)%1;g.save();g.globalAlpha=.55;vfx(6,x+u*u*50+Math.sin(time*.8+i*2)*5,y-64-u*112,26+u*64,i+u*.8,.34*Math.sin(u*Math.PI));g.restore()}
+  g.imageSmoothingEnabled=false;g.drawImage(s,fr*w,0,w,h,x-w*z/2,y+8-h*z,w*z,h*z);
+  g.save();g.globalCompositeOperation="lighter";for(let i=0;i<11;i++){const r=.38+(i*37%11)/26,c=time*r+i*.37,u=c%1,m=Math.floor(c)*7+i,a=(m*53%17)/17-.5;g.globalAlpha=Math.min(1,(1-u)*1.8);g.fillStyle=u<.35?"#ffe08a":u<.7?"#ff9a34":"#d8401c";const e=u<.55&&i%3==0?4:2;g.fillRect(Math.round((x+a*40+Math.sin(u*7+m)*9*u+u*u*26)/2)*2,Math.round((y-18-u*(84+m*29%46))/2)*2,e,e)}g.restore()}
 
 /* ---------- the running story ---------- */
 let stIn={tp:false,x:0,y:0};
@@ -159,9 +179,11 @@ const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,men
 const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete)g.drawImage(im,SX,SY,MW,MH)};
 const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX,SY,MW,MH);
   for(const l of R.lamps)glow(SX+l[0],SY+l[1],74+Math.sin(time*5+l[0])*5,"#ff9a4a",.34+.05*Math.sin(time*9+l[1]));
-  for(const f of R.fires){const x=SX+f[0],y=SY+f[1];glow(x,y-10,f[2]*2.6,"#ff6a1f",.42+.1*Math.sin(time*11+f[0]));if(f[3])for(let i=0;i<3;i++)vfx(11,x+(i-1)*17,y-14+Math.abs(i-1)*7,f[2]*(.85+.16*Math.sin(time*(9+i*2)+i*2)),Math.sin(time*7+i)*.08,.92,i%2?-1:1,1+.12*Math.sin(time*13+i));
-    if(!paused&&Math.random()<UI.dt*9)P({x:x+rnd(-20,20),y:y-10,vx:rnd(-12,26),vy:rnd(-90,-35),life:rnd(.8,1.9),size:rnd(2,4),col:pick(["#ff8a1f","#ffd24a","#ff5a2a"]),glow:true,drag:.99})
-   for(let i=0;i<4;i++){const u=(time*.22+i/4+f[0]*.013)%1;g.save();g.filter="none";vfx(6,x+u*46+Math.sin(time+i)*6,y-30-u*110,34+u*60,i,.2*Math.sin(u*Math.PI));g.restore()}}
+  for(const f of R.fires){const x=SX+f[0],y=SY+f[1];/* the big blaze is drawn among the cats by stFire; here it only warms whoever is near */
+    if(f[3]){glow(x,y-10,f[2]*2.8,"#ff6a1f",.13+.05*Math.sin(time*11+f[0]));continue}
+    glow(x,y-10,f[2]*2.6,"#ff6a1f",.42+.1*Math.sin(time*11+f[0]));
+    if(!paused&&Math.random()<UI.dt*9)P({x:x+rnd(-20,20),y:y-10,vx:rnd(-12,26),vy:rnd(-90,-35),life:rnd(.8,1.9),size:rnd(2,4),col:pick(["#ff8a1f","#ffd24a","#ff5a2a"]),glow:true,drag:.99});
+    for(let i=0;i<4;i++){const u=(time*.22+i/4+f[0]*.013)%1;vfx(6,x+u*46+Math.sin(time+i)*6,y-30-u*110,34+u*60,i,.2*Math.sin(u*Math.PI))}}
   if(STORY.room=="shrine"&&!STORY.flags.stone)glow(SX+688,SY+250,120,"#9fc4ff",.2+.08*Math.sin(time*2))};
 const _petals=drawPetals;drawPetals=()=>{if(!STORY.on)return _petals();const s=ROOMS[STORY.room].snow;if(!s)return;g.fillStyle="#eaf2ff";const n=Math.floor(petals.length*s);for(let i=0;i<n;i++){const p=petals[i],x=(p.x*.9+SX+time*(14+i%5*6))%MW+SX,y=SY+(p.y+time*(34+i%7*8))%MH;if(STORY.room!="village"&&(x<SX+760||y>SY+440))continue;g.globalAlpha=.35+.5*(i%3)/2;g.fillRect(x+Math.sin(time*1.6+i)*10,y,i%4?3:4,i%4?3:4)}g.globalAlpha=1};
 const _prop=drawProp;drawProp=p=>p.f?p.f():_prop(p);
