@@ -199,8 +199,8 @@ function buildPanel(){
   const cut=(n)=>{const[x,y,w,h]=PCE[n],k=document.createElement("canvas");k.width=w;k.height=h;k.getContext("2d").drawImage(IMG.ui,x,y,w,h,0,0,w,h);try{return k.toDataURL()}catch(e){return''}},css=document.createElement("style");
   css.textContent=`#nb,#np,#np button,#np input{font-family:'Jersey 20','Trebuchet MS',sans-serif;color:#fff4e0;letter-spacing:.4px}
 #nb,#np button{cursor:pointer;background:none;border:12px solid transparent;border-image:url(${cut("btn")}) 8 fill / 14px stretch;image-rendering:pixelated;font-size:24px;line-height:1;padding:3px 12px;min-height:50px;text-shadow:0 2px 0 #14080f}
-#nb:hover,#np button:hover{filter:brightness(1.18)}#np button:active,#nb:active{transform:translateY(2px)}#nb:focus-visible,#np :focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
-#nb{position:fixed;left:14px;${TOUCH.on?'top:12px':'bottom:46px'};z-index:7;font-size:20px;min-height:46px}
+#nb:hover,#np button:hover{filter:brightness(1.18)}#np button:active{transform:translateY(2px)}#nb:active{filter:brightness(.85)}#nb:focus-visible,#np :focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+#nb{position:fixed;z-index:7;${TOUCH.on?'left:14px;top:12px;font-size:20px;min-height:46px':'left:0;top:0;width:208px;height:54px;padding:0;box-sizing:border-box;white-space:nowrap;transform-origin:0 0'}}
 #np{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0a0610c0;padding:12px;box-sizing:border-box}
 #np[hidden],#nb[hidden]{display:none}#np section{box-sizing:border-box;width:min(460px,100%);max-height:100%;overflow:auto;border:30px solid transparent;border-image:url(${cut("panel")}) 16 fill / 32px stretch;image-rendering:pixelated;text-align:center}
 #np h2{margin:0 0 6px;font-weight:400;font-size:40px;line-height:1;color:#ffd98a;text-shadow:0 3px 0 #8a2418,0 5px 0 #14080f}#np p{margin:8px 0;font-size:20px;line-height:1.2}
@@ -208,7 +208,11 @@ function buildPanel(){
 #np form{display:flex;gap:8px;justify-content:center;margin:4px 0}#np input{width:150px;min-width:0;box-sizing:border-box;background:#14080f;border:3px solid #ffd98a88;border-radius:8px;font-size:32px;text-align:center;letter-spacing:4px;text-transform:uppercase;padding:4px}#np .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#np .or{color:#e8d6c0;margin:10px 0 4px}#np button:disabled{opacity:.5;cursor:default}`;
   document.head.append(css);const b=document.createElement("button");b.id="nb";b.onclick=()=>{b.blur();NET.panel=true;NET.err="";panelDraw()};NP=document.createElement("div");NP.id="np";NP.hidden=true;document.body.append(b,NP);
   for(const t of["keydown","keyup"])NP.addEventListener(t,e=>{e.stopPropagation();if(t=="keydown"&&e.key=="Escape"&&!NET.busy){NET.panel=false;panelDraw()}});NP.addEventListener("pointerdown",e=>{if(e.target===NP&&!NET.busy){NET.panel=false;panelDraw()}});
-  setInterval(()=>{b.hidden=state=="play"&&!paused||/claude/.test(location.hostname);const n=NET.conns.size;b.textContent=!NET.role?"Play online":NET.role=="host"?"Room "+NET.code+(n?"  +"+n:""):"Room "+NET.code},150)}
+  /* the button keeps its place inside the game screen: under Shop on the cat menu, centred below the choices on the home menu.
+     Alone, it is only offered on those two menus; in a room it also shows the code while paused and on the results */
+  const place=()=>{const home=state=="menu"&&STORY.page=="home"&&!NET.role;b.hidden=/claude/.test(location.hostname)||STORY.on||state!="menu"&&!(NET.role&&(paused||state=="over"))||typeof SHOP!="undefined"&&SHOP.open;if(b.hidden||TOUCH.on)return;
+    const r=c.getBoundingClientRect(),s=r.width/W,[x,y]=home||paused?[W/2,678]:state=="over"?[124,676]:[W-124,108];b.style.transform=`translate(${r.left+(x-104)*s}px,${r.top+(y-27)*s}px) scale(${s})`};
+  addEventListener("resize",place);setInterval(()=>{place();const n=NET.conns.size;b.textContent=!NET.role?"Play online":NET.role=="host"?"Room "+NET.code+(n?"  +"+n:""):"Room "+NET.code},150)}
 function panelDraw(){
   if(!NP)return;NP.hidden=!NET.panel;if(!NET.panel)return;const s=document.createElement("section"),E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},B=(x,f)=>{const e=E("button",x);e.type="button";e.onclick=f;return e},row=(...a)=>{const r=E("div",null,"row");r.append(...a);return r},shut=()=>{NET.panel=false;panelDraw()};
   s.setAttribute("role","dialog");s.setAttribute("aria-label","Play online");

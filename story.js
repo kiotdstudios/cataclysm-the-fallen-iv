@@ -259,7 +259,9 @@ function stScreen(x,y){const z=cam.z;return[(x-cam.x)*z+W/2,(y-cam.y)*z+H/2]}
 /* points at the next place to go: over it when it is on screen, at the edge when it is not */
 function stArrow(){const F=STORY.flags;if(STORY.near)return;let p=STORY.room=="village"?(F.stone?[1106,60]:[792,130]):STORY.room=="shrine"&&!F.stone?[688,190]:null;if(!p){const d=ROOMS[STORY.room].doors[0],k=cats[0];p=[d.x,d.y+(d.y>600?-70:46)];if(Math.hypot(k.x-SX-d.x,k.y-SY-d.y)<70)return}
   const s=stScreen(SX+p[0],SY+p[1]),x=clamp(s[0],60,W-60),y=clamp(s[1],150,H-60),b=Math.sin(UI.rt*4)*6;glow(x,y+b,52,"#ffb060",.5);icon("lantern",x,y+b,44,Math.sin(UI.rt*2)*.1);if(x!=s[0]||y!=s[1]){const a=Math.atan2(s[1]-y,s[0]-x);g.save();g.translate(x+Math.cos(a)*36,y+b+Math.sin(a)*36);g.rotate(a);g.fillStyle="#ffd98a";g.beginPath();g.moveTo(10,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.fill();g.restore()}}
-const _pause=drawPause;drawPause=()=>{_pause();if(STORY.on)hintRow("[Esc]  Leave the story",W/2,H/2+190,22)};
+/* leaving from the pause panel: Triangle (Y) on a pad, or a tap on its line; Esc is in story_menu.js */
+let lvSt=true;const _padPause=padPause;padPause=()=>{_padPause();const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed),on=STORY.on&&state=="play"&&paused;if(on&&b&&!lvSt){lvSt=true;endStory();return}lvSt=b};
+addEventListener("pointerdown",e=>{if(!STORY.on||!paused||!TOUCH.on||state!="play"||e.target.closest&&e.target.closest("button,#stick"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&Math.abs(y-(H/2-30+92))<26){e.preventDefault();endStory()}},true);
 /* the title card, designed for the menu build */
 function drawNinemoon(T,sub){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
   g.fillStyle="#0a0610b8";g.fillRect(0,H/2-230,W,170);g.fillStyle="#b57cff";g.fillRect(0,H/2-230,W,3);g.fillRect(0,H/2-63,W,3);
