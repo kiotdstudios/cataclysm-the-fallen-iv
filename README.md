@@ -2,7 +2,7 @@
 
 Co-op (1-4 players) wave survival. Cozy cats with katanas, each with their own Blade Style, against hordes of demon hounds. Art by PixelLab. Open `index.html` through any static server (e.g. `python -m http.server`).
 
-Every character's moves: https://kiotdstudios.github.io/katana-cats/animations/
+Every character's moves: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/animations/
 
 ## Modes
 - **Story Mode**: Shadow wakes up in Ninemoon Village after the attack. The opening is playable, with more on the way.
