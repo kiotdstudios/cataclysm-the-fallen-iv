@@ -2,7 +2,7 @@
 /* ONLINE: one player hosts and runs the real game; friends join with a room code, send their controls, and get the
    action streamed back over a direct browser-to-browser link (PeerJS introduces the two sides, then steps out).
    A joined player's own cat moves and slashes on their screen at once, and is gently corrected from the host. */
-const NET={v:8,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
+const NET={v:9,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
 const NPRE="katana-cats-v1-",isNet=d=>!!d&&d.startsWith("net:"),devPid=d=>+d.split(":")[1];
 /* is this cat played on this device? */
 function mineCat(k){return !NET.role||!isNet(slots[k.i].dev)&&!!slots[k.i].dev}
@@ -47,8 +47,8 @@ function seat(dev){// give a device a chair; in the middle of a fight it drops s
 function unseat(pid){slots.forEach((q,i)=>{if(isNet(q.dev)&&devPid(q.dev)==pid){q.dev=null;q.ready=false;joined[i]=false;const k=cats.find(z=>z.i==i);if(k){endSwing(k);cats=cats.filter(z=>z!==k);if(state=="play")floatText(k.x,k.y-60,PC[k.c].n+" left","#ffd1dc",true)}}});for(const d of[...NET.inp.keys()])if(devPid(d)==pid)NET.inp.delete(d);if(state!="menu"&&!cats.length)toMenu()}
 
 /* ---------- host: pack the world ---------- */
-const CF="i c cos lv x y vx vy fx fy hp inv chg charging dA dx dy anim pw pwc shield down rev sq lean hurt kills atk atkM atkN atkS atkA atkR swA sta tired sprint still dnT cm cmT dash dashCd bl mhp lk".split(" "),
- DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold tang rage".split(" "),AF="st type t w a r a0".split(" "),
+const CF="i c cos lv x y vx vy fx fy hp inv chg charging dA dx dy anim pw pwc shield down rev sq lean hurt kills atk atkM atkN atkS atkA atkR swA sta tired sprint still dnT cm cmT dash dashCd bl mhp lk bo z ctr".split(" "),
+ DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold tang rage air jg".split(" "),AF="st type t w a r a0".split(" "),
  WF="id x y vx vy type sz t life".split(" "),ZF="x y r t m slam rain done cancel".split(" "),EF="id x y vx vy col r".split(" ");
 const pk=(o,F)=>F.map(f=>{const v=o[f];return typeof v=="number"?n2(v):v===undefined?null:v===true?1:v===false?0:v}),un=(a,F,o={})=>{for(let i=0;i<F.length;i++)o[F[i]]=a[i];return o};
 let nid=1;
@@ -121,16 +121,16 @@ function swing(k,a,b,u){k.emo=a[1]?{row:a[1][0],t:a[1][1]}:null;const r=a[2],q=b
   if(r){const t=q&&q[0]>=r[0]?u:0;k.rush={t:q?lerp(r[0],q[0],t):r[0],T:r[1]};if(!k._rib||k._rib.sd!=r[8]){k._rib={k:"rib",st:r[7],sd:r[8],w:r[6],m:.42};fxs.push(k._rib)}const f=k._rib;f.x1=r[2];f.y1=r[3];f.x2=q?lerp(r[4],q[4],t):r[4];f.y2=q?lerp(r[5],q[5],t):r[5];f.t=.42}else k.rush=null;
   if(k._local)return;const s=a[3],z=b[3];if(s){if(!k.sw||k.sw.sd!=s[7]){endSwing(k);k.sw=k.swL={k:"sw",m:.13,live:true,own:!!s[8],st:s[6],sd:s[7]};fxs.push(k.sw)}const f=k.sw,t=z&&z[7]==s[7]?u:0;f.t=f.m;["x","y","a0","a1","R","w"].forEach((n,i)=>f[n]=t?lerp(s[i],z[i],t):s[i])}else if(k.sw)endSwing(k)}
 /* my own cat: health, powers and hits come from the host, movement and swings happen here first */
-const MINE="i c cos lv hp inv chg charging pw pwc shield down rev hurt kills sta tired sprint still dnT bl mhp lk".split(" ");
+const MINE="i c cos lv hp inv chg charging pw pwc shield down rev hurt kills sta tired sprint still dnT bl mhp lk bo z ctr".split(" ");
 function myCat(k,c,rdt){
   const h=un(c[0],CF),dt=rdt*(tscale||1),hp=k.hp,first=!k._me;if(first){un(c[0],CF,k);k._me=true;k._local=false;k.atkBuf=0;k.hitSet=new Set();k.sw=null}
   for(const f of MINE)k[f]=h[f];if(k.hp<hp&&!first)k.hudK=1;
-  const dev=slots[k.i].dev,i=(NET.loc&&NET.loc[dev])||{x:0,y:0,ax:0,ay:0};k.inp=i;swingRemote(k,c);
+  const dev=slots[k.i].dev,i=(!PICK.on&&NET.loc&&NET.loc[dev])||{x:0,y:0,ax:0,ay:0};k.inp=i;swingRemote(k,c);
   const away=(performance.now()-NET.now.rx)/1000+NET.rtt/2000;
   if(k.rush||k.down||h.hurt>.05){// carried by the host: follow closely
     if(k.sw)endSwing(k);k.atk=0;k.dash=0;k.dA=0;k._local=false;const e=1-Math.exp(-rdt*20);k.x+=(clamp(h.x+h.vx*Math.min(.12,away),AX0,AX1)-k.x)*e;k.y+=(clamp(h.y+h.vy*Math.min(.12,away),AY0,AY1)-k.y)*e;k.vx=h.vx;k.vy=h.vy;k.fx=h.fx;k.fy=h.fy;k.anim=h.anim;k.sq=h.sq;return}
   const mag=Math.hypot(i.x,i.y);k.atk=Math.max(0,k.atk-dt);k.atkBuf=Math.max(0,(k.atkBuf||0)-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;if(k.atk<=0&&k.sw){endSwing(k)}if(k.atk<=0)k._local=false;
-  const spd=k.charging?105:k.atk>0?200:i.run&&!k.tired&&k.sta>0&&mag>.3?420:260;
+  const spd=(k.charging?105:k.atk>0?200:i.run&&!k.tired&&k.sta>0&&mag>.3?420:260)*(1+.09*bo(k,"quick"));
   if(k.dash>0){k.dash-=dt;k.vx=k.dx*820;k.vy=k.dy*820;k.afterT=(k.afterT||0)-dt;if(k.afterT<=0){k.afterT=.028;ghost(k,.7,.26)}}
   else{const turn=k.atk<=0&&i.x*k.vx+i.y*k.vy<0,f=1-Math.exp(-dt*(k.atk>0?4.5:turn?26:mag>.1?15:11));k.vx+=(i.x*spd-k.vx)*f;k.vy+=(i.y*spd-k.vy)*f}
   if(!paused){k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1)}
@@ -174,7 +174,7 @@ async function hostRoom(tries=0){
       if(NET.conns.size>=6){c.send(JSON.stringify({no:"That room is full."}));setTimeout(()=>c.close(),400);return}
       c.pid=NET.next++;c.rx=performance.now();NET.conns.set(c.peer+c.connectionId,c);c.send(JSON.stringify({hi:c.pid}));panelDraw()});
     c.on("data",m=>{if(!c.pid||typeof m!="string"||m.length>4000)return;let q;try{q=JSON.parse(m)}catch(e){return}c.rx=performance.now();
-      if(Array.isArray(q.own)){gotOwn(c.pid,q);return}
+      if(Array.isArray(q.own)){gotOwn(c.pid,q);return}if(q.pick){gotPick(c.pid,q.pick);return}
       if(q.hello){if(q.hello!=NET.v){c.send(JSON.stringify({no:"The host is on a different version. Refresh the page and try again."}));return}const dv=/^(kb[01]|touch|pad[0-7])$/.test(q.dev)?q.dev:"kb0",n="net:"+c.pid+":"+dv;NET.inp.set(n,NOIN.slice());if(state!="over")seat(n);return}
       if(q.d&&typeof q.d=="object"){c.seq=+q.s||0;let n=0;for(const v in q.d){if(++n>7||!/^(kb[01]|touch|pad[0-7])$/.test(v)||!Array.isArray(q.d[v]))continue;const a=q.d[v].slice(0,NOIN.length).map(z=>Number.isFinite(+z)?+z:0);while(a.length<NOIN.length)a.push(0);for(let i=0;i<4;i++)a[i]=clamp(a[i],-1,1);const l=Math.hypot(a[0],a[1]);if(l>1){a[0]/=l;a[1]/=l}NET.inp.set("net:"+c.pid+":"+v,a)}}});
     c.on("close",()=>dropConn(c));c.on("error",()=>dropConn(c))});

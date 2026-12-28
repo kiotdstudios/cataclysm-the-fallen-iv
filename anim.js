@@ -50,6 +50,7 @@ function breakerAnim(d){
   if(!A&&Math.hypot(d.vx,d.vy)>28&&(s=S("run")))return{sh:s,f:Math.floor(d.anim*2.2)%s.n};
   s=S("idle");return s?{sh:s,f:Math.floor(time*12)%s.n}:null}
 function foeAnim(d){
+  if(d.air){const s=foeSheet(d.sh,"hurt");if(s)return{sh:s,f:at01(s,.45)}}
   if(isPd(d))return poodleAnim(d);
   if(d.sh=="breaker")return breakerAnim(d);
   if(d.sh=="ronin")return roninAnim(d);

@@ -34,7 +34,9 @@ const keys={},/* The layout follows Black Myth: Wukong. t light attack, h heavy 
 KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",run:["ShiftLeft"],b:{t:["KeyF"],h:["KeyQ"],a:["Space","KeyG"],l:["KeyV"],k:["KeyT"],e:["KeyR"],ok:["KeyE","KeyF"],bk:["KeyG"],sw:["KeyR"]}},
  {u:"ArrowUp",d:"ArrowDown",l:"ArrowLeft",r:"ArrowRight",run:["ShiftRight","ControlRight"],b:{t:["Slash"],h:["Quote"],a:["Period"],l:["Semicolon"],k:["KeyL"],e:["Comma"],ok:["Slash"],bk:["Period"],sw:["Comma"]}}],
  ACTS=["t","a","h","l","k","e","ok","bk","sw"];
-addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP")togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
+/* a tap shorter than one frame still counts */
+const KQ={},tapped=q=>keys[q]||performance.now()-(KQ[q]||-1e9)<200;
+addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;KQ[e.code]=performance.now();if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP")togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
 addEventListener("keyup",e=>keys[e.code]=0);
 /* the mouse belongs to player one: left light, right heavy, middle locks on. A click swings toward the pointer. */
 const MS={x:0,y:0,b:[0,0,0],q:[0,0,0],at:-1e9},MSB={t:0,k:1,h:2};
@@ -65,7 +67,7 @@ const PBN={ok:["Cross","A"],bk:["Circle","B"],t:["Square","X"],h:["Triangle","Y"
 function pads(){const a=navigator.getGamepads?navigator.getGamepads():[];return[...a].filter(Boolean)}
 function readDev(dev){
   const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false};
-  if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(q=>keys[q]);o.run=k.run.some(q=>keys[q]);
+  if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(tapped);for(const n in k.b)for(const q of k.b[n])KQ[q]=0;o.run=k.run.some(q=>keys[q]);
     if(dev=="kb0"){for(const n in MSB)if(MS.b[MSB[n]]||MS.q[MSB[n]])o[n]=true;if(state=="play")mouseAim(o);MS.q=[0,0,0]}}
   else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.run=TOUCH.run}
   else if(dev&&dev.startsWith("pad")){const p=pads().find(q=>"pad"+q.index==dev);
@@ -178,18 +180,18 @@ function drawLocks(){for(const k of cats){const d=!k.down&&mineCat(k)&&lockOf(k)
 /* ---------- asking for a swing: "" light, "h" heavy, "s" the spin, which costs sprint energy. True when it starts now. ---------- */
 const SPINCOST=.3;
 function swingAsk(k,kind){
-  if(kind=="s"&&(k.tired||(k.sta==null?1:k.sta)<SPINCOST)){if(NET.role!="client")floatText(k.x,k.y-60,"winded","#ffd1dc");return false}
-  if(k.atk>.07&&k.dash<=0){k.atkBuf=.25;k.bufK=kind;return false}startSlash(k,kind);return true}
+  if(kind=="s"&&(k.tired||(k.sta==null?1:k.sta)<SPINCOST*(1-.25*bo(k,"breath")))){if(NET.role!="client")floatText(k.x,k.y-60,"winded","#ffd1dc");return false}
+  if(k.atk>.07&&k.dash<=0){/* mashing Attack does not wipe out a Heavy already waiting its turn */if(!(k.atkBuf>0&&k.bufK=="h"&&!kind))k.bufK=kind;k.atkBuf=.25;return false}startSlash(k,!kind&&k.atkBuf>0&&k.bufK=="h"?"h":kind);return true}
 /* a tap is one strong cut. Held (from level 2) it charges the rush, which only the host starts. */
 function heavyStep(k,inp,dt){
   if(inp.hp){if(k.lv<2||!inp.h){k.hv=0;return swingAsk(k,"h")}k.hv=.001;return false}
   if(!(k.hv>0)||k.charging)return false;if(!inp.h){k.hv=0;return swingAsk(k,"h")}
   k.hv+=dt;if(k.hv>.2&&k.atk<=0&&k.dash<=0){k.hv=0;if(NET.role!="client"){k.charging=true;k.chg=0;SFX.charge()}}return false}
 function startSlash(k,kind=""){
-  const heavy=kind=="h",spin=kind=="s";
+  const heavy=kind=="h",spin=kind=="s";k.upp=heavy&&k.cm>0;/* Heavy right after a light slash is the launcher, see moves.js */
   const type=k.pw&&k.pwc>0?k.pw:null,a=aimAngle(k),n=spin?2:heavy?0:k.lv>=1?k.cm%3:0,dur=heavy?.44:n==2?.36:.24,sgn=n==1?-1:1;
-  k.dash=0;k.charging=false;k.chg=0;k.hv=0;k.atk=dur;k.atkM=dur;k.atkA=a;k.atkN=n;k.atkS=sgn;k.hitSet=new Set();k.atkT=type;k.atkD=type=="giant"?(heavy?4:3):heavy?2:n==2&&!spin?2:1;k.atkK=heavy?640:n==2?560:400;
-  k.lastA=n==2?a+sgn*-.9:a+sgn*-1.45;k.swTr=[];k.cm=kind?0:k.cm+1;k.cmT=.6;k.atkBuf=0;if(spin)k.sta=Math.max(0,(k.sta==null?1:k.sta)-SPINCOST);k.atkR=(type=="giant"?1.75:1)*(k.bl==5?1.25:1)*(n==2?92:heavy?100:82);
+  k.dash=0;k.charging=false;k.chg=0;k.hv=0;k.atk=dur;k.atkM=dur;k.atkA=a;k.atkN=n;k.atkS=sgn;k.hitSet=new Set();k.atkT=type;k.atkD=(type=="giant"?(heavy?4:3):heavy?2:n==2&&!spin?2:1)+(heavy||n==2?bo(k,"edge"):0);k.atkK=heavy?640:n==2?560:400;
+  k.lastA=n==2?a+sgn*-.9:a+sgn*-1.45;k.swTr=[];k.cm=kind?0:k.cm+1;k.cmT=.6;k.atkBuf=0;if(spin)k.sta=Math.max(0,(k.sta==null?1:k.sta)-SPINCOST*(1-.25*bo(k,"breath")));k.atkR=(type=="giant"?1.75:1)*(1+.14*bo(k,"reach"))*(k.bl==5?1.25:1)*(n==2?92:heavy?100:82);
   let near=1e9;for(const d of dogs){if(d.spawn>0)continue;const q=dist(k,d);if(q<near&&Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),a))<.5)near=q}
   const sp=(near<270?clamp((near-52)*5.4,160,900):n==2?700:540)*(spin?.35:1);endSwing(k);gust(k.x+Math.cos(a)*50,k.y-20+Math.sin(a)*40,190,Math.cos(a+sgn*.9)*340,Math.sin(a+sgn*.9)*300);kick(Math.cos(a),Math.sin(a),n==2?.8:heavy?1.1:.4);
   {const w=(heavy?54:n==2?46:38)*(type=="giant"?1.5:1)*(k.lv?1:.62);k.sw={k:"sw",x:k.x,y:k.y-16,a0:k.lastA,a1:k.lastA,R:k.atkR+w*.3,w,st:type=="fire"?0:styOf(k),sd:rnd(0,6),t:.13,m:.13,live:true,own:!!wearAn(k.c,k.cos)};k.swL=k.sw;fxs.push(k.sw)}
@@ -203,7 +205,7 @@ function swingStep(k,dt){
   const p=1-k.atk/k.atkM,e=1-Math.pow(1-p,3),n=k.atkN,s=k.atkS,a0=k.atkA,col=PC[k.c];
   const ang=n==2?a0+s*(-.9+TAU*e):a0+s*(-1.45+2.9*e);k.swA=ang;
   k.swTr.push(ang);if(k.swTr.length>5)k.swTr.shift();
-  if(k.sw){const f=k.sw;f.x=k.x;f.y=k.y-16;f.a1=ang;f.t=f.m;if(Math.abs(f.a1-f.a0)>4.4)f.a0=f.a1-Math.sign(f.a1-f.a0)*4.4;if(k.atk<=dt)endSwing(k)}
+  if(k.sw){const f=k.sw;f.x=k.x;f.y=k.y-16-(k.z||0);f.a1=ang;f.t=f.m;if(Math.abs(f.a1-f.a0)>4.4)f.a0=f.a1-Math.sign(f.a1-f.a0)*4.4;if(k.atk<=dt)endSwing(k)}
   hitProps(k.x,k.y,k.atkR,a0,STC[styOf(k)].l,k.hitSet);
   k.lastA=ang;
   const tx=k.x+Math.cos(ang)*k.atkR,ty=k.y-14+Math.sin(ang)*k.atkR*.8;
@@ -389,8 +391,8 @@ function update(rdt){
     k.atk=Math.max(0,k.atk-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;k.atkBuf=Math.max(0,k.atkBuf-dt);
     if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);continue}
     if(k.sta==null)k.sta=1;const want=inp.run&&Math.hypot(inp.x,inp.y)>.3&&!k.charging&&k.atk<=0;
-    if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35));if(k.sta>.35)k.tired=false}
-    const spd=k.charging?105:k.atk>0?200:k.sprint?420:260,col=PC[k.c];
+    if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35)*(1+.4*bo(k,"breath")));if(k.sta>.35)k.tired=false}
+    const spd=(k.charging?105:k.atk>0?200:k.sprint?420:260)*(1+.09*bo(k,"quick")),col=PC[k.c];
     if(k.sprint&&Math.hypot(k.vx,k.vy)>300){k.runT=(k.runT||0)-dt;if(k.runT<=0){k.runT=.06;ghost(k,.28,.2);P({x:k.x+rnd(-8,8),y:k.y+16,vx:-k.vx*.15,vy:rnd(-60,-20),life:.4,size:rnd(4,7),col:"#e8d6aa"})}}
     if(k.dash>0){k.dash-=dt;k.vx=k.dx*820;k.vy=k.dy*820;k.afterT-=dt;if(k.afterT<=0){k.afterT=.028;ghost(k,.7,.26)}
       if(k.lv>=3)for(const d of dogs){if(d.spawn>0||k.dashSet.has(d))continue;if(dist(k,d)<d.r+34){k.dashSet.add(d);slashHit(k,d,{type:null,dmg:1,dx:k.dx,dy:k.dy,kb:320})}}
@@ -463,7 +465,7 @@ function update(rdt){
   drops=drops.filter(p=>p.life>0);
   if(state=="play"){
     if(spawnQ>0){spawnT-=dt;if(spawnT<=0){spawnDog();spawnQ--;spawnT=Math.max(.2,1.0-wave*.05)*(Math.random()<.2?.3:1)}}
-    else if(!dogs.length&&!(window.STORY&&STORY.on)){if(wave>0&&UI.cheer!=wave){UI.cheer=wave;for(const k of cats)if(!k.down){k.cheer=.5}}for(const k of cats)if(k.cheer>0){k.cheer-=dt;if(k.cheer<=0&&(k.still||0)>.2&&poseRow(k,2))k.emo={row:1+wave%2,t:0}}breakT-=dt;if(breakT<=0){breakT=3;nextWave();if(wave>1)for(const k of cats){if(k.down){k.down=false;k.hp=1;k.inv=2}else if(k.hp<k.mhp)k.hp++}}}
+    else if(!dogs.length&&!(window.STORY&&STORY.on)){if(wave>0&&UI.cheer!=wave){UI.cheer=wave;for(const k of cats)if(!k.down){k.cheer=.5}}for(const k of cats)if(k.cheer>0){k.cheer-=dt;if(k.cheer<=0&&(k.still||0)>.2&&poseRow(k,2))k.emo={row:1+wave%2,t:0}}if(!pickHold(dt))breakT-=dt;if(breakT<=0){breakT=3;nextWave();if(wave>1)for(const k of cats){if(k.down){k.down=false;k.hp=1;k.inv=2}else if(k.hp<k.mhp)k.hp++}}}
     if(spawnQ==0&&dogs.length==1&&wave>0&&slow<=0&&dogs[0].spawn<=0&&!dogs[0].announced){dogs[0].announced=true;slow=.7}
     if(cats.length&&cats.every(k=>k.down)){state="over";SFX.hurt()}
   }
@@ -573,15 +575,15 @@ function drawDog(d){
   const z=d.z||0;const a=d.spawn>0?1-d.spawn/.45:1;
   shadow(d.x,d.y+(d.type=="boss"?30:10),d.r*1.3*(1-z/140),.35*a*(1-z/120));
   const bob=Math.abs(Math.sin(d.anim))*2,fr=1+Math.floor(d.anim*.8)%6,lean=d.stun>0?Math.sin(time*40)*.08:0;
-  const jx=hitstop>0&&d.flash>0?rnd(-4,4):0;g.save();g.translate(d.x+jx,d.y-bob-z);g.rotate(lean+(z>0?-(d.fx||0)*.25:0));g.scale(1+d.sq*.35,1-d.sq*.3);
+  const jx=hitstop>0&&d.flash>0?rnd(-4,4):0;g.save();g.translate(d.x+jx,d.y-bob-z);g.rotate(d.air?(d.fx<0?1:-1)*Math.min(1.15,z/70)+Math.sin(time*22)*.08:lean+(z>0?-(d.fx||0)*.25:0));g.scale(1+d.sq*.35,1-d.sq*.3);
   const wn=d.ai&&d.ai.st=="wind",cr=wn?1+.12*(d.ai.t/d.ai.w):1;sprite(as?as.sh:sh,0,0,d.fx||0,d.fy||1,as?as.f:wn?0:fr,d.sc,(d.spawn>0?1+d.spawn:1)*(as?1:cr),(d.spawn>0?1-d.spawn:1)/(as?1:cr),d.flash>0||(wn&&Math.floor(time*16)%2==0&&d.ai.t>d.ai.w*.82),a*(d.ghostA!=null?Math.max(.05,d.ghostA):1));g.restore();
   // the ronin's cut: the same drawn slash the cats use, in plain steel. It runs through the strike and the start of the recovery
   if(rn&&d.ai&&(d.ai.type=="iai"||d.ai.type=="iai2")&&(d.ai.st=="act"||d.ai.st=="rec")){const e=d.ai.t+(d.ai.st=="rec"?d.ai.a:0);if(e<.3){const s=d.ai.type=="iai"?1:-1;g.save();g.translate(d.x+Math.cos(d.ai.a0)*14,d.y-14+Math.sin(d.ai.a0)*10);g.scale(1,.82);slashSpr(4,0,0,210,d.ai.a0,1,1,s,Math.min(16,3+Math.floor(e/.3*14)));g.restore()}}
   if(bb&&d.ai&&d.ai.type=="cleave"&&(d.ai.st=="act"||d.ai.st=="rec")){const e=d.ai.t+(d.ai.st=="rec"?d.ai.a:0);if(e<.36){g.save();g.translate(d.x+Math.cos(d.ai.a0)*16,d.y-20+Math.sin(d.ai.a0)*12);g.scale(1,.82);slashSpr(4,0,0,300,d.ai.a0,1,1,1,Math.min(16,3+Math.floor(e/.36*14)));g.restore()}}
   if(pd)pdOver(d);
   if(d.fire>0)glow(d.x,d.y-10,d.r*1.6,"#ff8a1f",.5);if(d.cold>0){glow(d.x,d.y-10,d.r*1.9,"#8fe6ff",.6);if(Math.random()<.15)P({x:d.x+rnd(-d.r,d.r),y:d.y-rnd(0,d.r*1.5),vy:20,life:.6,size:3,col:"#e8fbff",glow:true,shape:"star"})}if(d.el){glow(d.x,d.y-10,d.r*1.9,"#c04aff",.45+.15*Math.sin(time*8));if(Math.random()<.3)P({x:d.x+rnd(-d.r,d.r),y:d.y-d.r,vy:-60,life:.5,size:4,col:"#c04aff",glow:true})}if(d.type=="boss")glow(d.x,d.y-20,d.r*2.4,"#ff2a4a",.4);
-  if(d.max>2){const w=d.r*1.8;const by=d.y-(pd?122:bb?118:rn?90:d.r*2.1);g.fillStyle="#000a";g.fillRect(d.x-w/2,by,w,7);g.fillStyle=d.type=="boss"?"#ff4a4a":"#ff8fa3";g.fillRect(d.x-w/2+1,by+1,(w-2)*Math.max(0,d.hp/d.max),5)}
-  if(d.stun>0)txt("✦",d.x,d.y-(pd?128:bb?124:rn?96:d.r*2.2),22,"#fff6a0");
+  if(d.max>2){const w=d.r*1.8;const by=d.y-z-(pd?122:bb?118:rn?90:d.r*2.1);g.fillStyle="#000a";g.fillRect(d.x-w/2,by,w,7);g.fillStyle=d.type=="boss"?"#ff4a4a":"#ff8fa3";g.fillRect(d.x-w/2+1,by+1,(w-2)*Math.max(0,d.hp/d.max),5)}
+  if(d.stun>0)txt("✦",d.x,d.y-z-(pd?128:bb?124:rn?96:d.r*2.2),22,"#fff6a0");
 }
 function drawSword(k){
   if(k.down||((k.atk>0||k.rush)&&slashSh(k.c,k.cos)))return;const col=PC[k.c],a=k.swA,giant=k.pw=="giant",L=giant?100:74,act=k.atk>0||k.charging||k.rush;
