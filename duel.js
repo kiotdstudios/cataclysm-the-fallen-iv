@@ -5,7 +5,7 @@
    - White flash: swing just then, after a calm moment, to parry. Red glow: cannot be parried, dodge it.
    - Nobody waits his turn: every foe closes in and strikes when he can. The only courtesy is that two blows never land in the same instant, so each can be read.
    - Every swing costs stamina, and a blocked one costs more. */
-const DUEL={pup:{hp:3,gd:1},dog:{hp:6,gd:1.6},ghost:{hp:6,gd:1,slip:1},ronin:{hp:18,gd:3},brute:{hp:14,gd:3},breaker:{hp:18,gd:4},poodle:{hp:34,gd:3},puppet:{hp:2,gd:0},boss:{hp:60,gd:6}};
+const DUEL={pup:{hp:3,gd:1},dog:{hp:6,gd:1.6},ghost:{hp:6,gd:1,slip:1},ronin:{hp:18,gd:3},brute:{hp:14,gd:3},breaker:{hp:18,gd:4},poodle:{hp:28,gd:3},puppet:{hp:2,gd:0},boss:{hp:60,gd:6}};
 const REDM=new Set(["pounce","charge","phase","flash","slam","smash","rain","stitch","stab","yank","cage"]),SOFTM=new Set(["howl","blink","fan","summon","strings","wool","rage"]);
 const PARRY=.3,FRESH=.42;/* seconds: how early a parry may be swung, and how long the sword must rest first */
 const DU={step:0,t:0,miss:0};

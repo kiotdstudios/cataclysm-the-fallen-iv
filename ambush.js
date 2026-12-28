@@ -1,6 +1,7 @@
 "use strict";
 /* STORY FOES. The dogs live on the map: standing guard or pacing a path, there to be seen, sneaked past or taken by surprise. Nothing walls the player in.
-   A pack that sees Shadow comes for him all together, over the bridges if it must. Run far enough and it goes home. Beaten packs stay beaten.
+   Each dog has only his own eyes: he comes when Shadow gets close to him, and the rest of his pack stay at their posts until he gets close to them too.
+   One that is after him will follow over the bridges. Run far enough and he goes home. A pack stays beaten once all of it has fallen.
    PACKS[room]: id; foes {t type, x, y, look [dx,dy] or path [[x,y],[x,y]], and hp, gd, sc, mini to change one}; when(F) if it is there at all; back, where Shadow wakes if he falls to it before his first bowl.
    All places are the area's own map pixels. mini is a lesser ronin: single cuts and one dash. AMBUSH is true while anybody is after him. */
 var AMBUSH=false;
@@ -21,11 +22,11 @@ function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map
   for(const f of p.foes){const a=f.path?f.path[0]:[f.x,f.y];spawnDog(f.t,{x:SX+a[0],y:SY+a[1]});const d=dogs[dogs.length-1];Object.assign(d,{gp:p.id,nap:1,see:0,spawn:0,el:false,hx:d.x,hy:d.y,path:f.path,pi:1,pw:rnd(0,1.5),les:f.les,mini:f.mini,lx:(f.look||[1,.3])[0],ly:(f.look||[1,.3])[1],hold:0});
     if(f.hp)d.hp=d.max=f.hp;if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc}
   [fxs,parts,rings,callouts]=keepF}
-function ambWake(id,by){const L=packDogs(id).filter(d=>d.nap),k=cats[0];if(!L.length)return;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
+function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
   for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?96:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
   tone(150,.3,"sawtooth",.05,-60);tone(620,.14,"square",.03,260);addShake(3);
   /* a pack that has beaten him before leaves food lying about */
-  const t=AMB.tries[id]||0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
+  const t=first?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
 function ambWipe(){dogs=[];zones=[];eps=[];shocks=[];threads=[];cages=[];fires=[];AMB.on.clear();AMBUSH=false}
 function ambHome(d){const f=packOf(d.gp);d.x=d.hx;d.y=d.hy;d.nap=1;d.see=0;d.hp=d.max;d.gd=d.gm;d.vx=d.vy=0;d.stun=0;d.far=0;d.pi=1;aiReset(d,9);if(d.rage){d.rage=0;d.sh="poodle";d.spd=d.sp0}}
 function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(0,AMB.go-dt);
@@ -38,12 +39,12 @@ function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(
       if(d.path){const t=d.path[d.pi],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y);if(m<6){d.pw-=dt;d.vx=d.vy=0;if(d.pw<=0){d.pi=1-d.pi;d.pw=rnd(1,2.2)}}else{d.lx=x/m;d.ly=y/m;d.vx=d.lx*62;d.vy=d.ly*62}}
       else{d.vx=d.vy=0;if(Math.abs(d.x-d.hx)+Math.abs(d.y-d.hy)>3){d.x+=(d.hx-d.x)*dt*2;d.y+=(d.hy-d.y)*dt*2}}
       d.fx=d.lx;d.fy=d.ly;if(calm)continue;
-      const front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.25,R=front?290:k.sprint?210:92,sees=q<R&&!wetLine(d.x,d.y,k.x,k.y);
+      const front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.25,R=front?235:k.sprint?170:84,sees=q<R&&!wetLine(d.x,d.y,k.x,k.y);
       d.see=clamp((d.see||0)+(sees?dt*(q<150?4:1.5):-dt*.6),0,1);if(d.see>=1)ambWake(d.gp,d);continue}
     /* on the hunt: round by the bridge when the river is in the way */
     if(!(d.stun>0)&&d.ai.st=="chase"&&wetLine(d.x,d.y,k.x,k.y)){let b=null,bs=1e9;const W0=d.x-SX<1130;for(const[a,e]of[[[1012,446],[1290,440]],[[978,1028],[1230,1028]]]){const n=W0?a:e,f=W0?e:a,s=Math.hypot(n[0]+SX-d.x,n[1]+SY-d.y)+Math.hypot(f[0]+SX-k.x,f[1]+SY-k.y);if(s<bs){bs=s;b=[n,f,a[1]]}}
       const on=Math.abs(d.y-SY-b[2])<26&&d.x-SX>980&&d.x-SX<1285,t=on?(W0==(k.x-SX<1130)?b[0]:b[1]):b[0],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y)||1;d.vx=x/m*190;d.vy=y/m*190;d.fx=x/m;d.fy=y/m;d.ai.cd=Math.max(d.ai.cd,.35)}
-    d.far=q>680?(d.far||0)+dt:0;if(d.far>2.5&&(Math.abs(d.hx-k.x)>700||Math.abs(d.hy-k.y)>430)){for(const o of packDogs(d.gp))ambHome(o)}}
+    d.far=q>680?(d.far||0)+dt:0;if(d.far>2.5&&(Math.abs(d.hx-k.x)>700||Math.abs(d.hy-k.y)>430))ambHome(d)}
   const H=hunting();
   if(AMBUSH){STORY.near=null;/* no talking in the middle of a fight, so the same button only swings */
     for(const p of PACKS[STORY.room]||[])if(AMB.on.has(p.id)&&!F["amb_"+p.id]&&!packDogs(p.id).length){F["amb_"+p.id]=1;AMB.tries[p.id]=0;AMB.won=1}
