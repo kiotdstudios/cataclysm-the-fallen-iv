@@ -4,7 +4,7 @@
 var STORY={on:false,img:{},room:"village",mode:"play",t:0,flags:{},talk:null,near:null,fade:0,fadeTo:null,npcs:[],cam:{x:700,y:560,z:1.12},look:null,card:null,seen:new Set(),dev:"kb0"};
 const SX=132,SY=170,MW=1376,MH=768;/* where the 2x map sits in the world, and how big a one-screen room is; a big area carries its own w and h */
 const rw=()=>ROOMS[STORY.room].w||MW,rh=()=>ROOMS[STORY.room].h||MH;
-{let need=0;STORY.load=()=>{if(need++)return;for(const n of["village","shrine","shelter","home","stair","stair_over"]){const i=new Image();i.src="assets/story/"+n+".png";STORY.img[n]=i}for(const n in STORY_SHEETS){const i=new Image();i.src="assets/story/"+n+".png";STORY.img["n_"+n]=i}};
+{let need=0;STORY.load=()=>{if(need++)return;for(const n of["village","shrine","shelter","home","stair","stair_over","stair_flow"]){const i=new Image();i.src="assets/story/"+n+".png";STORY.img[n]=i}for(const n in STORY_SHEETS){const i=new Image();i.src="assets/story/"+n+".png";STORY.img["n_"+n]=i}};
 STORY.ready=()=>Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
 
 /* ---------- places: floor outline, solid things, things drawn in front, doors ---------- */
@@ -87,7 +87,7 @@ warm:[["Night watch","Sit if you like. No? Didn't think so. You never could sit 
 saw:[["Carpenter's mate","Measure twice, cut once, cry later. That's the plan."]],
 end:[["","Past the gate, stone steps wind down the mountain. Someone has kept the lanterns lit."],[S_,"Hold on, Mochi."]],
 cart:[["","A cart from the village, still loaded when it stopped. Whoever was pulling it ran the rest of the way."]],
-bridge:[["","The river is loud under the ice. Down here it's the only thing making a sound."],[S_,"Mochi used to fish off this bridge. He never caught a thing."]],
+bridge:[["","The river is loud and freezing. Down here it's the only thing making a sound."],[S_,"Mochi used to fish off this bridge. He never caught a thing. Never got his paws wet, either."]],
 camp:[["","Cold ashes, and paw prints that go in circles. Somebody hid down here and waited for the noise to stop."],["","They left in a hurry. There are a few coins in the snow."]],
 torii:[["","The old gate leans over the road. The claw marks on it are higher than any cat can reach."],[S_,"He came this way."]],
 notyet:[[S_,"Not yet. I felt something in the water down there. The bowl first."]],
@@ -216,7 +216,8 @@ function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pa
   if(o.heal){if(k.hp<k.mhp)k.hp++;burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
 function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT=1e9;spawnQ=0;combo=0;const press=stIn.okp;
   // keep Shadow on the floor
-  if(STORY.mode!="walk"&&!stFree(k.x,k.y)){const a=STORY.px,b=STORY.py;if(a!=null){const dx=k.x-a,dy=k.y-b;let ok=false;const sd=STORY.slide||1;// glance off walls and people instead of stopping dead
+  if(STORY.mode!="walk"&&STORY.px!=null&&STORY.room=="stair"){const a=STORY.px,b=STORY.py,dx=k.x-a,dy=k.y-b,n=Math.ceil(Math.hypot(dx,dy)/10);for(let i=1;i<=n;i++)if(isWet(a+dx*i/n-SX,b+dy*i/n-SY)&&!stFree(a+dx*i/n,b+dy*i/n)){k.x=a+dx*i/n;k.y=b+dy*i/n;break}}
+  if(STORY.mode!="walk"&&!stFree(k.x,k.y)){const a=STORY.px,b=STORY.py;if(a!=null){if(STORY.room=="stair"){const mx=k.rush?k.rush.ux:stIn.x,my=k.rush?k.rush.uy:stIn.y;if(k.rush&&isWet(k.x-SX+mx*30,k.y-SY+my*30)){k.rush=null}if(Math.hypot(mx,my)>.3)stWet(k,mx,my)}const dx=k.x-a,dy=k.y-b;let ok=false;const sd=STORY.slide||1;// glance off walls and people instead of stopping dead
       for(const q of[.35,-.35,.75,-.75,1.15,-1.15,1.5,-1.5]){const r=q*sd,c=Math.cos(r),n=Math.sin(r),m=Math.max(.45,c),x=a+(dx*c-dy*n)*m,y=b+(dx*n+dy*c)*m;if(stFree(x,y)){k.x=x;k.y=y;STORY.slide=Math.sign(r);ok=true;break}}if(!ok){k.x=a;k.y=b;k.vx*=.5;k.vy*=.5}}}else if(Math.random()<.02)STORY.slide=1;STORY.px=k.x;STORY.py=k.y;
   for(const n of STORY.npcs){if(n.path)stWalk(n,dt)}if(STORY.room=="village")stJobs(dt);
   STORY.fade+=((STORY.fadeTo?1:0)-STORY.fade)*0;if(STORY.fadeTo){STORY.fade=Math.min(1,STORY.fade+dt*3.4);if(STORY.fade>=1){const f=STORY.fadeTo;STORY.fadeTo=null;f()}}else if(STORY.mode!="intro")STORY.fade=Math.max(0,STORY.fade-dt*2.6);
@@ -269,11 +270,35 @@ const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,men
   const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
-const RIVER=[[0,1146,1290],[100,1112,1284],[200,1100,1276],[300,1054,1244],[350,1050,1236],[540,1052,1250],[600,1040,1240],[700,985,1160],[800,926,1106],[860,922,1104],[930,975,1146],[1092,1034,1172],[1140,1026,1186],[1190,960,1160],[1260,945,1140]];
+/* Living water. stair_flow.png says which pixels are water and which way each one runs (worked out from the banks and rocks); the painted PixelLab water
+   is carried along that current in two overlapping passes, then snapped back to its own colours so it stays crisp. Bowl water only sways. */
+const WET={x:440,y:0,w:490,h:624,at:-1,L:null,k:null};
+function wetInit(){const a=STORY.img.stair,b=STORY.img.stair_flow;if(!a||!b||!a.complete||!b.complete||!b.naturalWidth)return false;const{w,h}=WET,[k,c]=mkc(w,h),[,d]=mkc(w,h);c.drawImage(a,-WET.x,-WET.y);d.drawImage(b,0,0);
+  const A=c.getImageData(0,0,w,h),p=A.data,f=d.getImageData(0,0,w,h).data,n=w*h,L=new Uint8Array(n),M=new Uint8Array(n),bins=[];let cnt=0;
+  for(let i=0;i<n;i++){const o=i*4;M[i]=f[o+3]==255?1:f[o+3]==254?2:0;L[i]=p[o]*.3+p[o+1]*.59+p[o+2]*.11;if(M[i]==1){cnt++;const q=bins[L[i]>>3]||(bins[L[i]>>3]=[0,0,0,0]);q[0]+=p[o];q[1]+=p[o+1];q[2]+=p[o+2];q[3]++}}
+  const C=new Uint32Array(256);let lastC=0;for(let j=0;j<32;j++){const q=bins[j];if(q)lastC=(255<<24|Math.round(q[2]/q[3])<<16|Math.round(q[1]/q[3])<<8|Math.round(q[0]/q[3]))>>>0;for(let e=0;e<8;e++)C[j*8+e]=lastC}for(let j=255;j>=0;j--)if(!C[j])C[j]=C[j+1]||lastC;
+  const ix=new Uint32Array(cnt+4000),vx=new Float32Array(cnt+4000),vy=new Float32Array(cnt+4000),ph=new Float32Array(cnt+4000),row=new Uint32Array(h+1);let m=0;
+  for(let y=0;y<h;y++){row[y]=m;for(let x=0;x<w;x++){const i=y*w+x;if(!M[i])continue;ix[m]=i;vx[m]=(f[i*4]-128)/60;vy[m]=(f[i*4+1]-128)/60;ph[m]=f[i*4+2]/255*2;m++}}row[h]=m;
+  const out=c.createImageData(w,h);Object.assign(WET,{L,M,C,ix,vx,vy,ph,row,k,c,out,px:new Uint32Array(out.data.buffer),src:new Uint32Array(A.data.buffer.slice(0))});c.clearRect(0,0,w,h);return true}
+function stWater(){if(!WET.L&&!wetInit())return;const{w,h,L,M,C,ix,vx,vy,ph,row,px,src}=WET,z=cam.z,y0=clamp(Math.floor((cam.y-H/2/z-SY)/2)-2,0,h),y1=clamp(Math.ceil((cam.y+H/2/z-SY)/2)+2,0,h);
+  const f=Math.floor(time*20);if(f!=WET.at){WET.at=f;const t=f/20;for(let j=row[y0],e=row[y1];j<e;j++){const i=ix[j],x=i%w,y=(i-x)/w;
+    if(M[i]==2){const q=i+Math.round(1.6*Math.sin(y*.75+t*2.6)+.8*Math.sin(x*.3-t*1.7));px[i]=M[q]==2?src[q]:src[i];continue}
+    const a=(t*.62+ph[j])%1,b=(a+.5)%1,wa=1-Math.abs(2*a-1),R=30,wob=Math.sin(t*3+y*.21+x*.13)*.6;
+    let u=(y-Math.round(vy[j]*R*(a-.5)))*w+x-Math.round(vx[j]*R*(a-.5)+wob),v=(y-Math.round(vy[j]*R*(b-.5)))*w+x-Math.round(vx[j]*R*(b-.5)-wob);if(M[u]!=1)u=i;if(M[v]!=1)v=i;
+    const p=L[u],q=L[v];px[i]=C[Math.min(255,p*wa+q*(1-wa)+Math.abs(p-q)*.16)|0]}
+    WET.c.putImageData(WET.out,0,0,0,y0,w,Math.max(1,y1-y0))}
+  g.imageSmoothingEnabled=false;g.drawImage(WET.k,0,y0,w,y1-y0,SX+WET.x*2,SY+y0*2,w*2,(y1-y0)*2);
+  /* drops thrown up where the rapids break */
+  if(!paused&&Math.random()<UI.dt*16){const q=pick([[1080,730,110],[1010,690,26],[1064,570,20],[1182,612,16],[960,842,26],[1066,880,20],[1012,942,16],[1152,1180,22],[1050,1176,16],[1096,300,20]]);P({x:SX+q[0]+rnd(-q[2],q[2]),y:SY+q[1]+rnd(-6,6),vx:rnd(-24,24),vy:rnd(-70,-25),grav:240,life:rnd(.25,.5),size:pick([2,2,4]),col:pick(["#dff0f8","#a9c8e6"]),shape:"q"})}}
+const isWet=(x,y)=>STORY.room=="stair"&&WET.M&&x>=880&&x<1860&&y>=0&&y<1248&&WET.M[(y>>1)*WET.w+((x-880)>>1)]==1;
+/* cats don't do water: at the edge Shadow jumps back and shakes the drops off */
+function stWet(k,dx,dy){const q=Math.hypot(dx,dy)||1,ux=dx/q,uy=dy/q,x=k.x-SX,y=k.y-SY;let d=0;for(const r of[14,24,34,44])if(isWet(x+ux*r,y+uy*r)){d=r;break}if(!d||time<(STORY.wetT||0))return;STORY.wetT=time+1.5;
+  const wx=k.x+ux*(d+8),wy=k.y+uy*(d+8);k.dash=0;k.vx=-ux*330;k.vy=-uy*330;k.fx=ux;k.fy=uy||.2;k.sq=.7;STORY.shake=time;fxSpr(8,wx,wy-10,78,.45,{grow:.6,vy:-30});
+  for(let i=0;i<12;i++)P({x:wx+rnd(-12,12),y:wy-6,vx:-ux*rnd(20,130)+rnd(-60,60),vy:rnd(-190,-70),grav:460,life:rnd(.3,.6),size:3,col:pick(["#dff0f8","#8fb8de"]),shape:"q"});
+  noise(.16,.05,1500);tone(760,.16,"sawtooth",.018,-420);const L=["Nope.","Hsss!","Too wet.","Not today.","My paws!"];STORY.wetN=((STORY.wetN||0)+1)%L.length;floatText(k.x,k.y-84,L[STORY.wetN],"#cfe6ff",true)}
 const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"||STORY.room=="stair"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;g.drawImage(im,SX,SY,rw(),rh())}
   if(STORY.room=="stair"){for(const p of STORY.prints){const a=1-(time-p.t)/16;if(a>0){g.globalAlpha=a*.5;g.fillStyle="#35507e";g.fillRect(Math.round((SX+p.px)/2)*2-3,Math.round((SY+p.py)/2)*2-2,6,4);g.fillRect(Math.round((SX+p.px)/2)*2-1,Math.round((SY+p.py)/2)*2-4,2,2)}}
-    /* light sliding down the river: [y, left bank, right bank] */
-    g.fillStyle="#cfe4ff";for(let i=0;i<30;i++){const u=(time*(.03+i%4*.008)+i*.0333)%1,y=u*1248;if((y>350&&y<540)||(y>972&&y<1092))continue;let j=1;while(RIVER[j][0]<y)j++;const A=RIVER[j-1],B=RIVER[j],f=(y-A[0])/(B[0]-A[0]),a=lerp(A[1],B[1],f)+18,b=lerp(A[2],B[2],f)-34,x=a+(i*47%89)/89*(b-a);g.globalAlpha=.34*Math.sin(u*Math.PI*10)**2;g.fillRect(Math.round((SX+x)/2)*2,Math.round((SY+y)/2)*2,8+i%3*4,2)}
+    stWater();
     /* the bowl: the moon in the water */
     {const x=SX+1778,y=SY+1016,F=STORY.flags.bowl;g.save();g.translate(x,y);g.scale(1,.5);glow(0,0,F?150:104+Math.sin(time*2)*8,"#8fd0ff",F?.5:.34+.1*Math.sin(time*2));g.restore()}
     g.globalAlpha=1}};
