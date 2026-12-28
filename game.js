@@ -507,7 +507,7 @@ function hurtCat(k,d){
   if(k.shield){k.shield=false;k.inv=1;ring(k.x,k.y,90,"#7fb7ff",.4,8);burst(k.x,k.y,"#7fb7ff",22,260,{glow:true});SFX.hit();addShake(5);const q=dist(k,d)||1;d.vx+=(d.x-k.x)/q*500;d.vy+=(d.y-k.y)/q*500;d.stun=.5;return}
   k.hp--;k.inv=1.3;k.hurt=.35;SFX.hurt();addShake(12);stop(.06);flashA=.1;hudKick=1;k.hudK=1;endSwing(k);zoom=Math.max(zoom,.02);
   const q=dist(k,d)||1;k.vx=(k.x-d.x)/q*520;k.vy=(k.y-d.y)/q*520;k.sq=.6;burst(k.x,k.y,"#ff6b81",16,260,{glow:true});floatText(k.x,k.y-60,"-1","#ff6b81");ring(k.x,k.y,80,"#ff6b81",.3,5);
-  if(k.hp<=0){k.down=true;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;floatText(k.x,k.y-70,"DOWN! stand close to revive","#fff",true);addShake(16)}
+  if(k.hp<=0){k.down=true;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;floatText(k.x,k.y-70,cats.length>1?"DOWN! stand close to revive":"DOWN!","#fff",true);addShake(16)}
 }
 function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"#fff6a0",14,200,{glow:true});
   if(p.t=="scroll"){if(k.lv<5){k.lv++;SFX.perfect();callouts.push({s:LVN[k.lv],sub:PC[k.c].n+" learned a NEW TECHNIQUE",col:PC[k.c].col,t:2.2,m:2.2,o:callouts.length});floatText(k.x,k.y-60,LVD[k.lv],"#fff2b0");ring(k.x,k.y,180,PC[k.c].glow,.5,8);pulse(k.x,k.y,400,PC[k.c].glow,.4)}else{score+=50;floatText(k.x,k.y-60,"+50","#fff6a0")}}

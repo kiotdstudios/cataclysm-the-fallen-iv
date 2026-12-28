@@ -1,0 +1,22 @@
+"use strict";
+/* STORY SAVE. Progress is written to this browser (SAVE.story, next to the coins) a moment after anything changes, never in the middle of a fight.
+   `at` is where Continue puts Shadow: "village", "road" (top of the stairs) or a Purification Bowl. The bowl is also where he comes back when he goes down.
+   A new bowl needs one line in REST. The ?opening test links neither read nor write the save. */
+const REST={village:{room:"village",p:[686,480],n:"Ninemoon"},road:{room:"stair",p:[450,172],n:"The Vermilion Stair"},bowl:{room:"stair",p:[1778,925],n:"The first Purification Bowl"}};
+const SV={t:0,last:"",say:0,off:/[?&]opening\b/.test(location.search)||!!window.STORY_BOOT};
+const svGet=()=>{const s=SAVE.story;return !SV.off&&s&&s.v===1&&REST[s.at]&&s.flags&&typeof s.flags=="object"?s:null};
+const svAt=()=>{const F=STORY.flags;return F.bowl?"bowl":F.stair?"road":"village"};
+function svWrite(quiet){if(SV.off||!STORY.on||!STORY.flags.woke||!cats[0])return;const k=cats[0],at=svAt(),s={v:1,at,flags:Object.assign({},STORY.flags),lv:k.lv,hp:Math.max(1,k.hp),been:[...STORY.been],seen:[...STORY.seen]},j=JSON.stringify(s);if(j==SV.last)return;
+  const step=!SAVE.story||SAVE.story.at!=at||Object.keys(s.flags).length!=Object.keys(SAVE.story.flags||{}).length;SV.last=j;SAVE.story=s;keep(true);if(step&&!quiet)SV.say=2.2}
+update=(f=>dt=>{f(dt);if(!STORY.on||state!="play")return;SV.say=Math.max(0,SV.say-dt);SV.t-=dt;if(SV.t>0||AMBUSH||STORY.talk||STORY.fadeTo||STORY.card||STORY.mode!="play"||cats[0].down)return;SV.t=.5;svWrite()})(update);
+endStory=(f=>()=>{const k=cats[0];if(k&&!AMBUSH&&!k.down&&STORY.mode!="intro"&&STORY.mode!="wake")svWrite(true);f()})(endStory);
+startStory=(f=>w=>{SV.last="";SV.say=0;return f(w)})(startStory);
+/* pick the story up where it was left */
+function continueStory(want){const s=svGet();if(!s)return startStory(want);if(!startStory(want))return false;const R=REST[s.at],k=cats[0],e=STORY.elder;
+  Object.assign(STORY.flags,s.flags);STORY.been=new Set(s.been||[]);STORY.seen=new Set(s.seen||[]);STORY.mode="play";STORY.talk=null;STORY.look=null;STORY.fade=1;STORY.fadeTo=null;STORY.hold=true;Object.assign(e,{ghost:0,go:true,there:true,x:764,y:424,sh:"elder",fl:-1});
+  stRoom(R.room,R.p);k.lv=s.lv||0;k.hp=s.at=="bowl"?k.mhp:clamp(s.hp||1,1,k.mhp);k.fx=.2;k.fy=1;k.inv=1.5;STORY.place={n:R.n,t:0};SV.last=JSON.stringify(s);SV.wake=.9;return true}
+/* the screen opens from black */
+update=(f=>dt=>{f(dt);if(SV.wake>0&&STORY.on&&!STORY.fadeTo){SV.wake=Math.max(0,SV.wake-dt);STORY.fade=SV.wake/.9}})(update);
+/* where he wakes after going down: the last bowl he drank from, or just outside the fight if he has not found one yet */
+const svBack=()=>STORY.flags.bowl?REST.bowl.p:AMB.from;
+drawHUD=(f=>()=>{f();if(!STORY.on||SV.say<=0||STORY.card||STORY.talk)return;const e=clamp(SV.say*3,0,1)*clamp((2.2-SV.say)*5,0,1),x=TOUCH.on?W/2:W-34,y=TOUCH.on?H-40:H-34;g.save();g.globalAlpha=e;const al=TOUCH.on?"center":"right";txt("Progress saved",x,y,19,"#ffe2a8",al);const w=g.measureText("Progress saved").width;icon("lantern",x-(TOUCH.on?w/2:w)-20,y-8,30+Math.sin(UI.rt*8)*2);g.restore()})(drawHUD);

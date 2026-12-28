@@ -1,6 +1,6 @@
 "use strict";
 /* The home menu with Story and Swarm (see STORY_MODE.md), on for everyone since 2026-12-27. The story itself is in story.js. */
-Object.assign(STORY,{page:"home",pick:0,wait:null});
+Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,fresh:false});
 {
   STORY.load();
   const MODES=[{n:"Story Mode",sub:"Shadow's journey through Ninemoon",c:2},{n:"Swarm Mode",sub:"Survive the demon waves, 1 to 4 players",c:-1}];
@@ -9,19 +9,25 @@ Object.assign(STORY,{page:"home",pick:0,wait:null});
   function choose(i,dev){
     STORY.pick=i;SFX.perfect();
     if(i==1){STORY.on=false;STORY.page="select";UI.menuT=1.1;return}
-    if(STORY.ready()){STORY.wait=null;startStory(dev||firstOn())}else STORY.wait=dev||firstOn()}
+    /* a saved story asks first: carry on, or start over */
+    if(svGet()&&STORY.sub==null&&!STORY.wait){STORY.sub=0;STORY.subAt=UI.rt;return}
+    if(!STORY.wait){if(STORY.sub!=null&&UI.rt-STORY.subAt<.25)return;STORY.fresh=STORY.sub==1}
+    if(STORY.ready()){STORY.wait=null;STORY.sub=null;(STORY.fresh?startStory:continueStory)(dev||firstOn())}else STORY.wait=dev||firstOn()}
+  const subPick=(n,dev)=>{STORY.sub=n;STORY.subAt=0;choose(0,dev)};
   function homeInput(){
     if(STORY.wait&&STORY.ready()){choose(0,STORY.wait);return}
     for(const dev of allDevs()){const o=readDev(dev);
+      if(STORY.sub!=null){if(o.nxp){STORY.sub=1-STORY.sub;tone(600+STORY.sub*120,.06,"triangle",.05)}if(o.bkp&&UI.rt-STORY.subAt>.25){STORY.sub=null;STORY.subAt=UI.rt;tone(300,.08);return}if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(0,dev);return}continue}
       if(o.nxp){STORY.pick=(STORY.pick+o.nxp+2)%2;tone(600+STORY.pick*120,.06,"triangle",.05)}
       if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(STORY.pick,dev);return}}}
   /* the menu's Enter, Space and touch Start all land in startGame */
   startGame=(f=>()=>{if(homeOn()){if(NET.panel)return;choose(STORY.pick,slots[0].dev||firstOn());return}f()})(startGame);
   menuInput=(f=>()=>{if(homeOn()&&!shopOn()){if(!NET.panel)homeInput()}else f()})(menuInput);
   drawMenu=(f=>()=>{if((!homeOn()&&!STORY.on)||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow("[Esc]  Back to modes",20,28,14,"left");return}drawHome()})(drawMenu);
-  toMenu=(f=>()=>{f();STORY.page=STORY.on?"home":"select";STORY.on=false})(toMenu);
+  toMenu=(f=>()=>{f();STORY.sub=null;STORY.page=STORY.on?"home":"select";STORY.on=false})(toMenu);
   addEventListener("keydown",e=>{if(e.code!="Escape"||NET.role||(typeof SHOP!="undefined"&&SHOP.open))return;
-    if(state=="menu"&&STORY.page=="select"){STORY.page="home";UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false});tone(300,.08)}
+    if(state=="menu"&&STORY.sub!=null){STORY.sub=null;tone(300,.08)}
+    else if(state=="menu"&&STORY.page=="select"){STORY.page="home";UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false});tone(300,.08)}
     else if(state=="play"&&STORY.on){endStory()}});
 
   function drawHome(){
@@ -40,8 +46,11 @@ Object.assign(STORY,{page:"home",pick:0,wait:null});
       else{for(let c=0;c<4;c++){const fx=(c-1.5)*86;face(c,0,fx,2+Math.sin(UI.rt*2+c)*3,78,PC[c].col)}
         icon("oni",0,-78,58,Math.sin(UI.rt*2)*.08)}
       g.restore();
-      txt(m.n,0,CH/2-62,30,on?"#fff6da":"#e8d6c0");txt(m.sub,0,CH/2-32,17,on?"#ffd98a":"#a08e7c");
-      g.restore();inBox(x-CW/2,y-CH/2,CW,CH,()=>choose(i,firstOn()))});
+      txt(m.n,0,CH/2-62,30,on?"#fff6da":"#e8d6c0");txt(i==0&&svGet()?"Saved at: "+REST[svGet().at].n:m.sub,0,CH/2-32,17,on?"#ffd98a":"#a08e7c");
+      g.restore();if(STORY.sub==null)inBox(x-CW/2,y-CH/2,CW,CH,()=>choose(i,firstOn()))});
+    if(STORY.sub!=null){const e=back(clamp((UI.rt-STORY.subAt)/.3,0,1),1.2);g.fillStyle="rgba(8,4,14,.72)";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(.8+.2*e,.8+.2*e);nine("panel",-330,-130,660,260,2);txt("Story Mode",0,-78,30,"#d9b8ff");
+      [["Continue",REST[(svGet()||{at:"village"}).at].n],["New Story","Replaces your save"]].forEach((b,n)=>{const on=STORY.sub==n,x=n?155:-155,s=spr("sb"+n,on?1.05:.97);g.save();g.translate(x,14);g.scale(s,s);g.globalAlpha=on?1:.65;nine("btn",-138,-46,276,92,2);txt(b[0],0,-2,25,on?"#fff6da":"#e8d6c0");txt(b[1],0,26,15,on?"#ffd98a":"#a08e7c");g.restore();if(e>.8)inBox(W/2+x-138,H/2-32,276,92,()=>subPick(n,firstOn()))});
+      g.restore();if(TOUCH.on)inBox(0,0,W,H/2-140,()=>{STORY.sub=null})}
     if(t>1.6){const u=out3((t-1.6)/.4);g.save();g.globalAlpha=u;
-      hintRow(STORY.wait?"Lighting the lanterns...":TOUCH.on?"Tap a mode to begin":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm",W/2,620,22);g.restore()}}
+      hintRow(STORY.wait?"Lighting the lanterns...":STORY.sub!=null?(TOUCH.on?"Tap one, or tap above to go back":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm      [Esc]  Back"):TOUCH.on?"Tap a mode to begin":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm",W/2,620,22);g.restore()}}
 }
