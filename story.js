@@ -4,8 +4,11 @@
 var STORY={on:false,img:{},room:"village",mode:"play",t:0,flags:{},talk:null,near:null,fade:0,fadeTo:null,npcs:[],cam:{x:700,y:560,z:1.12},look:null,card:null,seen:new Set(),dev:"kb0"};
 const SX=132,SY=170,MW=1376,MH=768;/* where the 2x map sits in the world, and how big a one-screen room is; a big area carries its own w and h */
 const rw=()=>ROOMS[STORY.room].w||MW,rh=()=>ROOMS[STORY.room].h||MH;
-{let need=0;STORY.load=()=>{if(need++)return;for(const n of["village","shrine","shelter","home","stair","stair_over","stair_flow"]){const i=new Image();i.src="assets/story/"+n+".png";STORY.img[n]=i}for(const n in STORY_SHEETS){const i=new Image();i.src="assets/story/"+n+".png";STORY.img["n_"+n]=i}};
-STORY.ready=()=>Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
+/* the opener shows the village and the mountain, so those two come at once and the rest after it has started */
+{const get=(k,n)=>{if(STORY.img[k])return;const i=new Image();i.src="assets/story/"+n+".webp";STORY.img[k]=i};let more=false;
+STORY.load=()=>{get("village","village");get("stair","stair")};
+window.STORY_MORE=()=>{more=true;STORY.load();for(const n of["shrine","shelter","home","stair_over","stair_flow"])get(n,n);for(const n in STORY_SHEETS)get("n_"+n,n)};
+STORY.ready=()=>more&&setIn("story")&&Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
 
 /* ---------- places: floor outline, solid things, things drawn in front, doors ---------- */
 const lanternCut=(x,b)=>({b,p:[[x-2,b-74],[x+3,b-74],[x+19,b-56],[x+13,b-46],[x+12,b-32],[x+8,b-28],[x+9,b-16],[x+19,b],[x-19,b],[x-9,b-16],[x-8,b-28],[x-12,b-32],[x-13,b-46],[x-18,b-56]]});

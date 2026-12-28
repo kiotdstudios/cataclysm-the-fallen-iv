@@ -13,7 +13,7 @@ lockStep=(f=>(k,inp)=>{if(NET.role||!(STORY.on||slots[k.i].dev=="touch"))return 
 aimAngle=(f=>(k,r=240)=>{if(duel()&&!k.lk){const i=k.inp||{};if(!(Math.hypot(i.ax||0,i.ay||0)>.35)){const d=TG.cur;if(d&&!d.dead&&dogs.includes(d)&&dist(k,d)<Math.max(260,r))return Math.atan2(d.y-k.y,d.x-k.x)}}return f(k,r)})(aimAngle);
 update=(f=>dt=>{f(dt);const k=cats[0];TG.cur=duel()&&state=="play"&&k&&!k.down?(lockOf(k)||tgPick(k)):null})(update);
 /* a red gem hangs over the marked foe (PixelLab). Bigger, bright and ringed with light means locked on. An elite's shard keeps its place, the gem floats above it */
-const GEM=new Image();GEM.src="assets/gem.png";
+const GEM=new Image();GEM.src="assets/gem.webp";
 function tgGem(d,on){if(!GEM.width)return;const el=d.elite&&!d.dead,top=el?(d.nap?172:182):Math.max(106,(d.r||24)*2.1+62)+(d.type=="breaker"||d.type=="brute"||d.type=="boss"?34:0),u=TG.gd===d?Math.min(1,(time-TG.gt)/.22):(TG.gd=d,TG.gt=time,0),
   h=(on?46:36)*(.6+.4*back(u,2.4)),w=h*41/52,x=d.x,y=d.y-(d.z||0)-top-h/2+Math.sin(time*(on?6:4))*4-(1-u)*30,tw=Math.cos(time*(on?3.4:2.2));
   g.save();glow(x,y,on?h*1.25+5*Math.sin(time*7):h*.8,on?"#ff5a6e":"#ff3a52",(d.nap?.25:on?.75:.42)*u);g.translate(x,y);g.scale(.62+.38*Math.abs(tw),1);g.globalAlpha=(d.nap?.6:1)*Math.min(1,u*2);g.imageSmoothingEnabled=true;g.drawImage(GEM,-w/2,-h/2,w,h);g.restore();

@@ -6,7 +6,21 @@ const AN={},ROW8=[[0,0],[1,1],[2,1],[3,1],[4,0],[3,0],[2,0],[1,0]];let animGot=0
 const lazy=(o,k,f)=>Object.defineProperty(o,k,{configurable:true,enumerable:true,get(){const v=f();Object.defineProperty(o,k,{value:v,enumerable:true,writable:true});return v}});
 /* outfits with their own long animations are listed as orange6, orange7 and so on; they load after the game has started */
 const wearAn=(c,cos)=>{const A=AN[CATK[c]+(cos||"")];return A&&A.slash1&&A.run&&A.idle?A:null};
-function loadAnims(fits){const L=[];for(const who in ANIMS)if(/\d$/.test(who)==!!fits)for(const nm in ANIMS[who]){if(!fits)animAll++;L.push(new Promise(r=>{const i=new Image();i.onload=()=>{const o=Object.assign({an:1,img:i,cell:96},ANIMS[who][nm]);lazy(o,"flash",()=>flashed(i));(AN[who]||(AN[who]={}))[nm]=o;if(!fits)animGot++;r()};const u="assets/anim/"+who+"_"+nm+".png";let tries=0;/* a dropped picture is asked for again before the move falls back */i.onerror=()=>{if(++tries<4)setTimeout(()=>i.src=u+"?r="+tries,300*tries);else{if(!fits)animGot++;r()}};i.src=u}))}return Promise.all(L)}
+/* WHAT LOADS WHEN. "first" is what the opener and the home menu show, and nothing waits for more than that. Then "story" (Shadow and the new dogs) and "swarm"
+   (everyone else) come in quietly, then the outfits. Picking a mode before its set is in shows the loading bar for the rest of it. */
+const LD={},animSet=(who,nm)=>/\d$/.test(who)?"fits":who=="black"?(/^(idle|charge|slash1)$/.test(nm)?"first":"story"):/^(ronin|poodle|breaker)$/.test(who)?"story":"swarm";
+for(const who in ANIMS)for(const nm in ANIMS[who])if(animSet(who,nm)!="fits")animAll++;
+const setIn=s=>!!LD[s]&&LD[s].got>=LD[s].all;
+function loadSet(s){if(LD[s])return LD[s].p;const D=LD[s]={got:0,all:0},L=[];
+  for(const who in ANIMS)for(const nm in ANIMS[who])if(animSet(who,nm)==s){D.all++;L.push(new Promise(r=>{const i=new Image(),fin=()=>{D.got++;if(s!="fits")animGot++;r()};
+    i.onload=()=>{const o=Object.assign({an:1,img:i,cell:96},ANIMS[who][nm]);lazy(o,"flash",()=>flashed(i));(AN[who]||(AN[who]={}))[nm]=o;s=="first"&&i.decode?i.decode().then(fin,fin):fin()};
+    const u="assets/anim/"+who+"_"+nm+".webp";let tries=0;/* a dropped picture is asked for again before the move falls back */i.onerror=()=>{if(++tries<4)setTimeout(()=>i.src=u+"?r="+tries,300*tries);else fin()};i.src=u}))}
+  if(s=="story"&&window.STORY_MORE)STORY_MORE();
+  return D.p=Promise.all(L)}
+/* the sets the screen in front of the player cannot do without */
+const needSets=()=>typeof STORY=="undefined"?["first"]:typeof NET!="undefined"&&NET.role||(state=="menu"?STORY.page=="select":!STORY.on)?["first","story","swarm","wear"]:["first"];
+function stillLoading(){if(document.readyState=="loading"||!window.SH||!setIn("first"))return true;const N=needSets();for(const s of N)if(!LD[s])s=="wear"?loadWear():loadSet(s);return!N.every(setIn)}
+const loadPart=()=>{let a=0,b=0;for(const s of["base",...needSets()])if(LD[s]){a+=LD[s].got;b+=LD[s].all}else b+=10;return b?a/b:0};
 /* recoloured copies for the pup, the ghost and the warlord, made the first time one is needed */
 const TINTS={pup:"hue-rotate(70deg) saturate(1.6)",ghost:"hue-rotate(205deg) saturate(1.5) brightness(1.1)",boss:"hue-rotate(110deg) saturate(1.4) brightness(1.05)"};
 function foeSheet(kind,nm){const pd=kind.startsWith("poodle"),sw=pd||kind=="ronin"||kind=="breaker";if(sw&&nm=="dead")nm="ko";const who=pd?"poodle":sw?kind:kind=="brute"||kind=="boss"?"oni":"hound",b=AN[who]&&AN[who][nm];if(!b)return null;const f=pd?kind!="poodle":TINTS[kind];if(!f)return b;const c=b.tint||(b.tint={});if(!c[kind]){const o=c[kind]=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=pd?pdTint(b.img,b.h,kind=="poodleT"):tinted(b.img,f);o.img=im;lazy(o,"flash",()=>flashed(im))}return c[kind]}

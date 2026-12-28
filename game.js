@@ -675,7 +675,7 @@ function devKind(d){return d&&d.startsWith("pad")?"pad":isNet(d)?"net":d}
 let last=performance.now();
 function frame(n){
   const dt=Math.min(.05,(n-last)/1000);last=n;
-  if(!window.SH||animGot<animAll||!animAll){drawLoading();requestAnimationFrame(frame);return}
+  if(stillLoading()){drawLoading();requestAnimationFrame(frame);return}
   uiTick(dt);padPause();
   if(NET.role=="client"){clientFrame(dt);drawCut();requestAnimationFrame(frame);return}
   if(state=="menu"){time+=dt;updateStage(dt);updateCam(dt,true);menuInput();drawMenu()}
@@ -689,6 +689,15 @@ function frame(n){
   drawCut();if(NET.role=="host")hostStep();requestAnimationFrame(frame);
 }
 addEventListener("blur",()=>{if(state=="play"&&!NET.role)paused=true});
-Promise.all([["cat0","orange"],["cat1","gray"],["cat2","black"],["cat3","white"],["dog","demon"],["brute","oni"],["boom","boom"],["lantern","lantern"],["cushion","cushion"],["bonsai","bonsai"],["slash0","slash_orange"],["slash1","slash_gray"],["slash2","slash_black"],["slash3","slash_white"],["ui","ui"],["icons","icons"],["vfx","vfx"],["slashA","slash_anim"],["ex0","extra_orange"],["ex1","extra_gray"],["ex2","extra_black"],["ex3","extra_white"],["floor","floor"],["oslam","oni_slam"],["oclaw","oni_claw"],["hbite","demon_bite"],["hpounce","demon_pounce"],["hhowl","demon_howl"],["run0","run_orange"],["run1","run_gray"],["run2","run_black"],["run3","run_white"],["dash0","dash_orange"],["dash1","dash_gray"],["dash2","dash_black"],["dash3","dash_white"]].map(([n,f])=>load(n,"assets/"+f+".png"))).then(()=>{buildSheets();const L=[];CATK.forEach((ck,c)=>{for(let i=1;i<=5;i++){L.push(load("cw"+c+i,"assets/costumes/"+ck+i+".png"),load("cs"+c+i,"assets/costumes/"+ck+i+"_slash.png"))}});loadAnims().then(()=>loadAnims(1));Promise.all(L).then(()=>{const S=(img)=>img?{img,cell:img.height/8,flash:flashed(img)}:null;SH.cos=[0,1,2,3].map(c=>[null,1,2,3,4,5].map(i=>i&&IMG["cw"+c+i]?{w:fitCat(S(IMG["cw"+c+i]),c,i),s:fitCat(S(IMG["cs"+c+i]),c,i)}:null))})});
+/* the short sheets come first, with the opener's few long ones; see anim.js for the order after that */
+const BASE=[["cat0","orange"],["cat1","gray"],["cat2","black"],["cat3","white"],["dog","demon"],["brute","oni"],["boom","boom"],["lantern","lantern"],["cushion","cushion"],["bonsai","bonsai"],["slash0","slash_orange"],["slash1","slash_gray"],["slash2","slash_black"],["slash3","slash_white"],["ui","ui"],["icons","icons"],["vfx","vfx"],["slashA","slash_anim"],["ex0","extra_orange"],["ex1","extra_gray"],["ex2","extra_black"],["ex3","extra_white"],["floor","floor"],["oslam","oni_slam"],["oclaw","oni_claw"],["hbite","demon_bite"],["hpounce","demon_pounce"],["hhowl","demon_howl"],["run0","run_orange"],["run1","run_gray"],["run2","run_black"],["run3","run_white"],["dash0","dash_orange"],["dash1","dash_gray"],["dash2","dash_black"],["dash3","dash_white"]];LD.base={got:0,all:BASE.length};
+/* the first five outfits of each cat. A few were never drawn, so they are not asked for */
+const NOWEAR=["black5","white1","white2","white3","white4","white5"];
+function loadWear(){if(LD.wear)return LD.wear.p;const D=LD.wear={got:0,all:0},L=[],get=(n,f)=>{D.all++;L.push(load(n,"assets/costumes/"+f+".webp").then(()=>{D.got++}))};
+  CATK.forEach((ck,c)=>{for(let i=1;i<=5;i++)if(!NOWEAR.includes(ck+i)){get("cw"+c+i,ck+i);get("cs"+c+i,ck+i+"_slash")}});D.all++;
+  return D.p=Promise.all(L).then(()=>{const S=(img)=>img?{img,cell:img.height/8,flash:flashed(img)}:null;SH.cos=[0,1,2,3].map(c=>[null,1,2,3,4,5].map(i=>i&&IMG["cw"+c+i]?{w:fitCat(S(IMG["cw"+c+i]),c,i),s:fitCat(S(IMG["cs"+c+i]),c,i)}:null));D.got++})}
+/* pictures can beat the last scripts on a slow line, so both have to be in */
+const scriptsIn=new Promise(r=>document.readyState=="loading"?addEventListener("DOMContentLoaded",()=>r()):r());
+Promise.all([scriptsIn,loadSet("first"),...BASE.map(([n,f])=>load(n,"assets/"+f+".webp").then(()=>{LD.base.got++}))]).then(()=>{buildSheets();loadSet("story").then(()=>loadSet("swarm")).then(loadWear).then(()=>loadSet("fits"))});
 requestAnimationFrame(frame);
 window.__bcw={get combo(){return combo},set combo(v){combo=v;comboT=2.2},set wave(v){wave=v},get state(){return state},get cats(){return cats},get dogs(){return dogs},get wave(){return wave},get waves(){return waves},get drops(){return drops},get coins(){return SAVE.coins},newGame,joined,slots,spawnDog,mkDrop,get paused(){return paused}};

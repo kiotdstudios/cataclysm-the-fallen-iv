@@ -45,6 +45,7 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 - **Loot**: fish and scrolls always drop. Every power-up has to be bought in the shop before it can drop: triple wave, flame blade, giant blade, blast slash, thunder blade, ricochet wave, shield, frost wave, heart blade, slow clock. Until then, coins drop in their place.
 - **Coins and shop**: every defeated demon drops coins (ghosts 3, brutes 5, the blind ronin 8, Bone Breaker 10, Crimson Thread 12, the warlord 30). Press B (Select on a controller) on the menu or after a fight to spend them on outfits, swords, power-up drops and charms. The purse is saved in the browser (`kc_shop`). Everything for sale and its price is at the top of `shop.js`.
 - **Boss heart**: the Oni Warlord (every 5th wave) drops a horned heart. The cat that takes it gains one more heart for that fight, up to 8.
-- **Slash animations**: `assets/slash_anim.png`, one row per style plus the claws, 17 frames each (sweep in, full, break up), drawn in `fx.js`.
+- **Slash animations**: `assets/slash_anim.webp`, one row per style plus the claws, 17 frames each (sweep in, full, break up), drawn in `fx.js`.
 - **Game over screen**: `over.js`. Results first, then Fight again, Choose cats or Shop.
 - **Lighting**: a dynamic light map. Lanterns, slashes, waves, fire and lightning light the dojo, the room dims during techniques, and storms flash through the windows.
+- **Pictures are `.webp`**: identical pixels, about a third of the size. Add art as `.png`, then run `python3 tools/webp.py`. `anim.js` decides what loads first (`first`, `story`, `swarm`, then outfits); the opener only waits for `first`.

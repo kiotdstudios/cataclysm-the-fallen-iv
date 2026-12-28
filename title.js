@@ -45,7 +45,7 @@ const drum=(v,f=78)=>{tone(f,.55,"sine",v,-34);tone(f*1.9,.16,"triangle",v*.4,-6
   const done=()=>{OPN.on=false;OPN.set=true;document.body.classList.remove("opening")};
   function press(){const a=actx();a.resume&&a.resume();if(!OPN.go){if(OPN.v<.5)return;OPN.go=true;OPN.t=1.5}else if(OPN.t>1.85&&OPN.t<OUT){done();UI.menuT=1.05;tone(520,.08,"triangle",.05,160)}}
   if(OPN.on){document.body.classList.add("opening");
-    const live=()=>OPN.on&&state=="menu"&&animAll&&animGot>=animAll;
+    const live=()=>OPN.on&&state=="menu"&&!stillLoading();
     addEventListener("keydown",e=>{if(!live()||e.ctrlKey||e.metaKey||e.altKey||/^F\d/.test(e.key))return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)press()},true);
     addEventListener("pointerdown",e=>{if(!live())return;e.stopImmediatePropagation();e.preventDefault();press()},true)}
   menuInput=(f=>()=>{if(!OPN.on){f();return}

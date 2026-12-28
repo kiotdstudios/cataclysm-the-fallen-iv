@@ -167,4 +167,4 @@ function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5);g.fillStyle="rgba(10,6,
   if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,(L?604:584)+(1-e)*160+j*38,19))}}
 let drawOver=()=>{};/* over.js */
 /* while the sheets come in */
-function drawLoading(){const p=animAll?animGot/animAll:0;g.fillStyle="#0a0610";g.fillRect(0,0,W,H);txt("Sharpening the katanas",W/2,H/2-26,28,"#ffd98a");g.fillStyle="#3a1a20";g.fillRect(W/2-200,H/2,400,14);g.fillStyle="#ffb040";g.fillRect(W/2-200,H/2,400*p,14)}
+function drawLoading(){const p=loadPart();g.fillStyle="#0a0610";g.fillRect(0,0,W,H);txt("Sharpening the katanas",W/2,H/2-26,28,"#ffd98a");g.fillStyle="#3a1a20";g.fillRect(W/2-200,H/2,400,14);g.fillStyle="#ffb040";g.fillRect(W/2-200,H/2,400*p,14)}
