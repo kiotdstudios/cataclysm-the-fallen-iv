@@ -58,7 +58,7 @@ function gotOwn(pid,q){const own=q.own.slice(0,60).filter(z=>IDS.has(z)),o={own,
 /* ---------- coins ---------- */
 let runCoins=0,coinSeen=null;
 function mkCoin(x,y,v=1){const a=rnd(0,TAU),s=rnd(50,170);return{x:clamp(x,AX0+20,AX1-20),y:clamp(y,AY0+20,AY1-20),t:"coin",v,life:16,bob:rnd(0,6),z:14,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.7,vz:rnd(210,330),old:0,pull:0}}
-function dropCoins(d,by){const L=d.type=="boss"?Array(10).fill(3):d.sh=="brute"?Array(5).fill(1):d.sh=="breaker"?Array(10).fill(1):d.sh=="ronin"?Array(8).fill(1):d.sh=="ghost"?[1,1,1]:[1];if(by&&by.bl==3&&Math.random()<.5)L.push(1);for(const v of L)drops.push(mkCoin(d.x,d.y,v))}
+function dropCoins(d,by){if(d.type=="puppet")return;const L=d.type=="boss"?Array(10).fill(3):d.type=="poodle"?Array(12).fill(1):d.sh=="brute"?Array(5).fill(1):d.sh=="breaker"?Array(10).fill(1):d.sh=="ronin"?Array(8).fill(1):d.sh=="ghost"?[1,1,1]:[1];if(by&&by.bl==3&&Math.random()<.5)L.push(1);for(const v of L)drops.push(mkCoin(d.x,d.y,v))}
 function coinStep(p,dt,alive,clear){
   p.old+=dt;p.vz-=950*dt;p.z+=p.vz*dt;if(p.z<0){p.z=0;p.vz=p.vz<-90?-p.vz*.45:0;p.vx*=.6;p.vy*=.6}
   let t=null,b=1e9;for(const k of alive){const q=dist(k,p);if(q<(clear?1e9:k.mag?270:95)&&q<b){b=q;t=k}}

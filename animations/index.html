@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cataclysm: The Fallen IV animations</title>
+<meta name="claude:search" content="Sprite animation viewer for Cataclysm: The Fallen IV, the game first called Katana Cats. Pick a cat, a demon or a sword dog (Blind Ronin, Bone Breaker, Crimson Thread the poodle) and play its walk, run, slash, bite, pounce and howl in eight directions, slow it down, step through frames, and see every move at once. Crimson page with a tatami mat stage and pixel art. Also an animation dashboard, sprite sheet previewer or move list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:dark;--red:#8f1f2d;--deep:#5e1220;--ink:#1b0c12;--cream:#fff1d6;--straw:#e9cf8e;--gold:#ffd95e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--cream);font:500 16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Potta One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.4vw,32px)}p{margin:0}
+.in{max-width:1180px;margin:auto;padding-inline:16px}
+button,select{font:800 15px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--cream);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+select{font-size:16px}
+button[aria-pressed=true],button[aria-current=true]{background:var(--cream);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+canvas{image-rendering:pixelated;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:20px 12px}
+.cast{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:thin;scrollbar-color:var(--straw) transparent}
+.cast button{flex:none;width:88px;vertical-align:top;padding:4px 4px 8px;border-radius:14px;font-size:13px}
+.cast canvas{width:76px;height:64px;margin:auto}
+@media(min-width:900px){.cast{max-width:1180px;margin:auto;flex-wrap:wrap}}
+</style>
+<header class="in"><h1>Cataclysm: The Fallen IV animations</h1></header>
+<nav class="cast" id="cast" aria-label="Characters"></nav>
+<style>
+.work{display:grid;gap:14px;padding-bottom:28px}
+.stage{position:relative;height:clamp(300px,46vh,470px);border-radius:18px;overflow:hidden;background:#c9b57c url(mat.png) 0 0/120px;image-rendering:pixelated;box-shadow:inset 0 0 0 5px var(--ink)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage i{position:absolute;left:50%;bottom:26%;width:120px;height:26px;margin-left:-60px;border-radius:50%;background:#1b0c1266}
+.who,.tag,.read{position:absolute;background:var(--ink);padding:5px 11px;border-radius:9px;font-weight:800;font-size:14px;z-index:2}
+.who{left:14px;top:14px}.tag{right:14px;top:14px}.read{left:14px;bottom:14px;font-variant-numeric:tabular-nums}
+.tag[data-s=art]{background:#fff1d6;color:#1b0c12}.tag[data-s=missing]{background:var(--gold);color:#1b0c12}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:3px}
+.strip button{flex:1 0 58px;max-width:90px;padding:2px;min-height:62px;background:var(--straw)}
+.strip canvas{width:54px;height:54px;margin:auto}.strip button[aria-current=true]{background:#fff;box-shadow:0 0 0 3px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side{display:grid;gap:16px;align-content:start}
+.moves{display:grid;gap:10px}.moves b{display:block;margin-bottom:6px}
+.moves button[data-s=missing]{background:transparent;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.moves button[data-s=missing][aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.turn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}.pad button{padding:0;font-size:20px;height:46px}.pad button.c{font-size:13px}
+.opts{display:grid;gap:8px;flex:1 1 170px}.opts label{display:grid;gap:4px;font-weight:800;font-size:14px}
+#note{background:var(--deep);border-radius:12px;padding:12px 14px}
+@media(min-width:900px){.work{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px}.stage{height:470px}}
+</style>
+<main class="in work">
+ <section aria-label="Player" style="display:grid;gap:10px;align-content:start">
+  <div class="stage" id="stage"><i id="shade"></i><canvas id="big"></canvas><span class="who" id="who"></span><span class="tag" id="tag"></span><span class="read" id="read"></span></div>
+  <div class="strip" id="strip" aria-label="Frames"></div>
+  <div class="row"><button id="prev" aria-label="Previous frame">◀</button><button id="play" style="min-width:92px"></button><button id="next" aria-label="Next frame">▶</button><span class="row" id="speed" role="group" aria-label="Speed"></span></div>
+ </section>
+ <section class="side" aria-label="Controls">
+  <div class="moves" id="moves"></div>
+  <p id="note"></p>
+  <div class="turn"><div class="pad" id="pad" role="group" aria-label="Direction"></div>
+   <div class="opts"><label id="fitl">Outfit<select id="fit"></select></label><button id="ghost">Show last frame behind</button><button id="travel">Move across the floor</button></div></div>
+ </section>
+</main>
+<style>
+.all{background:var(--straw);color:var(--ink);padding-block:26px 32px}
+.all .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.all button{background:#fff6df;color:var(--ink)}.all .top button[aria-pressed=true]{background:var(--red);color:var(--cream)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.grid button{padding:6px 6px 12px;border-radius:14px;text-align:center}
+.grid canvas{width:100%;height:124px}.grid small{display:block;font-size:13px;font-weight:500}
+.grid button[data-s=missing]{background:transparent;box-shadow:inset 0 0 0 2px var(--red)}.grid button[data-s=missing] canvas{opacity:.45}
+.todo{padding-block:28px 48px}.todo ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.todo li{padding:12px 0;border-top:2px solid var(--deep)}.todo li b{display:block;font-size:18px}
+</style>
+<section class="all"><div class="in"><div class="top"><h2 id="gt">Every move</h2><div class="row" id="gm" role="group" aria-label="Compare"></div></div><div class="grid" id="grid"></div></div></section>
+<section class="in todo"><h2>Still to make in PixelLab</h2><ul id="todo"></ul></section>
+<script>
+{
+const $=i=>document.getElementById(i),A='../assets/',DIR=['down','down-left','left','up-left','up','up-right','right','down-right'];
+const VEC=[[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7],[1,0],[.7,.7]];
+const FITS=['Dojo Gi','Night Watch','Painted Haori','Samurai','Shinobi','Festival','Shark Onesie','Storm Mage'];
+const seq=(s,a,b,t)=>Array.from({length:b-a+1},(_,i)=>({s,f:a+i,t:t/(b-a+1)}));
+/* the game's own size correction, so all cats stand equally tall */
+const SIZE=[[[1.015, 76.4], [1.015, 76.9], [1.013, 76.1], [0.957, 77.5], [1.019, 76.1], [0.981, 76.4]], [[0.951, 77.2], [0.984, 76.9], [1.03, 75.4], [0.951, 78.0], [0.992, 76.8], [1.028, 76.1]], [[1.023, 75.6], [1.034, 75.9], [1.007, 76.4], [0.987, 77.0], [0.993, 76.4], null], [[0.992, 76.8], null, null, null, null, null]],CK=['orange','gray','black','white'];
+const sizeOf=s=>{const m=s.match(/(orange|gray|black|white)(\d)?/);const z=m&&SIZE[CK.indexOf(m[1])][+(m[2]||0)];return z||[1,77]};
+/* one-direction poses: sheet, row, frame list */
+const pose=(k,r,fr,t)=>fr.map(f=>({s:'extra_'+k,f,r,t:t/fr.length}));
+const all9=[0,1,2,3,4,5,6,7,8];
+const POSE={orange:{idle:[0,all9],a:[2,all9],hurt:[3,[2,3,4,5,6,7]],down:[4,all9],chg:[0,[4,5,6,7,8]]},gray:{idle:[0,all9],a:[1,all9],b:[2,all9],hurt:[3,[2,3,4,5,6,7]],down:[4,all9],chg:[5,all9]},black:{idle:[1,[0,3,4,5,6]],a:[2,all9],hurt:[3,[2,3,4,5,6,7]],down:[4,all9],chg:[5,all9]},white:{idle:[0,all9],a:[1,all9],b:[2,[0,1,2,3,4,5,6]],down:[4,all9],chg:[0,[4,5,6,7,8]]}};
+/* cats: timings are the ones game.js uses */
+function longCat(k){const o=(id,n,g,q,note,x={})=>({id,n,g,q,st:'art',note,...x}),tip=!AN[k].ko;return[
+  o('idle','Idle','Movement',lng(k,'idle',1.85),'Breathing in the two-handed sword stance.'),
+  o('walk','Walk','Movement',lng(k,'walk',.95),'Used while charging or with a light push on the stick.',{v:105}),
+  o('run','Run','Movement',lng(k,'run',.44),'Leaning run with pumping arms. Sprinting plays it faster.',{v:260}),
+  o('dash','Flash step','Movement',lng(k,'dash',.34),'Ducks, bursts forward and skids to a stop.',{go:150,rest:.35}),
+  o('s1','Slash 1','Attacks',[...lng(k,'slash1',.24,0,AN[k].slash1.tail),...lng(k,'slash1',.2,AN[k].slash1.tail)],'Draws back at the hip, then cuts across. The last frames play if you stop attacking.',{go:50,rest:.3}),
+  o('s2','Slash 2','Attacks',[...lng(k,'slash2',.24,0,AN[k].slash2.tail),...lng(k,'slash2',.2,AN[k].slash2.tail)],'Drops low, then cuts upward.',{go:50,rest:.3}),
+  o('s3','Spin finisher','Attacks',[...lng(k,'spin',.36,0,AN[k].spin.tail),...lng(k,'spin',.2,AN[k].spin.tail)],'A full turn with the blade held out.',{go:70,rest:.3}),
+  o('chg','Charge breath','Attacks',lng(k,'charge',1.1),'Plays while the attack button is held. The end loops until you let go.'),
+  o('rush','Breathing rush','Attacks',hit(k,'rush',.08,.18,.2),'Released from a charge. The stronger the charge, the longer the lunge.',{go:190,rest:.4}),
+  o('hurt','Hurt','Reactions',lng(k,'hurt',.35),'Plays when a demon lands a hit.',{rest:.6}),
+  o('down','Knocked down','Reactions',tip?lng(k,'hurt',1.05,3,4).map(q=>({...q,S:1})):lng(k,'ko',1.05),tip?'The game tips the cat over with its eyes shut. It stays down until a friend helps.':'Faces the camera. Stays down until a friend helps.',{rest:.9,hold:1,rot:tip?-1:0}),
+  o('em1','Victory','Emotes',lng(k,'win',1.9),'Faces the camera. Plays after a wave, or with the emote button.',{rest:.5}),
+  o('em2','Taunt','Emotes',lng(k,'taunt',1.9),'Faces the camera. E on the keyboard, Y on a controller.',{rest:.5})]}
+function catMoves(k,fit){if(!fit)return longCat(k);if(AN[k+fit])return longCat(k+fit);
+  const base=fit?`costumes/${k}${fit}`:k,sl=fit?`costumes/${k}${fit}_slash`:'slash_'+k,run=fit?base:'run_'+k,still=t=>[{s:base,f:0,t}],Z=fit?{}:POSE[k],ps=(n,t)=>pose(k,Z[n][0],Z[n][1],t),front='Drawn facing the camera only. ';
+  return[
+  {id:'idle',n:'Idle',g:'Movement',q:Z.idle?ps('idle',1.1):still(1),st:'art',rest:Z.idle?.9:0,note:Z.idle?front+'Plays when the cat has stood still for a moment.':'A single standing pose with a small breathing squash.'},
+  {id:'walk',n:'Walk',g:'Movement',q:seq(base,1,6,.51),st:'art',v:260,note:'Six walking frames. Speed follows how fast the cat moves.'},
+  {id:'run',n:'Sprint',g:'Movement',q:seq(run,1,6,.39),st:fit?'missing':'art',v:420,note:fit?'No sprint art for outfits yet, so the game plays the walk faster.':'Six running frames, used while holding the sprint button.'},
+  {id:'dash',n:'Flash step',g:'Movement',q:fit?seq(base,1,6,.34):seq('dash_'+k,0,7,.34),st:fit?'missing':'art',go:150,rest:.4,note:fit?'No dash art for outfits yet, so the game plays the walk.':'Eight frames with a burst of dust behind the feet.'},
+  {id:'s1',n:'Slash 1',g:'Attacks',q:seq(sl,0,7,.18),st:'art',go:50,rest:.45,note:'All eight frames play in 0.18 seconds, so slow it down to judge the poses.'},
+  {id:'s2',n:'Slash 2',g:'Attacks',q:seq(sl,0,7,.18),st:'shared',go:50,rest:.45,note:'Same frames as slash 1. Only the slash effect swings the other way.'},
+  {id:'s3',n:'Spin finisher',g:'Attacks',q:seq(sl,0,7,.3),st:'shared',go:70,rest:.45,note:'Same frames as slash 1, slower. There is no spinning art.'},
+  {id:'chg',n:'Charge breath',g:'Attacks',q:Z.chg?ps('chg',.8):still(1),st:Z.chg?(k=='orange'||k=='white'?'shared':'art'):'missing',note:Z.chg?front+(k=='orange'||k=='white'?'Uses the end of the idle stance.':'Plays while the attack button is held.'):'No charging pose for outfits yet.'},
+  {id:'rush',n:'Breathing rush',g:'Attacks',q:seq(sl,0,7,.26),st:'shared',go:190,rest:.5,note:'Uses the slash frames stretched along the path. The Final Form does too.'},
+  {id:'hurt',n:'Hurt',g:'Reactions',q:Z.hurt?ps('hurt',.35):still(.35),st:Z.hurt?'art':'missing',rest:.6,note:Z.hurt?front+'Plays when a demon lands a hit.':'No hurt pose yet. The game flashes the cat white.'},
+  {id:'down',n:'Knocked down',g:'Reactions',q:Z.down?ps('down',1):still(1),st:Z.down?'art':'missing',rest:Z.down?.8:0,hold:1,rot:Z.down?0:1,note:Z.down?front+'Stays on the last frame until a friend helps.':'No fallen pose for outfits yet. The game turns the cat on its side.'},
+  ...(Z.a?[{id:'em1',n:Z.b?'Emote 1':'Emote',g:'Emotes',q:ps('a',1),st:'art',rest:.7,note:front+'Press E on the keyboard or Y on a controller.'}]:[]),...(Z.b?[{id:'em2',n:'Emote 2',g:'Emotes',q:ps('b',1),st:'art',rest:.7,note:front+'Pressing the emote button again plays this one.'}]:[])]}
+/* long sheets: five rows, three directions mirrored */
+const AN={"orange":{"spin":{"n":27,"w":125,"h":88,"ox":-58,"oy":-69,"k":1.015,"imp":6,"tail":20},"rush":{"n":23,"w":133,"h":68,"ox":-63,"oy":-60,"k":1.015,"imp":6,"tail":16},"slash2":{"n":22,"w":114,"h":100,"ox":-47,"oy":-76,"k":1.015,"imp":5,"tail":15},"dash":{"n":12,"w":126,"h":71,"ox":-56,"oy":-59,"k":1.015},"walk":{"n":16,"w":93,"h":71,"ox":-38,"oy":-64,"k":1.015},"idle":{"n":24,"w":83,"h":69,"ox":-32,"oy":-62,"k":1.015},"hurt":{"n":10,"w":113,"h":66,"ox":-60,"oy":-61,"k":1.015},"win":{"n":30,"w":72,"h":74,"ox":-30,"oy":-66,"k":1.015},"run":{"n":12,"w":88,"h":79,"ox":-38,"oy":-62,"k":1.015},"charge":{"n":28,"w":110,"h":101,"ox":-53,"oy":-79,"k":1.015},"taunt":{"n":30,"w":76,"h":78,"ox":-39,"oy":-66,"k":1.015},"ko":{"n":16,"w":73,"h":95,"ox":-36,"oy":-75,"k":1.015},"slash1":{"n":22,"w":129,"h":100,"ox":-59,"oy":-75,"k":1.015,"imp":5,"tail":15}},"oni":{"walk":{"n":16,"w":67,"h":63,"ox":-34,"oy":-60,"k":1},"charge":{"n":14,"w":69,"h":65,"ox":-35,"oy":-62,"k":1},"slam":{"n":25,"w":80,"h":78,"ox":-40,"oy":-67,"k":1,"imp":11,"tail":17},"cast":{"n":24,"w":82,"h":82,"ox":-41,"oy":-70,"k":1,"imp":10,"tail":16},"dead":{"n":28,"w":69,"h":74,"ox":-34,"oy":-65,"k":1},"claw":{"n":25,"w":83,"h":77,"ox":-41,"oy":-67,"k":1,"imp":10,"tail":17},"rain":{"n":27,"w":83,"h":90,"ox":-38,"oy":-74,"k":1,"imp":12,"tail":20},"summon":{"n":27,"w":80,"h":78,"ox":-40,"oy":-66,"k":1,"imp":12,"tail":20}},"hound":{"blink":{"n":14,"w":62,"h":64,"ox":-31,"oy":-62,"k":1},"pounce":{"n":25,"w":79,"h":69,"ox":-38,"oy":-63,"k":1,"imp":9,"tail":18},"gallop":{"n":12,"w":72,"h":68,"ox":-35,"oy":-63,"k":1},"cast":{"n":24,"w":79,"h":77,"ox":-35,"oy":-65,"k":1,"imp":10,"tail":16},"bite":{"n":23,"w":72,"h":62,"ox":-36,"oy":-60,"k":1,"imp":9,"tail":15},"walk":{"n":16,"w":64,"h":66,"ox":-33,"oy":-60,"k":1},"howl":{"n":29,"w":63,"h":66,"ox":-32,"oy":-62,"k":1,"imp":8,"tail":22},"claw":{"n":25,"w":79,"h":74,"ox":-39,"oy":-66,"k":1,"imp":10,"tail":17},"dead":{"n":28,"w":71,"h":66,"ox":-36,"oy":-62,"k":1}},"gray":{"spin":{"n":27,"w":140,"h":119,"ox":-68,"oy":-86,"k":0.951,"imp":6,"tail":20},"rush":{"n":23,"w":158,"h":81,"ox":-78,"oy":-67,"k":0.951,"imp":6,"tail":16},"slash2":{"n":22,"w":143,"h":104,"ox":-67,"oy":-81,"k":0.951,"imp":5,"tail":15},"dash":{"n":12,"w":125,"h":80,"ox":-62,"oy":-61,"k":0.951},"idle":{"n":24,"w":104,"h":70,"ox":-43,"oy":-65,"k":0.951},"win":{"n":30,"w":101,"h":88,"ox":-60,"oy":-87,"k":0.951},"run":{"n":12,"w":116,"h":90,"ox":-57,"oy":-71,"k":0.951},"charge":{"n":28,"w":152,"h":117,"ox":-72,"oy":-77,"k":0.951},"taunt":{"n":30,"w":86,"h":91,"ox":-45,"oy":-73,"k":0.951},"hurt":{"n":10,"w":117,"h":71,"ox":-56,"oy":-65,"k":0.951},"ko":{"n":16,"w":85,"h":82,"ox":-44,"oy":-67,"k":0.951},"walk":{"n":16,"w":98,"h":82,"ox":-37,"oy":-68,"k":0.951},"slash1":{"n":22,"w":139,"h":87,"ox":-67,"oy":-73,"k":0.951,"imp":5,"tail":15}},"black":{"spin":{"n":27,"w":125,"h":100,"ox":-55,"oy":-78,"k":1.023,"imp":6,"tail":20},"rush":{"n":23,"w":149,"h":74,"ox":-73,"oy":-66,"k":1.023,"imp":6,"tail":16},"slash2":{"n":22,"w":124,"h":101,"ox":-56,"oy":-78,"k":1.023,"imp":5,"tail":15},"dash":{"n":12,"w":118,"h":86,"ox":-52,"oy":-58,"k":1.023},"walk":{"n":16,"w":92,"h":72,"ox":-37,"oy":-66,"k":1.023},"idle":{"n":24,"w":95,"h":64,"ox":-41,"oy":-62,"k":1.023},"win":{"n":30,"w":77,"h":66,"ox":-31,"oy":-65,"k":1.023},"run":{"n":12,"w":115,"h":84,"ox":-69,"oy":-65,"k":1.023},"charge":{"n":28,"w":114,"h":104,"ox":-50,"oy":-84,"k":1.023},"taunt":{"n":30,"w":78,"h":71,"ox":-36,"oy":-63,"k":1.023},"hurt":{"n":10,"w":102,"h":62,"ox":-48,"oy":-60,"k":1.023},"ko":{"n":16,"w":90,"h":90,"ox":-47,"oy":-73,"k":1.023},"slash1":{"n":22,"w":125,"h":83,"ox":-56,"oy":-70,"k":1.023,"imp":5,"tail":15}},"white":{"idle":{"n":24,"w":95,"h":66,"ox":-40,"oy":-63,"k":0.992},"spin":{"n":27,"w":140,"h":95,"ox":-69,"oy":-71,"k":0.992,"imp":6,"tail":20},"rush":{"n":23,"w":150,"h":90,"ox":-74,"oy":-71,"k":0.992,"imp":6,"tail":16},"slash2":{"n":22,"w":132,"h":105,"ox":-63,"oy":-82,"k":0.992,"imp":5,"tail":15},"dash":{"n":12,"w":112,"h":81,"ox":-51,"oy":-61,"k":0.992},"win":{"n":30,"w":83,"h":75,"ox":-36,"oy":-75,"k":0.992},"run":{"n":12,"w":106,"h":97,"ox":-52,"oy":-70,"k":0.992},"charge":{"n":28,"w":121,"h":95,"ox":-55,"oy":-77,"k":0.992},"hurt":{"n":10,"w":108,"h":70,"ox":-50,"oy":-67,"k":0.992},"taunt":{"n":30,"w":85,"h":82,"ox":-44,"oy":-67,"k":0.992},"ko":{"n":16,"w":91,"h":69,"ox":-45,"oy":-65,"k":0.992},"walk":{"n":16,"w":96,"h":72,"ox":-41,"oy":-66,"k":0.992},"slash1":{"n":22,"w":145,"h":84,"ox":-69,"oy":-71,"k":0.992,"imp":5,"tail":15}},"orange6":{"idle":{"n":24,"w":83,"h":70,"ox":-31,"oy":-65,"k":1.015},"walk":{"n":16,"w":82,"h":74,"ox":-32,"oy":-66,"k":1.015},"run":{"n":12,"w":89,"h":84,"ox":-51,"oy":-67,"k":1.015},"slash1":{"n":22,"w":128,"h":92,"ox":-58,"oy":-73,"k":1.015,"imp":5,"tail":15},"slash2":{"n":22,"w":125,"h":116,"ox":-55,"oy":-85,"k":1.015,"imp":5,"tail":15},"spin":{"n":27,"w":126,"h":105,"ox":-56,"oy":-79,"k":1.015,"imp":6,"tail":20},"dash":{"n":12,"w":123,"h":72,"ox":-54,"oy":-64,"k":1.015},"charge":{"n":28,"w":118,"h":86,"ox":-48,"oy":-70,"k":1.015},"rush":{"n":23,"w":137,"h":92,"ox":-67,"oy":-74,"k":1.015,"imp":6,"tail":16},"hurt":{"n":10,"w":95,"h":70,"ox":-40,"oy":-64,"k":1.015},"ko":{"n":16,"w":81,"h":78,"ox":-40,"oy":-68,"k":1.015},"win":{"n":30,"w":74,"h":69,"ox":-37,"oy":-68,"k":1.015},"taunt":{"n":30,"w":70,"h":75,"ox":-33,"oy":-65,"k":1.015}},"orange7":{"idle":{"n":24,"w":82,"h":71,"ox":-32,"oy":-67,"k":1.015},"walk":{"n":16,"w":82,"h":73,"ox":-32,"oy":-66,"k":1.015},"run":{"n":12,"w":86,"h":87,"ox":-46,"oy":-67,"k":1.015},"slash1":{"n":22,"w":130,"h":87,"ox":-60,"oy":-67,"k":1.015,"imp":5,"tail":15},"slash2":{"n":22,"w":126,"h":119,"ox":-56,"oy":-88,"k":1.015,"imp":5,"tail":15},"spin":{"n":27,"w":133,"h":101,"ox":-63,"oy":-74,"k":1.015,"imp":6,"tail":20},"dash":{"n":12,"w":118,"h":77,"ox":-52,"oy":-65,"k":1.015},"charge":{"n":28,"w":104,"h":96,"ox":-50,"oy":-70,"k":1.015},"rush":{"n":23,"w":139,"h":111,"ox":-69,"oy":-82,"k":1.015,"imp":6,"tail":16},"hurt":{"n":10,"w":101,"h":70,"ox":-46,"oy":-65,"k":1.015},"ko":{"n":16,"w":84,"h":76,"ox":-40,"oy":-66,"k":1.015},"win":{"n":30,"w":93,"h":73,"ox":-49,"oy":-66,"k":1.015},"taunt":{"n":30,"w":70,"h":70,"ox":-33,"oy":-65,"k":1.015}},"gray6":{"idle":{"n":24,"w":104,"h":77,"ox":-43,"oy":-69,"k":0.951},"walk":{"n":16,"w":104,"h":77,"ox":-43,"oy":-68,"k":0.951},"run":{"n":12,"w":119,"h":87,"ox":-59,"oy":-72,"k":0.951},"slash1":{"n":22,"w":144,"h":100,"ox":-72,"oy":-79,"k":0.951,"imp":5,"tail":15},"slash2":{"n":22,"w":160,"h":112,"ox":-80,"oy":-85,"k":0.951,"imp":5,"tail":15},"spin":{"n":27,"w":139,"h":124,"ox":-68,"oy":-91,"k":0.951,"imp":6,"tail":20},"dash":{"n":12,"w":160,"h":84,"ox":-80,"oy":-71,"k":0.951},"charge":{"n":28,"w":120,"h":95,"ox":-57,"oy":-75,"k":0.951},"rush":{"n":23,"w":149,"h":109,"ox":-69,"oy":-84,"k":0.951,"imp":6,"tail":16},"hurt":{"n":10,"w":118,"h":98,"ox":-57,"oy":-89,"k":0.951},"ko":{"n":16,"w":86,"h":80,"ox":-43,"oy":-68,"k":0.951},"win":{"n":30,"w":87,"h":77,"ox":-44,"oy":-76,"k":0.951},"taunt":{"n":30,"w":74,"h":69,"ox":-33,"oy":-68,"k":0.951}},"black6":{"idle":{"n":24,"w":95,"h":67,"ox":-41,"oy":-62,"k":1.023},"walk":{"n":16,"w":97,"h":85,"ox":-43,"oy":-62,"k":1.023},"run":{"n":12,"w":108,"h":84,"ox":-50,"oy":-66,"k":1.023},"slash1":{"n":22,"w":140,"h":97,"ox":-68,"oy":-76,"k":1.023,"imp":5,"tail":15},"slash2":{"n":22,"w":130,"h":115,"ox":-60,"oy":-86,"k":1.023,"imp":5,"tail":15},"spin":{"n":27,"w":136,"h":114,"ox":-66,"oy":-86,"k":1.023,"imp":6,"tail":20},"dash":{"n":12,"w":126,"h":92,"ox":-57,"oy":-65,"k":1.023},"charge":{"n":28,"w":124,"h":96,"ox":-58,"oy":-75,"k":1.023},"rush":{"n":23,"w":151,"h":83,"ox":-75,"oy":-69,"k":1.023,"imp":6,"tail":16},"hurt":{"n":10,"w":112,"h":65,"ox":-52,"oy":-60,"k":1.023},"ko":{"n":16,"w":92,"h":74,"ox":-46,"oy":-65,"k":1.023},"win":{"n":30,"w":83,"h":66,"ox":-41,"oy":-64,"k":1.023},"taunt":{"n":30,"w":76,"h":61,"ox":-34,"oy":-60,"k":1.023}},"black7":{"idle":{"n":24,"w":96,"h":71,"ox":-41,"oy":-69,"k":1.023},"walk":{"n":16,"w":97,"h":73,"ox":-43,"oy":-68,"k":1.023},"run":{"n":12,"w":94,"h":86,"ox":-49,"oy":-66,"k":1.023},"slash1":{"n":22,"w":129,"h":93,"ox":-59,"oy":-73,"k":1.023,"imp":5,"tail":15},"slash2":{"n":22,"w":133,"h":120,"ox":-60,"oy":-88,"k":1.023,"imp":5,"tail":15},"spin":{"n":27,"w":132,"h":113,"ox":-62,"oy":-84,"k":1.023,"imp":6,"tail":20},"dash":{"n":12,"w":126,"h":84,"ox":-54,"oy":-67,"k":1.023},"charge":{"n":28,"w":105,"h":86,"ox":-51,"oy":-67,"k":1.023},"rush":{"n":23,"w":146,"h":98,"ox":-70,"oy":-75,"k":1.023,"imp":6,"tail":16},"hurt":{"n":10,"w":105,"h":77,"ox":-50,"oy":-67,"k":1.023},"win":{"n":30,"w":107,"h":86,"ox":-55,"oy":-82,"k":1.023},"taunt":{"n":30,"w":69,"h":69,"ox":-27,"oy":-68,"k":1.023}},"gray7":{"idle":{"n":24,"w":104,"h":78,"ox":-43,"oy":-73,"k":0.951},"walk":{"n":16,"w":104,"h":79,"ox":-43,"oy":-71,"k":0.951},"run":{"n":12,"w":119,"h":103,"ox":-67,"oy":-72,"k":0.951},"slash1":{"n":22,"w":159,"h":125,"ox":-80,"oy":-89,"k":0.951,"imp":5,"tail":15},"slash2":{"n":22,"w":148,"h":128,"ox":-68,"oy":-89,"k":0.951,"imp":5,"tail":15},"spin":{"n":27,"w":142,"h":122,"ox":-70,"oy":-91,"k":0.951,"imp":6,"tail":20},"dash":{"n":12,"w":124,"h":88,"ox":-58,"oy":-70,"k":0.951},"charge":{"n":28,"w":109,"h":89,"ox":-45,"oy":-72,"k":0.951},"rush":{"n":23,"w":160,"h":97,"ox":-80,"oy":-75,"k":0.951,"imp":6,"tail":16},"hurt":{"n":10,"w":124,"h":86,"ox":-62,"oy":-70,"k":0.951},"win":{"n":30,"w":98,"h":84,"ox":-47,"oy":-81,"k":0.951},"taunt":{"n":30,"w":75,"h":77,"ox":-34,"oy":-70,"k":0.951}},"white6":{"idle":{"n":24,"w":95,"h":65,"ox":-41,"oy":-64,"k":0.992},"walk":{"n":16,"w":97,"h":70,"ox":-42,"oy":-64,"k":0.992},"run":{"n":12,"w":111,"h":79,"ox":-56,"oy":-67,"k":0.992},"slash1":{"n":22,"w":143,"h":101,"ox":-68,"oy":-73,"k":0.992,"imp":5,"tail":15},"slash2":{"n":22,"w":133,"h":126,"ox":-61,"oy":-92,"k":0.992,"imp":5,"tail":15},"spin":{"n":27,"w":127,"h":116,"ox":-63,"oy":-87,"k":0.992,"imp":6,"tail":20},"dash":{"n":12,"w":144,"h":77,"ox":-69,"oy":-66,"k":0.992},"charge":{"n":28,"w":117,"h":85,"ox":-49,"oy":-70,"k":0.992},"rush":{"n":23,"w":151,"h":98,"ox":-75,"oy":-78,"k":0.992,"imp":6,"tail":16},"hurt":{"n":10,"w":100,"h":67,"ox":-46,"oy":-66,"k":0.992},"ko":{"n":16,"w":93,"h":73,"ox":-47,"oy":-64,"k":0.992},"win":{"n":30,"w":76,"h":74,"ox":-35,"oy":-73,"k":0.992},"taunt":{"n":30,"w":71,"h":63,"ox":-30,"oy":-63,"k":0.992}},"white7":{"idle":{"n":24,"w":97,"h":70,"ox":-41,"oy":-69,"k":0.992},"walk":{"n":16,"w":94,"h":76,"ox":-40,"oy":-69,"k":0.992},"run":{"n":12,"w":109,"h":81,"ox":-48,"oy":-68,"k":0.992},"slash1":{"n":22,"w":142,"h":102,"ox":-67,"oy":-81,"k":0.992,"imp":5,"tail":15},"slash2":{"n":22,"w":134,"h":111,"ox":-59,"oy":-85,"k":0.992,"imp":5,"tail":15},"spin":{"n":27,"w":135,"h":126,"ox":-63,"oy":-92,"k":0.992,"imp":6,"tail":20},"dash":{"n":12,"w":125,"h":86,"ox":-59,"oy":-68,"k":0.992},"charge":{"n":28,"w":108,"h":79,"ox":-43,"oy":-68,"k":0.992},"rush":{"n":23,"w":148,"h":105,"ox":-72,"oy":-80,"k":0.992,"imp":6,"tail":16},"hurt":{"n":10,"w":108,"h":69,"ox":-51,"oy":-68,"k":0.992},"win":{"n":30,"w":98,"h":85,"ox":-48,"oy":-80,"k":0.992},"taunt":{"n":30,"w":81,"h":81,"ox":-40,"oy":-68,"k":0.992}},"ronin":{"slash1":{"n":22,"w":126,"h":79,"ox":-56,"oy":-67,"k":1.015,"imp":5,"tail":15},"slash2":{"n":22,"w":116,"h":93,"ox":-48,"oy":-74,"k":1.015,"imp":5,"tail":15},"dash":{"n":12,"w":100,"h":73,"ox":-40,"oy":-60,"k":1.015},"run":{"n":12,"w":96,"h":67,"ox":-37,"oy":-61,"k":1.015},"idle":{"n":24,"w":81,"h":62,"ox":-31,"oy":-60,"k":1.015},"hurt":{"n":10,"w":98,"h":67,"ox":-46,"oy":-62,"k":1.015},"ko":{"n":16,"w":80,"h":78,"ox":-39,"oy":-64,"k":1.015}},"breaker":{"ko":{"n":16,"w":83,"h":65,"ox":-37,"oy":-61,"k":1.015},"idle":{"n":24,"w":93,"h":63,"ox":-42,"oy":-61,"k":1.015},"slash1":{"n":22,"w":126,"h":79,"ox":-56,"oy":-67,"k":1.015,"imp":5,"tail":15},"slash2":{"n":22,"w":116,"h":113,"ox":-46,"oy":-85,"k":1.015,"imp":5,"tail":15},"hurt":{"n":10,"w":99,"h":68,"ox":-44,"oy":-62,"k":1.015},"dash":{"n":12,"w":102,"h":70,"ox":-47,"oy":-59,"k":1.015},"run":{"n":12,"w":94,"h":67,"ox":-42,"oy":-62,"k":1.015}},"poodle":{"idle":{"n":24,"w":84,"h":70,"ox":-42,"oy":-64,"k":1.015},"slash1":{"n":22,"w":93,"h":94,"ox":-44,"oy":-72,"k":1.015,"imp":5,"tail":15},"ko":{"n":16,"w":73,"h":78,"ox":-37,"oy":-67,"k":1.015},"dash":{"n":12,"w":99,"h":88,"ox":-43,"oy":-66,"k":1.015},"slash2":{"n":22,"w":89,"h":92,"ox":-46,"oy":-74,"k":1.015,"imp":5,"tail":15},"cast":{"n":18,"w":86,"h":73,"ox":-42,"oy":-64,"k":1.015},"hurt":{"n":10,"w":86,"h":71,"ox":-44,"oy":-66,"k":1.015},"run":{"n":12,"w":81,"h":74,"ox":-42,"oy":-65,"k":1.015}}};
+const L5=[[0,0],[1,1],[2,1],[3,1],[4,0],[3,0],[2,0],[1,0]];
+const lng=(w,n,t,a=0,b)=>{const e=AN[w][n];b=b==null?e.n:b;return Array.from({length:b-a},(_,i)=>({s:'anim/'+w+'_'+n,L:e,f:a+i,t:t/(b-a)}))};
+const hit=(w,n,wd,ac,rc)=>{const e=AN[w][n];return[...lng(w,n,wd,0,e.imp),...lng(w,n,ac,e.imp,e.tail),...lng(w,n,rc,e.tail)]};
+const act=(s,w,a)=>[...seq(s,0,3,w),...seq(s,4,7,a)];
+const mvv=(id,n,g,q,note,x={})=>({id,n,g,q,st:'art',note,...x});
+const HM={walk:v=>mvv('walk','Prowl','Movement',lng('hound','walk',1),'Used when it circles slowly.',{v}),run:v=>mvv('run','Gallop','Movement',lng('hound','gallop',.48),'Used when it closes in.',{v}),
+ bite:()=>mvv('main','Bite','Attacks',hit('hound','bite',.46,.14,.36),'Snarls back, then lunges with its jaws.',{go:40,rest:.2}),claw:()=>mvv('claw','Overhand claw','Attacks',hit('hound','claw',.56,.16,.4),'Rears up and smashes one paw down. Reaches further than the bite.',{go:50,rest:.2}),
+ pounce:h=>mvv('pounce','Pounce','Attacks',hit('hound','pounce',.55,.3,.48),'Crouches, then leaps.',{go:170,rest:.2}),phase:()=>mvv('phase','Phase dash','Attacks',hit('hound','pounce',.5,.42,.4),'The pounce, faded out so it passes through attacks.',{go:170,rest:.2}),
+ howl:()=>mvv('howl','Howl','Attacks',hit('hound','howl',.45,.55,.28),'Sends nearby demons into a frenzy.',{rest:.2}),cast:()=>mvv('fan','Orb fan','Attacks',hit('hound','cast',.6,.1,.4),'Spits a spread of orbs.',{rest:.2}),blink:()=>mvv('blink','Blink','Attacks',lng('hound','blink',.4),'Burns away, then appears beside a cat.',{rest:.4,hold:1}),
+ dead:()=>mvv('dead','Defeated','Reactions',lng('hound','dead',1.05),'Collapses and burns away.',{rest:.4,hold:1})};
+function oni(b){const z=b?.85:1,L=[mvv('walk','Stomp','Movement',lng('oni','walk',1.2),'Heavy marching steps.',{v:b?42:52}),mvv('main','Claw','Attacks',hit('oni','claw',.46*z,.14,.36),'Raises one arm high, then rakes it down.',{go:30,rest:.2}),mvv('slam','Ground slam','Attacks',hit('oni','slam',.8*z,.1,.56),'Both fists come down and send out a shockwave.',{rest:.2}),mvv('charge','Charge','Attacks',lng('oni','charge',.42),'Lowers its horns and barrels forward.',{v:300})];
+ const c=(id,n,w,t,sh='cast')=>mvv(id,n,'Attacks',hit('oni',sh,w*z,.1,.6),t,{rest:.2});if(b)L.push(c('fan','Orb fan',.6,'Throws nine orbs.'),c('rain','Lightning rain',.9,'Thrusts a fist at the sky until it crackles, then slams it down as lightning hits the marked spots.','rain'),c('summon','Summon pups',.9,'Crosses its arms, presses both palms to the ground, then rises as two pups appear.','summon'));
+ L.push(mvv('dead','Defeated','Reactions',lng('oni','dead',b?1.7:1.05),'Falls to its knees and burns away.',{rest:.4,hold:1}));return L}
+/* the sword dogs: timings are the ones game.js and poodle.js use */
+const part=(w,n,t,a,b)=>lng(w,n,t,a,b);
+function dogBase(w,v,vn,rt){return[mvv('idle','Idle','Movement',lng(w,'idle',2),'Standing ready with the sword.'),mvv('walk',vn,'Movement',lng(w,'run',rt),'Closing in on the nearest cat.',{v})]}
+function dogEnd(w,ht,fall){return[mvv('hurt','Stunned','Reactions',lng(w,'hurt',ht),'Plays when it is knocked off balance.',{rest:.5}),mvv('dead','Defeated','Reactions',lng(w,'ko',1.05),fall,{rest:.8,hold:1})]}
+function ronin(){const w='ronin',a=AN[w].slash1.imp,b=AN[w].slash2.imp,n=AN[w].dash.n;return[...dogBase(w,175,'Run',.5),
+ mvv('main','Quick draw','Attacks',[...part(w,'slash1',.32,0,a),...part(w,'slash1',.1,a,a+4),...part(w,'slash1',.26,a+4)],'Draws and cuts in one motion.',{go:60,rest:.3}),
+ mvv('iai2','Second cut','Attacks',[...part(w,'slash2',.17,0,b),...part(w,'slash2',.1,b,b+4),...part(w,'slash2',.45,b+4)],'Follows the quick draw straight away.',{go:60,rest:.3}),
+ mvv('flash','Triple dash','Attacks',[...part(w,'dash',.46,0,3),...part(w,'dash',.2,3,n-2),...part(w,'dash',.3,n-2)],'One of three dashes in a row through the cats.',{go:190,rest:.3}),
+ ...dogEnd(w,.6,'Faces the camera and falls.')]}
+function breaker(){const w='breaker',a=AN[w].slash1,b=AN[w].slash2,n=AN[w].dash.n;return[...dogBase(w,66,'Stomp',.9),
+ mvv('main','Cleave','Attacks',[...part(w,'slash1',.82,0,a.imp),...part(w,'slash1',.16,a.imp,a.imp+6),...part(w,'slash1',.7,a.imp+6)],'A wide, heavy swing.',{go:40,rest:.3}),
+ mvv('smash','Ground smash','Attacks',[...part(w,'slash2',.95,0,b.imp),...part(w,'slash2',.1,b.imp,b.imp+3),...part(w,'slash2',1.4,b.imp+3)],'Brings the sword down and sends out a shockwave.',{rest:.3}),
+ mvv('charge','Charge','Attacks',lng(w,'dash',.5,3,n-2),'Runs in a straight line. Hitting a wall stuns him.',{v:300}),
+ ...dogEnd(w,.8,'Faces the camera and drops.')]}
+function poodle(red){const w=red?'poodleR':'poodle',z=red?.85:1,a=AN[w].slash1,b=AN[w].slash2;return[...dogBase(w,red?172:150,'Run',.5),
+ mvv('main','Stab flurry','Attacks',[...part(w,'slash1',.58*z,0,a.imp),...part(w,'slash1',.44,a.imp,a.imp+7),...part(w,'slash1',.7,a.imp+7)],'Three quick stabs up close.',{go:40,rest:.3}),
+ mvv('stitch','Blood Stitch','Attacks',[...part(w,'dash',.5*z,0,5),...part(w,'dash',.24,5,10),...part(w,'dash',.3,10)],`Dashes ${red?'four':'three'} times, leaving a red thread behind each time. The threads are drawn by the game.`,{go:190,rest:.3}),
+ mvv('yank','Thread yank','Attacks',[...part(w,'slash2',.85*z,0,b.imp),...part(w,'slash2',.24,b.imp,b.imp+7),...part(w,'slash2',1.15,b.imp+7)],'Pulls every thread tight so they slice. Cut a glowing one first and he gets tangled.',{rest:.3}),
+ mvv('cast','Thread powers','Attacks',[...part(w,'cast',.7*z,0,12),...part(w,'cast',.4,12,14),...part(w,'cast',.7,14)],'Used for Thread Cage, Wool Burst, Puppet Strings and going into his rage.',{rest:.3}),
+ ...dogEnd(w,.6,'Faces the camera and falls.')]}
+AN.poodleR=AN.poodle;
+const C=[
+ {id:'mochi',n:'Mochi',k:'orange',fits:[0,1,2,3,4,5,6,7]},{id:'biscuit',n:'Biscuit',k:'gray',fits:[0,1,2,3,4,5,6,7]},{id:'shadow',n:'Shadow',k:'black',fits:[0,1,2,3,4,6,7]},{id:'cloud',n:'Cloud',k:'white',fits:[0,6,7]},
+ {id:'hound',n:'Hellhound',m:()=>[HM.walk(78),HM.run(110),HM.bite(),HM.claw(),HM.pounce(),HM.howl(),HM.dead()]},
+ {id:'pup',n:'Pup',c:'hue-rotate(70deg) saturate(1.6)',m:()=>[HM.walk(78),HM.run(118),HM.bite(),HM.claw(),HM.pounce(),HM.dead()]},
+ {id:'ghost',n:'Ghost',c:'hue-rotate(205deg) saturate(1.5) brightness(1.1)',m:()=>[HM.walk(88),HM.bite(),HM.claw(),HM.phase(),HM.blink(),HM.cast(),HM.dead()]},
+ {id:'oni',n:'Oni',m:()=>oni()},{id:'warlord',n:'Oni Warlord',c:'hue-rotate(110deg) saturate(1.4) brightness(1.05)',m:()=>oni(1)},
+ {id:'ronin',n:'Blind Ronin',m:ronin},{id:'breaker',n:'Bone Breaker',m:breaker},{id:'poodle',n:'Crimson Thread',m:()=>poodle()},{id:'rage',n:'Crimson Thread, raging',m:()=>poodle(1)}];
+const TODO=[["Iron Maw, Twin Fang and Red Hound", "Three new dogs with a front picture so far. No moves yet."], ["Three more playful outfits", "Dinosaur, bumblebee, frog raincoat and astronaut are the ideas so far."], ["Long animations for the older outfits", "Night Watch, Painted Haori, Samurai, Shinobi and Festival still use the short walk and slash."], ["Missing older outfits", "Cloud has none of those five, and Shadow has no Festival outfit."]];
+let S={c:'mochi',m:'s1',d:6,sp:.25,fit:0,ghost:false,travel:true,gm:'char'};
+try{Object.assign(S,JSON.parse(localStorage.kcAnim||'{}'))}catch(e){}
+const h=location.hash.slice(1);if(C.some(c=>c.id==h))S.c=h;
+let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,t=0,gt=0,auto=false,autoT=0,cells=[],mv,ch;
+const IM={};/* his rage colours are painted over the same sheets, as the game does */
+function red(i,h){const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='multiply';for(let r=0;r<5;r++){const q=x.createLinearGradient(0,r*h,0,(r+1)*h);q.addColorStop(.05,'#ffc4b4');q.addColorStop(.45,'#ff6a68');q.addColorStop(1,'#e8304a');x.fillStyle=q;x.fillRect(0,r*h,k.width,h)}x.globalCompositeOperation='destination-in';x.drawImage(i,0,0);k.ok=true;return k}
+function im(s){if(s.startsWith('anim/poodleR_')){if(!IM[s]){const b=im(s.replace('poodleR','poodle'));if(!b.ok)return b;IM[s]=red(b,AN.poodle[s.slice(13)].h)}return IM[s]}if(!IM[s]){const i=IM[s]=new Image();i.onload=()=>{i.ok=true;stale=true};i.onerror=()=>i.bad=true;i.src=A+s+'.png'}return IM[s]}
+let stale=true;
+const moves=(c,fit)=>{const M=c.m?c.m():catMoves(c.k,fit);M.forEach(m=>{if(m.id=='idle')m.st='art';if(c.c&&m.st=='art')m.st='shared'});return M};
+const len=m=>m.q.reduce((a,q)=>a+q.t,0);
+function at(m,x){const L=len(m),T=L+(m.rest||0);x%=T;if(x>=L)return{i:-1,p:1};let a=0;for(let i=0;i<m.q.length;i++){a+=m.q[i].t;if(x<a)return{i,p:x/L}}return{i:m.q.length-1,p:1}}
+/* rests show the standing frame, like the game's recovery */
+function frameOf(m,i){if(i>=0)return m.q[i];if(m.q[0].L)return m.hold?m.q[m.q.length-1]:m.q[0];if(m.hold||m.q[0].r!=null)return m.q[m.q.length-1];const l=m.q[m.q.length-1].s;return{s:l.startsWith('demon')?'demon':l.startsWith('oni')?'oni':l.replace('dash_',''),f:0}}
+/* pull back far enough that the whole blade and its trail stay in view */
+function fitL(e,o,w,H){const m=o.k||2;if(o.whole)return m;const x=Math.abs(o.go||0)/2,a=(w/2-x)/(Math.max(-e.ox,e.w+e.ox)*e.k),b=H*(o.y||.8)/(-e.oy*e.k);return Math.max(m*.5,Math.min(m,Math.floor(Math.min(a,b)*4)/4))}
+function paint(cv,q,d,c,o={}){
+  const r=Math.min(3,devicePixelRatio||1),w=cv.clientWidth*r|0,H=cv.clientHeight*r|0;if(!w)return;if(cv.width!=w||cv.height!=H){cv.width=w;cv.height=H}
+  const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,H);g.imageSmoothingEnabled=false;cv.style.filter=c.c||'';
+  const put=(q,al,x=0,y=0)=>{const i=im(q.s);if(!i.ok)return;if(q.L){const e=q.L,[row,mi]=q.S?[0,0]:L5[d],k=fitL(e,o,w/r,H/r)*r*e.k,bx=Math.round(w/2+x*r),by=Math.round(H*(o.y||.8)+y*r);g.save();g.globalAlpha=al;g.translate(bx,by);if(o.rot){g.translate(0,-14*k);g.rotate(Math.PI/2*o.rot);if(o.rot<0)g.translate(16*k,0);g.translate(0,30*k)}if(mi)g.scale(-1,1);g.drawImage(i,q.f*e.w,row*e.h,e.w,e.h,e.ox*k,e.oy*k,e.w*k,e.h*k);g.restore();return}
+    const z=q.r!=null?96:i.naturalHeight/8,Y=sizeOf(q.s),k=(o.k||2)*r*(o.fitk?1:96/z)*Y[0],row=q.r!=null?q.r:d;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.y||.8)+y*r-(o.rot?z*k*.3:0)));if(o.rot)g.rotate(Math.PI/2);g.drawImage(i,q.f*z,row*z,z,z,-z*k/2,-z*k*(o.rot?.55:.8),z*k,z*k);g.restore()};
+  if(o.back)put(o.back,.32,o.bx||0,o.by||0);put(q,1,o.x||0,o.yy||0)}
+function save(){try{localStorage.kcAnim=JSON.stringify(S)}catch(e){}}
+function pick(o){Object.assign(S,o);ch=C.find(c=>c.id==S.c)||C[0];if(!ch.fits||!ch.fits.includes(S.fit))S.fit=0;const M=moves(ch,S.fit);mv=M.find(m=>m.id==S.m)||M.find(m=>m.g=='Attacks')||M[1];if('c'in o||'m'in o||'fit'in o)t=0;build(M);save();stale=true}
+const btn=(on,txt,ex='')=>`<button aria-pressed="${!!on}" ${ex}>${txt}</button>`,ST={art:'',shared:'Shared art',missing:'Needs art'};
+function build(M){
+  [...$('cast').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.c));
+  $('moves').innerHTML=['Movement','Attacks','Reactions','Emotes'].map(g=>{const L=M.filter(m=>m.g==g);return L.length?`<div><b>${g}</b><div class="row">${L.map(m=>btn(m==mv,m.n,`data-m="${m.id}" data-s="${m.st}"`)).join('')}</div></div>`:''}).join('');
+  $('who').textContent=ch.n+', '+mv.n.toLowerCase();$('tag').textContent=ST[mv.st];$('tag').hidden=!ST[mv.st];$('tag').dataset.s=mv.st;$('note').textContent=mv.note;
+  $('fitl').hidden=!ch.fits;$('fitl').style.display=ch.fits?'':'none';if(ch.fits)$('fit').innerHTML=ch.fits.map(f=>`<option value="${f}"${f==S.fit?' selected':''}>${FITS[f]}</option>`).join('');
+  $('strip').innerHTML=mv.q.map((q,i)=>`<button data-i="${i}" aria-label="Frame ${i+1}"><canvas></canvas></button>`).join('');
+  $('pad').innerHTML=[3,4,5,2,-1,6,1,0,7].map(d=>d<0?`<button class="c" data-d="-1" aria-pressed="${auto}">Turn</button>`:`<button data-d="${d}" aria-label="Face ${DIR[d]}" aria-pressed="${d==S.d}">${['↓','↙','←','↖','↑','↗','→','↘'][d]}\uFE0E</button>`).join('');
+  $('speed').innerHTML=[[.1,'10%'],[.25,'25%'],[.5,'50%'],[1,'Game speed']].map(s=>btn(S.sp==s[0],s[1],`data-sp="${s[0]}"`)).join('');
+  $('ghost').setAttribute('aria-pressed',S.ghost);$('travel').setAttribute('aria-pressed',S.travel);
+  $('gm').innerHTML=[['char',ch.n],['walk','Everyone walking'],['atk','Everyone attacking']].map(x=>btn(S.gm==x[0],x[1],`data-g="${x[0]}"`)).join('');
+  $('gt').textContent=S.gm=='char'?`Every move for ${ch.n}`:S.gm=='walk'?'Walks side by side':'Main attacks side by side';
+  cells=S.gm=='char'?M.map(m=>({c:ch,m,l:m.n})):C.map(c=>{const L=moves(c,c==ch?S.fit:0),m=S.gm=='walk'?L.find(m=>m.id=='walk'):L.find(m=>m.id=='s1'||m.id=='main');return m&&{c,m,l:c.n}}).filter(Boolean);
+  $('grid').innerHTML=cells.map((x,i)=>`<button data-x="${i}" data-s="${x.m.st}"><canvas></canvas>${x.l}<small>${ST[x.m.st]}</small></button>`).join('');
+  cells.forEach((x,i)=>{x.cv=$('grid').children[i].firstChild;x.k=''});btnPlay()}
+function btnPlay(){$('play').textContent=playing?'Pause':'Play'}
+function step(n){playing=false;btnPlay();let i=at(mv,t).i;if(i<0)i=mv.q.length-1;jump((i+n+mv.q.length)%mv.q.length)}
+function jump(i){let a=0;for(let k=0;k<i;k++)a+=mv.q[k].t;t=a+mv.q[i].t*.5;stale=true}
+$('cast').innerHTML=C.map(c=>btn(0,`<canvas></canvas>${c.n}`,`data-c="${c.id}"`)).join('');$('todo').innerHTML=TODO.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('');
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.c){pick({c:D.c});history.replaceState(null,'','#'+D.c)}else if(D.m)pick({m:D.m});else if(D.d){if(D.d<0){auto=!auto;pick({})}else{auto=false;pick({d:+D.d})}}
+  else if(D.sp)pick({sp:+D.sp});else if(D.g)pick({gm:D.g});else if(D.i){playing=false;btnPlay();jump(+D.i)}
+  else if(D.x){const x=cells[D.x];pick({c:x.c.id,m:x.m.id});$('stage').scrollIntoView({block:'center'})}
+  else if(b.id=='play'){playing=!playing;btnPlay()}else if(b.id=='prev')step(-1);else if(b.id=='next')step(1);else if(b.id=='ghost')pick({ghost:!S.ghost});else if(b.id=='travel')pick({travel:!S.travel})});
+$('fit').addEventListener('change',e=>pick({fit:+e.target.value}));
+addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.key=='ArrowLeft'){step(-1);e.preventDefault()}if(e.key=='ArrowRight'){step(1);e.preventDefault()}if(e.key==' '&&e.target.tagName!='BUTTON'){playing=!playing;btnPlay();e.preventDefault()}});
+addEventListener('resize',()=>stale=true);
+let last=0,sig='',fx=0,fy=0;
+function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;
+  if(playing){t+=dt*S.sp;gt+=dt*S.sp;if(auto){autoT+=dt;if(autoT>1.1){autoT=0;S.d=(S.d+7)%8;[...$('pad').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==S.d||b.dataset.d==-1))}}}
+  const a=at(mv,t),q=frameOf(mv,a.i),v=VEC[S.d],st=$('stage'),k=st.clientHeight>420?5:4,ea=1-(1-a.p)**2;
+  /* attacks lunge from behind centre to in front of it; walks scroll the floor */
+  let x=0,y=0,z=0;if(S.travel&&mv.go){const D=Math.min(mv.go,st.clientWidth*.42);x=v[0]*D*(ea-.5);y=v[1]*D*.5*(ea-.5);z=mv.hop?Math.sin(Math.PI*Math.max(0,(a.p-.65)/.35))*mv.hop:0;if(mv.hop){const e2=Math.max(0,(a.p-.62)/.38);x=v[0]*D*(e2-.5);y=v[1]*D*.5*(e2-.5)}}
+  if(S.travel&&mv.v&&playing){fx=(fx-v[0]*mv.v*S.sp*dt*1.6)%120;fy=(fy-v[1]*mv.v*S.sp*dt*1.3)%120;st.style.backgroundPosition=`${fx}px ${fy}px`}
+  const s2=[q.s,q.f,q.r,S.d,x|0,y|0,z|0].join();
+  if(stale||s2!=sig){sig=s2;const b=S.ghost&&mv.q.length>1?mv.q[((a.i<0?0:a.i)-1+mv.q.length)%mv.q.length]:null;
+    paint($('big'),q,S.d,ch,{k,y:.78,go:S.travel&&mv.go?Math.min(mv.go,st.clientWidth*.42):0,x,yy:y-z,back:b,bx:x,by:y-z,rot:mv.rot});$('shade').style.transform=`translate(${x}px,${y+8}px) scale(${1-z/160})`;
+    $('read').textContent=(a.i<0?'Recovering':`Frame ${a.i+1} of ${mv.q.length}`)+(mv.q.length>1?`, ${len(mv).toFixed(2)} s`:'');
+    [...$('strip').children].forEach((b,i)=>{b.setAttribute('aria-current',i==a.i);const key=S.d+ch.id;if(stale||b.k!=key){b.k=key;paint(b.firstChild,mv.q[i],S.d,ch,{k:54/64,y:.98})}})}
+  cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,rot:c.m.rot})}});
+  if(stale)[...$('cast').children].forEach((b,i)=>{const c=C[i];paint(b.firstChild,moves(c,0)[0].q[0],0,c,{k:1,y:.98,whole:1})});
+  stale=false}
+pick({});requestAnimationFrame(loop);
+}
+</script></body></html>

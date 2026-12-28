@@ -9,7 +9,7 @@ const wearAn=(c,cos)=>{const A=AN[CATK[c]+(cos||"")];return A&&A.slash1&&A.run&&
 function loadAnims(fits){const L=[];for(const who in ANIMS)if(/\d$/.test(who)==!!fits)for(const nm in ANIMS[who]){if(!fits)animAll++;L.push(new Promise(r=>{const i=new Image();i.onload=()=>{const o=Object.assign({an:1,img:i,cell:96},ANIMS[who][nm]);lazy(o,"flash",()=>flashed(i));(AN[who]||(AN[who]={}))[nm]=o;if(!fits)animGot++;r()};const u="assets/anim/"+who+"_"+nm+".png";let tries=0;/* a dropped picture is asked for again before the move falls back */i.onerror=()=>{if(++tries<4)setTimeout(()=>i.src=u+"?r="+tries,300*tries);else{if(!fits)animGot++;r()}};i.src=u}))}return Promise.all(L)}
 /* recoloured copies for the pup, the ghost and the warlord, made the first time one is needed */
 const TINTS={pup:"hue-rotate(70deg) saturate(1.6)",ghost:"hue-rotate(205deg) saturate(1.5) brightness(1.1)",boss:"hue-rotate(110deg) saturate(1.4) brightness(1.05)"};
-function foeSheet(kind,nm){const sw=kind=="ronin"||kind=="breaker";if(sw&&nm=="dead")nm="ko";const who=sw?kind:kind=="brute"||kind=="boss"?"oni":"hound",b=AN[who]&&AN[who][nm];if(!b)return null;const f=TINTS[kind];if(!f)return b;const c=b.tint||(b.tint={});if(!c[kind]){const o=c[kind]=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=tinted(b.img,f);o.img=im;lazy(o,"flash",()=>flashed(im))}return c[kind]}
+function foeSheet(kind,nm){const pd=kind.startsWith("poodle"),sw=pd||kind=="ronin"||kind=="breaker";if(sw&&nm=="dead")nm="ko";const who=pd?"poodle":sw?kind:kind=="brute"||kind=="boss"?"oni":"hound",b=AN[who]&&AN[who][nm];if(!b)return null;const f=pd?kind!="poodle":TINTS[kind];if(!f)return b;const c=b.tint||(b.tint={});if(!c[kind]){const o=c[kind]=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=pd?pdTint(b.img,b.h,kind=="poodleT"):tinted(b.img,f);o.img=im;lazy(o,"flash",()=>flashed(im))}return c[kind]}
 function drawAnim(sh,x,y,row8,frame,scale,sx,sy,flash,alpha){const[r,m]=ROW8[row8],s=scale*sh.k,fr=clamp(Math.floor(frame),0,sh.n-1);g.save();g.globalAlpha=alpha;g.translate(x,y);g.scale(m?-sx:sx,sy);g.drawImage(flash?sh.flash:sh.img,fr*sh.w,r*sh.h,sh.w,sh.h,sh.ox*s,sh.oy*s+7.88*scale,sh.w*s,sh.h*s);g.restore()}
 const at01=(sh,p,a=0,b)=>{b=b==null?sh.n:b;return Math.min(b-1,a+Math.floor(clamp(p,0,.999)*(b-a)))};
 /* which cat animation is showing, and where in it we are */
@@ -50,6 +50,7 @@ function breakerAnim(d){
   if(!A&&Math.hypot(d.vx,d.vy)>28&&(s=S("run")))return{sh:s,f:Math.floor(d.anim*2.2)%s.n};
   s=S("idle");return s?{sh:s,f:Math.floor(time*12)%s.n}:null}
 function foeAnim(d){
+  if(isPd(d))return poodleAnim(d);
   if(d.sh=="breaker")return breakerAnim(d);
   if(d.sh=="ronin")return roninAnim(d);
   const oni=d.sh=="brute"||d.sh=="boss",ai=d.ai,S=n=>foeSheet(d.sh,n),nm=ai&&ai.st!="chase"?(oni?ONIN:FOEN)[ai.type]:null;

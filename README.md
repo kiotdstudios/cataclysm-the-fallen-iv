@@ -2,6 +2,8 @@
 
 Co-op (1-4 players) wave survival. Cozy cats with katanas, each with their own Blade Style, against hordes of demon hounds. Art by PixelLab. Open `index.html` through any static server (e.g. `python -m http.server`).
 
+Every character's moves: https://kiotdstudios.github.io/katana-cats/animations/
+
 ## Modes
 - **Story Mode**: Shadow wakes up in Ninemoon Village after the attack. The opening is playable, with more on the way.
 - **Swarm Mode**: survive the demon waves with 1 to 4 players.
@@ -39,7 +41,7 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
   - **Moon Style** (Shadow): New Moon, Midnight Prowl, Moonlit Fang
   - **Storm Style** (Cloud): Spark Step, Static Cage, Nine-Tail Thunder
 - **Loot**: fish and scrolls always drop. Every power-up has to be bought in the shop before it can drop: triple wave, flame blade, giant blade, blast slash, thunder blade, ricochet wave, shield, frost wave, heart blade, slow clock. Until then, coins drop in their place.
-- **Coins and shop**: every defeated demon drops coins (ghosts 3, brutes 5, the blind ronin 8, Bone Breaker 10, the warlord 30). Press B (Select on a controller) on the menu or after a fight to spend them on outfits, swords, power-up drops and charms. The purse is saved in the browser (`kc_shop`). Everything for sale and its price is at the top of `shop.js`.
+- **Coins and shop**: every defeated demon drops coins (ghosts 3, brutes 5, the blind ronin 8, Bone Breaker 10, Crimson Thread 12, the warlord 30). Press B (Select on a controller) on the menu or after a fight to spend them on outfits, swords, power-up drops and charms. The purse is saved in the browser (`kc_shop`). Everything for sale and its price is at the top of `shop.js`.
 - **Boss heart**: the Oni Warlord (every 5th wave) drops a horned heart. The cat that takes it gains one more heart for that fight, up to 8.
 - **Slash animations**: `assets/slash_anim.png`, one row per style plus the claws, 17 frames each (sweep in, full, break up), drawn in `fx.js`.
 - **Game over screen**: `over.js`. Results first, then Fight again, Choose cats or Shop.

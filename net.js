@@ -2,7 +2,7 @@
 /* ONLINE: one player hosts and runs the real game; friends join with a room code, send their controls, and get the
    action streamed back over a direct browser-to-browser link (PeerJS introduces the two sides, then steps out).
    A joined player's own cat moves and slashes on their screen at once, and is gently corrected from the host. */
-const NET={v:7,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
+const NET={v:8,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
 const NPRE="katana-cats-v1-",isNet=d=>!!d&&d.startsWith("net:"),devPid=d=>+d.split(":")[1];
 /* is this cat played on this device? */
 function mineCat(k){return !NET.role||!isNet(slots[k.i].dev)&&!!slots[k.i].dev}
@@ -48,7 +48,7 @@ function unseat(pid){slots.forEach((q,i)=>{if(isNet(q.dev)&&devPid(q.dev)==pid){
 
 /* ---------- host: pack the world ---------- */
 const CF="i c cos lv x y vx vy fx fy hp inv chg charging dA dx dy anim pw pwc shield down rev sq lean hurt kills atk atkM atkN atkS atkA atkR swA sta tired sprint still dnT cm cmT dash dashCd bl mhp lk".split(" "),
- DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold".split(" "),AF="st type t w a r a0".split(" "),
+ DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold tang rage".split(" "),AF="st type t w a r a0".split(" "),
  WF="id x y vx vy type sz t life".split(" "),ZF="x y r t m slam rain done cancel".split(" "),EF="id x y vx vy col r".split(" ");
 const pk=(o,F)=>F.map(f=>{const v=o[f];return typeof v=="number"?n2(v):v===undefined?null:v===true?1:v===false?0:v}),un=(a,F,o={})=>{for(let i=0;i<F.length;i++)o[F[i]]=a[i];return o};
 let nid=1;
@@ -59,7 +59,7 @@ function pack(){
     s.v=[wave,score,combo,n2(comboT),kills,spawnQ,n2(slow),n2(dim),n2(zoom),n2(hitstop),runCoins,n2(chrono)];s.b=banner?[n2(banner.t),banner.m,banner.s,banner.sub]:0;
     s.c=cats.map(k=>[pk(k,CF),k.emo?[k.emo.row,n2(k.emo.t)]:0,k.rush?[n2(k.rush.t),n2(k.rush.T),...["x1","y1","x2","y2","w","st","sd"].map(f=>n2(k.rush.rib[f]))]:0,k.sw?["x","y","a0","a1","R","w","st","sd"].map(f=>n2(k.sw[f])).concat(k.sw.own?1:0):0]);
     s.d=dogs.map(d=>pk(d,DF).concat(d.ai?pk(d.ai,AF):[]));s.w=waves.map(w=>pk(w,WF).concat(w.o.i));s.z=zones.map(z=>pk(z,ZF));s.e=eps.map(e=>pk(e,EF));
-    s.r=drops.map(p=>[p.id,n2(p.x),n2(p.y),p.t,n2(p.life),n2(p.z||0),n2(p.pull||0)]);s.f=fires.map(f=>[n2(f.x),n2(f.y),n2(f.t),f.m,f.r]);s.k=shocks.map(w=>[n2(w.x),n2(w.y),n2(w.r),w.max]);s.p=props.map(p=>p.cut&&p.grow<=0?1:0).join("")}
+    s.r=drops.map(p=>[p.id,n2(p.x),n2(p.y),p.t,n2(p.life),n2(p.z||0),n2(p.pull||0)]);s.f=fires.map(f=>[n2(f.x),n2(f.y),n2(f.t),f.m,f.r]);s.k=shocks.map(w=>[n2(w.x),n2(w.y),n2(w.r),w.max]);s.h=threads.map(h=>[n2(h.x1),n2(h.y1),n2(h.x2),n2(h.y2),h.st,n2(h.t),h.live?1:0]);s.q=cages.map(c=>[n2(c.x),n2(c.y),n2(c.r),n2(c.a),c.seg.join(""),n2(c.t)]);s.p=props.map(p=>p.cut&&p.grow<=0?1:0).join("")}
   return s}
 function hostStep(){// after each game step: pick up effects the game started directly, then send
   for(const f of fxs)if(!f._n){f._n=1;if(f.k!="sw"&&f.k!="rib")NET.ev.push(["fx",tidy(f)])}
@@ -113,6 +113,7 @@ function clientWorld(rdt){
   const mv=(a,b,F,o)=>{un(a,F,o);o.x+=(o.vx||0)*u*(B.t-A.t)/1000;o.y+=(o.vy||0)*u*(B.t-A.t)/1000;return o};
   waves=A.w.map(a=>{const w=waves.find(z=>z.id==a[0])||{id:a[0],tr:[],hits:new Set()};mv(a,a,WF,w);w.o=cats.find(k=>k.i==a[WF.length])||cats[0];w.tr.push({x:w.x,y:w.y});if(w.tr.length>8)w.tr.shift();return w}).filter(w=>w.o);
   eps=A.e.map(a=>mv(a,a,EF,{}));zones=A.z.map(a=>un(a,ZF));shocks=A.k.map((a,i)=>({x:a[0],y:a[1],r:a[2]+430*u*(B.t-A.t)/1000,max:a[3]}));fires=A.f.map(a=>({x:a[0],y:a[1],t:a[2],m:a[3],r:a[4]}));
+  threads=(A.h||[]).map(a=>({x1:a[0],y1:a[1],x2:a[2],y2:a[3],st:a[4],t:a[5]+u*(B.t-A.t)/1000,live:!!a[6]}));cages=(A.q||[]).map((a,i)=>{const b=B.q&&B.q[i];return{x:a[0],y:a[1],r:b&&b[0]==a[0]?lerp(a[2],b[2],u):a[2],a:a[3],seg:[...a[4]].map(Number),t:a[5]}});
   drops=A.r.map(a=>{const p=drops.find(z=>z.id==a[0])||{id:a[0],bob:rnd(0,6)};p.x=a[1];p.y=a[2];p.t=a[3];p.life=a[4];p.z=a[5]||0;p.pull=a[6]||0;return p});
   props.forEach((p,i)=>{const c=A.p[i]=="1";if(c&&!p.cut){p.cut=true;p.grow=0;p.ch=p.t=="pot"?0:20}else if(!c&&p.cut&&p.grow<=0)p.grow=.5})}
 /* another player's blade and rush trail */
@@ -161,7 +162,7 @@ function drawMates(){if(!NET.role||state!="play")return;const z=cam.z*(1+zoom);f
 function drawSeatHint(){if(NET.role=="client"&&state=="play"&&!cats.some(mineCat))txt(cats.length<4?"Press Attack to jump in":"All four cats are taken. You are watching.",W/2,H-96,26,"#ffe6b0")}
 
 /* ---------- rooms ---------- */
-function toMenu(){state="menu";paused=false;cats=[];dogs=[];waves=[];drops=[];eps=[];zones=[];shocks=[];fires=[];fxs=[];rings=[];callouts=[];banner=null;wave=0;combo=0;dim=0;slow=0;tscale=1;UI.menuT=2;slots.forEach((q,i)=>{q.ready=false;joined[i]=false})}
+function toMenu(){state="menu";paused=false;cats=[];dogs=[];waves=[];drops=[];eps=[];zones=[];shocks=[];threads=[];cages=[];fires=[];fxs=[];rings=[];callouts=[];banner=null;wave=0;combo=0;dim=0;slow=0;tscale=1;UI.menuT=2;slots.forEach((q,i)=>{q.ready=false;joined[i]=false})}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((r,x)=>{const s=document.createElement("script");s.src="peerjs.min.js";s.onload=r;s.onerror=()=>x(0);document.head.append(s)})}
 const newCode=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(5));return[...r].map(n=>a[n%a.length]).join("")};
 const NOREACH="Can't reach the online service from here. Check your internet, or open the web version of the game.";
