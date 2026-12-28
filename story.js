@@ -16,10 +16,10 @@ village:{floor:[[268,292],[330,266],[392,248],[470,188],[604,188],[645,248],[700
   doors:[{x:302,y:290,to:"shelter",name:"Enter the healers' house"},{x:792,y:224,to:"shrine",name:"Enter the shrine"},{x:1246,y:286,to:"home",name:"Enter the house"}],
   spawn:[690,436],fires:[[862,232,54,1],[98,634,40,0],[66,684,34,0],[1228,142,26,0]],lamps:[[380,122],[320,328],[416,262],[567,652],[810,652],[1242,208],[1198,178]],dark:.12,snow:1},
 shrine:{floor:[[225,348],[530,348],[592,402],[786,402],[832,412],[960,398],[1062,412],[1150,430],[1150,690],[872,690],[872,618],[756,626],[752,742],[624,742],[618,626],[505,616],[505,690],[232,690]],
-  solid:[[252,692,28,12],[470,692,28,12],[903,692,28,12],[1120,692,28,12],[288,630,14,8],[556,588,30,10]],
+  solid:[[252,692,28,12],[470,692,28,12],[903,692,28,12],[1120,692,28,12],[288,630,14,8]],
   front:[box(229,446,276,702),box(447,476,493,702),box(881,514,927,702),box(1097,456,1144,702)],
   doors:[{x:688,y:732,to:"village",at:[792,242],name:"Leave the shrine",auto:1}],spawn:[688,690],fires:[],lamps:[[860,250]],dark:.1,snow:.35},
-shelter:{floor:[[505,346],[862,346],[880,432],[1130,440],[1170,520],[975,556],[985,684],[776,690],[772,524],[602,524],[600,690],[520,690],[516,584],[408,560],[440,480]],solid:[],front:[],
+shelter:{floor:[[505,346],[862,346],[880,432],[1130,440],[1170,520],[975,556],[985,684],[776,690],[772,524],[602,524],[600,690],[520,690],[516,584],[408,560],[440,480]],solid:[[652,368,30,10]],front:[],
   doors:[{x:687,y:516,to:"village",at:[318,302],name:"Go outside",auto:1}],spawn:[687,470],fires:[],lamps:[[455,290],[690,240],[1048,250],[207,250]],dark:.05,snow:0},
 home:{floor:[[440,372],[520,310],[640,276],[740,290],[800,290],[762,352],[880,362],[965,402],[1080,430],[1010,478],[880,520],[850,590],[772,600],[772,524],[606,524],[592,500],[470,506],[350,486],[300,462]],solid:[],front:[],
   doors:[{x:687,y:516,to:"village",at:[1226,276],name:"Go outside",auto:1}],spawn:[687,470],fires:[],lamps:[[696,200]],dark:.05,snow:.5}};
@@ -57,7 +57,7 @@ patient2:[["Wounded cat","The barrier's really gone, isn't it? You can feel how 
 carp:[["Carpenter","New wall first, then the roof. If I stop hammering I start thinking, so I'm not stopping."]],
 boss:[["Foreman","Planks to the saw! Stones to the new wall! Oh, Shadow. You're up. Good. That'll put some heart in them."]],
 plank:[["Builder","Coming through! Heavy! This lot's for the saw."]],
-bucket:[["Water carrier","Well's still good. This one's for the shrine basin. Clean water for the wounded."]],
+bucket:[["Water carrier","Well's still good. This one's for the healers' house. Clean water for the wounded."]],
 sweep:[["Sweeper","It's silly, isn't it? Half the roofs are gone and I'm sweeping. But it's our square."]],
 sad:[["Old cat","Sixty winters that light burned over my house. What's the point in building it all again?"],[S_,"Leave the door open. I'll be back with the others."],["Old cat","...You really mean that."]],
 fish:[["Fishmonger","Hounds flattened the roof and never touched the fish. No taste at all. Take one for the road.",{heal:1}]],
@@ -81,13 +81,13 @@ end:[["","The gate road climbs into the dark. Somewhere up there is the first Pu
 /* ---------- who stands where (map pixels) ---------- */
 const N=(sh,x,y,talk,o={})=>Object.assign({sh,x,y,talk,fl:1,ph:Math.random()*9},o);
 const CAST={
-village:()=>[N("sweep",765,500,"sweep"),N("carp",955,268,"carp",{fl:1}),N("boss",884,350,"boss",{fl:1}),N("sad",392,372,"sad"),N("fish",1060,440,"fish",{fl:1}),
+village:()=>[N("sweep",765,500,"sweep"),N("carp",955,268,"carp",{fl:1}),N("boss",884,350,"boss",{fl:1}),N("sad",440,384,"sad"),N("fish",1060,440,"fish",{fl:1}),
   N("plank",1035,400,"plank",{path:[[704,800],[712,640],[640,540],[622,420],[590,306],[548,262]],sp:50,wait:[2.5,1.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){const J=STORY.job;J.wood=Math.min(9,J.wood+2);stPuff(496,232);stTap(496,232,150)}}}),
-  N("bucket",386,566,"bucket",{path:[[386,566],[475,440],[655,352],[768,302],[792,238]],sp:52,wait:[2.2,6],inn:[0,1],job:(e,n)=>{n.empty=e;if(!e){stTap(330,548,520);for(let i=0;i<8;i++)P({x:SX+346+rnd(-8,8),y:SY+548,vx:rnd(-50,50),vy:rnd(-110,-40),grav:380,life:.5,size:3,col:"#9fd0ff",shape:"q"})}}}),
+  N("bucket",386,566,"bucket",{path:[[386,566],[404,470],[368,404],[352,326],[312,296],[302,280]],sp:52,wait:[2.2,6],inn:[0,1],job:(e,n)=>{n.empty=e;if(!e){stTap(330,548,520);for(let i=0;i<8;i++)P({x:SX+346+rnd(-8,8),y:SY+548,vx:rnd(-50,50),vy:rnd(-110,-40),grav:380,life:.5,size:3,col:"#9fd0ff",shape:"q"})}}}),
   ...(STORY_SHEETS.cart?[N("cart",1376,590,"leave",{path:[[1376,590],[900,560],[700,610],[694,790]],sp:34,once:1,wait:5,back:-1}),N("limp",1376,606,"leave2",{path:[[1376,606],[930,585],[712,630],[700,800]],sp:27,once:1,wait:7,t0:3,back:-1})]:[]),
   ...(STORY_SHEETS.hug?[N("hug",874,536,"hug"),N("warm",470,560,"warm"),N("saw",572,240,"saw"),...(STORY_SHEETS.wave?[N("wave",900,640,"wave",{fl:-1})]:[]),N("stone",930,482,"stone1",{path:[[930,482],[930,400],[990,306]],sp:30,wait:[1.6,1.6],job:(e,n)=>{n.empty=e;if(e){STORY.job.stones=Math.min(8,STORY.job.stones+1);stPuff(1015,276);stTap(1015,276,90)}}})]:[])],
-shrine:()=>[N("monk",860,470,"monk",{fl:-1}),N("bucket",688,728,"bucket",{t0:1.5,path:[[688,728],[688,612],[612,600]],sp:46,wait:[8,2.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){stTap(556,588,520);for(let i=0;i<14;i++)P({x:SX+566+rnd(-12,12),y:SY+562,vx:rnd(-60,60),vy:rnd(-150,-50),grav:420,life:.55,size:3,col:"#9fd0ff",shape:"q"})}}}),...(STORY_SHEETS.lamp?[N("lamp",1010,560,"lamp",{fl:-1}),N("rock",355,520,"rock")]:[])],
-shelter:()=>[N("nurse",560,400,"nurse"),N("helper",830,420,"helper",{fl:1}),N("crutch",900,520,"crutch",{fl:-1}),N("cry",545,560,"cry"),
+shrine:()=>[N("monk",860,470,"monk",{fl:-1}),...(STORY_SHEETS.lamp?[N("lamp",1010,560,"lamp",{fl:-1}),N("rock",355,520,"rock")]:[])],
+shelter:()=>[N("bucket",687,512,"bucket",{t0:1.5,path:[[687,512],[690,420],[716,384]],sp:46,wait:[8,2.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){stTap(652,370,520);for(let i=0;i<14;i++)P({x:SX+660+rnd(-12,12),y:SY+346,vx:rnd(-60,60),vy:rnd(-150,-50),grav:420,life:.55,size:3,col:"#9fd0ff",shape:"q"})}}}),N("nurse",560,400,"nurse"),N("helper",830,420,"helper",{fl:1}),N("crutch",900,520,"crutch",{fl:-1}),N("cry",545,560,"cry"),
   ...(STORY_SHEETS.lie1?[N("lie1",345,385,"patient",{flat:1}),N("lie2",335,470,"patient2",{flat:1}),N("lie3",250,625,null,{flat:1}),N("sit",985,378,"patient2",{flat:1}),N("lie1",1115,620,"patient",{flat:1,fl:-1})]:[])],
 home:()=>[N("father",500,455,"father",{still:1}),N("mother",850,440,"mother",{still:1}),N("kitten",930,455,"kitten",{still:1,small:1}),...(STORY_SHEETS.frame?[N("frame",570,345,"frame")]:[])]};
 const SPOTS={village:[{x:510,y:192,r:44,talk:"blocked",name:"Look"},{x:306,y:428,r:46,talk:"board",name:"Read"},{x:1106,y:128,r:52,gate:1,name:"Take the gate road"}],
@@ -136,7 +136,7 @@ const THINGS={
 village:[[955,277,(x,y)=>stArt("bench",x,y+6)],[1022,262,(x,y)=>{shadow(x,y+6,40,.35);stArt("wall"+STORY.job.boards,x,y+8)}],[1022,274,(x,y)=>stArt("foot"+STORY.job.stones,x,y+6)],
   [572,232,(x,y)=>stArt("deck",x+4,y+26)],[632,250,(x,y)=>{shadow(x,y+2,18,.4);stArt("stump",x,y+4)}],[496,236,(x,y)=>{shadow(x,y+2,42,.4);stArt("pile"+STORY.job.wood,x,y+4)}],
   [960,484,(x,y)=>{shadow(x,y+3,36,.4);stRock(x-20,y+4);stRock(x+20,y+4);stRock(x,y-12);stRock(x+2,y+9)}]],
-shrine:[[556,592,(x,y)=>{shadow(x,y+2,38,.4);stArt("tub",x,y+6);g.fillStyle="#cfe8ff";g.globalAlpha=.7;for(let i=0;i<3;i++){const u=(time*.5+i/3)%1;g.fillRect(Math.round(x-22+i*15+u*8),y-34+(i%2)*2,6,2)}g.globalAlpha=1}]]};
+shelter:[[652,372,(x,y)=>{shadow(x,y+2,38,.4);stArt("tub",x,y+6);g.fillStyle="#cfe8ff";g.globalAlpha=.7;for(let i=0;i<3;i++){const u=(time*.5+i/3)%1;g.fillRect(Math.round(x-22+i*15+u*8),y-34+(i%2)*2,6,2)}g.globalAlpha=1}]]};
 /* the water carrier on the way back: the same picture with the water gone from the bucket (the wood and stone cats have pictures of their own for this) */
 let FREE=null;function handsFree(){if(FREE)return FREE;const S=STORY_SHEETS.bucket,[k,c]=mkc(S.w*S.n,S.h);c.drawImage(STORY.img.n_bucket,0,0);const m=c.getImageData(0,0,k.width,k.height),d=m.data;
   for(let o=0;o<d.length;o+=4)if(d[o+3]&&d[o+2]>d[o]+14&&d[o+2]>70){d[o]=38;d[o+1]=24;d[o+2]=26}
