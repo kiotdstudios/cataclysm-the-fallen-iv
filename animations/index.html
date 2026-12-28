@@ -65,9 +65,9 @@ header{padding-block:20px 12px}
 .all{background:var(--straw);color:var(--ink);padding-block:26px 32px}
 .all .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
 .all button{background:#fff6df;color:var(--ink)}.all .top button[aria-pressed=true]{background:var(--red);color:var(--cream)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 .grid button{padding:6px 6px 12px;border-radius:14px;text-align:center}
-.grid canvas{width:100%;height:124px}.grid small{display:block;font-size:13px;font-weight:500}
+.grid canvas{width:100%;height:160px}.grid small{display:block;font-size:13px;font-weight:500}
 .grid button[data-s=missing]{background:transparent;box-shadow:inset 0 0 0 2px var(--red)}.grid button[data-s=missing] canvas{opacity:.45}
 .todo{padding-block:28px 48px}.todo ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
 .todo li{padding:12px 0;border-top:2px solid var(--deep)}.todo li b{display:block;font-size:18px}
@@ -174,8 +174,12 @@ const len=m=>m.q.reduce((a,q)=>a+q.t,0);
 function at(m,x){const L=len(m),T=L+(m.rest||0);x%=T;if(x>=L)return{i:-1,p:1};let a=0;for(let i=0;i<m.q.length;i++){a+=m.q[i].t;if(x<a)return{i,p:x/L}}return{i:m.q.length-1,p:1}}
 /* rests show the standing frame, like the game's recovery */
 function frameOf(m,i){if(i>=0)return m.q[i];if(m.q[0].L)return m.hold?m.q[m.q.length-1]:m.q[0];if(m.hold||m.q[0].r!=null)return m.q[m.q.length-1];const l=m.q[m.q.length-1].s;return{s:l.startsWith('demon')?'demon':l.startsWith('oni')?'oni':l.replace('dash_',''),f:0}}
-/* pull back far enough that the whole blade and its trail stay in view */
-function fitL(e,o,w,H){const m=o.k||2;if(o.whole)return m;const x=Math.abs(o.go||0)/2,a=(w/2-x)/(Math.max(-e.ox,e.w+e.ox)*e.k),b=H*(o.y||.8)/(-e.oy*e.k);return Math.max(m*.5,Math.min(m,Math.floor(Math.min(a,b)*4)/4))}
+/* one zoom for everybody, wide enough for the longest blade, so sizes can be compared between moves and characters */
+const sheets=L=>[...new Set(L.flatMap(m=>m.q.map(q=>q.L).filter(Boolean)))];
+function fitL(e,o,w,H){const m=o.k||2;if(o.whole)return m;return(o.zs&&o.zs.length?o.zs:[e]).reduce((z,e)=>{const a=w*(o.w||.45)/(Math.max(-e.ox,e.w+e.ox)*e.k),b=H*(o.y||.8)/(-e.oy*e.k);return Math.min(z,Math.max(m*.4,Math.floor(Math.min(a,b)*8)/8))},m)}
+/* how far a lunge may travel before the blade leaves the picture */
+function room(q,o,w,H){if(!q.L)return w*.42;const e=q.L;return Math.max(0,Math.min(w*.42,w-2*Math.max(-e.ox,e.w+e.ox)*e.k*fitL(e,o,w,H)))}
+let ZS=[];
 function paint(cv,q,d,c,o={}){
   const r=Math.min(3,devicePixelRatio||1),w=cv.clientWidth*r|0,H=cv.clientHeight*r|0;if(!w)return;if(cv.width!=w||cv.height!=H){cv.width=w;cv.height=H}
   const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,H);g.imageSmoothingEnabled=false;cv.style.filter=c.c||'';
@@ -216,16 +220,16 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000
   if(playing){t+=dt*S.sp;gt+=dt*S.sp;if(auto){autoT+=dt;if(autoT>1.1){autoT=0;S.d=(S.d+7)%8;[...$('pad').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==S.d||b.dataset.d==-1))}}}
   const a=at(mv,t),q=frameOf(mv,a.i),v=VEC[S.d],st=$('stage'),k=st.clientHeight>420?5:4,ea=1-(1-a.p)**2;
   /* attacks lunge from behind centre to in front of it; walks scroll the floor */
-  let x=0,y=0,z=0;if(S.travel&&mv.go){const D=Math.min(mv.go,st.clientWidth*.42);x=v[0]*D*(ea-.5);y=v[1]*D*.5*(ea-.5);z=mv.hop?Math.sin(Math.PI*Math.max(0,(a.p-.65)/.35))*mv.hop:0;if(mv.hop){const e2=Math.max(0,(a.p-.62)/.38);x=v[0]*D*(e2-.5);y=v[1]*D*.5*(e2-.5)}}
+  let x=0,y=0,z=0;if(S.travel&&mv.go){const D=Math.min(mv.go,room(q,{k,y:.78,zs:ZS},st.clientWidth,st.clientHeight));x=v[0]*D*(ea-.5);y=v[1]*D*.5*(ea-.5);z=mv.hop?Math.sin(Math.PI*Math.max(0,(a.p-.65)/.35))*mv.hop:0;if(mv.hop){const e2=Math.max(0,(a.p-.62)/.38);x=v[0]*D*(e2-.5);y=v[1]*D*.5*(e2-.5)}}
   if(S.travel&&mv.v&&playing){fx=(fx-v[0]*mv.v*S.sp*dt*1.6)%120;fy=(fy-v[1]*mv.v*S.sp*dt*1.3)%120;st.style.backgroundPosition=`${fx}px ${fy}px`}
   const s2=[q.s,q.f,q.r,S.d,x|0,y|0,z|0].join();
   if(stale||s2!=sig){sig=s2;const b=S.ghost&&mv.q.length>1?mv.q[((a.i<0?0:a.i)-1+mv.q.length)%mv.q.length]:null;
-    paint($('big'),q,S.d,ch,{k,y:.78,go:S.travel&&mv.go?Math.min(mv.go,st.clientWidth*.42):0,x,yy:y-z,back:b,bx:x,by:y-z,rot:mv.rot});$('shade').style.transform=`translate(${x}px,${y+8}px) scale(${1-z/160})`;
+    paint($('big'),q,S.d,ch,{k,y:.78,zs:ZS,x,yy:y-z,back:b,bx:x,by:y-z,rot:mv.rot});$('shade').style.transform=`translate(${x}px,${y+8}px) scale(${1-z/160})`;
     $('read').textContent=(a.i<0?'Recovering':`Frame ${a.i+1} of ${mv.q.length}`)+(mv.q.length>1?`, ${len(mv).toFixed(2)} s`:'');
-    [...$('strip').children].forEach((b,i)=>{b.setAttribute('aria-current',i==a.i);const key=S.d+ch.id;if(stale||b.k!=key){b.k=key;paint(b.firstChild,mv.q[i],S.d,ch,{k:54/64,y:.98})}})}
-  cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,rot:c.m.rot})}});
+    [...$('strip').children].forEach((b,i)=>{b.setAttribute('aria-current',i==a.i);const key=S.d+ch.id;if(stale||b.k!=key){b.k=key;paint(b.firstChild,mv.q[i],S.d,ch,{k:54/64,y:.98,whole:1})}})}
+  cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,w:.49,zs:ZS,rot:c.m.rot})}});
   if(stale)[...$('cast').children].forEach((b,i)=>{const c=C[i];paint(b.firstChild,moves(c,0)[0].q[0],0,c,{k:1,y:.98,whole:1})});
   stale=false}
-pick({});requestAnimationFrame(loop);
+ZS=sheets(C.flatMap(c=>(c.fits||[0]).flatMap(f=>moves(c,f))));pick({});requestAnimationFrame(loop);
 }
 </script></body></html>
