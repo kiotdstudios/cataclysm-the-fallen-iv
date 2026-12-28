@@ -105,24 +105,40 @@ function drawMenuFoot(){
   if(!touch)hintRow("[C]  Less shake: "+(calm?"on":"off"),W-20,704,13,"right");if(best)txt("Best score  "+best,20,708,16,"#ffe6b0","left")}
 
 /* ---------- in game ---------- */
+/* stamina: a gold-framed bar in the art's own chunky pixels. A pale trail shows what was just spent, the notches mark
+   the cost of each spin, and it burns red while the cat is winded. m = -1 fills from the right for the right-hand cats */
+function stamBar(x,y,w,h,v,lag,tired,m,run){v=clamp(v,0,1);lag=clamp(lag,0,1);g.save();g.translate(Math.round(x),Math.round(y));g.scale(m,1);const b=(X,Y,w,h,c)=>{g.fillStyle=c;g.fillRect(X,Y,w,h)};
+  b(2,-2,w-4,h+4,"#14080f");b(-2,2,w+4,h-4,"#14080f");b(0,0,w,h,"#14080f");b(2,0,w-4,h,"#a8743a");b(0,2,w,h-4,"#a8743a");b(2,0,w-4,2,"#f2cf82");b(2,h-2,w-4,2,"#6b4322");b(2,2,w-4,h-4,"#14080f");
+  const X=4,Y=4,iw=w-8,ih=h-8,q=n=>Math.round(iw*n/2)*2,F=q(v),C=tired?["#ffc0a8","#ff6a5a","#c42f3c","#7d1a30"]:["#e2fbff","#74dcff","#2f9be6","#1f5fb4"],t=ih/5;
+  b(X,Y,iw,ih,"#231a33");b(X,Y,iw,2,"#120b1c");if(lag>v)b(X+F,Y,q(lag)-F,ih,tired?"#ffd9c8":"#f4fbff");
+  if(tired)g.globalAlpha*=.72+.28*Math.sin(UI.rt*12);b(X,Y,F,ih,C[1]);b(X,Y,F,Math.ceil(t),C[0]);b(X,Y+Math.round(t*3),F,ih-Math.round(t*3),C[2]);b(X,Y+Math.round(t*4),F,ih-Math.round(t*4),C[3]);
+  if(F>3)b(X+F-2,Y,2,ih,"#ffffff");
+  /* light runs along it while the cat sprints */
+  if(!tired&&F>14){g.save();g.beginPath();g.rect(X,Y,F-2,ih);g.clip();const p=(UI.rt*(run?2.4:.45))%1.6*iw;g.globalAlpha*=run?.6:.3;for(let i=0;i<ih;i+=2)b(X+p-i-10,Y+i,run?16:10,2,"#ffffff");g.restore()}
+  g.globalAlpha=1;for(let n=SPINCOST;n<.99;n+=SPINCOST){b(X+q(n)-1,Y,2,ih,"#14080fb0")}g.restore()}
+const short=n=>n>999999?(n/1e6).toFixed(1)+"m":n>99999?Math.floor(n/1000)+"k":String(n);
 function drawPlate(k,idx){
   const n=cats.length,col=PC[k.c],R=idx%2,B=idx>1,m=R?-1:1,h=UI.hud[idx]||(UI.hud[idx]={hp:k.hp,brk:Array(8).fill(9),gain:Array(8).fill(9),lv:k.lv,lvT:9,kills:0,pw:null,pwT:9}),en=back((UI.playT-.35-idx*.1)/.6,1.3);if(UI.playT<.35+idx*.1)return;
   if(k.hp<h.hp)for(let i=Math.max(0,k.hp);i<h.hp;i++)h.brk[i]=0;if(k.hp>h.hp)for(let i=h.hp;i<k.hp;i++)h.gain[i]=0;h.hp=k.hp;if(k.lv!=h.lv){h.lvT=0;h.lv=k.lv}if(k.kills!=h.kills){h.kills=k.kills;nudge("kl"+idx,5)}const pw=k.shield?"shield":k.pw;if(pw!=h.pw){h.pw=pw;h.pwT=0}
   for(let i=0;i<8;i++){h.brk[i]+=UI.dt;h.gain[i]+=UI.dt}h.lvT+=UI.dt;h.pwT+=UI.dt;k.hudK=(k.hudK||0)*Math.exp(-UI.dt*8);
   const x=(R?W-66:66)+m*(en-1)*360+Math.sin(UI.rt*70)*k.hudK*8,y=(B?H-70:62)+Math.cos(UI.rt*61)*k.hudK*5;
-  g.save();if(k.down)g.globalAlpha=.75;const pwid=224,px=R?x-pwid:x;nine("panel",px,y-38,pwid,76,1.4);
+  g.save();if(k.down)g.globalAlpha=.75;const pwid=324,px=R?x-pwid:x,own=cats.findIndex(q=>!NET.role||mineCat(q))==idx;nine("panel",px,y-43,pwid,86,1.4);
   const T=q=>x+m*q,al=R?"right":"left";
-  txt(col.n,T(58),y-13,19,col.glow,al);
-  // kills, bumping on each one
-  {const s=1+(spr("kl"+idx,0)*.25);g.save();g.translate(T(196),y-19);g.scale(s,s);icon("katanas",0,0,24);g.restore();txt(String(k.kills),T(180),y-12,18,"#fff4e0",R?"left":"right")}
-  for(let i=0;i<(k.mhp||3);i++){const hs=k.mhp>4?Math.min(30,140/k.mhp+7):30,hx=T(72+i*(k.mhp>4?101/(k.mhp-1):k.mhp>3?28:31)),hy=y+8,low=k.hp==1&&i==0&&!k.down?1+Math.max(0,Math.sin(UI.rt*9))*.22:1;icon("hollow",hx,hy,hs);if(i<k.hp){const a=clamp(h.gain[i]/.3,0,1);icon("heart",hx,hy,hs*low*(h.gain[i]<.3?back(a,3):1))}
+  txt(col.n,T(60),y-15,20,col.glow,al);
+  // demons cut, and the purse on your own plate; each bumps when it grows
+  g.fillStyle="#a8743a";g.fillRect(T(224)-1,y-27,2,54);g.fillStyle="#14080f";g.fillRect(T(224)+m*2-1,y-27,2,54);
+  const tally=(ic,n,yy,key,c,sx)=>{const s=1+Math.abs(spr(key,0))*.22;g.save();g.translate(T(242),yy);g.scale(s,s);icon(ic,0,0,26,0,sx);g.restore();const w=short(n);txt(w,T(258),yy+7,w.length>4?16:19,c,al)};
+  tally("katanas",k.kills||0,own?y-15:y,"kl"+idx,"#fff4e0",1);
+  if(own){if(h.cn!=null&&SAVE.coins>h.cn)nudge("pc"+idx,5);h.cn=SAVE.coins;tally("coin",SAVE.coins,y+16,"pc"+idx,"#ffe27a",Math.cos(UI.rt*2.2)||.1)}
+  for(let i=0;i<(k.mhp||3);i++){const hs=k.mhp>5?Math.min(29,150/k.mhp+8):30,hx=T(74+i*(k.mhp>4?126/(k.mhp-1):32)),hy=y+3,low=k.hp==1&&i==0&&!k.down?1+Math.max(0,Math.sin(UI.rt*9))*.22:1;icon("hollow",hx,hy,hs);if(i<k.hp){const a=clamp(h.gain[i]/.3,0,1);icon("heart",hx,hy,hs*low*(h.gain[i]<.3?back(a,3):1))}
     const b=h.brk[i];if(b<.7){g.save();g.globalAlpha*=1-b/.7;for(const s of[-1,1]){g.save();g.beginPath();g.rect(hx+(s<0?-60:0)+s*b*40,hy-60+b*b*160,60,120);g.clip();icon("heart",hx+s*b*40,hy+b*b*160-b*40,30+b*14,s*b*1.4);g.restore()}g.restore()}}
-  const st=k.sta==null?1:k.sta;meter(R?T(62)-100:T(62),y+22,100,11,st,k.tired?"#ff6a6a":"#8fe0ff",null,.8);
-  {const f=h.lvT<.8?1-h.lvT/.8:0;txt("Lv "+k.lv,T(206),y+31,16+f*8,f>0?"#fff":k.lv>=5?"#fff2b0":"#ffd98a",R?"left":"right")}
+  const st=k.sta==null?1:k.sta;h.st=h.st==null||st>h.st?st:h.st+(st-h.st)*(1-Math.exp(-UI.dt*3.2));stamBar(T(60),y+18,154,16,st,h.st,k.tired,m,k.sprint);
   const rs=1+k.hudK*.15;g.save();g.translate(x,y);g.scale(rs,rs);g.rotate(k.hudK*.2*Math.sin(UI.rt*50));face(k.c,k.cos,0,0,104,col.col,{flash:k.hurt>0&&Math.floor(UI.rt*24)%2,al:k.down?.35:1,dy:Math.sin(UI.rt*2.4+idx)*1.2});g.restore();
+  /* the level sits on the portrait like a badge */
+  {const f=h.lvT<.8?1-h.lvT/.8:0,s=1+f*.5,top=k.lv>=5;g.save();g.translate(x,y+43);g.scale(s,s);g.fillStyle="#14080f";g.fillRect(-25,-12,50,24);g.fillRect(-27,-10,54,20);g.fillStyle=top?"#ffe27a":"#c08a44";g.fillRect(-23,-10,46,20);g.fillRect(-25,-8,50,16);g.fillStyle=f>0?"#ffd98a":top?"#7a2418":"#2a1626";g.fillRect(-23,-8,46,16);txt("Lv "+k.lv,0,6,16,f>0?"#fff":top?"#fff2b0":"#ffd98a");g.restore()}
   if(k.down&&k.rev>0){g.strokeStyle="#ffd1dc";g.lineWidth=6;g.beginPath();g.arc(x,y,44,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,k.rev/2));g.stroke()}
   // the held power drops in under the plate with its charges
-  if(pw){const u=back(h.pwT/.35,2.6),yy=y+(B?-60:62),c0=PW[pw];g.save();g.translate(T(84),yy);g.scale(u,u);glow(0,0,44,c0.col,.5+.2*Math.sin(UI.rt*7));icon(pw,0,0,42,Math.sin(UI.rt*3)*.1);g.restore();
+  if(pw){const u=back(h.pwT/.35,2.6),yy=y+(B?-68:70),c0=PW[pw];g.save();g.translate(T(84),yy);g.scale(u,u);glow(0,0,44,c0.col,.5+.2*Math.sin(UI.rt*7));icon(pw,0,0,42,Math.sin(UI.rt*3)*.1);g.restore();
     if(!k.shield)for(let i=0;i<c0.ch;i++){const on=i<k.pwc,yy2=yy-8;g.fillStyle="#14080f";g.fillRect(T(112+i*11)-(R?9:0)-1,yy2-1,11,18);g.fillStyle=on?c0.col:"#4a3a44";g.fillRect(T(112+i*11)-(R?9:0)+1,yy2+1,7,14)}else txt("Shield",T(112),yy+6,16,"#bfe0ff",al)}
   g.restore()}
 function drawHUD(){
