@@ -2,7 +2,7 @@
 /* ONLINE: one player hosts and runs the real game; friends join with a room code, send their controls, and get the
    action streamed back over a direct browser-to-browser link (PeerJS introduces the two sides, then steps out).
    A joined player's own cat moves and slashes on their screen at once, and is gently corrected from the host. */
-const NET={v:6,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
+const NET={v:7,owns:new Map(),role:null,code:"",peer:null,conns:new Map(),conn:null,pid:0,next:1,inp:new Map(),ev:[],up:false,dep:0,own:null,gid:0,sT:0,snaps:[],seq:0,cnt:{},hist:new Map(),off:null,rtt:80,err:"",busy:false,panel:false,lastRx:0,cfg:window.__netcfg||{}};
 const NPRE="katana-cats-v1-",isNet=d=>!!d&&d.startsWith("net:"),devPid=d=>+d.split(":")[1];
 /* is this cat played on this device? */
 function mineCat(k){return !NET.role||!isNet(slots[k.i].dev)&&!!slots[k.i].dev}
