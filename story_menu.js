@@ -3,7 +3,7 @@
 Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,fresh:false,dsub:null});
 {
   STORY.load();
-  const MODES=[{n:"Story Mode",sub:"Shadow's journey through Ninemoon",c:2},{n:"Swarm Mode",sub:"Survive the demon waves, 1 to 4 players",c:-1}];
+  const MODES=[{n:"Story Mode",sub:"Shadow's journey through Bastet",c:2},{n:"Swarm Mode",sub:"Survive the demon waves, 1 to 4 players",c:-1}];
   const homeOn=()=>state=="menu"&&STORY.page=="home"&&NET.role!="client"&&!NET.role;
   const firstOn=()=>TOUCH.on?"touch":"kb0";
   function choose(i,dev){

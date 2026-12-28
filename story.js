@@ -43,15 +43,15 @@ wake:[[E_,"Easy now. Slowly. You took the worst of it, and you were still swingi
   [S_,"The hounds. Where are they?"],
   [E_,"Gone, for tonight. Look around you. This is what they left of our village.",{pan:[690,300]}],
   [E_,"Their master came himself. Nobody knows what he's called, so folks just say No Name.",{pan:[790,250]}],
-  [E_,"He tore the back off the shrine and swallowed the Ninth Light whole. That was our power, and it held the barrier up. There's no getting it back.",{pan:[790,250]}],
+  [E_,"He tore the back off the shrine and swallowed the Ninth Light whole. That was Bastet's gift to us. It was our power, and it held the barrier up. There's no getting it back.",{pan:[790,250]}],
   [S_,"Mochi. Biscuit. Cloud."],
   [E_,"Taken. Their stones too. He handed one to each of his three chiefs."],
   [S_,"Then I'm going to get them.",{spark:1}],
   [E_,"I'd bet on you over all of them. But he broke your moon stone, and without it that sword is only a sword."],
-  [E_,"Four of his thread dogs carry a piece each, down on the Vermilion Stair. You'll have to beat them with a plain sword and your wits."],
+  [E_,"Four of his thread dogs carry a piece each, down on Frostfall Peak. You'll have to beat them with a plain sword and your wits."],
   [E_,"See the shrine first. You should know what he did. Then take the gate road. Mochi is the closest.",{pan:[1100,190]}],
   [E_,"And eat something. You've got one heart left in you, and I can hear it pounding from here. The fishmonger dropped half his catch on the stair when he ran."]],
-elder:[[[E_,"The shrine is the one with the red pillars. Go and look."]],[[E_,"The gate road leads to the Vermilion Stair. Four dogs with red thread. Each one has a piece of your moon stone. If you're hurt, find the Purification Bowl. It's safe there."],[E_,"And Shadow? They ran from you once already. They remember it."]]],
+elder:[[[E_,"The shrine is the one with the red pillars. Go and look."]],[[E_,"The gate road leads down Frostfall Peak. Four dogs with red thread. Each one has a piece of your moon stone. If you're hurt, find the Purification Bowl. It's safe there."],[E_,"And Shadow? They ran from you once already. They remember it."]]],
 stone:[["","The Ninth Light rested here. Now there's a crack down the middle, and the stone is cold."],[S_,"He carried it off inside himself."],[S_,"Fine. I know where to find it."]],
 claw:[["","Four gouges, each one as long as a cat. They run from the hole in the wall straight to the stone."]],
 hole:[["","He didn't use the door. Snow is blowing in through what's left of the back wall."]],
@@ -326,7 +326,7 @@ function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measu
 function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
 const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
   if(F.woke&&!T&&!STORY.card){drawPlate(k,0);
-    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):F.stone?"Take the gate road to the Vermilion Stair":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
+    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):F.stone?"Take the gate road down Frostfall Peak":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
     if(STORY.seen.size&&STORY.room!="stair")txt("Villagers met  "+STORY.seen.size,TOUCH.on?W/2:W-34,128,16,"#bcd0ee",TOUCH.on?"center":"right");if(STORY.room=="stair"&&F.fed)txt("Moon shards  "+shards()+" / 4",TOUCH.on?W/2:W-34,128,17,"#bfe4ff",TOUCH.on?"center":"right");stArrow()}
   const nr=STORY.near;if(nr&&STORY.title==null&&!T&&!STORY.card&&!STORY.fadeTo&&STORY.mode=="play"){const p=stScreen(SX+nr.x,SY+nr.y);const y=clamp(p[1]+Math.sin(UI.rt*4)*3,130,H-60);hintRow(stKey()+"  "+nr.name,p[0],y,22)}
   if(STORY.fade>0){g.fillStyle="rgba(4,4,12,"+clamp(STORY.fade,0,1)+")";g.fillRect(0,0,W,H)}
@@ -336,7 +336,7 @@ const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STO
   if(T){const l=T.L[T.i],who=l[0],e=back(clamp(T.t/.28,0,1),1.2),y=TOUCH.on?22-(1-e)*220:540+(1-e)*220;g.fillStyle="#05060f";g.fillRect(0,0,W,TOUCH.on?0:46*clamp(T.t*5,0,1));nine("panel",150,y,980,166,2.4);const px=who?300:200;if(who)stPortrait(who,STORY.held,232,y+84);
     if(who)txt(who,px,y+44,24,who==E_?"#9fe0a8":who==S_?PC[2].glow:"#ffd98a","left");g.font=25*BZ+"px "+BODY;const L=stWrap(l[1],1090-px);let left=Math.floor(T.c);L.forEach((s,i)=>{txt(s.slice(0,Math.max(0,left)),px,y+(who?78:62)+i*29,25,who?"#fff4e0":"#cfe0ff","left");left-=s.length+1});
     if(T.c>=l[1].length)hintRow(stKey(),1088,y+142+Math.sin(UI.rt*6)*3,20)}
-  if(STORY.title!=null&&!T&&F.woke){const t=STORY.title,o=clamp(t*2,0,1)*clamp((4.4-t)*1.6,0,1);STORY.room=="stair"?drawNinemoon(t,"The road down the mountain","THE VERMILION STAIR",80,TOUCH.on?210:330):drawNinemoon(t,"Chapter I.  The night the light went out")}
+  if(STORY.title!=null&&!T&&F.woke){const t=STORY.title,o=clamp(t*2,0,1)*clamp((4.4-t)*1.6,0,1);STORY.room=="stair"?drawPlace(t,"The road down the mountain","FROSTFALL PEAK",88,TOUCH.on?210:330):drawPlace(t,"Chapter I.  The night the light went out")}
   if(STORY.place&&!T&&!STORY.card&&STORY.title==null){const t=STORY.place.t,o=clamp(t*2.5,0,1)*clamp((3.4-t)*2,0,1);g.save();g.globalAlpha=o;txt(STORY.place.n,W/2,TOUCH.on?170:H-96,34,"#fff4e0");g.fillStyle="#ffb060";const w=90*o;g.fillRect(W/2-w,(TOUCH.on?170:H-96)+16,w*2,3);g.restore()}
   if(STORY.card){const t=STORY.card.t,o=clamp(t*1.6,0,1);g.fillStyle="rgba(4,4,12,"+o*.94+")";g.fillRect(0,0,W,H);g.save();g.globalAlpha=clamp((t-.5)*2,0,1);big("To be continued",W/2,H/2-10,84,{});txt("The moon stone is whole. Ironmaw is waiting further down.",W/2,H/2+44,25,"#ffcf8a");if(!SV.off)txt("Your progress is saved.",W/2,H/2+78,20,"#c9b8e6");if(t>1.2)hintRow(stKey()+"  Back to the menu",W/2,H/2+120,24);g.restore()}};
 function stScreen(x,y){const z=cam.z;return[(x-cam.x)*z+W/2,(y-cam.y)*z+H/2]}
@@ -349,7 +349,7 @@ function stArrow(){const F=STORY.flags;if(STORY.near)return;if(STORY.mode=="walk
 let lvSt=true;const _padPause=padPause;padPause=()=>{_padPause();const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed),on=STORY.on&&state=="play"&&paused;if(on&&b&&!lvSt){lvSt=true;endStory();return}lvSt=b};
 addEventListener("pointerdown",e=>{if(!STORY.on||!paused||!TOUCH.on||state!="play"||e.target.closest&&e.target.closest("button,#stick"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&Math.abs(y-(H/2-52+92))<26){e.preventDefault();endStory()}},true);
 /* the title card, designed for the menu build */
-function drawNinemoon(T,sub,name="NINEMOON",sz=104,dy=0){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
+function drawPlace(T,sub,name="THE KINGDOM OF BASTET",sz=72,dy=0){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
   g.translate(0,dy);g.fillStyle="#0a0610b8";g.fillRect(0,H/2-230,W,170);g.fillStyle="#b57cff";g.fillRect(0,H/2-230,W,3);g.fillRect(0,H/2-63,W,3);
   letters(name,W/2,H/2-126,sz,T-.2,{gap:.06,side:"#2a0a3a",a:"#f4eaff",b:"#c9a0ff",c:"#9a6ae0",e:"#e0ccff"});
   if(T>1)txt(sub,W/2,H/2-82,26,"#e8d6c0");g.restore()}

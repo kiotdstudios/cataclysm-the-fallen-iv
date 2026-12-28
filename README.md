@@ -5,7 +5,7 @@ Co-op (1-4 players) wave survival. Cozy cats with katanas, each with their own B
 Every character's moves: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/animations/
 
 ## Modes
-- **Story Mode**: Shadow wakes up in Ninemoon Village after the attack. The opening is playable, with more on the way.
+- **Story Mode**: Shadow wakes up in the Shrine of Bastet, a mountain village, after the attack. The opening is playable, with more on the way.
 - **Swarm Mode**: survive the demon waves with 1 to 4 players.
 
 ## Controls

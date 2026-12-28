@@ -2,7 +2,7 @@
 /* STORY SAVE. Progress is written to this browser (SAVE.story, next to the coins) a moment after anything changes, never in the middle of a fight.
    `at` is where Continue puts Shadow: "village", "road" (top of the stairs) or a Purification Bowl. The bowl is also where he comes back when he goes down.
    A new bowl needs one line in REST. The ?opening test links neither read nor write the save. */
-const REST={village:{room:"village",p:[686,480],n:"Ninemoon"},road:{room:"stair",p:[450,172],n:"The Vermilion Stair"},bowl:{room:"stair",p:[1778,925],n:"The Purification Bowl"}};
+const REST={village:{room:"village",p:[686,480],n:"Shrine of Bastet"},road:{room:"stair",p:[450,172],n:"Frostfall Peak"},bowl:{room:"stair",p:[1778,925],n:"The Purification Bowl"}};
 const SV={t:0,last:"",say:0,off:/[?&]opening\b/.test(location.search)||!!window.STORY_BOOT};
 const svGet=()=>{const s=SAVE.story;return !SV.off&&s&&s.v===1&&REST[s.at]&&s.flags&&typeof s.flags=="object"?s:null};
 const svAt=()=>{const F=STORY.flags;return F.bowl?"bowl":F.stair?"road":"village"};
