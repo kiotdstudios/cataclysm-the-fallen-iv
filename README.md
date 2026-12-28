@@ -23,6 +23,7 @@ The layout follows Black Myth: Wukong.
 | Emote | L1 | LB | R | , |
 | Talk, confirm | Cross | A | E | / |
 | Pause | Options | Start | P | P |
+| Full screen (or the corner button on the menus) | R1 while paused | RB while paused | Z | Z |
 | Quit (while paused, press twice in Swarm) | Triangle | Y | Esc | Esc |
 | Back to Story or Swarm from the cat menu | Circle | B | Esc | Esc |
 
@@ -49,3 +50,4 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 - **Game over screen**: `over.js`. Results first, then Fight again, Choose cats or Shop.
 - **Lighting**: a dynamic light map. Lanterns, slashes, waves, fire and lightning light the dojo, the room dims during techniques, and storms flash through the windows.
 - **Pictures are `.webp`**: identical pixels, about a third of the size. Add art as `.png`, then run `python3 tools/webp.py`. `anim.js` decides what loads first (`first`, `story`, `swarm`, then outfits); the opener only waits for `first`.
+- **Crimson Thread's effects**: `assets/thread_fx.webp` (PixelLab, 16 pictures of 64px), moved by `thread_fx.js`. `poodle.js` still decides what hurts and where.

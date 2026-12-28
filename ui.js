@@ -162,7 +162,9 @@ function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1))
   g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
 /* the pause panel has room for the way out, unless a friend is only visiting the room */
 const pauseQ=()=>STORY.on||NET.role!="client"?48:0;
-function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5);g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();const L=pauseQ();g.translate(W/2,H/2-L*.62-22+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,-150,500,364+L*1.6,3);icon("katanas",0,-150,120,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,-20,92,t-.12,{bob:2,from:-60});
+/* how far above the middle of the screen the panel hangs */
+const pauseY=()=>pauseQ()*.62+46;
+function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5);g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();const L=pauseQ();g.translate(W/2,H/2-pauseY()+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,-150,500,394+L*1.6,3);icon("katanas",0,-150,120,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,-20,92,t-.12,{bob:2,from:-60});
   hintRow((pads().length?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!pads().length?"":"  Keep fighting"),0,40,26);if(L)hintRow((pads().length?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,92,22);hintRow("[C]  Less shake and flash: "+(calm?"on":"off"),0,94+L,19);g.restore();
   if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,(L?604:584)+(1-e)*160+j*38,19))}}
 let drawOver=()=>{};/* over.js */
