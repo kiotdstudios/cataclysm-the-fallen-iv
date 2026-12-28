@@ -49,7 +49,8 @@ wake:[[E_,"Easy now. Slowly. You took the worst of it, and you were still swingi
   [S_,"Then I'm going to get them.",{spark:1}],
   [E_,"I'd bet on you over all of them. But he broke your moon stone, and without it that sword is only a sword."],
   [E_,"The pieces fell along the Vermilion Stair. Look for the Purification Bowls. Kneel at each one, and what's yours comes back to you."],
-  [E_,"See the shrine first. You should know what he did. Then take the gate road. Mochi is the closest.",{pan:[1100,190]}]],
+  [E_,"See the shrine first. You should know what he did. Then take the gate road. Mochi is the closest.",{pan:[1100,190]}],
+  [E_,"And eat something. You've got one heart left in you, and I can hear it pounding from here. The fishmonger dropped half his catch on the stair when he ran."]],
 elder:[[[E_,"The shrine is the one with the red pillars. Go and look."]],[[E_,"The gate road leads to the Vermilion Stair. Follow the lanterns and find the first bowl."],[E_,"And Shadow? They ran from you once already. They remember it."]]],
 stone:[["","The Ninth Light rested here. Now there's a crack down the middle, and the stone is cold."],[S_,"He carried it off inside himself."],[S_,"Fine. I know where to find it."]],
 claw:[["","Four gouges, each one as long as a cat. They run from the hole in the wall straight to the stone."]],
@@ -91,8 +92,8 @@ bridge:[["","The river is loud and freezing. Down here it's the only thing makin
 camp:[["","Cold ashes, and paw prints that go in circles. Somebody hid down here and waited for the noise to stop."],["","They left in a hurry. There are a few coins in the snow."]],
 torii:[["","The old gate leans over the road. The claw marks on it are higher than any cat can reach."],[S_,"He came this way."]],
 notyet:[[S_,"Not yet. I felt something in the water down there. The bowl first."]],
-bowl1:[["","A Purification Bowl. The full moon is in the water, but there's no moon in the sky."],[S_,"...The light in the water knows me.",{spark:1}],["","Shadow dips his paws and drinks. The cold goes all the way through him, and the curse lets go of one claw.",{heal:1}],["","A piece of the moon stone rises out of the bowl."],[S_,"One. Two more, and I'm myself again."]],
-bowl2:[["","The water is still. Shadow drinks, and the ache goes out of his paws.",{heal:1}]]};
+bowl1:[["","A Purification Bowl. The full moon is in the water, but there's no moon in the sky."],[S_,"...The light in the water knows me.",{spark:1}],["","Shadow dips his paws and drinks. The cold goes all the way through him, and the curse lets go of one claw.",{heal:9}],["","A piece of the moon stone rises out of the bowl."],[S_,"One. Two more, and I'm myself again."]],
+bowl2:[["","The water is still. Shadow drinks, and the ache goes out of his paws.",{heal:9}]]};
 
 /* ---------- who stands where (map pixels) ---------- */
 const N=(sh,x,y,talk,o={})=>Object.assign({sh,x,y,talk,fl:1,ph:Math.random()*9},o);
@@ -213,7 +214,7 @@ const stKey=()=>{const f=devKind(STORY.dev);return f=="kb1"?"[/]":f=="pad"?pb("o
 const say=(id,then)=>{STORY.talk={L:Array.isArray(id)?id:TALK[id],i:0,c:0,then,t:0};stLine()};
 function stLine(){const T=STORY.talk,l=T.L[T.i],o=l[2]||{};T.c=0;STORY.look=o.pan?{x:SX+o.pan[0],y:SY+o.pan[1],z:1.105}:null;const k=cats[0];
   if(o.spark){for(let i=0;i<14;i++)P({x:k.x+rnd(-20,20),y:k.y-30+rnd(-14,14),vx:rnd(-60,60),vy:rnd(-120,-20),grav:260,life:rnd(.3,.7),size:3,col:"#8a7ab8",shape:"q"});fxSpr(6,k.x+14,k.y-34,60,.7,{vy:-30});tone(320,.25,"triangle",.05,-240);noise(.2,.03,900)}
-  if(o.heal){if(k.hp<k.mhp)k.hp++;burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
+  if(o.heal){k.hp=Math.min(k.mhp,k.hp+o.heal);burst(k.x,k.y-30,"#8dffb0",14,150,{glow:true,life:.5,shape:"star"});tone(660,.15,"triangle",.05,300);STORY.flags.fish=1}}
 function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT=1e9;spawnQ=0;if(!window.AMBUSH)combo=0;const press=stIn.okp;
   // keep Shadow on the floor
   if(STORY.mode!="walk"&&STORY.px!=null&&STORY.room=="stair"){const a=STORY.px,b=STORY.py,dx=k.x-a,dy=k.y-b,n=Math.ceil(Math.hypot(dx,dy)/10);for(let i=1;i<=n;i++)if(isWet(a+dx*i/n-SX,b+dy*i/n-SY)&&!stFree(a+dx*i/n,b+dy*i/n)){k.x=a+dx*i/n;k.y=b+dy*i/n;break}}
@@ -231,7 +232,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT
     if(e.go&&!e.there){const dx=764-e.x,dy=424-e.y,q=Math.hypot(dx,dy),v=52*dt;e.fl=-1;if(q<v+1){e.there=true;e.sh="elder"}else{e.x+=dx/q*v;e.y+=dy/q*v}}
     if(e.there&&t>7){STORY.mode="wake";STORY.fade=0;STORY.t=0}return}
   if(STORY.mode=="wake"){const want=[15,12.4,8.6,3.9][STORY.press];STORY.wk+=(want-STORY.wk)*(1-Math.exp(-dt*5));if(press&&STORY.press<3&&Math.abs(STORY.wk-want)<.7){STORY.press++;burst(k.x,k.y+4,"#dfe8ff",10,120,{life:.5,size:4});tone(160+STORY.press*70,.16,"triangle",.06,60);addShake(2)}
-    if(STORY.press==3&&STORY.wk<4.2){STORY.mode="play";k.fx=1;k.fy=.4;k.still=0;ring(k.x,k.y,80,"#dfe8ff");SFX.revive&&SFX.revive();say("wake",()=>{F.woke=1;STORY.elder.ghost=0;STORY.title=0})}return}
+    if(STORY.press==3&&STORY.wk<4.2){STORY.mode="play";k.fx=1;k.fy=.4;k.still=0;ring(k.x,k.y,80,"#dfe8ff");SFX.revive&&SFX.revive();say("wake",()=>{F.woke=1;hpTip("One heart left","When it pounds, the next hit drops you.","heart");STORY.elder.ghost=0;STORY.title=0})}return}
   if(STORY.title!=null){STORY.title+=dt;if(STORY.title>4.5)STORY.title=null}
   if(STORY.room=="stair")stTrail();
   if(STORY.mode=="walk"){STORY.near=null;const w=STORY.walk,p=w.path[w.i],dx=p[0]-w.x,dy=p[1]-w.y,q=Math.hypot(dx,dy),v=118*dt;if(q<=v){[w.x,w.y]=p;if(++w.i>=w.path.length){STORY.mode="play";STORY.walk=null;k.vx=k.vy=0;w.then&&w.then();return}}else{w.x+=dx/q*v;w.y+=dy/q*v;k.vx=dx/q*118;k.vy=dy/q*118;k.fx=dx/q;k.fy=dy/q}k.x=STORY.px=SX+w.x;k.y=STORY.py=SY+w.y;return}
@@ -295,7 +296,7 @@ const isWet=(x,y)=>STORY.room=="stair"&&WET.M&&x>=880&&x<1860&&y>=0&&y<1248&&WET
 function stWet(k,dx,dy){const q=Math.hypot(dx,dy)||1,ux=dx/q,uy=dy/q,x=k.x-SX,y=k.y-SY;let d=0;for(const r of[14,24,34,44])if(isWet(x+ux*r,y+uy*r)){d=r;break}if(!d||time<(STORY.wetT||0))return;STORY.wetT=time+1.5;
   const wx=k.x+ux*(d+8),wy=k.y+uy*(d+8);k.dash=0;k.vx=-ux*330;k.vy=-uy*330;k.fx=ux;k.fy=uy||.2;k.sq=.7;STORY.shake=time;fxSpr(8,wx,wy-10,78,.45,{grow:.6,vy:-30});
   for(let i=0;i<12;i++)P({x:wx+rnd(-12,12),y:wy-6,vx:-ux*rnd(20,130)+rnd(-60,60),vy:rnd(-190,-70),grav:460,life:rnd(.3,.6),size:3,col:pick(["#dff0f8","#8fb8de"]),shape:"q"});
-  noise(.16,.05,1500);tone(760,.16,"sawtooth",.018,-420);const L=["Nope.","Hsss!","Too wet.","Not today.","My paws!"];STORY.wetN=((STORY.wetN||0)+1)%L.length;floatText(k.x,k.y-84,L[STORY.wetN],"#cfe6ff",true)}
+  noise(.16,.05,1500);tone(760,.16,"sawtooth",.018,-420);floatText(k.x,k.y-84,"Hsss!","#cfe6ff",true)}
 const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"||STORY.room=="stair"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;g.drawImage(im,SX,SY,rw(),rh())}
   if(STORY.room=="stair"){for(const p of STORY.prints){const a=1-(time-p.t)/16;if(a>0){g.globalAlpha=a*.5;g.fillStyle="#35507e";g.fillRect(Math.round((SX+p.px)/2)*2-3,Math.round((SY+p.py)/2)*2-2,6,4);g.fillRect(Math.round((SX+p.px)/2)*2-1,Math.round((SY+p.py)/2)*2-4,2,2)}}
     stWater();
@@ -324,7 +325,7 @@ function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measu
 function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
 const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
   if(F.woke&&!T&&!STORY.card){drawPlate(k,0);
-    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(F.bowl?"Take the road past the leaning gate":"Find the first Purification Bowl"):F.stone?"Take the gate road to the Vermilion Stair":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
+    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(!F.fed?"Find something to eat":F.bowl?"Take the road past the leaning gate":"Find the first Purification Bowl"):F.stone?"Take the gate road to the Vermilion Stair":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
     if(STORY.seen.size&&STORY.room!="stair")txt("Villagers met  "+STORY.seen.size,TOUCH.on?W/2:W-34,128,16,"#bcd0ee",TOUCH.on?"center":"right");if(STORY.room=="stair"&&F.bowl)txt("Moon stone  1 / 3",TOUCH.on?W/2:W-34,128,17,"#bfe4ff",TOUCH.on?"center":"right");stArrow()}
   const nr=STORY.near;if(nr&&STORY.title==null&&!T&&!STORY.card&&!STORY.fadeTo&&STORY.mode=="play"){const p=stScreen(SX+nr.x,SY+nr.y);const y=clamp(p[1]+Math.sin(UI.rt*4)*3,130,H-60);hintRow(stKey()+"  "+nr.name,p[0],y,22)}
   if(STORY.fade>0){g.fillStyle="rgba(4,4,12,"+clamp(STORY.fade,0,1)+")";g.fillRect(0,0,W,H)}
