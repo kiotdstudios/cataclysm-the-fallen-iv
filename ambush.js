@@ -4,9 +4,9 @@
    x, y, rx, ry are in the area's own map pixels; `when` says if it may start; `packs` come one after another. */
 var AMBUSH=false;
 const FIGHTS={stair:[
-  {id:"clearing",x:765,y:478,rx:262,ry:182,at:.62,sub:"They were waiting by the carts",packs:[["pup","pup","pup"],["dog","dog","pup"],["dog","dog","pup"]],cd:[.7,1.6],next:0},
-  {id:"bowl",x:1778,y:1006,rx:280,ry:180,at:.86,when:F=>!F.bowl,sub:"They don't want you near the water",packs:[["dog","dog","pup","pup"],["ghost","dog","dog"],["ghost","dog","pup"]],cd:[.55,1.4],next:1},
-  {id:"gate",x:1700,y:470,rx:285,ry:182,at:.74,when:F=>F.bowl,sub:"The pack is back, and it brought a brute",packs:[["dog","dog","pup","pup"],["brute","ghost","pup","pup"],["brute","dog","dog","ghost"]],cd:[.4,1],next:1}]};
+  {id:"clearing",x:765,y:478,rx:262,ry:182,at:.62,sub:"They were waiting by the carts",packs:[["pup"],["dog"],["dog","pup"]],cd:[.8,1.6],next:0},
+  {id:"bowl",x:1778,y:1006,rx:280,ry:180,at:.86,when:F=>!F.bowl,sub:"They don't want you near the water",packs:[["dog","dog","pup"],["ronin"]],cd:[.8,1.6],next:0},
+  {id:"gate",x:1700,y:470,rx:285,ry:182,at:.74,when:F=>F.bowl,sub:"The pack is back, and it brought a Bone Breaker",packs:[["dog","ghost"],["breaker","pup"]],cd:[.8,1.6],next:0}]};
 const AMB={f:null,n:0,wait:0,from:null,go:0,down:0,out:0,flames:[]};
 const ambIn=(f,x,y,m=1)=>{const a=(x-SX-f.x)/(f.rx*m),b=(y-SY-f.y)/(f.ry*m);return a*a+b*b<1};
 /* while the fire is up it is a wall for everybody */
@@ -15,7 +15,7 @@ let VFIRE=null;function ambFlame(o){const u=AMBUSH?clamp((time-o.t0)*2.6,0,1):cl
   if(!VFIRE)VFIRE=recolour(fireSheet(),0,0,FIRE.w*FIRE.n,FIRE.h,["#3a0f6e","#a03cf0","#f6d8ff"]);const fr=(Math.floor(time*FIRE.fps)+o.o)%FIRE.n,h=FIRE.h*z*(.25+.75*u);
   g.save();g.translate(x,y);g.scale(1,.4);glow(0,0,58,"#9a3cff",.42*u);g.restore();g.save();g.globalAlpha*=.92*Math.min(1,u*2);g.imageSmoothingEnabled=false;g.drawImage(VFIRE,fr*FIRE.w,0,FIRE.w,FIRE.h,x-FIRE.w*z/2,y+4-h,FIRE.w*z,h);g.restore()}
 function ambSpawn(){const f=AMB.f,k=cats[0],P=f.packs[AMB.n];P.forEach((type,i)=>{let x=0,y=0,best=-1;for(let n=0;n<60;n++){const a=rnd(0,TAU),r=rnd(.35,.86),X=SX+f.x+Math.cos(a)*f.rx*r,Y=SY+f.y+Math.sin(a)*f.ry*r;if(!stFree(X,Y)||isWet(X-SX,Y-SY))continue;const q=Math.min(Math.hypot(X-k.x,Y-k.y),190)+Math.min(80,...dogs.map(d=>Math.hypot(d.x-X,d.y-Y)));if(q>best){best=q;x=X;y=Y}}
-    if(best<0){x=SX+f.x;y=SY+f.y}spawnDog(type,{x,y});const d=dogs[dogs.length-1];d.spawn=.5+i*.22;d.el=false;d.ai.cd=rnd(f.cd[0],f.cd[1]);ring(x,y,70,"#b04aff",.5,6);burst(x,y,"#8a2ce0",12,190,{glow:true,life:.6})});AMB.n++;
+    if(best<0){x=SX+f.x;y=SY+f.y}spawnDog(type,{x,y});const d=dogs[dogs.length-1];d.spawn=.5+i*.22;d.el=false;d.ai.cd=rnd(f.cd[0],f.cd[1]);if(d.type=="ronin"||d.type=="breaker"||d.type=="poodle")d.ai.cd+=1;ring(x,y,70,"#b04aff",.5,6);burst(x,y,"#8a2ce0",12,190,{glow:true,life:.6})});AMB.n++;
   /* a fight he has already lost gets easier: a fish turns up with the second pack, and with the third after another try */
   if(AMB.n>1&&(f.tries||0)>=AMB.n-1){let x=k.x,y=k.y;for(let n=0;n<30;n++){const a=rnd(0,TAU),X=SX+f.x+Math.cos(a)*f.rx*.5,Y=SY+f.y+Math.sin(a)*f.ry*.5;if(stFree(X,Y)&&Math.hypot(X-k.x,Y-k.y)>90){x=X;y=Y;break}}drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:24}))}
   tone(150,.35,"sawtooth",.045,-60);noise(.25,.05,300)}
