@@ -92,7 +92,7 @@ function updateFx(dt,rdt){
   for(const q of ghosts)q.t-=dt;ghosts=ghosts.filter(q=>q.t>0);if(parts.length>650)parts.splice(0,parts.length-650)}
 function drawGhosts(){for(const q of ghosts)sprite(q.sh,q.x,q.y,q.fx,q.fy,q.fr,q.sc,1,1,false,q.a*q.t/q.m)}
 /* two or three frames of pure black and white on the biggest hits */
-function drawImpact(){if(impact<=0)return;g.fillStyle="#f6efe2";g.fillRect(-400,-400,WW+800,WH+800);const one=(sh,x,y,fx,fy,fr,sc)=>{if(sh)sprite(Object.assign({},sh,silhouette(sh.img,INK)),x,y,fx,fy,fr,sc)};for(const d of dogs)one(SH[d.sh],d.x,d.y,d.fx,d.fy,0,d.sc);for(const c of corpses)one(c.sh,c.x,c.y,c.fx,c.fy,c.fr,c.sc);for(const k of cats)if(k._spr&&!k.down)one(k._spr.sh,k.x,k.y,k._spr.fx,k._spr.fy,k._spr.fr,1.7)}
+function drawImpact(){if(impact<=0)return;g.fillStyle="#f6efe2";g.fillRect(cam.x-W,cam.y-H,W*2,H*2);const one=(sh,x,y,fx,fy,fr,sc)=>{if(sh)sprite(Object.assign({},sh,silhouette(sh.img,INK)),x,y,fx,fy,fr,sc)};for(const d of dogs)one(SH[d.sh],d.x,d.y,d.fx,d.fy,0,d.sc);for(const c of corpses)one(c.sh,c.x,c.y,c.fx,c.fy,c.fr,c.sc);for(const k of cats)if(k._spr&&!k.down)one(k._spr.sh,k.x,k.y,k._spr.fx,k._spr.fy,k._spr.fr,1.7)}
 function drawPart(p){
   const a=clamp(p.life/p.max,0,1),s=p.shrink?p.size*(.25+.75*a):p.size;
   if(p.glow&&p.size>=14&&p.shape=="c"){glow(p.x,p.y,s*1.6,p.col,a*.5);return}
