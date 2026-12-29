@@ -98,7 +98,11 @@ notyet:[[S_,"Not yet. He still has pieces of me out here. All four, then I go."]
 bowl1:[["","A Purification Bowl. The full moon is in the water, but there's no moon in the sky."],[S_,"...The light in the water knows me."]],
 bowl3:[["","The cold goes all the way through him, and every ache goes with it."],["","If he falls, he'll wake here."]],
 iron0:[["","Iron bars, each one thicker than a tail. They do not move."],[S_,"He has the key. Of course he does."]],
-iron1:[["","The key is heavy and still warm. The bars grind up into the rock."],[S_,"That was his dog. Now him."]],
+iron1:[["","The key is heavy and still warm. It turns."]],
+iron2:[["","The road goes on into the dark. Chapter Two starts here."],[S_,"Soon."]],
+mochi1:[["Mochi","I'm fine. Really. Is there anything left of that fish?"]],
+reunion0:[["???","...Shadow?"]],
+reunion:[["Mochi","It IS you! I heard fighting, and I thought, nobody else is that rude to a guard dog."],[S_,"Can you walk?"],["Mochi","Walk? I can run. I can eat. Did you bring anything to eat?"],[S_,"A fish. I ate it."],["Mochi","...Biscuit and Cloud are alive, Shadow. They took them further down, before the snow."],[S_,"Then that's where we're going."],["Mochi","Together this time."]],
 whole:[["","The four shards turn in the air, slow, and find each other."],[S_,"There you are.",{spark:1}],[S_,"Now let's see him smile."]]};
 
 /* ---------- who stands where (map pixels) ---------- */
@@ -231,7 +235,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT
   // dialogue
   const T=STORY.talk;if(T){T.t+=dt;const s=T.L[T.i][1],c0=Math.floor(T.c);T.c=Math.min(s.length,T.c+dt*46);if(Math.floor(T.c)!=c0&&Math.floor(T.c)%3==0&&T.L[T.i][0])tone(T.L[T.i][0]==S_?250:T.L[T.i][0]==E_?190:330,.03,"square",.012);
     if(press&&T.t>.15){if(T.c<s.length)T.c=s.length;else if(++T.i<T.L.length)stLine();else{STORY.talk=null;STORY.look=null;STORY.hold=true;T.then&&T.then()}tone(520,.04,"triangle",.03)}return}
-  if(STORY.card){STORY.card.t+=dt;if(STORY.card.t>1.2&&press){endStory()}return}
+  if(STORY.card){STORY.card.t+=dt;if(STORY.card.t>3&&press){endStory()}return}
   if(STORY.mode=="intro"){const e=STORY.elder,t=STORY.t;k.x=SX+686;k.y=SY+440;k.inv=0;STORY.look={x:SX+690,y:SY+410,z:1.62};
     if(t>4.6)STORY.fade=1-clamp((t-4.6)/.5,0,1)*.55+(t>5.3?clamp((t-5.3)/.25,0,1)*.55:0)-(t>5.9?clamp((t-5.9)/1.1,0,1):0);
     if(t>4.4&&!e.go){e.go=true;e.x=800;e.y=262;e.sh="elderwalk"}
@@ -248,7 +252,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT
   for(const s of SPOTS[STORY.room])see(s.x,s.y,s.r,{s,name:s.name,x:s.x,y:STORY.room=="stair"?Math.min(s.y-116,my-108):s.y-74});
   for(const d of ROOMS[STORY.room].doors){if(d.auto){if(Math.hypot(mx-d.x,my-d.y)<(d.y>600?30:26)&&stIn.y>.2&&!STORY.fadeTo){stGo(d);return}}see(d.x,d.y,46,{d,name:d.name,x:d.x,y:d.y-84})}
   STORY.near=best;if(!best||!press||STORY.fadeTo)return;
-  if(best.d)stGo(best.d);else if(best.s){const s=best.s;if(s.gate){if(!F.stone)say("gate0");else if(F.road)stDown();else say("end",()=>{F.road=1;stDown()})}else if(s.back)stGo({to:"village",at:[1106,150]});else if(s.key=="bowl")stDrink(s);else if(s.iron){if(F.amb_maw)say("iron1",()=>{STORY.card={t:0};tone(220,.8,"triangle",.06,110)});else say("iron0")}else say(s.then&&F[s.key]?s.then:s.talk,()=>{if(s.key&&!F[s.key]){F[s.key]=1;SFX.perfect&&SFX.perfect();if(s.coins)stCoins(s)}})}
+  if(best.d)stGo(best.d);else if(best.s){const s=best.s;if(s.gate){if(!F.stone)say("gate0");else if(F.road)stDown();else say("end",()=>{F.road=1;stDown()})}else if(s.back)stGo({to:"village",at:[1106,150]});else if(s.key=="bowl")stDrink(s);else if(s.iron){if(F.ch1)say("iron2");else if(F.amb_maw)say("iron1",chGate);else say("iron0")}else say(s.then&&F[s.key]?s.then:s.talk,()=>{if(s.key&&!F[s.key]){F[s.key]=1;SFX.perfect&&SFX.perfect();if(s.coins)stCoins(s)}})}
   else{const n=best.n;if(!n.path&&n.sh!="fish")n.fl=n.face0?n.fl:n.fl;if(!STORY.seen.has(n.talk)&&!n.elder){STORY.seen.add(n.talk)}k.fx=n.x>mx?1:-1;k.fy=.3;n.wt=n.path?Math.max(n.wt||0,.1):n.wt;STORY.held=n;
     say(n.elder?TALK.elder[F.stone?1:0]:n.talk=="fish"&&F.fish?"fish2":n.talk)}}
 /* Shadow walks a set path by himself: onto the stair, and off the bottom of it */
@@ -329,10 +333,10 @@ const _petals=drawPetals;drawPetals=()=>{if(!STORY.on)return _petals();const s=R
 const _prop=drawProp;drawProp=p=>p.f?p.f():_prop(p);
 const _cat=drawCat;drawCat=k=>{if(!STORY.on||(STORY.mode!="intro"&&STORY.mode!="wake"))return _cat(k);shadow(k.x+6,k.y+12,44,.4);sprite(AN.black.ko,k.x,k.y,0,1,Math.round(STORY.wk),1.7)};
 function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measureText(l+q).width>w&&l){o.push(l.trim());l=""}l+=q+" "}o.push(l.trim());return o}
-function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
+function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);if(who=="Mochi")return face(0,0,x,y,112,PC[0].col);if(who=="???")return ringArt(x,y,112);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
 const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
   if(F.woke&&!T&&!STORY.card){drawPlate(k,0);
-    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):STORY.room=="pass"?(F.amb_maw?"Go through the iron gate":"Defeat Iron Maw"):F.stone?"Take the gate road down Frostfall Peak":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Level 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
+    const R=ROOMS[STORY.room],q=STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):STORY.room=="pass"?(F.amb_maw?(F.ch1?"Complete. Mochi is free":"Open the iron gate"):"Defeat Iron Maw"):F.stone?"Take the gate road down Frostfall Peak":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt("Chapter 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
     if(STORY.seen.size&&STORY.room!="stair"&&STORY.room!="pass")txt("Villagers met  "+STORY.seen.size,TOUCH.on?W/2:W-34,128,16,"#bcd0ee",TOUCH.on?"center":"right");if(STORY.room=="stair"&&F.fed)txt("Moon shards  "+shards()+" / 4",TOUCH.on?W/2:W-34,128,17,"#bfe4ff",TOUCH.on?"center":"right");stArrow()}
   const nr=STORY.near;if(nr&&STORY.title==null&&!T&&!STORY.card&&!STORY.fadeTo&&STORY.mode=="play"){const p=stScreen(SX+nr.x,SY+nr.y);const y=clamp(p[1]+Math.sin(UI.rt*4)*3,130,H-60);hintRow(stKey()+"  "+nr.name,p[0],y,22)}
   if(STORY.fade>0){g.fillStyle="rgba(4,4,12,"+clamp(STORY.fade,0,1)+")";g.fillRect(0,0,W,H)}
@@ -340,17 +344,17 @@ const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STO
     if(t>5.2&&t<7.4){g.save();g.globalAlpha=clamp((t-5.2)*3,0,1);txt(t<6.4?"\u201cShadow...\u201d":"\u201cShadow! Open your eyes!\u201d",W/2,H-90,30,"#9fe0a8");g.restore()}}
   if(STORY.mode=="wake"){const p=1+Math.sin(UI.rt*6)*.05;g.save();g.translate(W/2,H-96);g.scale(p,p);hintRow(stKey()+"  "+["Open your eyes","Get up","Stand"][Math.min(2,STORY.press)],0,0,30);g.restore();for(let i=0;i<3;i++){g.fillStyle=i<STORY.press?"#ffd98a":"#3a3350";g.beginPath();g.arc(W/2+(i-1)*26,H-52,7,0,TAU);g.fill()}}
   if(T){const l=T.L[T.i],who=l[0],e=back(clamp(T.t/.28,0,1),1.2),y=TOUCH.on?22-(1-e)*220:540+(1-e)*220;g.fillStyle="#05060f";g.fillRect(0,0,W,TOUCH.on?0:46*clamp(T.t*5,0,1));nine("panel",150,y,980,166,2.4);const px=who?300:200;if(who)stPortrait(who,STORY.held,232,y+84);
-    if(who)txt(who,px,y+44,24,who==E_?"#9fe0a8":who==S_?PC[2].glow:"#ffd98a","left");g.font=25*BZ+"px "+BODY;const L=stWrap(l[1],1090-px);let left=Math.floor(T.c);L.forEach((s,i)=>{txt(s.slice(0,Math.max(0,left)),px,y+(who?78:62)+i*29,25,who?"#fff4e0":"#cfe0ff","left");left-=s.length+1});
+    if(who)txt(who,px,y+44,24,who==E_?"#9fe0a8":who==S_?PC[2].glow:who=="Mochi"?PC[0].glow:"#ffd98a","left");g.font=25*BZ+"px "+BODY;const L=stWrap(l[1],1090-px);let left=Math.floor(T.c);L.forEach((s,i)=>{txt(s.slice(0,Math.max(0,left)),px,y+(who?78:62)+i*29,25,who?"#fff4e0":"#cfe0ff","left");left-=s.length+1});
     if(T.c>=l[1].length)hintRow(stKey(),1088,y+142+Math.sin(UI.rt*6)*3,20)}
   if(STORY.title!=null&&!T&&F.woke){const t=STORY.title,o=clamp(t*2,0,1)*clamp((4.4-t)*1.6,0,1);STORY.room=="pass"?drawPlace(t,"Where the road ends","THE IRON GATE",88,TOUCH.on?210:330):STORY.room=="stair"?drawPlace(t,"The road down the mountain","FROSTFALL PEAK",88,TOUCH.on?210:330):drawPlace(t,"Chapter I.  The night the light went out")}
   if(STORY.place&&!T&&!STORY.card&&STORY.title==null){const t=STORY.place.t,o=clamp(t*2.5,0,1)*clamp((3.4-t)*2,0,1);g.save();g.globalAlpha=o;txt(STORY.place.n,W/2,TOUCH.on?170:H-96,34,"#fff4e0");g.fillStyle="#ffb060";const w=90*o;g.fillRect(W/2-w,(TOUCH.on?170:H-96)+16,w*2,3);g.restore()}
-  if(STORY.card){const t=STORY.card.t,o=clamp(t*1.6,0,1);g.fillStyle="rgba(4,4,12,"+o*.94+")";g.fillRect(0,0,W,H);g.save();g.globalAlpha=clamp((t-.5)*2,0,1);big("To be continued",W/2,H/2-10,84,{});txt("Iron Maw has fallen, and the gate stands open.",W/2,H/2+44,25,"#ffcf8a");if(!SV.off)txt("Your progress is saved.",W/2,H/2+78,20,"#c9b8e6");if(t>1.2)hintRow(stKey()+"  Back to the menu",W/2,H/2+120,24);g.restore()}};
+  if(STORY.card)chCard(STORY.card.t)};
 function stScreen(x,y){const z=cam.z;return[(x-cam.x)*z+W/2,(y-cam.y)*z+H/2]}
 /* on the open mountain either bridge will do, so it leads over the closer one */
 function stLead(){const x=cats[0].x-SX,y=cats[0].y-SY;if(STORY.flags.bowl)return x<1050?(y<800?[1148,446]:[1100,1028]):y>700&&x<1500?[1540,1030]:y>820?[1780,830]:[2140,300];return x>1050?[1778,960]:y>760?[1100,1028]:x>640?[1148,446]:[545,770]}
 /* points at the next place to go: over it when it is on screen, at the edge when it is not */
 /* where the guide lantern is leading, or nothing */
-function stAim(){const F=STORY.flags;if(STORY.near||STORY.room=="pass"&&psClose())return;if(STORY.mode=="walk")return;let p=STORY.room=="pass"?psLead():STORY.room=="stair"?stLead():STORY.room=="village"?(F.stone?[1106,60]:[792,130]):STORY.room=="shrine"&&!F.stone?[688,190]:null;if(!p){const d=ROOMS[STORY.room].doors[0],k=cats[0];p=[d.x,d.y+(d.y>600?-70:46)];if(Math.hypot(k.x-SX-d.x,k.y-SY-d.y)<70)return}return p}
+function stAim(){const F=STORY.flags;if(STORY.near||F.ch1&&STORY.room=="pass"||STORY.room=="pass"&&psClose())return;if(STORY.mode=="walk")return;let p=STORY.room=="pass"?psLead():STORY.room=="stair"?stLead():STORY.room=="village"?(F.stone?[1106,60]:[792,130]):STORY.room=="shrine"&&!F.stone?[688,190]:null;if(!p){const d=ROOMS[STORY.room].doors[0],k=cats[0];p=[d.x,d.y+(d.y>600?-70:46)];if(Math.hypot(k.x-SX-d.x,k.y-SY-d.y)<70)return}return p}
 function stArrow(){const p=stAim();if(!p)return;const s=stScreen(SX+p[0],SY+p[1]),x=clamp(s[0],60,W-60),y=clamp(s[1],150,H-60),b=Math.sin(UI.rt*4)*6;glow(x,y+b,52,"#ffb060",.5);icon("lantern",x,y+b,44,Math.sin(UI.rt*2)*.1);if(x!=s[0]||y!=s[1]){const a=Math.atan2(s[1]-y,s[0]-x);g.save();g.translate(x+Math.cos(a)*36,y+b+Math.sin(a)*36);g.rotate(a);g.fillStyle="#ffd98a";g.beginPath();g.moveTo(10,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.fill();g.restore()}}
 /* the way out of a fight, in both modes: Triangle (Y) on a pad, Esc, or a tap on its line in the pause panel. The story is saved, so it leaves at once.
    A Swarm run would be lost, so that one asks a second time. A room's host takes everyone back to choosing cats. */

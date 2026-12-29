@@ -193,8 +193,8 @@ function startSlash(k,kind=""){
   const type=k.pw&&k.pwc>0?k.pw:null,a=aimAngle(k),n=spin?2:heavy?0:k.lv>=1?k.cm%3:0,dur=heavy?.44:n==2?.36:.24,sgn=n==1?-1:1;
   k.dash=0;k.charging=false;k.chg=0;k.hv=0;k.atk=dur;k.atkM=dur;k.atkA=a;k.atkN=n;k.atkS=sgn;k.hitSet=new Set();k.atkT=type;k.atkD=(type=="giant"?(heavy?4:3):heavy?2:n==2&&!spin?2:1)+(heavy||n==2?bo(k,"edge"):0);k.atkK=heavy?640:n==2?560:400;
   k.lastA=n==2?a+sgn*-.9:a+sgn*-1.45;k.swTr=[];k.cm=kind?0:k.cm+1;k.cmT=.6;k.atkBuf=0;if(spin)k.sta=Math.max(0,(k.sta==null?1:k.sta)-SPINCOST*(1-.25*bo(k,"breath")));k.atkR=(type=="giant"?1.75:1)*(1+.14*bo(k,"reach"))*(k.bl==5?1.25:1)*(n==2?92:heavy?100:82);
-  let near=1e9;for(const d of dogs){if(d.spawn>0)continue;const q=dist(k,d);if(q<near&&Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),a))<.5)near=q}
-  const sp=(near<270?clamp((near-52)*5.4,160,900):n==2?700:540)*(spin?.35:1);endSwing(k);gust(k.x+Math.cos(a)*50,k.y-20+Math.sin(a)*40,190,Math.cos(a+sgn*.9)*340,Math.sin(a+sgn*.9)*300);kick(Math.cos(a),Math.sin(a),n==2?.8:heavy?1.1:.4);
+  let near=1e9;for(const d of dogs){if(d.spawn>0||d.dead||STORY.on&&apart(k,d))continue;const q=dist(k,d);if(q<near&&Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),a))<.5)near=q}
+  /* he lunges only at a demon he can reach. With nobody there he plants his feet, or keeps the pace he was moving at */const v0=Math.hypot(k.vx,k.vy),sp=near<270?clamp((near-52)*5.4,160,900)*(spin?.35:1):v0>130?Math.min(v0,320):80;endSwing(k);gust(k.x+Math.cos(a)*50,k.y-20+Math.sin(a)*40,190,Math.cos(a+sgn*.9)*340,Math.sin(a+sgn*.9)*300);kick(Math.cos(a),Math.sin(a),n==2?.8:heavy?1.1:.4);
   {const w=(heavy?54:n==2?46:38)*(type=="giant"?1.5:1)*(k.lv?1:.62);k.sw={k:"sw",x:k.x,y:k.y-16,a0:k.lastA,a1:k.lastA,R:k.atkR+w*.3,w,st:type=="fire"?0:styOf(k),sd:rnd(0,6),t:.13,m:.13,live:true,own:!!wearAn(k.c,k.cos)};k.swL=k.sw;fxs.push(k.sw)}
   k.vx=Math.cos(a)*sp;k.vy=Math.sin(a)*sp;k.fx=Math.cos(a);k.fy=Math.sin(a);k.sq=.8;k.sqv=0;
   SFX.slash(heavy?2:n);pulse(k.x,k.y,260,PC[k.c].glow,.2,.8);

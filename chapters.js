@@ -1,0 +1,83 @@
+"use strict";
+/* THE END OF CHAPTER ONE, and the page of chapters in the story menu.
+   With Iron Maw's key the gate really opens: its bars are lifted out of the painting (pass.webp) once and slide up into the arch. Mochi walks out, they talk, and the chapter closes on its title card.
+   To add a chapter: give it a line in CHAPTERS and let choose() in story_menu.js open it. */
+const CHAPTERS=[{n:"The Night the Light Went Out",c:2},{n:"Find Biscuit",c:1},{n:"Find Cloud",c:3},{n:"Face No Name",c:-1}],ORD=["One","Two","Three","Four"];
+const chDone=i=>i==0&&(SAVE.chap>=1||!!(svGet()&&svGet().flags.ch1));
+/* ---------- the gate, in pixels of the painting ---------- */
+const GATE={x:1518,y:44,w:70,h:100,lift:60,P:[[1526,112],[1526,52],[1533,47],[1546,46],[1556,50],[1566,55],[1576,62],[1583,74],[1585,82],[1585,142],[1570,136]],bars:null,hole:null,mo:null};
+const gateFoot=x=>112+(x-1529)*.41;
+function gateCut(){if(GATE.bars)return true;const im=STORY.img.pass;if(!im||!im.complete||!im.naturalWidth)return false;const{x:X,y:Y,w,h,P}=GATE,[a,b]=mkc(w,h),[c,d]=mkc(w,h);b.drawImage(im,-X,-Y);const I=b.getImageData(0,0,w,h),J=d.createImageData(w,h),p=I.data,q=J.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4,u=x+X,v=y+Y,f=gateFoot(u),L=p[o]*.3+p[o+1]*.59+p[o+2]*.11;let bar=0;
+    if(u>=1527&&u<1585&&inPoly(P,u+.5,v+.5)){if(v<f){bar=L>31;const k=f-v,z=k<4?[44,40,42]:k<8?[34,32,37]:k<13?[25,26,33]:[17,19,28];q[o]=z[0];q[o+1]=z[1];q[o+2]=z[2];q[o+3]=255}
+      else if(p[o+2]>p[o]+2&&v<f+8){bar=1;q[o]=62;q[o+1]=57;q[o+2]=59;q[o+3]=255}}
+    if(!bar)p[o+3]=0}
+  b.putImageData(I,0,0);d.putImageData(J,0,0);GATE.bars=a;GATE.hole=c;return true}
+const gatePath=low=>{g.beginPath();GATE.P.forEach((p,i)=>i?g.lineTo(SX+p[0]*2,SY+p[1]*2):g.moveTo(SX+p[0]*2,SY+p[1]*2));g.closePath();if(low){g.moveTo(SX+2900,SY+gateFoot(1450)*2);g.lineTo(SX+3240,SY+gateFoot(1620)*2);g.lineTo(SX+3240,SY+620);g.lineTo(SX+2900,SY+620);g.closePath()}};
+function drawGate(){const o=ENDG.open;if(o<=0||!gateCut())return;const{x,y,w,h,lift}=GATE;g.save();gatePath();g.clip();g.imageSmoothingEnabled=false;g.drawImage(GATE.hole,SX+x*2,SY+y*2,w*2,h*2);
+  if(ENDG.eyes>0){const b=ENDG.eyes%1.5>1.36?.15:1,a=clamp(ENDG.eyes*2.5,0,1);for(const s of[-8,8]){glow(SX+3112+s,SY+196,15,"#ffb24a",.5*a);g.globalAlpha=a;g.fillStyle="#ffd98a";g.fillRect(SX+3109+s,SY+196-4*b,6,8*b);g.fillStyle="#20120a";g.fillRect(SX+3111+s,SY+196-3*b,2,6*b);g.globalAlpha=1}}
+  g.drawImage(GATE.bars,SX+x*2,SY+(y-lift*o)*2,w*2,h*2);g.restore()}
+/* ---------- the scene ---------- */
+let mawWon=null;/* seconds since Iron Maw fell on this visit */
+const ENDG={on:false,st:0,t:0,open:0,eyes:0,notch:0,m:null};
+const MOP=[[3112,238],[3104,282],[3086,330]];
+function chGate(){const k=cats[0];mawWon=null;STORY.near=null;/* from the far side of the yard the screen goes dark instead of a long walk */if(Math.hypot(k.x-SX-2992,k.y-SY-346)>430){STORY.fadeTo=()=>{k.x=STORY.px=SX+2800;k.y=STORY.py=SY+390;STORY.cam.x=k.x;STORY.cam.y=k.y-30;chWalk()};return}chWalk()}
+function chWalk(){const k=cats[0];stAuto([[k.x-SX,k.y-SY],[2992,346]],()=>{STORY.mode="scene";Object.assign(ENDG,{on:true,st:0,t:0,open:0,eyes:0,notch:0,m:null})})}
+const mochiAt=(x,y)=>({x,y,i:1,go:false,hop:0,fx:-.7,fy:.7,dark:0});
+function scStep(dt){const k=cats[0],m=ENDG.m;ENDG.t+=dt;const t=ENDG.t;STORY.near=null;k.inv=1;k.vx=k.vy=0;k.fx=.8;k.fy=-.45;if(m&&ENDG.st>=3){k.fx=1;k.fy=-.1}
+  if(!STORY.talk&&!STORY.card)STORY.look={x:SX+3040,y:SY+262,z:1.75};else STORY.look={x:SX+3040,y:SY+306,z:1.75};
+  if(ENDG.st==0){/* up it goes, a notch at a time */const u=clamp((t-.7)/3,0,1),n=Math.min(9,Math.floor(u*9)),f=clamp((u*9-n)*2.4,0,1);ENDG.open=Math.min(1,(n+f*f*(3-2*f))/9);
+    if(u>0&&n>=ENDG.notch&&n<9){ENDG.notch=n+1;addShake(3.2);tone(84+n*5,.16,"square",.06,-24);noise(.14,.07,900);tone(1500,.04,"square",.012,-300);for(let i=0;i<9;i++)P({x:SX+rnd(3052,3170),y:SY+rnd(96,130),vx:rnd(-16,16),vy:rnd(0,40),grav:360,life:rnd(.5,.9),size:pick([3,4,5]),col:pick(["#cfe0f2","#8fa8c8","#5b6070"]),shape:"q"})}
+    if(u>=1&&ENDG.notch<20){ENDG.notch=20;addShake(9);tone(52,.5,"sine",.14,-18);noise(.3,.09,300);for(let i=0;i<22;i++)P({x:SX+rnd(3048,3176),y:SY+rnd(232,282),vx:rnd(-90,90),vy:rnd(-60,-10),life:rnd(.5,1.1),size:rnd(4,9),col:pick(["#8d8a90","#b9c6d8"]),drag:.94})}
+    if(t>4.7){ENDG.st=1;ENDG.t=0}}
+  else if(ENDG.st==1){ENDG.eyes+=dt;if(ENDG.eyes>1.7&&!STORY.talk&&!ENDG.asked){ENDG.asked=1;say("reunion0",()=>{ENDG.st=2;ENDG.t=0;ENDG.asked=0;ENDG.m=mochiAt(...MOP[0]);ENDG.m.go=true;ENDG.m.dark=1})}}
+  else if(ENDG.st==2){ENDG.eyes=Math.max(0,ENDG.eyes-dt*6);if(m.go){const p=MOP[m.i],dx=p[0]-m.x,dy=p[1]-m.y,q=Math.hypot(dx,dy),v=62*dt;m.fx=dx/(q||1);m.fy=dy/(q||1);m.dark=clamp(1-(m.y-238)/56,0,1);ENDG.pw=(ENDG.pw||0)-dt;if(ENDG.pw<=0){ENDG.pw=.26;noise(.04,.02,1300)}if(q<=v){[m.x,m.y]=p;if(++m.i>=MOP.length){m.go=false;m.fx=-1;m.fy=.35;m.dark=0;ENDG.t=0;hopMo()}}else{m.x+=dx/q*v;m.y+=dy/q*v}}
+    else if(ENDG.t>.8){ENDG.st=3;say("reunion",()=>{ENDG.st=4;ENDG.t=0;hopMo();chSave()})}}
+  else if(ENDG.st==4){if(t>1.5&&!STORY.card){STORY.card={t:0};[392,494,587,784].forEach((f,i)=>setTimeout(()=>{tone(f,.5,"triangle",.06);tone(f/2,.5,"sine",.05)},500+i*150))}}
+  if(m)m.hop=Math.max(0,m.hop-dt*2.2)}
+function hopMo(){const m=ENDG.m;m.hop=1;tone(620,.12,"triangle",.05,260);for(let i=0;i<12;i++)P({x:SX+m.x+rnd(-14,14),y:SY+m.y-40,vx:rnd(-70,70),vy:rnd(-150,-50),grav:120,life:rnd(.5,1),size:rnd(4,7),col:pick(["#ffb070","#ffd98a","#ff9fc0"]),glow:true,shape:"star"})}
+/* the chapter counts from here on, also if the page is closed on the title card. It stays complete when a new story is started */
+function chSave(){STORY.flags.ch1=1;SAVE.chap=Math.max(1,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
+stStep=(f=>dt=>{const S=STORY.mode=="scene";if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;if(STORY.room=="pass"&&STORY.flags.ch1&&!S&&ENDG.open<1){ENDG.open=1;ENDG.eyes=0;if(!ENDG.m)ENDG.m=mochiAt(3086,330)}SPOTS.pass[0].name=STORY.flags.ch1?"Look past the gate":"Open the iron gate";
+  f(dt);if(S&&STORY.mode=="scene"&&STORY.on)scStep(dt);STORY.seen.delete("mochi1")})(stStep);
+stRoom=(f=>(r,at)=>{mawWon=null;Object.assign(ENDG,{on:false,st:0,t:0,open:0,eyes:0,m:null,asked:0});if(r=="pass"&&STORY.flags.ch1){ENDG.open=1;ENDG.m=mochiAt(3086,330)}f(r,at)})(stRoom);
+CAST.pass=()=>STORY.flags.ch1?[N("mochi",3086,330,"mochi1")]:[];
+function drawMochi(){const m=ENDG.m;if(!m)return;const A=wearAn(0,0),S=A&&(m.go?A.walk||A.run:A.idle)||catSh(0,0),x=SX+m.x,y=SY+m.y,h=Math.sin(m.hop*Math.PI)*22;g.save();if(m.go||m.y<262){gatePath(true);g.clip()}
+  if(m.dark<.5)shadow(x,y+3,24,.4*(1-m.dark*2));if(m.dark>0)tintNow=["#11131c",m.dark];sprite(S,x,y-h,m.fx,m.fy,S.n?Math.floor(time*(m.go?11:13))%S.n:m.go?1+Math.floor(time*9)%6:0,1.7);tintNow=null;g.restore()}
+stProps=(f=>()=>{f();if(STORY.room!="pass")return;const q=(y,f)=>({t:"story",r:-1e4,x:-9999,y,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f});const mo=q(0,drawMochi);Object.defineProperty(mo,"y",{get:()=>SY+(ENDG.m?ENDG.m.y:0),set(){}});props.push(q(SY+226,drawGate),mo)})(stProps);
+/* once he has fallen and everything he dropped is picked up, Shadow goes to the gate by himself. The gate can also just be opened */
+update=(f=>dt=>{const S=STORY.on&&STORY.room=="pass"&&state=="play",b=S&&STORY.flags.amb_maw;f(dt);if(!S||!STORY.on||STORY.room!="pass"||STORY.flags.ch1){mawWon=null;return}if(!b&&STORY.flags.amb_maw)mawWon=0;
+  if(mawWon==null||AMBUSH||STORY.talk||STORY.fadeTo||STORY.card||STORY.mode!="play"||cats[0].down)return;mawWon+=dt;if(mawWon>3&&!drops.length&&cats[0].x-SX>2060){mawWon=null;say("iron1",chGate)}})(update);
+/* the last battle again, from the saved story: he is back in his yard, and the chapter stays complete */
+const canRematch=()=>{const s=svGet();return !!(s&&(s.flags.amb_maw||s.flags.ch1||SAVE.chap>=1&&s.flags.whole))};
+function rematch(dev){if(!continueStory(dev))return false;delete STORY.flags.amb_maw;delete STORY.flags.ch1;STORY.fade=1;stRoom("pass",[1800,430]);const k=cats[0];k.lv=3;k.hp=k.mhp;k.fx=1;k.fy=0;k.inv=1.5;STORY.place={n:"The Iron Gate",t:0};SV.last="";return true}
+/* in the scene there is only the picture: black bars, and the words when somebody speaks */
+drawHUD=(f=>()=>{if(!STORY.on||STORY.mode!="scene"||STORY.talk||STORY.card)return f();const h=46*clamp(ENDG.st==0?ENDG.t*3:1,0,1);g.fillStyle="#05060f";g.fillRect(0,0,W,h);g.fillRect(0,H-h,W,h)})(drawHUD);
+/* ---------- the title card ---------- */
+function chCard(t){const o=clamp(t*1.4,0,1),al=(a,v=2.5)=>clamp((t-a)*v,0,1);g.fillStyle="rgba(6,4,14,"+o*.93+")";g.fillRect(0,0,W,H);glow(W/2,300,430,"#b57cff",.2*o);
+  g.save();g.globalAlpha=al(.5);txt("CHAPTER ONE",W/2,176,30,"#ffd98a");const w=300*out3(al(.5,1.6));g.fillStyle="#b57cff";g.fillRect(W/2-w,196,w*2,3);g.restore();
+  letters("The Night the Light Went Out",W/2,270,68,t-.8,{gap:.025,side:"#2a0a3a",a:"#f4eaff",b:"#c9a0ff",c:"#9a6ae0",e:"#e0ccff"});
+  const s=clamp((t-2)/.18,0,1);if(s>0){g.save();g.translate(W/2,352);g.scale(lerp(2.4,1,in3(s)),lerp(2.4,1,in3(s)));g.globalAlpha=s;g.rotate(-.03);big("COMPLETE",0,0,62,{});g.restore();if(!STORY.card.hit){STORY.card.hit=1;tone(70,.35,"sine",.13,-30);noise(.12,.06,500)}}
+  /* who is back, and who is still out there */
+  [2,0,1,3].forEach((c,i)=>{const a=al(2.3+i*.14);if(a<=0)return;const x=W/2+(i-1.5)*128,free=i<2;g.save();g.globalAlpha=a;chFace(c,x,452,free?96:84,free);txt(PC[c].n,x,524,18,free?PC[c].glow:"#7a7290");g.restore()});
+  g.save();g.globalAlpha=al(2.9);txt("Mochi is free. Biscuit and Cloud are still out there.",W/2,572,22,"#e8d6c0");if(!SV.off)txt("Your progress is saved.",W/2,602,17,"#a99cc4");g.restore();
+  if(t>3){g.save();g.globalAlpha=al(3);hintRow(stKey()+"  Continue",W/2,656,24);g.restore()}}
+/* a cat's face in its ring; one who is still missing is only an outline */
+function chFace(c,x,y,d,lit){if(lit)return face(c,0,x,y,d,PC[c].col);ringArt(x,y,d);const S=catSh(c,0);g.save();g.beginPath();g.arc(x,y,d*.36,0,TAU);g.clip();g.fillStyle="#1a1526";g.fillRect(x-d,y-d,d*2,d*2);tintNow=["#4a3f68",1];sprite(S,x,y+d*.5,0,1,0,d/86);tintNow=null;g.restore()}
+/* off the card and onto the page of chapters, where the first one gets its stamp */
+endStory=(f=>()=>{const c=!!STORY.card;f();ENDG.on=false;if(c){STORY.chap=0;STORY.chapAt=STORY.subAt=UI.rt;STORY.pick=0;ENDG.stamp=UI.rt+.7}})(endStory);
+/* ---------- the page of chapters ---------- */
+function chLock(x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.lineWidth=5;g.strokeStyle="#0a0610";g.beginPath();g.arc(0,-8,9,Math.PI,0);g.stroke();g.lineWidth=3;g.strokeStyle="#b9a88f";g.stroke();g.fillStyle="#0a0610";g.fillRect(-14,-10,28,22);g.fillStyle="#d8a94a";g.fillRect(-12,-8,24,18);g.fillStyle="#7a5520";g.fillRect(-12,6,24,4);g.fillStyle="#20120a";g.fillRect(-2,-3,4,8);g.restore()}
+function chPage(live,go){const e=UI.rt-STORY.chapAt,CW=272,CH=372,y0=352,done=chDone(0),sv=svGet();g.fillStyle="rgba(8,4,14,"+.95*clamp(e*5,0,1)+")";g.fillRect(0,0,W,H);big("Story Mode",W/2,96,56,{});txt("Choose a chapter",W/2,134,20,"#ffd98a");
+  if(live&&TOUCH.on)inBox(0,0,W,150,()=>{STORY.chap=null});
+  CHAPTERS.forEach((c,i)=>{const u=back(clamp((e-i*.06)/.35,0,1),1.2);if(e<i*.06)return;const on=STORY.chap==i,open=i==0,dn=i==0&&done,sh=on&&!open&&UI.rt-(STORY.no||-9)<.35?Math.sin(UI.rt*70)*7:0,x=W/2+(i-1.5)*296+sh,s=spr("ch"+i,on?1.04:.96);
+    g.save();g.translate(x,y0+(1-u)*300+spr("cl"+i,on?-10:0));g.scale(s,s);g.globalAlpha=on?1:open?.85:.7;if(on)glow(0,0,220,open?"#b57cff":"#5a5078",.3);nine("panel",-CW/2,-CH/2,CW,CH,2);
+    /* its picture */
+    const px=-CW/2+20,py=-CH/2+20,pw=CW-40,ph=164,im=STORY.img[["village","stair","shrine","pass"][i]];g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.fillStyle="#120d1c";g.fillRect(px,py,pw,ph);
+    if(open&&im&&im.complete&&im.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(im,im.naturalWidth*.5-110,im.naturalHeight*.34-78,pw,ph,px,py,pw,ph);g.fillStyle="rgba(10,6,24,.42)";g.fillRect(px,py,pw,ph)}else{const v=g.createRadialGradient(0,py+80,10,0,py+80,140);v.addColorStop(0,"#2c2440");v.addColorStop(1,"#100b1a");g.fillStyle=v;g.fillRect(px,py,pw,ph)}
+    if(open){if(dn){chFace(2,-42,py+84,100,true);chFace(0,46,py+88,88,true)}else chFace(2,0,py+84,112,true)}else if(c.c>=0)chFace(c.c,0,py+84,104,false);else{ringArt(0,py+84,104);txt("?",0,py+100,46,"#6a5a8a")}
+    g.restore();if(!open)chLock(CW/2-44,py+30,1.15);
+    txt("CHAPTER "+ORD[i].toUpperCase(),0,26,18,open?"#ffd98a":"#8a7ea0");g.font=24*BZ+"px "+BODY;stWrap(c.n,CW-44).forEach((l,j)=>txt(l,0,58+j*27,24,open?"#fff4e0":"#a99fbd"));
+    if(!dn)txt(open?(sv?"In progress: "+REST[sv.at].n:"Not started"):"Coming soon",0,CH/2-34,16,open?"#cfe0ff":"#7a7290");
+    else{const t=UI.rt-(ENDG.stamp||-9),k=clamp(t/.16,0,1);if(t>0){if(ENDG.fresh&&k>=1){ENDG.fresh=0;tone(70,.3,"sine",.12,-30);noise(.1,.05,500)}const z=lerp(2.6,1,in3(k));g.save();g.translate(0,CH/2-46);g.scale(z,z);g.globalAlpha*=k;g.rotate(-.05);g.fillStyle="#0f2a18";g.fillRect(-92,-21,184,42);g.fillStyle="#6fd46a";g.fillRect(-92,-21,184,3);g.fillRect(-92,18,184,3);g.strokeStyle="#8dffb0";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(-78,0);g.lineTo(-71,8);g.lineTo(-58,-9);g.stroke();txt("COMPLETE",14,8,23,"#d8ffe0");g.restore()}}
+    g.restore();if(live&&u>.8)inBox(x-CW/2,y0-CH/2,CW,CH,()=>go(i))})}
