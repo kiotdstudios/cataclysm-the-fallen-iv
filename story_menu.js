@@ -7,25 +7,29 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
   const MODES=[{n:"Story Mode",sub:"Shadow's journey through Bastet",c:2},{n:"Swarm Mode",sub:"Survive the demon waves, 1 to 4 players",c:-1}];
   const homeOn=()=>state=="menu"&&STORY.page=="home"&&NET.role!="client"&&!NET.role;
   const firstOn=()=>TOUCH.on?"touch":"kb0";
+  /* what a chapter offers when there is a save: [words, small words, what it does] */
+  const subL=()=>{const s=svGet(),L=[];if(STORY.chap==1){if(s&&s.flags.timber)L.push(["Continue",REST[REST[s.at].room=="timber"?s.at:s.flags.tfat||"timber"].n,"c2on"]);if(s)L.push([s.flags.timber?"Start Over":"Start Chapter Two",s.flags.ch1?"From the first tree":"Replaces your save","c2new"]);if(s&&(s.flags.amb_boss||SAVE.chap>1))L.push(["Fight Red Hound","Straight to the last battle","c2boss"]);return L}
+    if(!s)return L;if(REST[s.at].room!="timber")L.push(["Continue",REST[s.at].n,"on"]);L.push(["New Story","Replaces your save","new"]);if(canRematch())L.push(["Fight Iron Maw","Straight to the last battle","maw"]);return L};
+  const GO={on:d=>continueStory(d),maw:d=>rematch(d),c2on:d=>chapterTwo(d,"on"),c2new:d=>chapterTwo(d,"new"),c2boss:d=>chapterTwo(d,"boss")},ready=()=>STORY.chap==1?c2Ready():STORY.ready()&&(!/^on/.test(STORY.goK||"")||REST[(svGet()||{at:"village"}).at].room!="timber"||c2Ready());
   function choose(i,dev){
     STORY.pick=i;SFX.perfect();
     if(i==1){STORY.on=false;STORY.page="select";UI.menuT=1.1;return}
     /* the four chapters; only the ones that are built can be opened */
     if(STORY.chap==null&&!STORY.wait){STORY.chap=0;STORY.chapAt=STORY.subAt=UI.rt;return}
-    if(STORY.sub==null&&STORY.dsub==null&&!STORY.wait){if(UI.rt-STORY.chapAt<.25)return;if(STORY.chap>0){STORY.no=UI.rt;tone(130,.16,"square",.05,-50);return}}
+    if(STORY.sub==null&&STORY.dsub==null&&!STORY.wait){if(UI.rt-STORY.chapAt<.25)return;if(!chOpen(STORY.chap)){STORY.no=UI.rt;tone(130,.16,"square",.05,-50);return}}
     /* a saved story asks first: carry on, or start over */
-    if(svGet()&&STORY.sub==null&&!STORY.wait){STORY.sub=0;STORY.subAt=UI.rt;return}
-    if(!STORY.wait){if(STORY.sub!=null&&UI.rt-STORY.subAt<.25)return;STORY.fresh=STORY.sub==1||!svGet();STORY.again=STORY.sub==2;
+    if(subL().length&&STORY.sub==null&&STORY.dsub==null&&!STORY.wait){STORY.sub=0;STORY.subAt=UI.rt;return}
+    if(!STORY.wait){if(STORY.sub!=null&&UI.rt-STORY.subAt<.25)return;if(STORY.dsub==null){const q=STORY.sub!=null&&subL()[STORY.sub];STORY.goK=q?q[2]:STORY.chap==1?"c2new":"new"}STORY.fresh=STORY.goK=="new"||STORY.goK=="c2new";
       /* a new story picks its difficulty first */
       if(STORY.fresh&&STORY.dsub==null){STORY.dsub=DM.i;STORY.subAt=UI.rt;return}if(STORY.dsub!=null&&UI.rt-STORY.subAt<.25)return;if(STORY.fresh&&DM.i!=STORY.dsub)dmSet(STORY.dsub)}
-    if(STORY.ready()){STORY.wait=null;STORY.sub=STORY.dsub=null;(STORY.fresh?startStory:STORY.again?rematch:continueStory)(dev||firstOn())}else STORY.wait=dev||firstOn()}
+    if(ready()){STORY.wait=null;STORY.sub=STORY.dsub=null;(GO[STORY.goK]||startStory)(dev||firstOn())}else STORY.wait=dev||firstOn()}
   const dPick=(n,dev)=>{STORY.dsub=n;STORY.subAt=0;choose(0,dev)};
   const subPick=(n,dev)=>{STORY.sub=n;STORY.subAt=0;choose(0,dev)};
   function homeInput(){
-    if(STORY.wait&&STORY.ready()){choose(0,STORY.wait);return}
+    if(STORY.wait&&ready()){choose(0,STORY.wait);return}
     for(const dev of allDevs()){const o=readDev(dev);
       if(STORY.dsub!=null){if(o.nxp){STORY.dsub=(STORY.dsub+o.nxp+3)%3;tone(600+STORY.dsub*120,.06,"triangle",.05)}if(o.bkp&&UI.rt-STORY.subAt>.25){STORY.dsub=null;STORY.subAt=UI.rt;tone(300,.08);return}if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(0,dev);return}continue}
-      if(STORY.sub!=null){if(o.nxp){{const n=canRematch()?3:2;STORY.sub=(STORY.sub+o.nxp+n)%n}tone(600+STORY.sub*120,.06,"triangle",.05)}if(o.bkp&&UI.rt-STORY.subAt>.25){STORY.sub=null;STORY.subAt=UI.rt;tone(300,.08);return}if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(0,dev);return}continue}
+      if(STORY.sub!=null){if(o.nxp){{const n=subL().length;STORY.sub=(STORY.sub+o.nxp+n)%n}tone(600+STORY.sub*120,.06,"triangle",.05)}if(o.bkp&&UI.rt-STORY.subAt>.25){STORY.sub=null;STORY.subAt=UI.rt;tone(300,.08);return}if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(0,dev);return}continue}
       if(STORY.chap!=null){if(o.nxp){STORY.chap=(STORY.chap+o.nxp+4)%4;tone(600+STORY.chap*90,.06,"triangle",.05)}if(o.bkp&&UI.rt-STORY.chapAt>.25&&UI.rt-STORY.subAt>.25){STORY.chap=null;tone(300,.08);return}if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(0,dev);return}continue}
       if(o.nxp){STORY.pick=(STORY.pick+o.nxp+2)%2;tone(600+STORY.pick*120,.06,"triangle",.05)}
       if(o.okp||(o.sp&&dev.startsWith("pad"))){choose(STORY.pick,dev);return}}}
@@ -70,7 +74,7 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
     if(STORY.dsub!=null){const e=back(clamp((UI.rt-STORY.subAt)/.3,0,1),1.2);g.fillStyle="rgba(8,4,14,.72)";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(.8+.2*e,.8+.2*e);nine("panel",-470,-140,940,290,2);txt("Choose your difficulty",0,-84,30,"#d9b8ff");
       MODES3.forEach((b,n)=>{const on=STORY.dsub==n,x=(n-1)*296,s=spr("ds"+n,on?1.05:.96);g.save();g.translate(x,8);g.scale(s,s);g.globalAlpha=on?1:.62;nine("btn",-138,-44,276,88,2);txt(b.n,0,10,28,on?"#fff6da":"#e8d6c0");g.restore();if(e>.8)inBox(W/2+x-138,H/2-36,276,88,()=>dPick(n,firstOn()))});
       txt(MODES3[STORY.dsub].sub,0,92,20,"#ffd98a");txt("You can change it later in the pause menu.",0,122,15,"#a08e7c");g.restore();if(TOUCH.on)inBox(0,0,W,H/2-150,()=>{STORY.dsub=null})}
-    else if(STORY.sub!=null){const e=back(clamp((UI.rt-STORY.subAt)/.3,0,1),1.2);g.fillStyle="rgba(8,4,14,.72)";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(.8+.2*e,.8+.2*e);const L=[["Continue",REST[(svGet()||{at:"village"}).at].n],["New Story","Replaces your save"]];if(canRematch())L.push(["Fight Iron Maw","Straight to the last battle"]);const PW=L.length>2?960:660;nine("panel",-PW/2,-130,PW,260,2);txt("Chapter One",0,-78,30,"#d9b8ff");
+    else if(STORY.sub!=null){const e=back(clamp((UI.rt-STORY.subAt)/.3,0,1),1.2);g.fillStyle="rgba(8,4,14,.72)";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(.8+.2*e,.8+.2*e);const L=subL();const PW=L.length>2?960:660;nine("panel",-PW/2,-130,PW,260,2);txt("Chapter "+ORD[STORY.chap||0],0,-78,30,"#d9b8ff");
       L.forEach((b,n)=>{const on=STORY.sub==n,x=(n-(L.length-1)/2)*(L.length>2?300:310),s=spr("sb"+n,on?1.05:.97);g.save();g.translate(x,14);g.scale(s,s);g.globalAlpha=on?1:.65;nine("btn",-138,-46,276,92,2);txt(b[0],0,-2,25,on?"#fff6da":"#e8d6c0");txt(b[1],0,26,15,on?"#ffd98a":"#a08e7c");g.restore();if(e>.8)inBox(W/2+x-138,H/2-32,276,92,()=>subPick(n,firstOn()))});
       g.restore();if(TOUCH.on)inBox(0,0,W,H/2-140,()=>{STORY.sub=null})}
     if(t>1.6){const u=out3((t-1.6)/.4);g.save();g.globalAlpha=u;

@@ -5,14 +5,14 @@
 const REST={village:{room:"village",p:[686,480],n:"Shrine of Bastet"},road:{room:"stair",p:[450,172],n:"Frostfall Peak"},bowl:{room:"stair",p:[1778,925],n:"The Purification Bowl"},pass:{room:"pass",p:[130,430],n:"The Iron Gate"}};
 const SV={t:0,last:"",say:0,off:/[?&](opening|try)\b/.test(location.search)||!!window.STORY_BOOT};
 const svGet=()=>{const s=SAVE.story;return !SV.off&&s&&s.v===1&&REST[s.at]&&s.flags&&typeof s.flags=="object"?s:null};
-const svAt=()=>{const F=STORY.flags;return STORY.room=="pass"?"pass":F.bowl?"bowl":F.stair?"road":"village"};
+const svAt=()=>{const F=STORY.flags;return STORY.room=="timber"?(REST[F.tfat]?F.tfat:"timber"):STORY.room=="pass"?"pass":F.bowl?"bowl":F.stair?"road":"village"};
 function svWrite(quiet){if(SV.off||!STORY.on||!STORY.flags.woke||!cats[0])return;const k=cats[0],at=svAt(),s={v:1,at,flags:Object.assign({},STORY.flags),lv:k.lv,hp:Math.max(1,k.hp),been:[...STORY.been],seen:[...STORY.seen]},j=JSON.stringify(s);if(j==SV.last)return;
   const step=!SAVE.story||SAVE.story.at!=at||Object.keys(s.flags).length!=Object.keys(SAVE.story.flags||{}).length;SV.last=j;SAVE.story=s;keep(true);if(step&&!quiet)SV.say=2.2}
 update=(f=>dt=>{f(dt);if(!STORY.on||state!="play")return;SV.say=Math.max(0,SV.say-dt);SV.t-=dt;if(SV.t>0||AMBUSH||STORY.talk||STORY.fadeTo||STORY.card||STORY.mode!="play"||cats[0].down)return;SV.t=.5;svWrite()})(update);
 endStory=(f=>()=>{const k=cats[0];if(k&&!AMBUSH&&!k.down&&STORY.mode!="intro"&&STORY.mode!="wake")svWrite(true);f()})(endStory);
 startStory=(f=>w=>{SV.last="";SV.say=0;return f(w)})(startStory);
 /* pick the story up where it was left */
-function continueStory(want){const s=svGet();if(!s)return startStory(want);if(!startStory(want))return false;const R=REST[s.at],k=cats[0],e=STORY.elder;
+function continueStory(want){const s=svGet();if(!s)return startStory(want);if(REST[s.at].room=="timber")return chapterTwo(want);if(!startStory(want))return false;const R=REST[s.at],k=cats[0],e=STORY.elder;
   Object.assign(STORY.flags,s.flags);STORY.been=new Set(s.been||[]);STORY.seen=new Set(s.seen||[]);STORY.mode="play";STORY.talk=null;STORY.look=null;STORY.fade=1;STORY.fadeTo=null;STORY.hold=true;Object.assign(e,{ghost:0,go:true,there:true,x:764,y:424,sh:"elder",fl:-1});
   stRoom(R.room,R.p);k.lv=STORY.flags.whole?3:0;k.hp=s.at=="bowl"||s.at=="pass"?k.mhp:clamp(s.hp||1,1,k.mhp);k.fx=.2;k.fy=1;k.inv=1.5;STORY.place={n:R.n,t:0};SV.last=JSON.stringify(s);SV.wake=.9;return true}
 /* the screen opens from black */

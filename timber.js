@@ -1,5 +1,5 @@
 "use strict";
-/* TIMBERFALL FOREST, area 2. Nothing in the story leads here yet; open it with ?try=timber
+/* TIMBERFALL FOREST, area 2. chapter2.js makes a chapter of it; ?try=timber opens it straight away
    The ground is one PixelLab picture (assets/story/timber.webp, 3360 by 768, shown at double size; everything east of the first 1376 is laid from pieces of the painted west); trees and trunks are loose pieces cut from two sheets (timber_a, timber_b).
    What the code draws is only there until the pictures have loaded.
    What makes it different from Frostfall Peak: no snow and no water. Autumn trees that shed their leaves, giants broken off by the storm, a dry gorge crossed on fallen trunks,
@@ -40,7 +40,7 @@ tvwood:[["Woodcutter","Everything's down already. Storm did my whole year's work
 /* the three leaning trees: where the foot is, the ground each one makes when it is down, and the flag that remembers it */
 const LT=[[LEAN[0],LEAN[1]+30,"tflog"],[4156,1036,"tflog2"],[4936,700,"tflog3"]].map(([x,y,flag],i)=>({x,y,flag,i,fell:0,cuts:0,t:0,hit:0,log:[[x+10,y-34],[x+374,y-34],[x+374,y+34],[x+10,y+34]]}));TF.LT=LT;
 CAST.timber=()=>[N("lamp",3075,505,"tvlamp",{fl:-1}),N("sad",3318,482,"tvold"),N("mother",3630,480,"tvmum",{still:1,fl:-1}),N("father",3692,502,"tvdad",{still:1}),N("kitten",3585,520,"tvkit",{still:1,small:1}),N("crutch",3200,430,"tvhurt"),N("sweep",3575,705,"tvsweep"),N("hug",3445,392,"tvhug"),N("saw",3790,575,"tvwood",{fl:-1})];
-SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:6630,y:776,r:80,when:F=>F.amb_boss,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},
+SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:6630,y:776,r:80,when:F=>F.ch2,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},
  {x:3440,y:552,r:74,act:()=>vilRest(),name:"Rest by the fire"},{x:3950,y:590,r:70,act:()=>{if(STORY.flags.tfcoin2)return say([["","Just moss."]]);STORY.flags.tfcoin2=1;SFX.coin&&SFX.coin();burst(SX+3950,SY+585,"#ffd24a",16,220,{glow:true});for(let i=0;i<8;i++)drops.push(Object.assign(mkCoin(SX+3950+rnd(-50,50),SY+590+rnd(-20,20),2)));say([["","A little shrine of stacked stones, and an offering nobody came back for."]])},name:"Look at the stones"},
  {x:240,y:1235,r:70,act:()=>{if(STORY.flags.tfcoin)return say([["","Only leaves now."]]);STORY.flags.tfcoin=1;SFX.coin&&SFX.coin();burst(SX+240,SY+1225,"#ffd24a",16,220,{glow:true});say([["","Under the roots, wrapped in a leaf: a few old coins."],[S_,"Somebody was hiding here."]])},name:"Look under the roots"}];
 /* ---------- pieces: each is drawn once, at half size, in chunky pixels ---------- */
@@ -123,7 +123,7 @@ function paint(){const w=TW/2,h=TH/2,[mk,m]=mkc(w,h),fill=(P,k)=>{m.fillStyle=k;
 /* ---------- drawing the pieces ---------- */
 const seen=(x,y,w,h)=>Math.abs(x-cam.x)<W/2/cam.z+w&&y>cam.y-H/2/cam.z-20&&y-h<cam.y+H/2/cam.z,put=(k,x,y,z=2)=>g.drawImage(k,Math.round(x-k.width*z/2),Math.round(y-k.height*z),k.width*z,k.height*z);
 const behind=(p,x,y,w,h)=>{const k=cats[0],b=k&&k.y<y&&k.y>y-h&&Math.abs(k.x-x)<w;p.a=lerp(p.a==null?1:p.a,b?.42:1,.12);g.globalAlpha=p.a};
-function piece1(p){if(p.bar&&STORY.flags.amb_boss)return;const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
+function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
   if(p.k=="tree"){const T=TREE[p.v%6],wd=TF.wind,s=Math.sin(time*1.1+p.x*.02)*3+wd*16*(1+.3*Math.sin(time*7+p.x));shadow(x,y-2,44,.34);behind(p,x,y,92,330);put(T.tk,x,y+8);/* the crown sways in three slices, more the higher it is */for(let i=0;i<3;i++)g.drawImage(T.ck,0,i*40,120,40,Math.round(x-120+s*(3-i)*.5),y-322+i*80,240,80)}
   else if(p.k=="giant"){shadow(x,y-6,84,.4);behind(p,x,y,70,340);put(GIANT[p.v%3],x,y+8)}
   else if(p.k=="down"){shadow(x,y-4,DOWN[p.v].width*.9,.36);put(DOWN[p.v],x,y+10)}
@@ -142,11 +142,11 @@ function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;
 /* ---------- coming in ---------- */
 /* it gets harder as he goes: a witch who dies in one hit and never teases, one who teases, Bone Breaker, one who puts the lights out, and one with four lights in the deep wood */
 const FOES=[{id:"t1",foes:[{t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0}]},{id:"t2",foes:[{t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1}]},{id:"t3",foes:[{t:"breaker",x:2270,y:1080,look:[-1,0]}]},{id:"t4",foes:[{t:"witch",x:2470,y:330,look:[-1,.3],lv:1}]},{id:"t5",foes:[{t:"witch",x:3390,y:1130,look:[.2,-1],lv:2}]},{id:"boss",foes:[{t:"redhound",x:6090,y:790,look:[-1,.1]}]}];
-PACKS.timber=FOES;const LAST=[5392,712],back=p=>FOES.forEach(f=>f.back=f.id=="boss"&&LT[2].fell?LAST:p);back([150,440]);
+PACKS.timber=FOES;const LAST=[5392,712],back=p=>FOES.forEach(f=>f.back=f.id=="boss"&&LT[2].fell?LAST:p);back([150,440]);TF.back=back;
 MK.data.rooms.timber=MK.data.rooms.timber||{enemies:[],things:[],people:{}};
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
 /* the shut ways come and go with Red Hound */
-function bars(){const o=!!STORY.flags.amb_boss;for(const p of[EXIT]){const i=R.more.indexOf(p);if(o&&i<0)R.more.push(p);if(!o&&i>=0)R.more.splice(i,1)}TF.open=o;GND.room=null;WAYS.room=null}
+function bars(){const o=!!STORY.flags.ch2;for(const p of[EXIT]){const i=R.more.indexOf(p);if(o&&i<0)R.more.push(p);if(!o&&i>=0)R.more.splice(i,1)}TF.open=o;GND.room=null;WAYS.room=null}
 /* ---------- Red Hound's ground: the stump splits further with every third of his life, and what shines up through it turns from sap to blood ---------- */
 const CRK=[],YD={n:0,red:0,a:0};
 function crackArt(){const w=YARD[2],h=YARD[3],rr=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(991);
@@ -170,8 +170,8 @@ function yardStep(e){const k=cats[0],d=dogs.find(d=>d.type=="redhound"),F=STORY.
 /* lights strung from home to home */
 const STR=[[2985,120,3205,60],[3205,60,3452,120],[3452,120,3705,70],[3705,70,3905,140]];
 function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;STR.forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
-function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
-stRoom=(f=>(r,at)=>{if(r=="timber"){bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* the list of who is away is only about the Shrine of Bastet */STORY.npcs=CAST.timber();Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
+function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;STORY.flags.tfat="wood";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
+stRoom=(f=>(r,at)=>{if(r=="timber"){/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* the list of who is away is only about the Shrine of Bastet */STORY.npcs=CAST.timber();Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
   props=props.concat(PR.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
@@ -200,7 +200,7 @@ stStep=(f=>dt=>{const N=TF.nest;if(!STORY.on||STORY.room!="timber"||!N||STORY.fa
   k.over=t<5.25?60:0;if(at(.62)){noise(.2,.06,2600);kick(k.x,k.y+4,22,170)}
   for(let i=0;i<k.mhp;i++)if(at(2.2+i*.55)){tone(392+i*130,.4,"triangle",.05,90);kick(k.x,k.y,8,220);if(N.hp+i<k.mhp){k.hp=Math.min(k.mhp,N.hp+i+1);floatText(k.x,k.y-84,"+1 HEART","#ffb060",true)}}
   if(at(4.75)){noise(.25,.06,3000);kick(k.x,k.y,40,300);ring(k.x,k.y,200,"#ffd98a",.8,5);tone(784,.7,"triangle",.05,200);addShake(2)}
-  if(t>=T){TF.nest=null;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back([bx+N.s*124,BOWL[1]+62]);STORY.flags.nest=1;floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
+  if(t>=T){TF.nest=null;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back([bx+N.s*124,BOWL[1]+62]);STORY.flags.nest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
 drawCat=(f=>k=>{const N=TF.nest;if(!N||STORY.room!="timber"||k!==cats[0]||N.t<.8||N.t>4.75)return f(k);const S=AN.black&&AN.black.ko;if(!S)return f(k);const u=clamp((N.t-.8)/.7,0,1);{const x=SX+BOWL[0],y=SY+BOWL[1]-28;g.save();/* nothing of him shows through the front of the bowl */g.beginPath();g.rect(x-200,y-260,400,260);g.ellipse(x,y,84,32,0,0,Math.PI);g.clip();sprite(S,k.x+4,k.y+2-u*4,0,1,Math.round(5+u*10),1.7);g.restore()}})(drawCat);
 /* the leaves that bury him, and the ones that wheel round him, over everything */
 drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")return;if(N&&N.in){const x=SX+BOWL[0],y=SY+BOWL[1]-24,u=clamp((N.t-1.1)/1,0,1)*clamp((4.75-N.t)*5,0,1);for(let i=0;i<70*u;i++){const a=i*2.4,q=Math.sqrt(i/70);leaf(Math.round(x+Math.cos(a)*q*62),Math.round(y+Math.sin(a)*q*20-8*(1-q)-2),i,LC[i%8])}
@@ -208,7 +208,7 @@ drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")retur
 /* ---------- every moment ---------- */
 function fall(T){T.fell=1;T.t=0;STORY.look={x:SX+T.x+174,y:SY+T.y-26,z:1.05};tone(90,1.1,"sawtooth",.05,-40);noise(1,.05,500);floatText(SX+T.x,SY+T.y-120,"TIMBER!","#ffd98a",true)}
 function landed(T){T.fell=2;T.t=0;STORY.flags[T.flag]=1;if(!R.more.includes(T.log))R.more.push(T.log);GND.room=null;WAYS.room=null;addShake(16);SFX.boom&&SFX.boom();tone(44,.7,"sine",.16,-14);for(let i=0;i<9;i++)kick(SX+T.x+34+i*44,SY+T.y+4,7,260);burst(SX+T.x+374,SY+T.y+4,"#c89a58",18,300,{life:.7,size:6});gust(SX+T.x+214,SY+T.y+4,400,0,-60,300);
-  /* once the way to Red Hound is open, that is where he tries again */if(T.i==2)back(LAST);
+  /* once the way to Red Hound is open, that is where he tries again */if(T.i==2){back(LAST);STORY.flags.tfat="hound"}
   /* whoever stands where it lands wishes he did not */for(const d of dogs)if(!d.dead&&d.x>SX+T.x+254&&d.x<SX+T.x+474&&Math.abs(d.y-SY-T.y)<54){if(d.nap)ambWake(d.gp,d);dmgDog(d,7,cats[0],260,0,"bomb");d.stun=2.4}}
 update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];let hid=false;const was=S?dogs.map(d=>[d,d.see||0]):null;
   if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&PR.some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
@@ -217,7 +217,7 @@ update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];
   if(hid&&!AMBUSH)for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!TF.hide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
   /* the forest breathes: now and then a gust, and somewhere far off another tree goes down */
   TF.creak-=e;if(TF.creak<0){TF.creak=rnd(13,22);TF.g=2.6;if(!AMBUSH&&!STORY.talk){tone(70,1.2,"sawtooth",.014,-26);setTimeout(()=>{if(STORY.on&&STORY.room=="timber"){tone(46,.6,"sine",.05,-10);noise(.5,.018,300)}},1300)}noise(1.6,.02,900)}
-  if(!TF.open!=!STORY.flags.amb_boss){bars();for(const p of PR)if(p.bar)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
+  if(!TF.open!=!STORY.flags.ch2){bars();for(const p of PR)if(p.bar)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
   /* nobody follows him into the village */
   if(inVil(k.x-SX,k.y-SY,20)){if(!STORY.flags.tfvil){STORY.flags.tfvil=1;STORY.place={n:"The village in the trees",t:0}}if(AMBUSH&&!k.down){for(const d of hunting())ambHome(d);zones=[];eps=[];shocks=[];threads=[];floatText(k.x,k.y-84,"They won't follow him in","#ffd98a",true)}}
   TF.g=Math.max(0,(TF.g||0)-e);TF.wind=lerp(TF.wind,TF.g>0?Math.sin(clamp(TF.g/2.6,0,1)*Math.PI):0,1-Math.exp(-e*5));leaves(e);
@@ -232,14 +232,14 @@ drawHUD=(f=>()=>{f();if(!STORY.on||STORY.room!="timber"||STORY.talk||STORY.mode!
 /* where the guide lantern leads */
 window.tfLead=()=>{const F=STORY.flags,x=cats[0].x-SX,y=cats[0].y-SY;/* always along the path, never straight through the trees */
   if(x<1250){if(!F.nest)return y<620?(x<640?[740,440]:x>980?[850,460]:[770,620]):y<840?[700,900]:[700,1080];return LT[0].fell?[1330,1036]:y<620?[1130,352]:[1180,1060]}
-  const goal=F.amb_boss?32:F.tfvil?30:6;if(TF.goal!=goal){TF.goal=goal;const D=TF.far=ND.map(()=>1e9);D[goal]=0;for(let n=0;n<ND.length;n++)for(const[a,b]of WE){const l=Math.hypot(ND[a][0]-ND[b][0],ND[a][1]-ND[b][1]);D[a]=Math.min(D[a],D[b]+l);D[b]=Math.min(D[b],D[a]+l)}}
+  if(F.amb_boss&&!F.ch2&&x>5300){const p=!F.wstone&&drops.find(p=>p.t=="wstone");return p?[p.x-SX,p.y-SY]:[5960,770]}const goal=F.ch2?32:F.amb_boss?30:F.tfvil?30:6;if(TF.goal!=goal){TF.goal=goal;const D=TF.far=ND.map(()=>1e9);D[goal]=0;for(let n=0;n<ND.length;n++)for(const[a,b]of WE){const l=Math.hypot(ND[a][0]-ND[b][0],ND[a][1]-ND[b][1]);D[a]=Math.min(D[a],D[b]+l);D[b]=Math.min(D[b],D[a]+l)}}
   const D=TF.far;let e=WE[0],bd=1e9;for(const w of WE){const p=ND[w[0]],q=ND[w[1]],X=q[0]-p[0],Y=q[1]-p[1],u=clamp(((x-p[0])*X+(y-p[1])*Y)/(X*X+Y*Y),0,1),z=Math.hypot(p[0]+X*u-x,p[1]+Y*u-y);if(z<bd){bd=z;e=w}}
   let b=D[e[0]]<D[e[1]]?e[0]:e[1];if(b!=goal&&Math.hypot(ND[b][0]-x,ND[b][1]-y)<110)for(const w of WE)if(w.includes(b)){const o=w[0]==b?w[1]:w[0];if(D[o]<D[b]){b=o;break}}
   const T=LT.find(T=>T.i&&!T.fell&&ND[b][0]>T.x&&x<T.x+60&&x>T.x-500);return T?[T.x-30,T.y+20]:ND[b]};
 /* bends of the paths, and which ones join */
 const ND=[[1660,352],[1890,420],[2170,410],[2470,340],[2760,380],[2960,490],[3440,640],[3490,840],[3430,960],[3400,1130],[3110,1125],[2910,1015],[2620,1010],[2270,1090],[1960,1090],[1720,1040],[1760,900],[1860,740],[1890,560],[3700,1120],[3900,1066],[4100,1045],[4350,1036],[4600,1042],[4760,890],[4810,740],[4890,700],[5120,700],[5390,706],[5600,770],[5960,790],[6480,790],[6640,774]];
 const WE=[[18,1],...[...Array(18).keys()].map(i=>[i,i+1]),[9,19],...[...Array(13).keys()].map(i=>[i+19,i+20])];
-window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!LT[0].fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?(!F.tfvil?"Find the village in the trees":LT[2].fell?"Defeat Red Hound":"Cut a way east to Red Hound"):"Follow the road out of the forest";
+window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!LT[0].fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?(!F.tfvil?"Find the village in the trees":LT[2].fell?"Defeat Red Hound":"Cut a way east to Red Hound"):F.ch2?"Complete. Biscuit is free":F.wstone?"Cut the last gate":"Pick up the water stone";
 dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="redhound")for(let i=0;i<14;i++)drops.push(Object.assign(mkCoin(d.x+rnd(-70,70),d.y+rnd(-40,40),3)))})(dropCoins);
 groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||LT.some(T=>inPoly(T.log,x,y))||((x-YARD[0])/YARD[2])**2+((y-YARD[1])/YARD[3])**2<1||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
 startStory=(f=>w=>{for(const T of LT){T.fell=T.cuts=T.t=T.hit=0;const i=R.more.indexOf(T.log);if(i>=0)R.more.splice(i,1)}back([150,440]);return f(w)})(startStory);
@@ -249,7 +249,7 @@ const CELL=[...[0,1,2,3,4].map(i=>[TREE[i].ck,0,6+i*136,2,120,120,0]),[TREE[5].c
  ...[[6,262],[74,262],[160,262],[218,262]].map((c,i)=>[SNAG[i],0,c[0],c[1],SNAG[i].width,SNAG[i].height,0]),[STUMP[0],0,294,262,STUMP[0].width,STUMP[0].height,0],[STUMP[1],0,372,262,STUMP[1].width,STUMP[1].height,0],
  ...[[468,258],[540,258],[612,258],[468,318],[540,318]].map((c,i)=>[BUSH[i],0,c[0],c[1],58,40,0]),[PILE,0,606,322,72,34,0],
  ...[0,1,2].map(i=>[GIANT[i],1,6+i*120,6,110,190,0]),[LEANT,1,370,4,60,214,0],[BOWLP,1,480,6,150,92,0],[ROOF,1,436,104,HW,104,0],[DOWN[2],1,8,236,DOWN[2].width,DOWN[2].height,0],[DOWN[0],1,284,236,DOWN[0].width,DOWN[0].height,0],[DOWN[1],1,500,236,DOWN[1].width,DOWN[1].height,0]];
-let artOn=0;function art(){if(artOn)return;artOn=1;const L=[0,1].map(()=>new Image()),G=new Image();for(const n of[0,1]){L[n].onload=()=>{for(const[k,s,x,y,w,h,f]of CELL)if(s==n){const c=k.getContext("2d");if(k==ROOF)k.height=h;c.clearRect(0,0,k.width,k.height);c.drawImage(L[n],x,y,w,h,0,f,w,h);if(k==ROOF||1)delete k.sil}/* two trees share trunks with the others */if(n==0)for(const i of[4,5]){const c=TREE[i].tk.getContext("2d");c.clearRect(0,0,120,170);c.drawImage(TREE[i-4].tk,0,0)}};L[n].src="assets/story/timber_"+"ab"[n]+".webp"}
+let artOn=0;TF.art=()=>art();function art(){if(artOn)return;artOn=1;const L=[0,1].map(()=>new Image()),G=new Image();for(const n of[0,1]){L[n].onload=()=>{for(const[k,s,x,y,w,h,f]of CELL)if(s==n){const c=k.getContext("2d");if(k==ROOF)k.height=h;c.clearRect(0,0,k.width,k.height);c.drawImage(L[n],x,y,w,h,0,f,w,h);if(k==ROOF||1)delete k.sil}/* two trees share trunks with the others */if(n==0)for(const i of[4,5]){const c=TREE[i].tk.getContext("2d");c.clearRect(0,0,120,170);c.drawImage(TREE[i-4].tk,0,0)}};L[n].src="assets/story/timber_"+"ab"[n]+".webp"}
   G.onload=()=>{STORY.img.timber=G};G.src="assets/story/timber.webp";const Q=new Image();Q.onload=()=>{let x=0;for(const k of HOMES){k.getContext('2d').drawImage(Q,x,0,k.width,k.height,0,0,k.width,k.height);x+=k.width}};Q.src="assets/story/timber_homes.webp"}
 if(/try=timber/.test(location.search))art();
 if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Test map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
