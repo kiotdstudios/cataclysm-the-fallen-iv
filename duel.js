@@ -6,7 +6,7 @@
    - Nobody waits his turn: every foe closes in and strikes when he can. The only courtesy is that two blows never land in the same instant, so each can be read.
    - Every swing costs stamina, and a blocked one costs more. */
 const DUEL={pup:{hp:3,gd:1},dog:{hp:6,gd:1.6},ghost:{hp:6,gd:1,slip:1},ronin:{hp:18,gd:3},brute:{hp:14,gd:3},breaker:{hp:18,gd:4},poodle:{hp:28,gd:3},puppet:{hp:2,gd:0},boss:{hp:60,gd:6},maw:{hp:52,gd:5},redhound:{hp:46,gd:4}};
-const REDM=new Set(["pounce","charge","phase","flash","slam","smash","rain","stitch","stab","yank","cage","mwsmash","mwcharge","mwroar","rhgate","rhleash"]),SOFTM=new Set(["howl","blink","fan","summon","strings","wool","rage","mwrage","rhwide","rhpack","rhcut"]);
+const REDM=new Set(["pounce","charge","phase","flash","slam","smash","rain","stitch","stab","yank","cage","mwsmash","mwcharge","mwroar","rhgate","rhleash"]),SOFTM=new Set(["howl","blink","fan","summon","strings","wool","rage","mwrage","rhwide","rhfall","rhcut"]);
 const FRESH=.42;/* seconds: how early a parry may be swung, and how long the sword must rest first */
 const DU={step:0,t:0,miss:0};
 const duel=()=>window.STORY!==undefined&&STORY.on&&!NET.role;
@@ -64,8 +64,8 @@ update=(f=>dt=>{if(duel()&&state=="play"&&cats[0])duelStep(Math.min(dt,.05));f(d
 startStory=(f=>w=>{Object.assign(DU,{step:0,t:0,miss:0});return f(w)})(startStory);
 /* the two signals: PixelLab's burst in clean white, or in red */
 const GLINT={};function glint(r,x,y,sz,a){if(!IMG.vfx)return;const s=IMG.vfx.height,k=r?"r":"w";if(!GLINT[k])GLINT[k]=recolour(IMG.vfx,7*s,0,s,s,r?["#8a0014","#ff1a2e","#ffd0d4"]:["#1d2f7a","#dcefff","#ffffff"]);g.save();g.globalAlpha=clamp(a,0,1);g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(.2);g.drawImage(GLINT[k],-sz/2,-sz/2,sz,sz);g.restore()}
-const eyeY=d=>d.y-(d.z||0)-(isPd(d)?84:d.sh=="maw"?172:d.sh=="redhound"?104:d.sh=="breaker"?88:d.sh=="ronin"?62:d.r*1.5+12);
+const eyeY=d=>d.y-(d.z||0)-(isPd(d)?84:d.sh=="maw"?172:d.sh=="redhound"?170:d.sh=="breaker"?88:d.sh=="ronin"?62:d.r*1.5+12);
 /* red ring for the whole wind-up, and the guard shown as small steel studs over the health bar */
 drawDog=(f=>d=>{const A=d.ai,on=duel()&&d.gm&&!(d.spawn>0);if(on&&AH.on&&A&&A.st=="wind"&&REDM.has(A.type)){const p=clamp(A.t/A.w,0,1);const R=d.r*1.9+8;g.save();g.globalAlpha=.35+.4*p;g.fillStyle="#ff1a2e";g.beginPath();g.ellipse(d.x,d.y+8,R*p,R*p*.45,0,0,TAU);g.fill();g.globalAlpha=.95;g.strokeStyle="#ff1a2e";g.lineWidth=4+2*Math.sin(time*20);g.beginPath();g.ellipse(d.x,d.y+8,R,R*.45,0,0,TAU);g.stroke();g.restore();glow(d.x,d.y-20,d.r*2.4,"#ff1a2e",.4+.4*p)}
   f(d);if(!on||d.dead)return;if(A&&A.st=="wind"&&A.gl){const e=time-A.gt,r=REDM.has(A.type),u=Math.min(1,e/.07),x=d.x+(d.fx||0)*18,y=eyeY(d);if(!r)glow(x,y,70*u,"#bfe0ff",.6);glint(r,x,y,(r?52:104)*u*(1-.25*clamp((e-.12)/.2,0,1)),1-clamp((e-.24)/.12,0,1))}
-  if(d.max>2&&!d.nap&&!(d.stun>0)){const n=Math.ceil(d.gm),y=d.y-(d.z||0)-(isPd(d)?122:d.sh=="maw"?222:d.sh=="redhound"?140:d.sh=="breaker"?118:d.sh=="ronin"?100:d.r*2.1)-9;for(let i=0;i<n;i++){const x=d.x+(i-(n-1)/2)*13,v=clamp(d.gd-i,0,1);g.fillStyle="#14080f";g.fillRect(x-6,y-3,12,7);g.fillStyle=v>.15?"#dfe6f4":"#4a4458";g.fillRect(x-5,y-2,Math.max(v>.15?3:10,10*v),5)}}})(drawDog);
+  if(d.max>2&&!d.nap&&!(d.stun>0)){const n=Math.ceil(d.gm),y=d.y-(d.z||0)-(isPd(d)?122:d.sh=="maw"?222:d.sh=="redhound"?222:d.sh=="breaker"?118:d.sh=="ronin"?100:d.r*2.1)-9;for(let i=0;i<n;i++){const x=d.x+(i-(n-1)/2)*13,v=clamp(d.gd-i,0,1);g.fillStyle="#14080f";g.fillRect(x-6,y-3,12,7);g.fillStyle=v>.15?"#dfe6f4":"#4a4458";g.fillRect(x-5,y-2,Math.max(v>.15?3:10,10*v),5)}}})(drawDog);
