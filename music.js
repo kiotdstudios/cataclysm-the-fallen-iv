@@ -46,10 +46,9 @@ newGame=(f=>()=>{f();MU.step=0;MU.heat=0})(newGame);
 function muSet(d){MU.vol=((MU.vol+d)%4+4)%4;MU.say=1.6;try{localStorage.setItem("kc_music",MU.vol)}catch(e){}const a=actx();a.resume&&a.resume();tone(500+MU.vol*120,.07,"triangle",.04)}
 addEventListener("keydown",e=>{if(e.code=="KeyM"&&!e.repeat&&!(e.target.closest&&e.target.closest("input,textarea")))muSet(1)});
 /* the line on the pause panel: M, a tap or click, or left and right on a controller */
-const muLine=()=>({x:W/2,y:H/2-pauseY()+128+pauseQ()});
-addEventListener("pointerdown",e=>{if(!paused||state!="play"||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=muLine();if(Math.abs(x-q.x)<200&&Math.abs(y-6-q.y)<18){muSet(1);e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(pauseHit("music",x,y)){muSet(1);e.stopImmediatePropagation();e.preventDefault()}},true);
 let muPad=0;
-drawPause=(f=>()=>{f();const n=pads().length,q=muLine(),e=back(UI.pauseT/.38,1.5);hintRow((n?"[\u2190] [\u2192]":TOUCH.on?"Tap here.":"[M]")+"  Music: "+MUN[MU.vol],q.x,q.y+(1-e)*-520,19);
+drawPause=(f=>()=>{f();pauseLine("music",pads().length?"[\u2190] [\u2192]":TOUCH.on?"":"[M]","Music",MUN[MU.vol]);
   let d=0;for(const p of pads())d=d||((p.buttons[15]&&p.buttons[15].pressed)?1:(p.buttons[14]&&p.buttons[14].pressed)?-1:0);if(d&&d!=muPad)muSet(d);muPad=d})(drawPause);
 /* pressing M away from the pause panel says what it did */
 const muSay=f=>()=>{f();if(MU.say>0){MU.say-=UI.dt;if(!(paused&&state=="play")){g.save();g.globalAlpha=clamp(MU.say*2,0,1);nine("btn",W/2-110,H-66,220,44,2);txt("Music: "+MUN[MU.vol],W/2,H-37,21,"#ffe6b0");g.restore()}}};

@@ -357,7 +357,7 @@ function quitFight(){if(state!="play"||NET.role=="client")return;if(STORY.on){en
   if(!quitSure()){QT.at=UI.rt;tone(330,.1,"triangle",.06);return}
   QT.at=-9;tone(300,.12);if(score>best){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}toMenu();if(!NET.role)goHome()}
 let lvSt=true;padPause=(f=>()=>{f();if(!paused)QT.at=-9;const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed);if(b&&!lvSt&&state=="play"&&paused&&!NET.panel)quitFight();lvSt=b})(padPause);
-addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&Math.abs(y-(H/2-pauseY()+86))<20){e.preventDefault();quitFight()}},true);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&pauseQ()&&Math.abs(y-pauseLay().quit)<20){e.preventDefault();quitFight()}},true);
 /* the title card, designed for the menu build */
 function drawPlace(T,sub,name="THE KINGDOM OF BASTET",sz=72,dy=0){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
   g.translate(0,dy);g.fillStyle="#0a0610b8";g.fillRect(0,H/2-230,W,170);g.fillStyle="#b57cff";g.fillRect(0,H/2-230,W,3);g.fillRect(0,H/2-63,W,3);

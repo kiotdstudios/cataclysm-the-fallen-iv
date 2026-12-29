@@ -5,11 +5,10 @@ const AH={on:(()=>{try{return localStorage.getItem("kc_hints")!="0"}catch(e){ret
 function ahSet(){AH.on=!AH.on;try{localStorage.setItem("kc_hints",AH.on?"1":"0")}catch(e){}tone(AH.on?760:420,.07,"triangle",.05)}
 drawTele=(f=>d=>{if(AH.on)f(d)})(drawTele);
 drawZone=(f=>z=>{if(AH.on||!z.slam)f(z)})(drawZone);
-const ahLine=()=>{const q=muLine();return{x:q.x,y:q.y+30}};
-drawPause=(f=>()=>{f();const n=pads().length,q=ahLine(),e=back(UI.pauseT/.38,1.5);hintRow((n?"[\u2191] [\u2193]":TOUCH.on?"":"[H]")+"  Attack hints: "+(AH.on?"on":"off"),q.x,q.y+(1-e)*-520,19);
+drawPause=(f=>()=>{f();pauseLine("hints",pads().length?"[\u2191] [\u2193]":TOUCH.on?"":"[H]","Attack hints",AH.on?"on":"off");
   const p=pads().some(p=>[12,13].some(b=>p.buttons[b]&&p.buttons[b].pressed));if(p&&!AH.pad)ahSet();AH.pad=p})(drawPause);
 addEventListener("keydown",e=>{if(e.code=="KeyH"&&!e.repeat&&paused&&state=="play")ahSet()});
-addEventListener("pointerdown",e=>{if(!paused||state!="play"||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=ahLine();if(Math.abs(x-q.x)<230&&Math.abs(y-q.y+6)<15){e.preventDefault();ahSet()}},true);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(pauseHit("hints",x,y)){e.preventDefault();ahSet()}},true);
 /* on a phone the pause choices are real buttons, big enough for a thumb */
 if(TOUCH.on){const css=document.createElement("style");css.textContent=`#pm{position:fixed;z-index:6;display:none;gap:10px;justify-content:center}
 #pm button{position:static!important;height:46px;border-radius:23px!important;padding:0 20px!important;font:700 15px/1 system-ui,sans-serif;border:3px solid #ffd98a88;background:#1a0f0aee;color:#fff4e0;white-space:nowrap}

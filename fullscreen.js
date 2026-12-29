@@ -23,8 +23,7 @@ function fsToggle(){
     if(TOUCH.on){b.style.left="14px";b.style.top="68px"}else{b.style.left=Math.min(innerWidth-58,r.right-58)+"px";b.style.top=Math.min(innerHeight-58,r.bottom-58)+"px"}};
   setInterval(place,150);addEventListener("resize",place)}
 addEventListener("keydown",e=>{if(e.code=="KeyZ"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!NET.panel&&fsHas())fsToggle()});
-const fsLine=()=>{const q=muLine();return{x:q.x,y:q.y+(STORY.on?90:60)}};
-drawPause=(f=>()=>{f();if(!fsHas())return;const q=fsLine(),e=back(UI.pauseT/.38,1.5);hintRow((TOUCH.on?"":pads().length?pb("run"):"[Z]")+"  Full screen: "+(fsOn()?"on":"off"),q.x,q.y+(1-e)*-520,19)})(drawPause);
+drawPause=(f=>()=>{f();if(!fsHas())return;pauseLine("full",pads().length?pb("run"):TOUCH.on?"":"[Z]","Full screen",fsOn()?"on":"off")})(drawPause);
 padPause=(f=>()=>{f();const p=pads().some(p=>p.buttons[5]&&p.buttons[5].pressed);if(p&&!FS.pad&&paused&&state=="play"&&fsHas())fsToggle();FS.pad=p})(padPause);
-addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||TOUCH.on||!fsHas()||e.target!==c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,q=fsLine();if(Math.abs(x-q.x)<200&&Math.abs(y-q.y+6)<15){e.preventDefault();fsToggle()}},true);
+addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||TOUCH.on||!fsHas()||e.target!==c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(pauseHit("full",x,y)){e.preventDefault();fsToggle()}},true);
 drawCut=(f=>()=>{f();if(FS.say>0){FS.say-=UI.dt;g.save();g.globalAlpha=clamp(FS.say*2,0,1);g.font=21*BZ+"px "+BODY;const w=g.measureText(FS.msg).width+90;nine("btn",W/2-w/2,H-70,w,46,2);txt(FS.msg,W/2,H-40,21,"#ffe6b0");g.restore()}})(drawCut);

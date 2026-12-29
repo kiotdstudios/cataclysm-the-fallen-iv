@@ -161,12 +161,20 @@ function drawBanner(){if(!banner)return;const t=banner.m-banner.t,o=in3(1-clamp(
 function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1)),y=196+c.o*92;g.save();g.globalAlpha=(1-o)*b;g.translate(W/2-(1-b)*420+o*260,y);g.transform(1,0,-.2,1,0,0);
   g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
 /* the pause panel has room for the way out, unless a friend is only visiting the room */
-const pauseQ=()=>STORY.on||NET.role!="client"?48:0;
-/* how far above the middle of the screen the panel hangs */
-const pauseY=()=>pauseQ()*.62+46;
-function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5);g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();const L=pauseQ();g.translate(W/2,H/2-pauseY()+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,-150,500,394+L*1.6,3);icon("katanas",0,-150,120,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,-20,92,t-.12,{bob:2,from:-60});
-  hintRow((pads().length?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!pads().length?"":"  Keep fighting"),0,40,26);if(L)hintRow((pads().length?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,92,22);hintRow("[C]  Less shake and flash: "+(calm?"on":"off"),0,94+L,19);g.restore();
-  if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,(L?604:584)+(1-e)*160+j*38,19))}}
+const pauseQ=()=>STORY.on||NET.role!="client";/* a joined player cannot end the fight */
+/* THE PAUSE PANEL is laid out here, once. Every setting asks pauseRow for its place, so a new line only needs adding to this list
+   and the panel grows to fit. The bottom never passes 512, which leaves room for the two rows of controls and the room button. */
+const PSETS=["shake","music","hints","mode","full"],pauseSets=()=>PSETS.filter(n=>n=="mode"?STORY.on:n=="full"?fsHas():true);
+function pauseLay(){const n=pauseSets().length,q=pauseQ()?46:0,h=158+q+54+(n-1)*36+46,top=64+Math.max(0,448-h)/2;return{top,h,go:top+158,quit:top+158+q,set:top+158+q+54}}
+const pauseRow=n=>({x:W/2,y:pauseLay().set+pauseSets().indexOf(n)*36});
+/* one setting: its key, its name and its value, each in a column of its own */
+function pauseLine(n,key,label,val){const q=pauseRow(n),y=q.y+(1-back(UI.pauseT/.38,1.5))*-520,x=key?-98:-150;if(key)hintRow(key,q.x-154,y,18);txt(label,q.x+x,y+7,20,"#fff4e0","left");txt(val,q.x+190,y+7,20,"#ffd98a","right")}
+const pauseHit=(n,x,y)=>{const q=pauseRow(n);return Math.abs(x-q.x)<205&&Math.abs(y-q.y)<18};
+function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5),P=pauseLay(),n=pads().length;g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();g.translate(W/2,P.top+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,0,500,P.h,3);icon("katanas",0,0,112,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,112,80,t-.12,{bob:2,from:-60});
+  hintRow((n?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!n?"":"  Keep fighting"),0,P.go-P.top,24);if(pauseQ())hintRow((n?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,P.quit-P.top,22);
+  g.fillStyle="#a8743a66";g.fillRect(-190,P.set-P.top-28,380,2);g.restore();
+  pauseLine("shake",TOUCH.on?"":"[C]","Less shake and flash",calm?"on":"off");
+  if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,556+(1-e)*160+j*44,19))}}
 let drawOver=()=>{};/* over.js */
 /* while the sheets come in */
 function drawLoading(){const p=loadPart();g.fillStyle="#0a0610";g.fillRect(0,0,W,H);txt("Sharpening the katanas",W/2,H/2-26,28,"#ffd98a");g.fillStyle="#3a1a20";g.fillRect(W/2-200,H/2,400,14);g.fillStyle="#ffb040";g.fillRect(W/2-200,H/2,400*p,14)}
