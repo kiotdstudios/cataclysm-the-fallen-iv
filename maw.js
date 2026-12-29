@@ -80,7 +80,7 @@ function mawAnim(d){
 function mwFlame(x,y,z,n,al,rot=0,f=1){const{w,h}=FIRE,s=fireSheet();g.save();g.globalAlpha*=clamp(al,0,1);g.translate(x,y);if(rot)g.rotate(rot);g.scale(f,1);g.drawImage(s,(Math.floor(n)%FIRE.n)*w,0,w,h,-w*z/2,-h*z,w*z,h*z);g.restore()}
 function drawBurn(b){const u=clamp((b.m-b.t)/.12,0,1),o=clamp(b.t/.5,0,1),z=b.r/22*1.25*(.35+.65*Math.min(u,o));mwFlame(b.x,b.y+8,z,time*22+b.n,1,0,b.f)}
 function mwFloor(){for(const b of MAW.burn){const o=clamp(b.t/.5,0,1);g.save();g.translate(b.x,b.y+4);g.scale(1,.5);g.globalAlpha=.4*o;g.fillStyle="#160a08";g.beginPath();g.arc(0,0,b.r*1.15,0,TAU);g.fill();g.restore();g.save();g.translate(b.x,b.y+4);g.scale(1,.55);glow(0,0,b.r*2.2,MWC,.42*o);g.restore()}}
-const drawnBurns=()=>MAW.burn.map(b=>({y:b.y,f:()=>drawBurn(b)}));
+let drawnBurns=()=>MAW.burn.map(b=>({y:b.y,f:()=>drawBurn(b)}));
 /* under him: heat once he is angry */
 function mwUnder(d){if(d.rage&&!(d.stun>0)){glow(d.x,d.y-60,150,"#ff4a1a",.26+.08*Math.sin(time*9));if(Math.random()<.35)P({x:d.x+rnd(-50,50),y:d.y-rnd(20,190),vy:rnd(-110,-50),life:.7,size:rnd(2,5),col:pick([MWC,"#ffd24a"]),glow:true})}}
 /* FURNACE: at half health the fire in him gets out, straight up from his jaws and high over his head, so it shows from every side */

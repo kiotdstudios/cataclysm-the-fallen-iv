@@ -7,7 +7,7 @@
 var AMBUSH=false;
 /* who stands where comes from maps.js, by way of mapkit.js; place them with the map editor */
 const PACKS=MK.packs();
-const NAMES={ronin:["BLIND RONIN","He hears every step. Strike after his third dash!","#ff6b6b"],breaker:["BONE BREAKER","Dodge the big smash, then hit him while his sword is stuck!","#ff9a4a"],poodle:["CRIMSON THREAD","Slash the glowing threads before he pulls them!","#ff2b4a"],maw:["IRON MAW","Hit him while his cleaver is stuck, or let him run into a wall!","#ff7a1f"]};
+const NAMES={ronin:["BLIND RONIN","He hears every step. Strike after his third dash!","#ff6b6b"],breaker:["BONE BREAKER","Dodge the big smash, then hit him while his sword is stuck!","#ff9a4a"],poodle:["CRIMSON THREAD","Slash the glowing threads before he pulls them!","#ff2b4a"],redhound:["RED HOUND","Slash his gates shut, and get out of the ring of teeth!","#ff2038"],maw:["IRON MAW","Hit him while his cleaver is stuck, or let him run into a wall!","#ff7a1f"]};
 const AMB={on:new Set(),tries:{},from:null,go:0,down:0,left:0};
 const packOf=id=>(PACKS[STORY.room]||[]).find(p=>p.id==id),packDogs=id=>dogs.filter(d=>d.gp==id&&!d.dead),hunting=()=>dogs.filter(d=>!d.dead&&d.gm&&!d.nap);
 /* does the straight way from one place to another cross the river */
@@ -17,12 +17,12 @@ function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map
     if(f.hp)d.hp=d.max=Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc}
   [fxs,parts,rings,callouts]=keepF}
 function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
-  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:d.type=="maw"?240:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
+  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:d.type=="maw"?240:d.type=="redhound"?168:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
   tone(150,.3,"sawtooth",.05,-60);tone(620,.14,"square",.03,260);addShake(3);
   /* a pack that has beaten him before leaves food lying about */
   const t=first&&dm().food?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
 function ambWipe(){dogs=[];zones=[];eps=[];shocks=[];threads=[];cages=[];fires=[];mwReset();AMB.on.clear();AMBUSH=false}
-function ambHome(d){const f=packOf(d.gp);d.x=d.hx;d.y=d.hy;d.nap=1;d.see=0;d.hp=d.max;d.gd=d.gm;d.vx=d.vy=0;d.stun=0;d.far=0;d.pi=1;aiReset(d,9);if(d.rage){d.rage=0;if(isMw(d))d.sp0/=1.2;else d.sh="poodle";d.spd=d.sp0}}
+function ambHome(d){const f=packOf(d.gp);d.x=d.hx;d.y=d.hy;d.nap=1;d.see=0;d.hp=d.max;d.gd=d.gm;d.vx=d.vy=0;d.stun=0;d.far=0;d.pi=1;aiReset(d,9);if(d.rage){d.rage=0;if(isMw(d))d.sp0/=1.2;else if(d.type=="poodle")d.sh="poodle";d.spd=d.sp0}}
 function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(0,AMB.go-dt);
   if(k.down){AMB.down+=dt;if(AMB.down>2.1&&!STORY.fadeTo){AMB.down=-9;STORY.fadeTo=()=>{for(const id of new Set(hunting().map(d=>d.gp)))AMB.tries[id]=(AMB.tries[id]||0)+1;ambWipe();callouts=[];drops=drops.filter(p=>p===HP.food);const B=svBack();Object.assign(k,{down:false,hp:k.mhp,inv:2.5,dnT:0,vx:0,vy:0,dash:0,rush:null,atk:0,lk:0,sta:1,tired:false});k.x=STORY.px=SX+B[0];k.y=STORY.py=SY+B[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30;floatText(k.x,k.y-80,"Again.","#d9b8ff",true)}}return}
   AMB.down=0;
@@ -55,10 +55,10 @@ mkDrop=(f=>(x,y,t)=>{const d=f(x,y,t);if(STORY.on&&d.t=="scroll")d.t="fish";retu
 drawDog=(f=>d=>{easyR=d.mini==1&&d.type=="ronin";try{f(d)}finally{easyR=false}})(drawDog);
 slice=(f=>(d,...a)=>{easyR=d.mini==1&&d.type=="ronin";try{f(d,...a)}finally{easyR=false}})(slice);
 /* a question mark fills while a dog is making up his mind */
-drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:d.type=="maw"?236:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
+drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:d.type=="maw"?236:d.type=="redhound"?164:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
 /* how many are after him, where the ones off screen are, and the arrow that says where to go next */
 drawHUD=(f=>()=>{f();if(!STORY.on||STORY.card)return;if(!STORY.talk)mwBar();
-  if(AMBUSH){const H=hunting(),n=H.length,X=TOUCH.on?W/2+60:W-34,w=1+Math.abs(spr("amb",0))*.1;if(n!=AMB.left){AMB.left=n;nudge("amb",6)}/* the boss has his own bar */if(n&&!(n==1&&isMw(H[0]))){g.save();g.translate(X,166);g.scale(w,w);txt(n+(n==1?" demon":" demons")+" on you",0,0,22,"#ffb0b8","right");g.restore()}
+  if(AMBUSH){const H=hunting(),n=H.length,X=TOUCH.on?W/2+60:W-34,w=1+Math.abs(spr("amb",0))*.1;if(n!=AMB.left){AMB.left=n;nudge("amb",6)}/* the boss has his own bar */if(n&&!(n==1&&(isMw(H[0])||isRh(H[0])))){g.save();g.translate(X,166);g.scale(w,w);txt(n+(n==1?" demon":" demons")+" on you",0,0,22,"#ffb0b8","right");g.restore()}
     for(const d of H){const s=stScreen(d.x,d.y-20);if(s[0]>10&&s[0]<W-10&&s[1]>10&&s[1]<H0()-10)continue;const a=Math.atan2(s[1]-H0()/2,s[0]-W/2),x=clamp(s[0],34,W-34),y=clamp(s[1],118,H0()-34),hot=d.ai.st=="wind"&&Math.sin(UI.rt*24)>0;g.save();g.translate(x,y);g.rotate(a);for(const[c,z]of[["#14080f",1.35],[hot?"#fff":"#ff4a5a",1]]){g.fillStyle=c;g.beginPath();g.moveTo(16*z,0);g.lineTo(-10*z,-13*z);g.lineTo(-4*z,0);g.lineTo(-10*z,13*z);g.fill()}g.restore()}}
   else if(AMB.go>0&&!STORY.talk&&STORY.room=="stair"){const p=stLead(),s=stScreen(SX+p[0],SY+p[1]),a=Math.atan2(s[1]-H/2,s[0]-W/2),b=Math.abs(Math.sin(UI.rt*5))*16,x=W/2+Math.cos(a)*(330+b),y=H/2+Math.sin(a)*(215+b),e=clamp(AMB.go*2,0,1)*clamp((5-AMB.go-.9)*3,0,1);if(e>0){g.save();g.globalAlpha=e;big("GO",x,y+16,54);g.translate(x+Math.cos(a)*78,y+Math.sin(a)*58);g.rotate(a);
     for(const[c,z]of[["#14080f",1.28],["#ffc84a",1]]){g.fillStyle=c;g.beginPath();g.moveTo(26*z,0);g.lineTo(-10*z,-25*z);g.lineTo(-10*z,-10*z);g.lineTo(-28*z,-10*z);g.lineTo(-28*z,10*z);g.lineTo(-10*z,10*z);g.lineTo(-10*z,25*z);g.fill()}g.restore()}}})(drawHUD);
