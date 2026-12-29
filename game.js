@@ -36,7 +36,7 @@ KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",run:["ShiftLeft"],b:{t:["KeyF"],h:["Key
  ACTS=["t","a","h","l","k","e","ok","bk","sw"];
 /* a tap shorter than one frame still counts */
 const KQ={},tapped=q=>keys[q]||performance.now()-(KQ[q]||-1e9)<200;
-addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;KQ[e.code]=performance.now();if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP")togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
+addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;KQ[e.code]=performance.now();if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP"||e.code=="KeyO"&&paused&&state=="play"&&!NET.panel)togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
 addEventListener("keyup",e=>keys[e.code]=0);
 /* the mouse belongs to player one: left light, right heavy, middle locks on. A click swings toward the pointer. */
 const MS={x:0,y:0,b:[0,0,0],q:[0,0,0],at:-1e9},MSB={t:0,k:1,h:2};
@@ -57,8 +57,10 @@ function cosOk(c,cs){return!cs||!!wearAn(c,cs)||!!(SH.cos&&SH.cos[c][cs]&&SH.cos
 const slots=[0,1,2,3].map(i=>({dev:null,ch:i,cos:0,ready:false})),dst={};let padInfo="",lastBtn="";
 function togglePause(){if(NET.role!="client")paused=!paused}
 /* the controller's Options (Start) button pauses and resumes a fight. It is read every frame, because the cats stop reading buttons while paused. */
-let padSt=false;
-function padPause(){const b=pads().some(p=>p.buttons[9]&&p.buttons[9].pressed);if(b&&!padSt&&state=="play")togglePause();padSt=b}
+let padSt=false,padBk=false;
+function padPause(){const b=pads().some(p=>p.buttons[9]&&p.buttons[9].pressed);if(b&&!padSt&&state=="play")togglePause();padSt=b;
+  /* Circle (B) backs out of the pause menu. It is also the dodge button, so the press is marked as already used */
+  const o=pads().filter(p=>p.buttons[1]&&p.buttons[1].pressed);if(o.length&&!padBk&&state=="play"&&paused&&!NET.panel){togglePause();for(const p of o){const v=dst["pad"+p.index]||(dst["pad"+p.index]={});v.a=v.bk=true}}padBk=o.length>0}
 /* what those two buttons are called on the controller in use */
 function padNames(){const id=pads().map(p=>p.id).join(" ");return/dualsense/i.test(id)?["Options","Create"]:/054c|dualshock|playstation/i.test(id)?["Options","Share"]:["Start","Select"]}
 /* PlayStation pads get their own shapes in the hints, others get letters */

@@ -5,17 +5,8 @@
    PACKS[room]: id; foes {t type, x, y, look [dx,dy] or path [[x,y],[x,y]], and hp, gd, sc, mini to change one}; when(F) if it is there at all; back, where Shadow wakes if he falls to it before his first bowl.
    All places are the area's own map pixels. mini is a lesser ronin: single cuts and one dash. AMBUSH is true while anybody is after him. */
 var AMBUSH=false;
-const SCOUT={t:"ronin",mini:1,hp:9,gd:2};
-const PACKS={stair:[
-  {id:"scout",when:F=>!F.amb_clearing,back:[250,430],foes:[{...SCOUT,x:470,y:600,look:[-1,-.4],les:1}]},
-  {id:"clearing",back:[420,640],foes:[{...SCOUT,path:[[650,430],[800,410]]},{...SCOUT,path:[[820,590],[700,600]]}]},
-  {id:"e1",back:[420,640],foes:[{t:"poodle",x:955,y:480,look:[-1,.2]}]},
-  {id:"e2",back:[930,1040],foes:[{t:"poodle",x:380,y:1025,look:[1,.1]}]},
-  {id:"e3",back:[1500,455],foes:[{t:"poodle",x:1835,y:625,look:[-.6,1]}]},
-  {id:"bank",back:[960,446],foes:[{t:"breaker",x:1560,y:455,look:[-1,.1]}]},
-  {id:"low",back:[930,1040],foes:[{...SCOUT,x:1500,y:1085,look:[-1,-.2]},{...SCOUT,path:[[1330,1030],[1470,1040]]}]},
-  {id:"bowl",back:[1330,1030],foes:[{t:"ronin",x:1790,y:930,look:[-.3,-1]},{...SCOUT,path:[[1630,1050],[1650,1175]]}]},
-  {id:"e4",back:[1780,860],foes:[{t:"poodle",x:2000,y:315,look:[-1,.3]}]}]};
+/* who stands where comes from maps.js, by way of mapkit.js; place them with the map editor */
+const PACKS=MK.packs();
 const NAMES={ronin:["BLIND RONIN","He hears every step. Strike after his third dash!","#ff6b6b"],breaker:["BONE BREAKER","Dodge the big smash, then hit him while his sword is stuck!","#ff9a4a"],poodle:["CRIMSON THREAD","Slash the glowing threads before he pulls them!","#ff2b4a"]};
 const AMB={on:new Set(),tries:{},from:null,go:0,down:0,left:0};
 const packOf=id=>(PACKS[STORY.room]||[]).find(p=>p.id==id),packDogs=id=>dogs.filter(d=>d.gp==id&&!d.dead),hunting=()=>dogs.filter(d=>!d.dead&&d.gm&&!d.nap);

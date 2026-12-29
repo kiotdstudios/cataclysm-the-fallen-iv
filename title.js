@@ -2,7 +2,7 @@
 /* THE TITLE OPENER, once per visit. Shadow waits in the burnt village; any key, button or tap makes him draw, and his slash cuts the screen open onto the title,
    which then slides up into the home menu. Any press after that skips it. The first press is also what lets the browser play sound.
    Not shown when a link goes straight somewhere (?join, ?opening) or with ?notitle, which the tests use. */
-const OPN={on:!/[?&](join|opening|notitle)\b/.test(location.search),t:0,a:0,v:0,go:false,end:0,set:false,pd:null};
+const OPN={on:!/[?&](join|opening|notitle|try)\b/.test(location.search),t:0,a:0,v:0,go:false,end:0,set:false,pd:null};
 {
   const CUT=3,T0=CUT+.46,OUT=T0+2.5,TR=.6;
   const snow=[...Array(110)].map((_,i)=>({x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*1.3,p:Math.random()*6})),emb=[...Array(46)].map(()=>({x:Math.random()*W,y:Math.random()*H,z:.5+Math.random(),p:Math.random()*6}));

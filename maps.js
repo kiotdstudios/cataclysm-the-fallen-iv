@@ -1,0 +1,34 @@
+/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */
+var MAPS={
+"away":["boss","warm","carp","saw","stone","cart","fish","plank","bonfire"],
+"rooms":{
+ "village":{
+  "enemies":[],
+  "things":[],
+  "people":{}},
+ "stair":{
+  "enemies":[
+   {"g":"scout","t":"ronin","easy":1,"x":470,"y":600,"look":[-1,-0.4]},
+   {"g":"clearing","t":"ronin","easy":1,"x":650,"y":430,"to":[800,410]},
+   {"g":"clearing","t":"ronin","easy":1,"x":820,"y":590,"to":[700,600]},
+   {"g":"e1","t":"poodle","x":955,"y":480,"look":[-1,0.2]},
+   {"g":"e2","t":"poodle","x":380,"y":1025,"look":[1,0.1]},
+   {"g":"e3","t":"poodle","x":1835,"y":625,"look":[-0.6,1]},
+   {"g":"bank","t":"breaker","x":1560,"y":455,"look":[-1,0.1]},
+   {"g":"low","t":"ronin","easy":1,"x":1330,"y":1030,"to":[1470,1040]},
+   {"g":"bowl","t":"ronin","x":1790,"y":930,"look":[-0.3,-1]},
+   {"g":"e4","t":"poodle","x":2000,"y":315,"look":[-1,0.3]}],
+  "things":[],
+  "people":{}},
+ "shrine":{
+  "enemies":[],
+  "things":[],
+  "people":{}},
+ "shelter":{
+  "enemies":[],
+  "things":[],
+  "people":{}},
+ "home":{
+  "enemies":[],
+  "things":[],
+  "people":{}}}};

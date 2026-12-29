@@ -171,7 +171,7 @@ const pauseRow=n=>({x:W/2,y:pauseLay().set+pauseSets().indexOf(n)*36});
 function pauseLine(n,key,label,val){const q=pauseRow(n),y=q.y+(1-back(UI.pauseT/.38,1.5))*-520,x=key?-98:-150;if(key)hintRow(key,q.x-154,y,18);txt(label,q.x+x,y+7,20,"#fff4e0","left");txt(val,q.x+190,y+7,20,"#ffd98a","right")}
 const pauseHit=(n,x,y)=>{const q=pauseRow(n);return Math.abs(x-q.x)<205&&Math.abs(y-q.y)<18};
 function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5),P=pauseLay(),n=pads().length;g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();g.translate(W/2,P.top+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,0,500,P.h,3);icon("katanas",0,0,112,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,112,80,t-.12,{bob:2,from:-60});
-  hintRow((n?"["+padNames()[0]+"]":TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!n?"":"  Keep fighting"),0,P.go-P.top,24);if(pauseQ())hintRow((n?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,P.quit-P.top,22);
+  hintRow((n?pb("bk"):TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!n?"":"  Keep fighting"),0,P.go-P.top,24);if(pauseQ())hintRow((n?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,P.quit-P.top,22);
   g.fillStyle="#a8743a66";g.fillRect(-190,P.set-P.top-28,380,2);g.restore();
   pauseLine("shake",TOUCH.on?"":"[C]","Less shake and flash",calm?"on":"off");
   if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,556+(1-e)*160+j*44,19))}}
