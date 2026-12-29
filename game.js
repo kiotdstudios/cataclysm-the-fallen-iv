@@ -462,7 +462,7 @@ function update(rdt){
   }}
   updateFoes(foeDt);
   dogs=dogs.filter(d=>!d.dead);
-  const clear=!spawnQ&&!dogs.length;for(const p of drops){p.life-=dt;p.bob+=dt*4;if(p.t=="coin"){coinStep(p,dt,alive,clear);continue}for(const k of alive){if(p.life>0&&dist(k,p)<34){collect(k,p);p.life=0}}}
+  const clear=!spawnQ&&!dogs.length;for(const p of drops){p.life-=dt;p.bob+=dt*4;if(p.t=="coin"){coinStep(p,dt,alive,clear);continue}if(p.hold>0){dropFly(p,dt);continue}for(const k of alive){if(p.life>0&&dist(k,p)<34){collect(k,p);p.life=0}}}
   drops=drops.filter(p=>p.life>0);
   if(state=="play"){
     if(spawnQ>0){spawnT-=dt;if(spawnT<=0){spawnDog();spawnQ--;spawnT=Math.max(.2,1.0-wave*.05)*(Math.random()<.2?.3:1)}}
@@ -497,7 +497,7 @@ function dmgDog(d,n,by,kx,ky,src){
     burst(d.x,d.y-12,"#b04aff",big?60:10,300,{life:.6,size:8,glow:true});burst(d.x,d.y-12,"#ff4a2a",big?40:6,240,{life:.7,size:7,glow:true});
     for(let i=0;i<(big?20:6);i++)P({x:d.x,y:d.y,vx:rnd(-160,160),vy:rnd(-300,-120),grav:900,life:.9,size:rnd(4,7),col:pick(["#ff6a2a","#ffd24a","#c04aff"]),drag:.98,glow:true});
     P({x:d.x,y:d.y-10,vy:-90,life:1.1,size:26,col:"#e0a0ff",glow:true,shape:"star",drag:.97});
-    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:45}))}
+    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
     else if(d.type=="puppet"){}else if(d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"||d.type=="poodle"||Math.random()<(roomHas("lucky")?.3:.2))drops.push(mkDrop(d.x,d.y));
   }
 }
@@ -618,7 +618,7 @@ function lightPass(){
   lg.globalAlpha=1;
   g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation="multiply";g.imageSmoothingEnabled=true;g.drawImage(LC,0,0,W,H);g.restore();g.imageSmoothingEnabled=false}
 function drawDrop(p){
-  const info=p.t=="fish"?{col:"#ff8fa3"}:PW[p.t],y=p.y-14+Math.sin(p.bob)*4;
+  const info=p.t=="fish"?{col:"#ff8fa3"}:PW[p.t],y=p.y-14-(p.z||0)+Math.sin(p.bob)*4;
   if(p.life<3&&!(p.pull>0)&&Math.floor(time*10)%2)return;
   if(p.t=="coin"){const z=p.z||0;shadow(p.x,p.y+8,9,.3);glow(p.x,p.y-8-z,26,"#ffd24a",.35);icon("coin",p.x,p.y-8-z,30,0,Math.cos(p.bob*1.7)||.1);return}
   shadow(p.x,p.y+8,16,.3);glow(p.x,y,52,info.col,.5+.2*Math.sin(p.bob*2));

@@ -18,11 +18,9 @@ function drawGate(){const o=ENDG.open;if(o<=0||!gateCut())return;const{x,y,w,h,l
   if(ENDG.eyes>0){const b=ENDG.eyes%1.5>1.36?.15:1,a=clamp(ENDG.eyes*2.5,0,1);for(const s of[-8,8]){glow(SX+3112+s,SY+196,15,"#ffb24a",.5*a);g.globalAlpha=a;g.fillStyle="#ffd98a";g.fillRect(SX+3109+s,SY+196-4*b,6,8*b);g.fillStyle="#20120a";g.fillRect(SX+3111+s,SY+196-3*b,2,6*b);g.globalAlpha=1}}
   g.drawImage(GATE.bars,SX+x*2,SY+(y-lift*o)*2,w*2,h*2);g.restore()}
 /* ---------- the scene ---------- */
-let mawWon=null;/* seconds since Iron Maw fell on this visit */
 const ENDG={on:false,st:0,t:0,open:0,eyes:0,notch:0,m:null};
 const MOP=[[3112,238],[3104,282],[3086,330]];
-function chGate(){const k=cats[0];mawWon=null;STORY.near=null;/* from the far side of the yard the screen goes dark instead of a long walk */if(Math.hypot(k.x-SX-2960,k.y-SY-346)>430){STORY.fadeTo=()=>{k.x=STORY.px=SX+2800;k.y=STORY.py=SY+390;STORY.cam.x=k.x;STORY.cam.y=k.y-30;chWalk()};return}chWalk()}
-function chWalk(){const k=cats[0];stAuto([[k.x-SX,k.y-SY],[2960,346]],()=>{STORY.mode="scene";Object.assign(ENDG,{on:true,st:0,t:0,open:0,eyes:0,notch:0,m:null})})}
+function chGate(){const k=cats[0];STORY.near=null;stAuto([[k.x-SX,k.y-SY],[2960,346]],()=>{STORY.mode="scene";Object.assign(ENDG,{on:true,st:0,t:0,open:0,eyes:0,notch:0,m:null})})}
 const mochiAt=(x,y)=>({x,y,i:1,go:false,hop:0,fx:-.7,fy:.7,dark:0});
 function scStep(dt){const k=cats[0],m=ENDG.m;ENDG.t+=dt;const t=ENDG.t;STORY.near=null;k.inv=1;k.vx=k.vy=0;k.fx=.8;k.fy=-.45;if(m&&ENDG.st>=3){k.fx=1;k.fy=-.1}
   if(!STORY.talk&&!STORY.card)STORY.look={x:SX+3040,y:SY+262,z:1.75};else STORY.look={x:SX+3040,y:SY+306,z:1.75};
@@ -40,16 +38,13 @@ function hopMo(){const m=ENDG.m;m.hop=1;tone(620,.12,"triangle",.05,260);for(let
 function chSave(){STORY.flags.ch1=1;SAVE.chap=Math.max(1,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
 stStep=(f=>dt=>{const S=STORY.mode=="scene";if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;if(STORY.room=="pass"&&STORY.flags.ch1&&!S&&ENDG.open<1){ENDG.open=1;ENDG.eyes=0;if(!ENDG.m)ENDG.m=mochiAt(3086,330)}SPOTS.pass[0].name=STORY.flags.ch1?"Look past the gate":"Open the iron gate";
   f(dt);if(S&&STORY.mode=="scene"&&STORY.on)scStep(dt);STORY.seen.delete("mochi1")})(stStep);
-stRoom=(f=>(r,at)=>{mawWon=null;Object.assign(ENDG,{on:false,st:0,t:0,open:0,eyes:0,m:null,asked:0});if(r=="pass"&&STORY.flags.ch1){ENDG.open=1;ENDG.m=mochiAt(3086,330)}f(r,at)})(stRoom);
+stRoom=(f=>(r,at)=>{Object.assign(ENDG,{on:false,st:0,t:0,open:0,eyes:0,m:null,asked:0});if(r=="pass"&&STORY.flags.ch1){ENDG.open=1;ENDG.m=mochiAt(3086,330)}f(r,at)})(stRoom);
 CAST.pass=()=>STORY.flags.ch1?[N("mochi",3086,330,"mochi1")]:[];
 /* Mochi was a prisoner, so he has no sword here: mochi_free.webp is his own walk (12 frames of 88x79) and his smiling stand (12 of 83x69), facing down-right, with the blade lifted off */
 const MOF=new Image();MOF.src="assets/story/mochi_free.webp";const MOH=[2,3,4,5,6,5,4,3];
 function drawMochi(){const m=ENDG.m,A=AN.orange,S=A&&(m&&m.go?A.run:A.idle);if(!m||!S||!MOF.naturalWidth)return;const x=SX+m.x,y=SY+m.y,h=Math.sin(m.hop*Math.PI)*22,z=1.7*S.k,fr=m.go?Math.floor(time*13)%12:MOH[Math.floor(time*7)%8];g.save();if(m.go||m.y<262){gatePath(true);g.clip()}
   if(m.dark<.5)shadow(x,y+3,24,.4*(1-m.dark*2));if(m.dark>0)tintNow=["#11131c",m.dark];g.translate(x,y-h);g.scale(-1,1);(tintNow?stained:(...a)=>g.drawImage(...a))(MOF,fr*S.w,m.go?0:79,S.w,S.h,S.ox*z,S.oy*z+7.88*1.7,S.w*z,S.h*z);tintNow=null;g.restore()}
 stProps=(f=>()=>{f();if(STORY.room!="pass")return;const q=(y,f)=>({t:"story",r:-1e4,x:-9999,y,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f});const mo=q(0,drawMochi);Object.defineProperty(mo,"y",{get:()=>SY+(ENDG.m?ENDG.m.y:0),set(){}});props.push(q(SY+226,drawGate),mo)})(stProps);
-/* once he has fallen and everything he dropped is picked up, Shadow goes to the gate by himself. The gate can also just be opened */
-update=(f=>dt=>{const S=STORY.on&&STORY.room=="pass"&&state=="play",b=S&&STORY.flags.amb_maw;f(dt);if(!S||!STORY.on||STORY.room!="pass"||STORY.flags.ch1){mawWon=null;return}if(!b&&STORY.flags.amb_maw)mawWon=0;
-  if(mawWon==null||AMBUSH||STORY.talk||STORY.fadeTo||STORY.card||STORY.mode!="play"||cats[0].down)return;mawWon+=dt;if(mawWon>3&&!drops.length&&cats[0].x-SX>2060){mawWon=null;say("iron1",chGate)}})(update);
 /* the last battle again, from the saved story: he is back in his yard, and the chapter stays complete */
 const canRematch=()=>{const s=svGet();return !!(s&&(s.flags.amb_maw||s.flags.ch1||SAVE.chap>=1&&s.flags.whole))};
 function rematch(dev){if(!continueStory(dev))return false;delete STORY.flags.amb_maw;delete STORY.flags.ch1;STORY.fade=1;stRoom("pass",[1800,430]);const k=cats[0];k.lv=3;k.hp=k.mhp;k.fx=1;k.fy=0;k.inv=1.5;STORY.place={n:"The Iron Gate",t:0};SV.last="";return true}

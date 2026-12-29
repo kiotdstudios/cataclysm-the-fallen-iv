@@ -35,3 +35,11 @@ freshStage=(f=>(...a)=>{HIT.L=[];HIT.all=HIT.allC=0;hitClear();return f(...a)})(
 drawHUD=(f=>()=>{f();if(state!="play"||!HIT.dmg)return;const st=window.STORY&&STORY.on;if(st&&(STORY.card||STORY.talk))return;const a=st&&AMBUSH?1:clamp((4-HIT.t)*2,0,1);if(a<=0)return;const y=158;
   g.save();g.globalAlpha=a;const row=(ic,n,t,yy,p,col)=>{const s=1+p*.28;ic?icon(ic,48,yy-9,34,-.1*p):txt("✦",48,yy+1,34,col);g.save();g.translate(74,yy);g.scale(s,s);txt(String(n),0,0,32,col,"left");const w=g.measureText(String(n)).width;g.restore();txt(t,74+w*s+10,yy-1,18,"#e8d6c0","left")};
   row("katanas",HIT.dmg,"damage",y,HIT.pop,"#fff4e0");if(HIT.crit)row("",HIT.crit,HIT.crit==1?"critical hit":"critical hits",y+38,HIT.popC,"#ffb020");g.restore()})(drawHUD);
+
+/* ---------- what an enemy drops ---------- */
+/* It bursts out of him, away from whoever struck, bounces, and lies there for a moment before it can be picked up, so you see what you won. Coins wait too before they fly over. */
+dmgDog=(f=>(d,n,by,...a)=>{const was=d.dead,old=was?null:new Set(drops);f(d,n,by,...a);if(was||!d.dead)return;const L=drops.filter(p=>!old.has(p)),I=L.filter(p=>p.t!="coin"),big=d.type=="maw"||d.type=="boss",m=by&&by.x!=null?Math.atan2(d.y-by.y,d.x-by.x):rnd(0,TAU),wide=big?2.5:.5;
+  for(const p of L)if(p.t=="coin"){p.old=big?-1.5:-.45;if(big){p.vx*=2.4;p.vy*=2.4;p.vz*=1.25}}
+  I.forEach((p,i)=>{const u=I.length>1?i/(I.length-1)*2-1:rnd(-1,1),q=m+u*wide,s=big?rnd(400,520):rnd(190,240);Object.assign(p,{x:d.x,y:d.y,z:16,vx:Math.cos(q)*s,vy:Math.sin(q)*s*.75,vz:rnd(300,380),hold:big?2:1.05,life:big?60:p.life})})})(dmgDog);
+function dropFly(p,dt){p.hold-=dt;p.vz-=1000*dt;p.z+=p.vz*dt;if(p.z<0){p.z=0;if(p.vz<-120){p.vz*=-.38;tone(420,.05,"triangle",.025,-120)}else p.vz=0;p.vx*=.5;p.vy*=.5}const v=Math.pow(.25,dt);p.vx*=v;p.vy*=v;
+  const x=clamp(p.x+p.vx*dt,AX0+20,AX1-20),y=clamp(p.y+p.vy*dt,AY0+20,AY1-20);if(STORY.on&&!real(x-SX,y-SY)){p.vx*=-.3;p.vy*=-.3}else{p.x=x;p.y=y}if(p.hold<=0){p.z=0;p.hold=0}}
