@@ -95,7 +95,7 @@ function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length
   if(s.t=="enemies"){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';if(locked(s))h+="<p>Carries a moon shard. The story needs this dog, so you can move it but not delete it.</p>";
     if(!locked(s))h+=`<div class="row"><select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select></div>`;
     h+=`<div class="row">${btn("Normal",!o.easy,'data-a="hard"')}${btn("Easier",o.easy,'data-a="easy"')}</div><div class="row">${btn("Stands guard",!o.to,'data-a="stand"')}${btn("Walks a path",o.to,'data-a="walk"')}</div>`;
-    if(o.to)h+="<p>Drag the yellow dot to where the walk ends.</p>";else{const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;h+=`<div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q,`data-d="${i}"`):"<span></span>").join("")}</div>`}}
+    h+=o.to?"<p>Drag the yellow dot to where the walk ends. He faces the way he walks. Pick an arrow to make him stand guard facing that way instead.</p>":"<p>Which way he faces:</p>";{const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;h+=`<div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div>`}}
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Back to the usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   else h+=`<div class="row">${btn("Make a copy",null,'data-a="copy"')}${locked(s)?"":btn("Delete",null,'data-a="del"')}</div>`;
   el.innerHTML=h}
@@ -105,7 +105,7 @@ const stop=()=>{E.put=null;ui()};
 $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset,s=E.sel;
   if(D.t){E.tab=D.t;E.put=null;ui()}
   else if(D.put){const p=D.put.split(":");E.put=E.put&&E.put[1]==p[1]&&E.put[0]==p[0]?null:p;E.sel=null;ui()}
-  else if(D.d&&s){const d=DIRS[D.d];s.o.look=d;done()}
+  else if(D.d&&s){const d=DIRS[D.d];s.o.look=d;delete s.o.to;done()}
   else if(D.a=="stop")stop();else if(D.a=="del"||D.a=="away")del();else if(D.a=="copy")copy();
   else if(D.a=="home"){delete R().people[s.key];done()}
   else if(D.a=="hard"){delete s.o.easy;done()}else if(D.a=="easy"){s.o.easy=1;done()}
