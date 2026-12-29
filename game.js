@@ -625,7 +625,7 @@ function drawDrop(p){
   shadow(p.x,p.y+8,16,.3);glow(p.x,y,52,info.col,.5+.2*Math.sin(p.bob*2));
   p.age=(p.age||0)+.016;const u=clamp(p.age/.35,0,1),pop=back(u,3),turn=p.t=="bounce"?time*5:Math.sin(p.bob*.7)*.12,pul=1+Math.sin(p.bob*1.6)*.05;
   g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.35;g.translate(p.x,y);g.fillStyle=info.col;for(let q=0;q<5;q++){const a=time*.9+q*TAU/5;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*42*pop,Math.sin(a)*42*pop);g.lineTo(Math.cos(a+.32)*42*pop,Math.sin(a+.32)*42*pop);g.fill()}g.restore();
-  icon(p.t,p.x,y-4-(1-u)*40*Math.sin(u*Math.PI),(p.t=="bheart"?66*(1+Math.max(0,Math.sin(time*7))*.1):50)*pop*pul,turn,p.t=="bounce"?1:1,1);
+  icon(p.t,p.x,y-4-(1-u)*40*Math.sin(u*Math.PI),(p.t=="bheart"||p.t=="ikey"?66*(1+Math.max(0,Math.sin(time*7))*.1):50)*pop*pul,turn,p.t=="bounce"?1:1,1);
   if(Math.random()<.1)P({x:p.x+rnd(-14,14),y:y+rnd(-14,14),vy:-30,life:.5,size:3,col:info.col,glow:true});
 }
 function draw(){

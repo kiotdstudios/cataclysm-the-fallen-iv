@@ -87,7 +87,7 @@ function slashSpr(st,x,y,sz,rot,al,sx,sy,fr=8){if(!IMG.slashA){vfx(st<5?st:SLROW
   const im=st<5?IMG.slashA:SLASHART[st]||(SLASHART[st]=recolour(IMG.slashA,0,SLROW[st]*64,1088,64,[STC[st].d,STC[st].m,STC[st].l]));
   g.save();g.globalAlpha*=clamp(al,0,1);g.translate(x,y);g.rotate(rot);g.scale(sx,sy);g.drawImage(im,fr*64,st<5?st*64:0,64,64,-sz/2,-sz/2,sz,sz);g.restore()}
 (function art(){if(!IMG.icons||!IMG.vfx)return setTimeout(art,60);
-  const S=IMG.icons,names=["ice","vamp","time","magnet","lucky","gold","lock","bheart","blade0","blade1","blade2","blade3","blade4","blade5"],k=document.createElement("canvas"),n0=S.width/48;k.width=S.width+names.length*48;k.height=48;const x=k.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(S,0,0);
+  const S=IMG.icons,names=["ice","vamp","time","magnet","lucky","gold","lock","bheart","ikey","blade0","blade1","blade2","blade3","blade4","blade5"],k=document.createElement("canvas"),n0=S.width/48;k.width=S.width+names.length*48;k.height=48;const x=k.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(S,0,0);
   const at=n=>(n0+names.indexOf(n))*48,C=(n,src,cols)=>x.drawImage(recolour(S,ICN[src]*48,0,48,48,cols),at(n),0),R=(X,a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(X+a,b,w,h)};
   C("ice","bounce",["#1c5fa8","#69c8f5","#f2fdff"]);C("lucky","coin",["#1c6b3a","#5fd67a","#eaffd0"]);C("gold","heart",["#a05a08","#ffc02e","#fff6c0"]);
   C("vamp","giant",["#8a1c4c","#ff6f9f","#ffe6ee"]);x.drawImage(S,ICN.heart*48,0,48,48,at("vamp")+22,22,25,25);
@@ -97,6 +97,10 @@ function slashSpr(st,x,y,sz,rot,al,sx,sy,fr=8){if(!IMG.slashA){vfx(st<5?st:SLROW
   {const X=at("bheart"),O=ICN.oni*48;x.drawImage(S,O,0,48,17,X,0,48,17);x.drawImage(recolour(S,ICN.heart*48,0,48,48,["#8a0a24","#f0263e","#ffd0c8"]),X+3,9,42,38)}
   {const X=at("magnet");for(const[o,col]of[[2,"#1a0c14"],[0,"#d8303f"]]){R(X,9-o,8-o,11+o*2,24+o,col);R(X,28-o,8-o,11+o*2,24+o,col);R(X,11-o,30,26+o*2,8+o,col);R(X,14-o,36,20+o*2,5+o,col)}R(X,20,8,8,20,"#1a0c14");x.clearRect(X+22,5,4,21);R(X,9,8,11,7,"#e8eef5");R(X,28,8,11,7,"#e8eef5");R(X,9,14,11,2,"#8a98ac");R(X,28,14,11,2,"#8a98ac");R(X,11,17,3,14,"#ff7a80")}
   {const X=at("lock");R(X,14,7,20,18,"#14080f");x.clearRect(X+20,13,8,10);R(X,16,9,16,3,"#c9d2de");R(X,16,9,3,15,"#c9d2de");R(X,29,9,3,15,"#c9d2de");R(X,9,20,30,22,"#14080f");R(X,11,22,26,18,"#e0a030");R(X,11,22,26,4,"#ffd97a");R(X,22,28,4,7,"#14080f")}
+  // Iron Maw's key: black iron, a ring with two ears, and teeth still hot from the furnace
+  {const X=at("ikey"),K="#14080f",I="#7f879c",H="#d3dae8",D="#4b5166";R(X,13,2,8,8,K);R(X,27,2,8,8,K);R(X,12,6,24,18,K);R(X,14,4,20,22,K);R(X,20,22,8,24,K);R(X,26,28,12,8,K);R(X,26,38,14,8,K);
+    R(X,15,4,4,6,I);R(X,29,4,4,6,I);R(X,14,8,20,14,I);R(X,16,6,16,18,I);R(X,16,8,12,2,H);R(X,14,10,2,8,H);R(X,30,20,2,2,D);R(X,18,22,14,2,D);R(X,32,12,2,8,D);R(X,18,11,12,8,K);x.clearRect(X+20,12,8,6);
+    R(X,22,24,4,20,I);R(X,22,24,2,12,H);R(X,26,30,10,4,"#c8481c");R(X,26,40,12,4,"#ff8a2a");R(X,32,30,4,2,"#ff8a2a");R(X,32,40,6,2,"#ffd98a");R(X,22,38,4,6,"#c8481c")}
   for(let i=0;i<6;i++){const im=i?recolour(IMG.vfx,768,0,64,64,[STC[4+i].d,STC[4+i].m,STC[4+i].l],21):null;x.save();x.translate(at("blade"+i)+24,24);x.rotate(-Math.PI/4);if(im)x.drawImage(im,-31,-31,62,62);else x.drawImage(IMG.vfx,768,0,64,64,-31,-31,62,62);x.restore()}
   names.forEach((n,i)=>ICN[n]=n0+i);IMG.icons=k})();
 

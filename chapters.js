@@ -45,9 +45,20 @@ const MOF=new Image();MOF.src="assets/story/mochi_free.webp";const MOH=[2,3,4,5,
 function drawMochi(){const m=ENDG.m,A=AN.orange,S=A&&(m&&m.go?A.run:A.idle);if(!m||!S||!MOF.naturalWidth)return;const x=SX+m.x,y=SY+m.y,h=Math.sin(m.hop*Math.PI)*22,z=1.7*S.k,fr=m.go?Math.floor(time*13)%12:MOH[Math.floor(time*7)%8];g.save();if(m.go||m.y<262){gatePath(true);g.clip()}
   if(m.dark<.5)shadow(x,y+3,24,.4*(1-m.dark*2));if(m.dark>0)tintNow=["#11131c",m.dark];g.translate(x,y-h);g.scale(-1,1);(tintNow?stained:(...a)=>g.drawImage(...a))(MOF,fr*S.w,m.go?0:79,S.w,S.h,S.ox*z,S.oy*z+7.88*1.7,S.w*z,S.h*z);tintNow=null;g.restore()}
 stProps=(f=>()=>{f();if(STORY.room!="pass")return;const q=(y,f)=>({t:"story",r:-1e4,x:-9999,y,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f});const mo=q(0,drawMochi);Object.defineProperty(mo,"y",{get:()=>SY+(ENDG.m?ENDG.m.y:0),set(){}});props.push(q(SY+226,drawGate),mo)})(stProps);
+/* ---------- Iron Maw's key ---------- */
+/* It flies out with the rest of what he drops, never fades, and slides to Shadow when he comes near. Without it the gate stays shut.
+   Leave it lying, or load a save from before there was a key, and it waits in the middle of the yard. */
+PW.ikey={col:"#ff9a4a",n:"IRON KEY",ch:0};
+const keyDrop=()=>drops.find(p=>p.t=="ikey"&&p.life>0),chKey=()=>{const p=STORY.flags.ironkey?null:keyDrop();return p&&[p.x-SX,p.y-SY]};
+const mkKey=(x,y)=>({x,y,t:"ikey",life:1e6,bob:0});
+dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="maw"&&!STORY.flags.ironkey)drops.push(mkKey(d.x,d.y))})(dropCoins);
+collect=(f=>(k,p)=>{if(p.t!="ikey")return f(k,p);const F=STORY.flags;F.ironkey=1;SFX.pick();SFX.perfect();tone(196,.5,"triangle",.07,8);tone(1480,.35,"triangle",.04,-20);ring(p.x,p.y,130,"#ff9a4a",.6,7);pulse(k.x,k.y,340,"#ff9a4a",.4);burst(p.x,p.y-10,"#ffc070",24,240,{glow:true,life:.7});
+  callouts.push({s:"IRON KEY",sub:"The gate will open now",col:"#ffb060",t:2.4,m:2.4,o:Math.min(2,callouts.length)});svWrite()})(collect);
+update=(f=>dt=>{f(dt);if(!STORY.on||STORY.room!="pass"||state!="play")return;const F=STORY.flags,k=cats[0];if(!F.amb_maw||F.ironkey||F.ch1||!k)return;let p=keyDrop();if(!p)drops.push(p=mkKey(SX+2640,SY+440));p.life=1e6;
+  if(!(p.hold>0)&&!paused&&STORY.mode=="play"&&!k.down){const q=dist(p,k);if(q<100&&q>1){const v=Math.min(q,(120+(100-q)*4)*dt);p.x+=(k.x-p.x)/q*v;p.y+=(k.y-p.y)/q*v}}})(update);
 /* the last battle again, from the saved story: he is back in his yard, and the chapter stays complete */
 const canRematch=()=>{const s=svGet();return !!(s&&(s.flags.amb_maw||s.flags.ch1||SAVE.chap>=1&&s.flags.whole))};
-function rematch(dev){if(!continueStory(dev))return false;delete STORY.flags.amb_maw;delete STORY.flags.ch1;STORY.fade=1;stRoom("pass",[1800,430]);const k=cats[0];k.lv=3;k.hp=k.mhp;k.fx=1;k.fy=0;k.inv=1.5;STORY.place={n:"The Iron Gate",t:0};SV.last="";return true}
+function rematch(dev){if(!continueStory(dev))return false;delete STORY.flags.amb_maw;delete STORY.flags.ch1;delete STORY.flags.ironkey;STORY.fade=1;stRoom("pass",[1800,430]);const k=cats[0];k.lv=3;k.hp=k.mhp;k.fx=1;k.fy=0;k.inv=1.5;STORY.place={n:"The Iron Gate",t:0};SV.last="";return true}
 /* in the scene there is only the picture: black bars, and the words when somebody speaks */
 drawHUD=(f=>()=>{if(!STORY.on||STORY.mode!="scene"||STORY.talk||STORY.card)return f();const h=46*clamp(ENDG.st==0?ENDG.t*3:1,0,1);g.fillStyle="#05060f";g.fillRect(0,0,W,h);g.fillRect(0,H-h,W,h)})(drawHUD);
 /* ---------- the title card ---------- */
