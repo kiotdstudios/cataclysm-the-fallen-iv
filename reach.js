@@ -33,15 +33,20 @@ update=(f=>dt=>{const S=STORY.on&&state=="play",P=S?dogs.map(d=>[d,d.x,d.y]):nul
   for(const d of dogs){if(d.dead||d.nap||!d.gm||d.stun>0||!d.ai||d.ai.st!="chase"||k.down)continue;const cut=apart(d,k);if(!cut&&(dist(d,k)<110||clear(d,k)))continue;const t=wayTo(d);if(!t)continue;const x=t[0]-d.x,y=t[1]-d.y,m=Math.hypot(x,y)||1;const v=cut?190:Math.max(70,Math.hypot(d.vx,d.vy));d.vx=x/m*v;d.vy=y/m*v;d.fx=x/m;d.fy=y/m;/* round a tree he may strike whenever he likes, up a cliff he may not */if(cut)d.ai.cd=Math.max(d.ai.cd,.35)}
   /* nobody walks, dashes or gets knocked off the ground they stand on */
   for(const[d,x,y]of P){if(d.dead||onGnd(d.x,d.y)||!onGnd(x,y)||Math.hypot(d.x-x,d.y-y)>120)continue;if(onGnd(d.x,y))d.y=y;else if(onGnd(x,d.y))d.x=x;else{d.x=x;d.y=y}}})(update);
-/* THE GUIDE LANTERN hangs low over the ground a few steps ahead of Shadow and goes the way he has to walk: round cliffs, down stairs, over bridges. Close to the thing itself it marks that instead.
+/* THE GUIDE LANTERN stays in one place, low over the path. When Shadow gets to it, it goes out and the next one lights further along the way he has to walk: round cliffs, down stairs, over bridges. Close to the thing itself it marks that instead.
    GUIDE.D is how many squares every place is from the goal, worked out again only when the goal changes. */
-const GUIDE={key:"",D:null,x:0,y:0,t:-9,s:-1},AHEAD=15;
+const GUIDE={key:"",D:null,x:0,y:0,t:-9,s:-1},AHEAD=26;
 function guideStep(p){const{w,h,F}=ways();let s=-1;for(const e of[0,64,110])if((s=near(SX+p[0],SY+(p[2]==null?p[1]:p[2])+e,i=>F[i]))>=0)break;if(s<0)return null;const key=STORY.room+s;
   if(GUIDE.key!=key||GUIDE.F!=F){const D=new Int32Array(w*h).fill(-1),Q=[s];D[s]=0;for(let n=0;n<Q.length;n++){const i=Q[n],x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&F[j]&&D[j]<0){D[j]=D[i]+1;Q.push(j)}}Object.assign(GUIDE,{key,D,F})}
   const D=GUIDE.D,k=cats[0];let i=near(k.x,k.y,i=>D[i]>=0);if(i<0||D[i]<AHEAD+5&&(p[2]!=null||!real(p[0],p[1])))return null;
   for(let n=0;n<AHEAD;n++){const x=i%w;let b=i;for(const j of[i-w-1,i-w+1,i+w-1,i+w+1,i-1,i+1,i-w,i+w])if(j>=0&&j<w*h&&Math.abs(j%w-x)<2&&D[j]>=0&&D[j]<D[b]&&(j%w==x||Math.floor(j/w)==Math.floor(i/w)||D[i-x+j%w]>=0&&D[j-j%w+x]>=0))b=j;if(b==i)break;i=b}
   return[SX+i%w*16+8,SY+Math.floor(i/w)*16+8]}
-stArrow=(f=>()=>{const p=stAim();if(!p)return;const w=STORY.room=="pass"?psWay():p,id=STORY.room+w;/* a few looks a second are plenty */if(GUIDE.id!=id||!(Math.abs(UI.rt-GUIDE.at)<.12)){GUIDE.id=id;GUIDE.at=UI.rt;GUIDE.q=guideStep(w)}const q=GUIDE.q;if(!q){GUIDE.t=-9;return f()}
-  /* it glides after the spot, and starts at Shadow when it first comes out */
-  const G=GUIDE,k=cats[0];if(UI.rt-G.t>.5||G.room!=STORY.room){G.x=k.x;G.y=k.y;G.room=STORY.room}const u=1-Math.exp(-Math.min(.1,Math.max(0,UI.rt-G.t))*3.2);G.x+=(q[0]-G.x)*u;G.y+=(q[1]-G.y)*u;G.t=UI.rt;
-  const[x,y]=stScreen(G.x,G.y),b=Math.sin(UI.rt*3)*4;g.save();g.translate(x,y);g.scale(1,.42);glow(0,0,84,"#ffb060",.55);g.restore();g.fillStyle="rgba(10,14,38,.42)";g.beginPath();g.ellipse(x,y,13-b*.4,5,0,0,TAU);g.fill();glow(x,y-30+b,46,"#ffb060",.45);icon("lantern",x,y-30+b,44,Math.sin(UI.rt*2)*.1)})(stArrow);
+stArrow=(f=>()=>{const G=GUIDE,k=cats[0],p=stAim(),w=p&&(STORY.room=="pass"?psWay():p),dt=clamp(UI.rt-G.t,0,.1),gap=UI.rt-G.t>.5||G.room!=STORY.room;G.t=UI.rt;
+  if(gap){G.room=STORY.room;G.on=null;G.old=null;G.at=-9}
+  /* only a new goal, reaching it, walking past it or leaving it far behind puts it out */
+  const id=w&&String(w),o=G.on;let next=!o||o.id!=id;if(p&&!next&&!o.end){const q=Math.hypot(k.x-o.x,k.y-o.y);next=q<80||q>820;if(!next&&UI.rt-G.at>.25){G.at=UI.rt;const i=near(k.x,k.y,i=>G.D[i]>=0);next=i>=0&&G.D[i]<=o.d}}
+  if(p&&next&&(o&&o.id==id||UI.rt-G.at>.25||!o)){G.at=UI.rt;const q=guideStep(w);if(o)G.old={x:o.x,y:o.y,a:o.a};G.on=q&&{x:q[0],y:q[1],id,a:0,d:G.D[Math.floor((q[1]-SY)/16)*WAYS.w+Math.floor((q[0]-SX)/16)]};if(G.on)G.on.end=G.on.d==0}
+  if(!p&&G.on){G.old=G.on;G.on=null}
+  const lamp=(o,e)=>{const[x,y]=stScreen(o.x,o.y),b=Math.sin(UI.rt*3)*4;if(e<=0)return;g.save();g.globalAlpha=e;g.save();g.translate(x,y);g.scale(1,.42);glow(0,0,84,"#ffb060",.55*e);g.restore();g.globalAlpha=e;g.fillStyle="rgba(10,14,38,.42)";g.beginPath();g.ellipse(x,y,13-b*.4,5,0,0,TAU);g.fill();glow(x,y-30+b,46,"#ffb060",.45*e);icon("lantern",x,y-30+b,44,Math.sin(UI.rt*2)*.1);g.restore()};
+  if(G.old){G.old.a-=dt*3;lamp(G.old,G.old.a);if(G.old.a<=0)G.old=null}
+  if(G.on){G.on.a=Math.min(1,G.on.a+dt*2.5);lamp(G.on,G.on.a)}else if(p)f()})(stArrow);
