@@ -7,7 +7,7 @@
                 A false one bursts in the face of whoever cuts it. The lights rush in one at a time. Cut or parry the real one and he is gone for good.
    Place him with spawnDog("witch",{x,y}). Art: assets/anim/hw_*.webp, cells of 172 by 192, feet on line 178, body centre 86; "_b" is from behind. */
 const isHw=d=>d.type=="witch",HWC="#9cff62",HWD="#1d3a1c",HWZ=1.36,HWA={},HW={L:[],fx:[],dk:0,on:0,die:null,d:null};let hwAsk=0;
-function hwLoad(){if(hwAsk)return;hwAsk=1;for(const n of["idle","idle_b","form","form_b","strike","strike_b","melt","melt_b","blow","scream","scream_b","die","lamp","face","burst","swirl","arc"]){const i=new Image();i.onload=()=>{HWA[n]={img:i,n:Math.max(1,Math.round(i.naturalWidth/172))}};i.src="assets/anim/hw_"+n+".webp"}}
+function hwLoad(){if(hwAsk)return;hwAsk=1;for(const n of["idle","idle_b","walk","walk_b","form","form_b","strike","strike_b","melt","melt_b","blow","scream","scream_b","die","lamp","face","burst","swirl","arc"]){const i=new Image();i.onload=()=>{HWA[n]={img:i,n:Math.max(1,Math.round(i.naturalWidth/172))}};i.src="assets/anim/hw_"+n+".webp"}}
 function hwReset(){HW.L=[];HW.fx=[];HW.dk=HW.on=0;HW.die=null}
 mwReset=(f=>()=>{f();hwReset()})(mwReset);
 spawnDog=(f=>(t,at)=>{if(t!="witch")return f(t,at);hwLoad();const m=roninMet;roninMet=true;f("ronin",at);roninMet=m;Object.assign(dogs[dogs.length-1],{type:"witch",hp:2,max:2,gd:0,gm:1,r:24,sc:HWZ,lo:0,ms:0})})(spawnDog);
@@ -24,7 +24,7 @@ function hwSpot(k,a,q){for(const z of[1,.8,1.2,.6])for(const o of[0,.35,-.35,.7,
 const hwTo=(d,st,o)=>{d.ai=Object.assign({st,t:0,cd:9,w:1,a:1,r:1,a0:0},o)};
 const hwFace=(d,t)=>{const a=Math.atan2(t.y-d.y,t.x-d.x);d.ai.a0=a;d.fx=Math.cos(a);d.fy=Math.sin(a)};
 function hwAct(d,t,dt){const ai=d.ai;ai.t+=dt;d.vx*=Math.pow(.01,dt);d.vy*=Math.pow(.01,dt);HW.d=d;
-  if(ai.st=="roam"){hwFace(d,t);if(d.hold>time){ai.t=0;return}if(ai.o==null){ai.o=Math.atan2(d.y-t.y,d.x-t.x);ai.s=Math.random()<.5?1:-1}ai.o+=ai.s*dt*.55;const p=[t.x+Math.cos(ai.o)*215,t.y+Math.sin(ai.o)*165],X=p[0]-d.x,Y=p[1]-d.y,q=Math.hypot(X,Y)||1,v=Math.min(q*2,105);d.vx=X/q*v;d.vy=Y/q*v;if(!stFree(p[0],p[1]))ai.s*=-1;
+  if(ai.st=="roam"){hwFace(d,t);if(d.hold>time){ai.t=0;return}if(ai.o==null){ai.o=Math.atan2(d.y-t.y,d.x-t.x);ai.s=Math.random()<.5?1:-1}ai.o+=ai.s*dt*.55;const p=[t.x+Math.cos(ai.o)*215,t.y+Math.sin(ai.o)*165],X=p[0]-d.x,Y=p[1]-d.y,q=Math.hypot(X,Y)||1,v=Math.min(q*2,105);d.vx=X/q*v;d.vy=Y/q*v;/* something in the way: he turns and circles back */if(ai.fl>0)ai.fl-=dt;else if(!stFree(p[0],p[1])||(ai.sk=v>24&&ai.lx!=null&&Math.hypot(d.x-ai.lx,d.y-ai.ly)<v*dt*.35?(ai.sk||0)+dt:0)>.14){ai.s*=-1;ai.sk=0;ai.fl=.7;ai.o=Math.atan2(d.y-t.y,d.x-t.x)+ai.s*.35}ai.lx=d.x;ai.ly=d.y;
     if(HW.on){ai.t=0;d.hid=1;return}if(d.hid)d.hid=0;
     if(d.hp<d.max&&time>(d.lo||0)){hwTo(d,"blow");return}
     if(ai.t>ai.cd||dist(d,t)<96)hwTo(d,"melt",{go:"back"});return}
@@ -90,7 +90,7 @@ function hwDraw(d){if(d.hid)return;const ai=d.ai,st=ai.st;if(st=="dark")return;i
   if(d.stun>0)q=["scream"+b,Math.min(N("scream")-1,d.stT*14)-(Math.sin(time*18)>.4?1:0)];
   else if(st=="melt"){p=ai.t/.36;q=["melt"+b,p*N("melt")]}else if(st=="wind"){p=ai.t/ai.w;q=["form"+b,clamp(p/.55,0,1)*(N("form")-.01)]}else if(st=="act"||st=="rec")q=["strike"+b,st=="act"?1+ai.t/.12*(N("strike")-1):N("strike")-1];
   else if(st=="scream")q=["scream"+b,ai.t<.25?ai.t/.25*N("scream"):N("scream")-1-(Math.sin(time*30)>.3?1:0)];else if(st=="blow")q=["blow",clamp(ai.t/.6,0,1)*(N("blow")-.01)];
-  else z=4+Math.sin(time*2.2)*3;
+  else{/* on foot: the steps keep pace with the ground he covers, and run backwards when he backs away */const v=Math.hypot(d.vx,d.vy);if(d.wkX!=null){const X=d.x-d.wkX,Y=d.y-d.wkY,m=Math.hypot(X,Y);if(m<30)d.wk=(d.wk||0)+m*(X*fl<0&&Math.abs(X)>Math.abs(Y)?-1:1)}d.wkX=d.x;d.wkY=d.y;d.wv=lerp(d.wv||0,v,.2);if(d.wv>16&&HWA["walk"+b])q=["walk"+b,((Math.floor(d.wk/11)%8)+8)%8]}
   shadow(d.x,d.y+8,d.r*1.25,.38);const X=d.x+(st=="scream"?rnd(-3,3):0),Y=d.y+10-z,wn=st=="wind"&&ai.t>ai.w*.8&&Math.floor(time*16)%2==0;
   if(!hwCell(q[0],q[1],X,Y,HWZ,fl,al,d.flash>0||wn?"#f4ffe8":null))glow(X,Y-60,60,HWC,.6);
   if(st!="blow"||ai.t<.6)glow(X+fl*(st=="act"||st=="rec"?96:40)*1,Y-(st=="wind"?148:st=="act"||st=="rec"?34:62),st=="wind"?70+90*p:58,HWC,st=="wind"?.35+.5*p:.38+.08*Math.sin(time*9));

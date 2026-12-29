@@ -90,7 +90,7 @@ pile(700,360);pile(960,455);pile(640,760);pile(2030,450);pile(1850,690);pile(244
 /* the east, by hand: homes cut into the giants round the fire, then the deep wood */
 const home=(x,y,v,m)=>{PR.push({k:"home",x,y,v,m});R.solid.push([x,y-10,[62,66,215,58,62][v],[22,22,20,20,22][v]])};home(2985,385,4);home(3205,318,1);home(3452,300,2);home(3705,328,0);home(3905,402,4,1);home(3085,742,2,1);home(3775,752,3);home(3985,545,3,1);
 stump(3545,578,0);stump(3345,578,0);R.solid.push([3440,501,46,16]);pile(3640,665);pile(3130,560);stump(3860,600,0);down(3630,735,1);stump(3950,575,0);
-stump(3230,1040,1);down(3330,1275,1);giant(3590,1050,0);stump(3560,1240,0);tree(3130,1230,1);pile(3270,1160);pile(3480,1290);stump(2850,1040,0);
+stump(3230,1040,1);down(3330,1275,1);giant(3705,1008,0);stump(3560,1240,0);tree(3130,1230,1);pile(3270,1160);pile(3480,1290);stump(2850,1040,0);
 /* round Red Hound's stump: broken giants on the far side, and leaves heaped where the wind drops them */
 for(const[x,y,v]of[[5470,560,0],[5640,470,2],[5870,430,1],[6090,432,0],[6310,480,2],[6480,590,1]])giant(x,y,v);
 for(const[x,y]of[[4690,1085],[4560,985],[4930,765]])pile(x,y);stump(4555,1090,0);stump(4960,640,0);
