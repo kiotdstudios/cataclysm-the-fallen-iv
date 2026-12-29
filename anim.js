@@ -8,7 +8,7 @@ const lazy=(o,k,f)=>Object.defineProperty(o,k,{configurable:true,enumerable:true
 const wearAn=(c,cos)=>{const A=AN[CATK[c]+(cos||"")];return A&&A.slash1&&A.run&&A.idle?A:null};
 /* WHAT LOADS WHEN. "first" is what the opener and the home menu show, and nothing waits for more than that. Then "story" (Shadow and the new dogs) and "swarm"
    (everyone else) come in quietly, then the outfits. Picking a mode before its set is in shows the loading bar for the rest of it. */
-const LD={},animSet=(who,nm)=>/\d$/.test(who)?"fits":who=="black"?(/^(idle|charge|slash1)$/.test(nm)?"first":"story"):/^(ronin|poodle|breaker)$/.test(who)?"story":"swarm";
+const LD={},animSet=(who,nm)=>/\d$/.test(who)?"fits":who=="black"?(/^(idle|charge|slash1)$/.test(nm)?"first":"story"):/^(ronin|poodle|breaker|maw)$/.test(who)?"story":"swarm";
 for(const who in ANIMS)for(const nm in ANIMS[who])if(animSet(who,nm)!="fits")animAll++;
 const setIn=s=>!!LD[s]&&LD[s].got>=LD[s].all;
 function loadSet(s){if(LD[s])return LD[s].p;const D=LD[s]={got:0,all:0},L=[];
@@ -23,7 +23,7 @@ function stillLoading(){if(document.readyState=="loading"||!window.SH||!setIn("f
 const loadPart=()=>{let a=0,b=0;for(const s of["base",...needSets()])if(LD[s]){a+=LD[s].got;b+=LD[s].all}else b+=10;return b?a/b:0};
 /* recoloured copies for the pup, the ghost and the warlord, made the first time one is needed */
 const TINTS={pup:"hue-rotate(70deg) saturate(1.6)",ghost:"hue-rotate(205deg) saturate(1.5) brightness(1.1)",boss:"hue-rotate(110deg) saturate(1.4) brightness(1.05)"};
-function foeSheet(kind,nm){const pd=kind.startsWith("poodle"),sw=pd||kind=="ronin"||kind=="breaker";if(sw&&nm=="dead")nm="ko";const who=pd?"poodle":sw?kind:kind=="brute"||kind=="boss"?"oni":"hound",b=AN[who]&&AN[who][nm];if(!b)return null;const f=pd?kind!="poodle":TINTS[kind];if(!f)return b;const c=b.tint||(b.tint={});if(!c[kind]){const o=c[kind]=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=pd?pdTint(b.img,b.h,kind=="poodleT"):tinted(b.img,f);o.img=im;lazy(o,"flash",()=>flashed(im))}return c[kind]}
+function foeSheet(kind,nm){const pd=kind.startsWith("poodle"),sw=pd||kind=="ronin"||kind=="breaker"||kind=="maw";if(sw&&nm=="dead")nm="ko";const who=pd?"poodle":sw?kind:kind=="brute"||kind=="boss"?"oni":"hound",b=AN[who]&&AN[who][nm];if(!b)return null;const f=pd?kind!="poodle":TINTS[kind];if(!f)return b;const c=b.tint||(b.tint={});if(!c[kind]){const o=c[kind]=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=pd?pdTint(b.img,b.h,kind=="poodleT"):tinted(b.img,f);o.img=im;lazy(o,"flash",()=>flashed(im))}return c[kind]}
 /* the easier ronin wears a blue blindfold: only the red cloth changes, pixel by pixel */
 function easyCloth(src){const[k,x]=mkc(src.width,src.height);x.drawImage(src,0,0);const m=x.getImageData(0,0,k.width,k.height),p=m.data;for(let i=0;i<p.length;i+=4){const r=p[i],q=p[i+1],b=p[i+2];if(p[i+3]&&r>60&&r-q>40&&r-b>22){p[i]=q*1.1;p[i+1]=q+(r-q)*.62;p[i+2]=Math.min(255,r*1.38+14)}}x.putImageData(m,0,0);return k}
 let easyR=false;foeSheet=(f=>(kind,nm)=>{const b=f(kind,nm);if(!easyR||kind!="ronin"||!b)return b;const c=b.tint||(b.tint={});if(!c.easy){const o=c.easy=Object.assign({},b,{tint:null});delete o.flash;delete o.img;const im=easyCloth(b.img);o.img=im;lazy(o,"flash",()=>flashed(im))}return c.easy})(foeSheet);

@@ -10,8 +10,6 @@ const cut=(k,n,r,foot,o={})=>({n,tab:"scenery",w:r[2]*2,h:r[3]*2,foot,dy:o.dy||8
 const made=(n,a,foot)=>({n,tab:"scenery",w:ART[a][0]*2,h:ART[a][1]*2,foot,draw:(x,y)=>{shadow(x,y+2,ART[a][0]*.9,.35);stArt(a,x,y+6)}});
 const dojo=(n,t,r,w,h,o={})=>({n,tab:"scenery",w,h,foot:t=="cushion"?null:[r,7],...o,draw:(x,y)=>_prop({t,x,y,r,w:0,grow:0,cut:false})});
 const KIT={
-/* the boss: only his front is drawn so far, so he stands and breathes and does not fight yet. Twice Bone Breaker's height. */
-maw:{n:"Iron Maw (boss)",tab:"enemies",w:150,h:216,foot:[52,17],draw:(x,y)=>{const i=STORY.img.maw;if(!i||!i.complete||!i.naturalWidth)return;const b=1+Math.sin(time*2.1)*.012,s=2.2,h=98*s*b;shadow(x,y+2,66,.42);glow(x,y-4,96,"#ff6a1f",.22+.05*Math.sin(time*5));g.save();g.imageSmoothingEnabled=false;g.drawImage(i,x-36*s,y+10-h,85*s,h);g.restore()}},
 /* the four numbers are x, y, w, h in stair_over.webp */
 pine:cut("pine","Tall pine",[138,0,95,196,140],[20,9],{dy:10}),pine2:cut("pine2","Young pine",[555,322,71,73],[24,9]),
 bush:cut("bush","Snowy bush",[156,549,41,37],[30,9]),bushes:cut("bushes","Two bushes",[486,475,67,50],[50,12]),

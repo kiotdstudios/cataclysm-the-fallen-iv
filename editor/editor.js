@@ -2,9 +2,9 @@
 {
 const $=i=>document.getElementById(i),ov=$("ov");
 const PLACE={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House"};
-const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178]};
+const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178],maw:["Iron Maw (boss)",150,216]};
 /* the ones offered for story levels; the rest belong to Swarm */
-const STORYFOES=["ronin","breaker","poodle"];
+const STORYFOES=["ronin","breaker","poodle","maw"];
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
 const TIPS={enemies:"Pick an enemy above, then click the map to put one down.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
@@ -85,7 +85,7 @@ const btn=(t,on,at="")=>`<button ${on==null?"":`aria-pressed="${!!on}"`} ${at}>$
 function ui(){
   $("rooms").innerHTML=Object.keys(PLACE).map(r=>btn(PLACE[r],r==E.room,`data-r="${r}"`)).join("");
   $("tabs").innerHTML=[["enemies","Enemies"],["pickups","Pickups"],["people","People"]].map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
-  const L=E.tab=="enemies"?[...STORYFOES.map(k=>["enemies",k,FOES[k][0]]),["things","maw",KIT.maw.n]]:Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
+  const L=E.tab=="enemies"?STORYFOES.map(k=>["enemies",k,FOES[k][0]]):Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
   if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${AWAY.has(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
   else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
   panel()}
@@ -100,7 +100,6 @@ function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length
     const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
     h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
     if(lk)h+="<p>Carries a moon shard, so he can't be deleted.</p>"}
-  if(s.t=="things"&&o.k=="maw")h+="<p>He stands here and blocks the way. He does not fight yet.</p>";
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
 function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){MK.data.away.push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}

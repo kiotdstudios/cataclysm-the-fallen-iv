@@ -7,7 +7,7 @@ const rw=()=>ROOMS[STORY.room].w||MW,rh=()=>ROOMS[STORY.room].h||MH;
 /* the opener shows the village and the mountain, so those two come at once and the rest after it has started */
 {const get=(k,n)=>{if(STORY.img[k])return;const i=new Image();i.src="assets/story/"+n+".webp";STORY.img[k]=i};let more=false;
 STORY.load=()=>{get("village","village");get("stair","stair")};
-window.STORY_MORE=()=>{more=true;STORY.load();for(const n of["shrine","shelter","home","stair_over","stair_flow","maw"])get(n,n);for(const n in STORY_SHEETS)get("n_"+n,n)};
+window.STORY_MORE=()=>{more=true;STORY.load();for(const n of["shrine","shelter","home","stair_over","stair_flow"])get(n,n);for(const n in STORY_SHEETS)get("n_"+n,n)};
 STORY.ready=()=>more&&setIn("story")&&Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
 
 /* ---------- places: floor outline, solid things, things drawn in front, doors ---------- */
@@ -271,7 +271,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
   if(Math.abs(dx)>6)n.fl=dx>0?1:-1;if(q<=v){n.x=p[0];n.y=p[1];n.i+=n.d;if(n.i>=n.path.length||n.i<0){if(n.once){n.i=1;n.hide=true;n.wt=n.wait;[n.x,n.y]=n.path[0]}else{n.d*=-1;n.i+=n.d*2;{const e=n.d<0?1:0;n.wt=Array.isArray(n.wait)?n.wait[e]:n.wait;if(n.inn&&n.inn[e])n.hide=true;if(n.job)n.job(e,n)}}}}else{n.x+=dx/q*v;n.y+=dy/q*v}}
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
-  const tx=L?L.x:k.x+k.vx*.16,ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):0),tz=L?L.z:tk?1.14:1.003,f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
+  const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
   const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */

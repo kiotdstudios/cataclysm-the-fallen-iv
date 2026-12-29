@@ -5,8 +5,8 @@
    - White flash: swing just then, after a calm moment, to parry. Red glow: cannot be parried, dodge it.
    - Nobody waits his turn: every foe closes in and strikes when he can. The only courtesy is that two blows never land in the same instant, so each can be read.
    - Every swing costs stamina, and a blocked one costs more. */
-const DUEL={pup:{hp:3,gd:1},dog:{hp:6,gd:1.6},ghost:{hp:6,gd:1,slip:1},ronin:{hp:18,gd:3},brute:{hp:14,gd:3},breaker:{hp:18,gd:4},poodle:{hp:28,gd:3},puppet:{hp:2,gd:0},boss:{hp:60,gd:6}};
-const REDM=new Set(["pounce","charge","phase","flash","slam","smash","rain","stitch","stab","yank","cage"]),SOFTM=new Set(["howl","blink","fan","summon","strings","wool","rage"]);
+const DUEL={pup:{hp:3,gd:1},dog:{hp:6,gd:1.6},ghost:{hp:6,gd:1,slip:1},ronin:{hp:18,gd:3},brute:{hp:14,gd:3},breaker:{hp:18,gd:4},poodle:{hp:28,gd:3},puppet:{hp:2,gd:0},boss:{hp:60,gd:6},maw:{hp:52,gd:5}};
+const REDM=new Set(["pounce","charge","phase","flash","slam","smash","rain","stitch","stab","yank","cage","mwsmash","mwcharge","mwroar"]),SOFTM=new Set(["howl","blink","fan","summon","strings","wool","rage","mwrage"]);
 const FRESH=.42;/* seconds: how early a parry may be swung, and how long the sword must rest first */
 const DU={step:0,t:0,miss:0};
 const duel=()=>window.STORY!==undefined&&STORY.on&&!NET.role;
@@ -27,14 +27,14 @@ slashHit=(f=>(k,d,s)=>{if(!duel()||d.dead||s.src||!d.gm)return f(k,d,s);const hv
   if(DUEL[d.type].slip&&!hv&&!wind&&!(d.slT>time)){d.slT=time+1.5;const r=Math.random()<.5?1:-1;for(const z of[r,-r]){const x=d.x+Math.cos(a+z*1.5)*120,y=d.y+Math.sin(a+z*1.5)*100;if(stFree(x,y)){burst(d.x,d.y,"#b04aff",12,220,{glow:true,life:.35});trail(d,.6);d.x=x;d.y=y;burst(x,y,"#b04aff",12,220,{glow:true,life:.35});break}}floatText(d.x,d.y-60,"missed","#d9b8ff");return}
   d.gt=0;d.flash=.05;d.fx=Math.cos(a);d.fy=Math.sin(a);
   /* a second heavy right behind the first is read: he slides out of it and cuts back */
-  if(hv&&!k.rush&&!wind&&d.hvT>time&&d.type!="breaker"&&d.type!="brute"&&d.type!="boss"&&DU.step!=2){d.hvT=0;for(const z of[Math.random()<.5?1:-1,0]){const r=z||1,x=d.x+Math.cos(a+r*1.9)*76,y=d.y+Math.sin(a+r*1.9)*62;if(stFree(x,y)){trail(d,.6);d.x=x;d.y=y;break}}burst(d.x,d.y+10,"#e8d6aa",9,170,{life:.35,size:5});floatText(d.x,d.y-d.r*2.4-18,"read you","#ffb0a0");startAtk(d,d.type=="ronin"?"iai":d.type=="poodle"?"jab":"claw",k);d.ai.w=.4;return}
+  if(hv&&!k.rush&&!wind&&d.hvT>time&&d.type!="breaker"&&d.type!="brute"&&d.type!="boss"&&d.type!="maw"&&DU.step!=2){d.hvT=0;for(const z of[Math.random()<.5?1:-1,0]){const r=z||1,x=d.x+Math.cos(a+r*1.9)*76,y=d.y+Math.sin(a+r*1.9)*62;if(stFree(x,y)){trail(d,.6);d.x=x;d.y=y;break}}burst(d.x,d.y+10,"#e8d6aa",9,170,{life:.35,size:5});floatText(d.x,d.y-d.r*2.4-18,"read you","#ffb0a0");startAtk(d,d.type=="ronin"?"iai":d.type=="poodle"?"jab":"claw",k);d.ai.w=.4;return}
   if(hv){d.hvT=time+1.5;d.gd-=k.rush?2:1;clang(k,d,true);addShake(5);stop(.05);
     if(d.gd<=.01&&DU.step!=1){d.gd=0;d.stun=1.7;aiReset(d,1);d.vx=-Math.cos(a)*260;d.vy=-Math.sin(a)*260;floatText(d.x,d.y-d.r*2.4-20,"GUARD BROKEN","#ffe2a0",true);ring(d.x,d.y-10,110,"#ffe2a0",.35,8);SFX.parry();if(DU.step==2)lessonDone();return}
     if(!wind){d.vx-=Math.cos(a)*200;d.vy-=Math.sin(a)*200;d.ai.cd=Math.max(d.ai.cd||0,.35)}k.vx*=.2;k.vy*=.2;return}
   /* a light cut: chips a foe who is busy winding up, never stops him; rings off one who is ready */
   if(wind){d.gd=Math.max(.2,d.gd-.15);if(DU.step!=1)dmgDog(d,.5,k,0,0,"sword");clang(k,d);return}
   d.gd=Math.max(.2,d.gd-.12);clang(k,d);k.sta=Math.max(0,(k.sta==null?1:k.sta)-.1);if(k.sta<=0)k.tired=true;k.vx=Math.cos(a)*230;k.vy=Math.sin(a)*230;k.atkBuf=0;if(!(d.blT>time)){d.blT=time+.5;floatText(d.x,d.y-d.r*2.4-18,"blocked","#cfd6e6")}
-  d.bk=(d.bkT>time?d.bk||0:0)+1;d.bkT=time+1.6;if(d.bk>=(d.type=="poodle"?1:2)&&!(d.spawn>0)){d.bk=0;const m=d.type=="ronin"?"iai":d.type=="breaker"?"cleave":d.type=="poodle"?"jab":"claw";startAtk(d,m,k);d.ai.w=.36;d.ai.rip=1}})(slashHit);
+  d.bk=(d.bkT>time?d.bk||0:0)+1;d.bkT=time+1.6;if(d.bk>=(d.type=="poodle"?1:2)&&!(d.spawn>0)){d.bk=0;const m=d.type=="ronin"?"iai":d.type=="breaker"?"cleave":d.type=="maw"?"mwcut":d.type=="poodle"?"jab":"claw";startAtk(d,m,k);d.ai.w=d.type=="maw"?.55:.36;d.ai.rip=1}})(slashHit);
 /* parry, or take it */
 foeHit=(f=>(k,d,x,y)=>{if(!duel()||!d)return f(k,d,x,y);if(k.inv>0||k.down)return false;const ty=d.ai&&d.ai.type;
   if(!REDM.has(ty)&&k.swAt!=null&&k.fresh&&time-k.swAt<dm().par){parry(k,d);d.vx*=.3;d.vy*=.3;d.stun=1.9;d.gd=0;d.gt=0;aiReset(d,1.1);k.sta=Math.min(1,(k.sta||0)+.4);k.tired=false;slow=Math.max(slow,.14);DU.miss=0;if(DU.step==1)lessonDone();return true}
@@ -64,8 +64,8 @@ update=(f=>dt=>{if(duel()&&state=="play"&&cats[0])duelStep(Math.min(dt,.05));f(d
 startStory=(f=>w=>{Object.assign(DU,{step:0,t:0,miss:0});return f(w)})(startStory);
 /* the two signals: PixelLab's burst in clean white, or in red */
 const GLINT={};function glint(r,x,y,sz,a){if(!IMG.vfx)return;const s=IMG.vfx.height,k=r?"r":"w";if(!GLINT[k])GLINT[k]=recolour(IMG.vfx,7*s,0,s,s,r?["#8a0014","#ff1a2e","#ffd0d4"]:["#1d2f7a","#dcefff","#ffffff"]);g.save();g.globalAlpha=clamp(a,0,1);g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(.2);g.drawImage(GLINT[k],-sz/2,-sz/2,sz,sz);g.restore()}
-const eyeY=d=>d.y-(d.z||0)-(isPd(d)?84:d.sh=="breaker"?88:d.sh=="ronin"?62:d.r*1.5+12);
+const eyeY=d=>d.y-(d.z||0)-(isPd(d)?84:d.sh=="maw"?172:d.sh=="breaker"?88:d.sh=="ronin"?62:d.r*1.5+12);
 /* red ring for the whole wind-up, and the guard shown as small steel studs over the health bar */
 drawDog=(f=>d=>{const A=d.ai,on=duel()&&d.gm&&!(d.spawn>0);if(on&&AH.on&&A&&A.st=="wind"&&REDM.has(A.type)){const p=clamp(A.t/A.w,0,1);const R=d.r*1.9+8;g.save();g.globalAlpha=.35+.4*p;g.fillStyle="#ff1a2e";g.beginPath();g.ellipse(d.x,d.y+8,R*p,R*p*.45,0,0,TAU);g.fill();g.globalAlpha=.95;g.strokeStyle="#ff1a2e";g.lineWidth=4+2*Math.sin(time*20);g.beginPath();g.ellipse(d.x,d.y+8,R,R*.45,0,0,TAU);g.stroke();g.restore();glow(d.x,d.y-20,d.r*2.4,"#ff1a2e",.4+.4*p)}
   f(d);if(!on||d.dead)return;if(A&&A.st=="wind"&&A.gl){const e=time-A.gt,r=REDM.has(A.type),u=Math.min(1,e/.07),x=d.x+(d.fx||0)*18,y=eyeY(d);if(!r)glow(x,y,70*u,"#bfe0ff",.6);glint(r,x,y,(r?52:104)*u*(1-.25*clamp((e-.12)/.2,0,1)),1-clamp((e-.24)/.12,0,1))}
-  if(d.max>2&&!d.nap&&!(d.stun>0)){const n=Math.ceil(d.gm),y=d.y-(d.z||0)-(isPd(d)?122:d.sh=="breaker"?118:d.sh=="ronin"?100:d.r*2.1)-9;for(let i=0;i<n;i++){const x=d.x+(i-(n-1)/2)*13,v=clamp(d.gd-i,0,1);g.fillStyle="#14080f";g.fillRect(x-6,y-3,12,7);g.fillStyle=v>.15?"#dfe6f4":"#4a4458";g.fillRect(x-5,y-2,Math.max(v>.15?3:10,10*v),5)}}})(drawDog);
+  if(d.max>2&&!d.nap&&!(d.stun>0)){const n=Math.ceil(d.gm),y=d.y-(d.z||0)-(isPd(d)?122:d.sh=="maw"?222:d.sh=="breaker"?118:d.sh=="ronin"?100:d.r*2.1)-9;for(let i=0;i<n;i++){const x=d.x+(i-(n-1)/2)*13,v=clamp(d.gd-i,0,1);g.fillStyle="#14080f";g.fillRect(x-6,y-3,12,7);g.fillStyle=v>.15?"#dfe6f4":"#4a4458";g.fillRect(x-5,y-2,Math.max(v>.15?3:10,10*v),5)}}})(drawDog);
