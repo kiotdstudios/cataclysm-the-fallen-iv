@@ -1,6 +1,6 @@
 /* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */
 var MAPS={
-"away":["boss","warm","carp","saw","stone","cart","fish","plank","bonfire"],
+"away":["boss","warm","carp","saw","stone","cart","fish","plank","bonfire","wave"],
 "rooms":{
  "stair":{
   "enemies":[
@@ -16,7 +16,7 @@ var MAPS={
  "village":{
   "enemies":[],
   "things":[],
-  "people":{}},
+  "people":{"sad":[204,-93],"hug":[164,-143],"sweep":[127,138],"limp":[-121,-13]}},
  "shrine":{
   "enemies":[],
   "things":[],
