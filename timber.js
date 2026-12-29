@@ -81,7 +81,7 @@ const HW=(HOLLOW[2]-HOLLOW[0])/2+20,ROOF=(()=>{const[k,c]=mkc(HW,96);for(let x=0
 /* the leaning tree */
 const LEANT=(()=>{const[k,c]=mkc(60,214);trunk(c,30,6,210,22,{moss:1});for(let i=0;i<22;i++)px(c,19+i,6-Math.abs(Math.sin(i*1.4))*5,1,8,WOOD[i%3]);return k})();
 /* ---------- where it all stands ---------- */
-const PR=[],tree=(x,y,v)=>{PR.push({k:"tree",x,y,v});R.solid.push([x,y,15,8])},giant=(x,y,v)=>{PR.push({k:"giant",x,y,v});R.solid.push([x,y-8,[52,46,58][v],18])},down=(x,y,v)=>{PR.push({k:"down",x,y,v});for(const i of[-.66,-.22,.22,.66])R.solid.push([x+i*DOWN[v].width,y-10,DOWN[v].width*.3,[13,11,17][v]])},stump=(x,y,v)=>{PR.push({k:"stump",x,y,v});R.solid.push([x,y-8,[26,38][v],12])},pile=(x,y)=>PR.push({k:"pile",x,y});
+const PR=TF.PR=[],tree=(x,y,v)=>{PR.push({k:"tree",x,y,v});R.solid.push([x,y,15,8])},giant=(x,y,v)=>{PR.push({k:"giant",x,y,v});R.solid.push([x,y-8,[52,46,58][v],18])},down=(x,y,v)=>{PR.push({k:"down",x,y,v});for(const i of[-.66,-.22,.22,.66])R.solid.push([x+i*DOWN[v].width,y-10,DOWN[v].width*.3,[13,11,17][v]])},stump=(x,y,v)=>{PR.push({k:"stump",x,y,v});R.solid.push([x,y-8,[26,38][v],12])},pile=(x,y)=>PR.push({k:"pile",x,y});
 const land=(x,y)=>[R.floor,...R.more].some(p=>inPoly(p,x,y)),edge=(x,y,r)=>{for(let a=0;a<12;a++)if(land(x+Math.cos(a/12*TAU)*r,y+Math.sin(a/12*TAU)*r*.7))return true;return false},GX=[1400,4330,5110],gorge=(x,y)=>GX.some(c=>Math.abs(x-(c+Math.sin(y*.006)*34+Math.sin(y*.021)*12))<(108+Math.sin(y*.011+2)*20));
 /* on the open ground, by hand */
 giant(330,350,0);tree(150,350,0);stump(455,520,0);tree(545,352,1);giant(770,312,1);tree(1000,330,2);stump(1010,540,1);down(860,555,1);tree(620,540,4);giant(930,900,0);tree(470,960,1);tree(478,1176,3);down(800,1190,0);tree(955,1170,0);stump(415,1035,0);tree(860,905,5);
@@ -141,7 +141,7 @@ function roof(){const x=SX+(HOLLOW[0]+HOLLOW[2])/2,y=SY+HOLLOW[3]+6,k=cats[0];if
 function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;shadow(x,y-8,130,.42);g.save();g.imageSmoothingEnabled=false;put(BOWLP,x,y+14);g.restore()}
 /* ---------- coming in ---------- */
 /* it gets harder as he goes: a witch who dies in one hit and never teases, one who teases, Bone Breaker, one who puts the lights out, and one with four lights in the deep wood */
-const FOES=[{id:"t1",foes:[{t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0}]},{id:"t2",foes:[{t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1}]},{id:"t3",foes:[{t:"breaker",x:2270,y:1080,look:[-1,0]}]},{id:"t4",foes:[{t:"witch",x:2470,y:330,look:[-1,.3],lv:1}]},{id:"t5",foes:[{t:"witch",x:3390,y:1130,look:[.2,-1],lv:2}]},{id:"boss",foes:[{t:"redhound",x:6090,y:790,look:[-1,.1]}]}];
+const FOES=[{id:"t1",foes:[{t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0}]},{id:"t2",foes:[{t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1}]},{id:"t3",foes:[{t:"breaker",x:2270,y:1080,look:[-1,0]}]},{id:"t4",foes:[{t:"witch",x:2470,y:330,look:[-1,.3],lv:1}]},{id:"t5",foes:[{t:"witch",x:3390,y:1130,look:[.2,-1],lv:2}]},{id:"t6",foes:[{t:"longshot",x:1930,y:425,look:[-1,.2]}]},{id:"boss",foes:[{t:"redhound",x:6090,y:790,look:[-1,.1]}]}];
 PACKS.timber=FOES;const LAST=[5392,712],back=p=>FOES.forEach(f=>f.back=f.id=="boss"&&LT[2].fell?LAST:p);back([150,440]);TF.back=back;
 MK.data.rooms.timber=MK.data.rooms.timber||{enemies:[],things:[],people:{}};
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
@@ -182,7 +182,7 @@ function leaves(dt){const L=TF.leaf,z=cam.z,x0=cam.x-W/2/z-60,x1=cam.x+W/2/z+60,
   for(const p of PR)if(p.k=="tree"&&SX+p.x>x0&&SX+p.x<x1&&SY+p.y>y0&&SY+p.y-330<y1&&L.length<240&&Math.random()<dt*(p.far?.5:1.9)*(1+TF.wind*9)){const P=TREE[p.v%6].P;L.push({x:SX+p.x+rnd(-84,84),y:SY+p.y-rnd(150,270),g:SY+p.y+rnd(-20,46),a:rnd(0,9),s:rnd(.7,1.3),c:pick([P[2],P[2],P[3]]),l:0})}
   for(const q of L){if(q.l>0){q.l+=dt;continue}q.a+=dt*(1.6+TF.wind*6)*q.s;q.x+=(Math.sin(q.a*1.25)*46+TF.wind*300+10)*dt;q.y+=(34+Math.cos(q.a*2.5)*20)*q.s*dt+(q.up||0)*dt;if(q.up)q.up*=Math.pow(.05,dt);if(q.y>=q.g)q.l=.01}
   TF.leaf=L.filter(q=>q.l<3.2&&q.x>x0-200&&q.x<x1+200)}
-const kick=(x,y,n,v)=>{for(let i=0;i<n;i++)if(TF.leaf.length<330)TF.leaf.push({x:x+rnd(-16,16),y:y-rnd(0,8),g:y+rnd(-8,14),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(.5,1)*v})};
+const kick=TF.kick=(x,y,n,v)=>{for(let i=0;i<n;i++)if(TF.leaf.length<330)TF.leaf.push({x:x+rnd(-16,16),y:y-rnd(0,8),g:y+rnd(-8,14),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(.5,1)*v})};
 drawPetals=(f=>()=>{if(!STORY.on||STORY.room!="timber")return f();for(const q of TF.leaf){g.globalAlpha=q.l>0?clamp(3.2-q.l,0,1):1;leaf(Math.round(q.x),Math.round(q.y),q.l>0?q.a|0:q.a,q.c)}g.globalAlpha=1;
   /* a few big ones close to the eye */for(let i=0;i<9;i++){const w=W/cam.z+200,h=H/cam.z+200,x=cam.x-w/2+wrap(i*397+time*(60+i*9)+TF.wd-cam.x*.35,w),y=cam.y-h/2+wrap(i*211+time*(70+i*7)-cam.y*.35,h);g.save();g.globalAlpha=.5;g.translate(x+Math.sin(time+i)*30,y);g.scale(2.3,2.3);leaf(0,0,time*1.3+i,LC[i%8]);g.restore()}})(drawPetals);
 /* slanting evening light between the trunks, the glow of the bowl, mushrooms in the hollow trunk */

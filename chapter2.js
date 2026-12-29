@@ -7,14 +7,14 @@
 Object.assign(REST,{timber:{room:"timber",p:[150,440],n:"Timberfall Forest"},leaf:{room:"timber",p:[824,1072],n:"The bowl of leaves"},wood:{room:"timber",p:[3440,610],n:"The village in the trees"},hound:{room:"timber",p:[5392,712],n:"Red Hound's stump"}});
 const C2={sc:null,gate:null,ask:0},c2On=()=>STORY.on&&STORY.room=="timber",BIF=new Image();
 /* the forest's pictures come in while he is still at the iron gate, or while the page of chapters is open */
-function c2Load(){if(C2.ask)return;C2.ask=1;TF.art();hwLoad();rhLoad();bkLoad();BIF.src="assets/story/biscuit_free.webp"}
+function c2Load(){if(C2.ask)return;C2.ask=1;TF.art();hwLoad();lsLoad();rhLoad();bkLoad();BIF.src="assets/story/biscuit_free.webp"}
 const c2Ready=()=>{c2Load();const i=STORY.img.timber;return STORY.ready()&&!!(i&&i.complete&&i.naturalWidth)};
-const C1F=["woke","stone","road","stair","fed","les1","les2","les3","bowl","pass","whole","amb_maw","ironkey","ch1"],C2F=/^(amb_(t\d|boss)|tf|nest|timber|wstone|ch2|met_(witch|redhound|dark))/;
+const C1F=["woke","stone","road","stair","fed","les1","les2","les3","bowl","pass","whole","amb_maw","ironkey","ch1"],C2F=/^(amb_(t\d|boss)|tf|nest|timber|wstone|ch2|met_(witch|longshot|redhound|dark))/;
 /* ---------- starting it ---------- */
 /* go: "on" carries on where he was, "new" from the first tree, "boss" straight to Red Hound */
 function chapterTwo(dev,go="on"){const s=svGet(),F=s&&s.flags.ch1?Object.assign({},s.flags):{};if(!startStory(dev))return false;const k=cats[0],e=STORY.elder;if(go!="on")for(const f in F)if(C2F.test(f))delete F[f];
   /* whoever comes straight to this chapter has done the first one */
-  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"hound",amb_t1:1,amb_t2:1,amb_t3:1,amb_t4:1,amb_t5:1});
+  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"hound",amb_t1:1,amb_t2:1,amb_t3:1,amb_t4:1,amb_t5:1,amb_t6:1});
   STORY.flags=F;STORY.been=new Set(s&&s.been||[]);STORY.seen=new Set(s&&s.seen||[]);STORY.mode="play";STORY.talk=null;STORY.look=null;STORY.fade=1;STORY.fadeTo=null;STORY.hold=true;Object.assign(e,{ghost:0,go:true,there:true,x:764,y:424,sh:"elder",fl:-1});
   const R=REST[F.tfat]||REST.timber,first=!F.timber;stRoom("timber",first?[120,440]:R.p);TF.back(first?REST.timber.p:R.p);k.lv=3;k.hp=k.mhp;k.fx=1;k.fy=.2;k.inv=1.5;SV.last="";SV.wake=.9;if(!first)STORY.place={n:R.n,t:0};return true}
 /* through the iron gate on foot */
