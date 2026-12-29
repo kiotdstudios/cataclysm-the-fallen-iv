@@ -250,7 +250,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT
   // what is close enough to use
   let best=null,bd=1e9;const mx=k.x-SX,my=k.y-SY,see=(x,y,r,o)=>{const q=Math.hypot(mx-x,(my-y)*1.25);if(q<r&&q<bd){bd=q;best=o}};
   for(const n of STORY.npcs)if(!n.hide&&n.talk)see(n.x,n.y,n.flat?176:62,{n,name:"Talk",x:n.x,y:n.y-(n.flat?46:16+76*stBig(n))});
-  for(const s of SPOTS[STORY.room])see(s.x,s.y,s.r,{s,name:s.name,x:s.x,y:STORY.room=="stair"?Math.min(s.y-116,my-108):s.y-74});
+  for(const s of SPOTS[STORY.room])if(!s.when||s.when(STORY.flags))see(s.x,s.y,s.r,{s,name:s.name,x:s.x,y:STORY.room=="stair"?Math.min(s.y-116,my-108):s.y-74});
   for(const d of ROOMS[STORY.room].doors){if(d.auto){if(Math.hypot(mx-d.x,my-d.y)<(d.y>600?30:26)&&stIn.y>.2&&!STORY.fadeTo){stGo(d);return}}see(d.x,d.y,46,{d,name:d.name,x:d.x,y:d.y-84})}
   STORY.near=best;if(!best||!press||STORY.fadeTo)return;
   if(best.d)stGo(best.d);else if(best.s){const s=best.s;if(s.gate){if(!F.stone)say("gate0");else if(F.road)stDown();else say("end",()=>{F.road=1;stDown()})}else if(s.act)s.act();else if(s.back)stGo({to:"village",at:[1106,150]});else if(s.key=="bowl")stDrink(s);else if(s.iron){if(F.ch1)say("iron2");else if(F.amb_maw&&F.ironkey)say("iron1",chGate);else if(F.amb_maw)say("iron3");else say("iron0")}else say(s.then&&F[s.key]?s.then:s.talk,()=>{if(s.key&&!F[s.key]){F[s.key]=1;SFX.perfect&&SFX.perfect();if(s.coins)stCoins(s)}})}

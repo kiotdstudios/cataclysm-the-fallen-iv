@@ -1,11 +1,11 @@
 "use strict";
 /* TIMBERFALL FOREST, area 2. Nothing in the story leads here yet; open it with ?try=timber
-   The ground is one PixelLab picture (assets/story/timber.webp, 1376 by 768, shown at double size); trees and trunks are loose pieces cut from two sheets (timber_a, timber_b).
+   The ground is one PixelLab picture (assets/story/timber.webp, 2064 by 768, shown at double size; the east third is laid from pieces of the painted west); trees and trunks are loose pieces cut from two sheets (timber_a, timber_b).
    What the code draws is only there until the pictures have loaded.
    What makes it different from Frostfall Peak: no snow and no water. Autumn trees that shed their leaves, giants broken off by the storm, a dry gorge crossed on fallen trunks,
    leaf heaps to hide in, a leaning tree Shadow can cut down to make his own bridge, and a Purification Bowl that is a hollow stump full of glowing leaves. */
 {
-const TW=2752,TH=1536,R0=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+const TW=4128,TW0=2752,TH=1536,R0=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
 /* ---------- the ground ---------- */
 const blob=(cx,cy,rx,ry,n=22,j=.1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=1+(R0()-.5)*2*j;return[Math.round(cx+Math.cos(a)*rx*q),Math.round(cy+Math.sin(a)*ry*q)]});
 const lane=(L,w)=>{const A=[],B=[];L.forEach((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1]),x=-(b[1]-a[1])/m*w/2,y=(b[0]-a[0])/m*w/2;A.push([p[0]+x,p[1]+y]);B.unshift([p[0]-x,p[1]-y])});return A.concat(B)};
@@ -14,11 +14,30 @@ const LAND=[blob(270,440,250,140),[[24,380],[200,372],[200,510],[24,505]],lane([
  lane([[800,560],[730,700],[700,860]],130),blob(700,1030,310,195),lane([[470,1110],[330,1200]],96),blob(240,1245,165,105),lane([[940,1040],[1130,1042]],120),blob(1180,1042,92,92),
  blob(1900,430,350,205),blob(1610,352,90,80),lane([[1890,600],[1850,760],[1760,900],[1690,1000]],130),blob(1690,1035,110,92),lane([[1740,1050],[1960,1090]],130),blob(2270,1090,370,230,26,.05),
  lane([[2190,400],[2330,350]],110),blob(2470,330,190,120),lane([[2580,1040],[2790,985]],120)];
+/* THE EAST: from the stone ring to a village in the trees where nobody fights, south into the deep wood, and back west to the Great Stump.
+   Two ways stay shut until Red Hound is beaten: ROOTS (the short way to the Stump) and EXIT (the road out). */
+const S1=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4242),blob1=(cx,cy,rx,ry,n=26,j=.07)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=1+(S1()-.5)*2*j;return[Math.round(cx+Math.cos(a)*rx*q),Math.round(cy+Math.sin(a)*ry*q)]});
+const ROOTS=LAND[15],VIL=[3320,430,460,265],EXIT=lane([[3900,1062],[4020,1040],[4160,1036]],130);
+const EAST=[lane([[2590,335],[2760,380],[2920,425]],124),blob1(...VIL),lane([[3420,640],[3490,790],[3430,960]],130),blob1(3400,1130,360,215),lane([[3110,1125],[2910,1015],[2730,985]],126),lane([[3700,1120],[3800,1085],[3910,1060]],130),lane([[3740,480],[3870,580]],104),blob1(3950,650,125,105)];
+LAND.push(...EAST,EXIT);
+const inVil=(x,y,m=0)=>((x-VIL[0])/(VIL[2]+m))**2+((y-VIL[1])/(VIL[3]+m))**2<1;
 const TUN=[[HOLLOW[0],HOLLOW[1]],[HOLLOW[2],HOLLOW[1]],[HOLLOW[2],HOLLOW[3]],[HOLLOW[0],HOLLOW[3]]];
-ROOMS.timber={w:TW,h:TH,floor:LAND[0],more:[...LAND.slice(1),TUN],solid:[],front:[],doors:[],spawn:[120,440],fires:[],lamps:[],dark:.06,snow:0,chap:"Chapter 2",back:"#120c10"};
-const R=ROOMS.timber,BOWL=[700,1010],LEAN=[1226,1006],TF={fell:0,cuts:0,ca:0,t:0,creak:9,wind:0,hide:0,leaf:[],nest:null,rust:0,D:[]};window.TF=TF;
-CAST.timber=()=>[];
-SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:2690,y:1000,r:80,act:()=>say([["","The road goes on, out of the trees. This is as far as the rough map runs."]]),name:"Look down the road"},
+ROOMS.timber={w:TW,h:TH,floor:LAND[0],more:[...LAND.slice(1),TUN],solid:[],front:[],doors:[],spawn:[120,440],fires:[[3320,450,46,1,"campfire"]],lamps:[],dark:.06,snow:0,chap:"Chapter 2",back:"#120c10"};
+const R=ROOMS.timber,BOWL=[700,1010],LEAN=[1226,1006],TF={fell:0,cuts:0,ca:0,t:0,creak:9,wind:0,hide:0,leaf:[],nest:null,rust:0,D:[],EAST:[...EAST,EXIT]};window.TF=TF;
+/* people who left the Shrine of Bastet, and people who were here before them */
+Object.assign(TALK,{
+tvlamp:[["Lamp keeper","Warm light, see? Yellow. If you ever see a green one out there, don't walk to it."],["Lamp keeper","And if it goes out all at once, look for the eyes. Only one of them has any."]],
+tvold:[["Old storyteller","He was a lantern-maker once, the hollow one. He went into the wood to find a lost kitten and the wood kept him."],["Old storyteller","Your sword goes straight through him. He has to be solid to hit you, though. Turn round and be ready."],[S_,"Good to know."]],
+tvmum:[["Mother","Shadow! We never made it down the valley. The road's shut and the woods are full of them."],["Mother","But they won't come in here. Nobody can tell me why."]],
+tvkit:[["Kitten","Mister Fish says this is our house now. It's a TREE."]],
+tvdad:[["Father","Built a house, left a house, now I'm living in a stump. Roof's better than the last one, I'll say that."]],
+tvhurt:[["Wounded hunter","I went up to the Great Stump with four others. He bit a hole in the air and came out of it behind us."],["Wounded hunter","The red one. When you see the ring of teeth, don't stand in it. That's all I've got."]],
+tvsweep:[["Sweeper","You try sweeping a forest."]],
+tvhug:[["Two sisters","We're staying together from now on. Even if it's in a log."]],
+tvwood:[["Woodcutter","Everything's down already. Storm did my whole year's work in one night. I just cut it up."],["Woodcutter","We barred the east road ourselves. It opens when the red one's gone, not before."]]});
+CAST.timber=()=>[N("lamp",2985,470,"tvlamp",{fl:-1}),N("sad",3205,430,"tvold"),N("mother",3500,430,"tvmum",{still:1,fl:-1}),N("father",3560,452,"tvdad",{still:1}),N("kitten",3452,470,"tvkit",{still:1,small:1}),N("crutch",3100,372,"tvhurt"),N("sweep",3160,585,"tvsweep"),N("hug",3345,345,"tvhug"),N("saw",3625,500,"tvwood",{fl:-1})];
+SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:4050,y:1040,r:80,when:F=>F.amb_boss,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},{x:3860,y:1075,r:84,when:F=>!F.amb_boss,act:()=>say([["","Logs across the road, tied with rope from this side. The village doesn't want anything coming in."],[S_,"The red one first, then."]]),name:"Look at the barricade"},
+ {x:3320,y:500,r:74,act:()=>vilRest(),name:"Rest by the fire"},{x:3950,y:660,r:70,act:()=>{if(STORY.flags.tfcoin2)return say([["","Just moss."]]);STORY.flags.tfcoin2=1;SFX.coin&&SFX.coin();burst(SX+3950,SY+650,"#ffd24a",16,220,{glow:true});for(let i=0;i<8;i++)drops.push(Object.assign(mkCoin(SX+3950+rnd(-50,50),SY+650+rnd(-24,24),2)));say([["","A little shrine of stacked stones, and an offering nobody came back for."]])},name:"Look at the stones"},
  {x:240,y:1235,r:70,act:()=>{if(STORY.flags.tfcoin)return say([["","Only leaves now."]]);STORY.flags.tfcoin=1;SFX.coin&&SFX.coin();burst(SX+240,SY+1225,"#ffd24a",16,220,{glow:true});say([["","Under the roots, wrapped in a leaf: a few old coins."],[S_,"Somebody was hiding here."]])},name:"Look under the roots"}];
 /* ---------- pieces: each is drawn once, at half size, in chunky pixels ---------- */
 const AUT=[["#5a1a14","#8e2a1a","#c4441e","#e8702a"],["#6a3410","#a85a16","#d98a22","#f4bc48"],["#5e1c28","#92283a","#c8404a","#ec7a62"],["#5c4a12","#8e7a1e","#c4a632","#e8d466"]];
@@ -48,6 +67,8 @@ const BOWLP=(()=>{const[k,c]=mkc(150,92);for(const s of[-1,1])for(let r=0;r<3;r+
   for(let y=-20;y<=20;y++)for(let x=-52;x<=52;x++){const q=Math.hypot(x/52,y/20);if(q<=1)px(c,75+x,38+y,1,1,q>.93?WOOD[3]:q>.8?WOOD[1]:q>.74?BARK[1]:"#3a1c14")}
   for(let i=0;i<760;i++){const a=R0()*TAU,q=Math.sqrt(R0())*.76,P=[["#a85a16","#e09a2a","#ffd24a","#fff0a0"],AUT[1],AUT[0]][R0()<.65?0:R0()<.6?1:2];px(c,75+Math.cos(a)*q*52,39+Math.sin(a)*q*20-2,2+(R0()<.4),1+(R0()<.4),P[1+(R0()*3)|0])}
   /* a ring of paw marks cut round the rim */for(let i=0;i<7;i++){const x=39+i*12,y=62+Math.sin(i/6*Math.PI)*7;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1],[-1,-2],[1,-3],[3,-2]])px(c,x+a,y+b,1,1,"#ffc45a")}return k})();
+/* homes in the giants: assets/story/timber_homes.webp, put together from the painted trunks */
+const HOMES=[[110,190],[122,196],[250,104]].map(a=>mkc(a[0],a[1])[0]),HLIT=[[[0,-40,120],[-30,-190,50]],[[4,-44,120],[-8,-210,50]],[[-196,-86,130],[196,-86,110],[0,-40,90]]];
 /* the giant hollow trunk over the gorge: its roof lifts away (fades) while Shadow is inside */
 const HW=(HOLLOW[2]-HOLLOW[0])/2+20,ROOF=(()=>{const[k,c]=mkc(HW,96);for(let x=0;x<HW;x++)for(let y=0;y<92;y++){const v=y/92,n=Math.sin(y*.9+Math.sin(x*.05)*1.8)+Math.sin(x*.02+y*.3)*.4;let s=v<.05?1:v<.25?4:v<.5?3:v<.78?2:1;if(n>.9)s=Math.max(0,s-1);px(c,x,y,1,1,BARK[s])}for(let i=0;i<330;i++)px(c,R0()*HW,R0()*R0()*40,3+R0()*5,1+(R0()<.3),R0()<.5?"#5c7030":"#43552a");
   for(const[x,y,r]of[[70,46,7],[168,38,9]])for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const q=Math.hypot(i,j*.8)/r;if(q<=1)px(c,x+i,y+j,1,1,q>.7?BARK[0]:"#0c0709")}
@@ -57,14 +78,19 @@ const HW=(HOLLOW[2]-HOLLOW[0])/2+20,ROOF=(()=>{const[k,c]=mkc(HW,96);for(let x=0
 const LEANT=(()=>{const[k,c]=mkc(60,214);trunk(c,30,6,210,22,{moss:1});for(let i=0;i<22;i++)px(c,19+i,6-Math.abs(Math.sin(i*1.4))*5,1,8,WOOD[i%3]);return k})();
 /* ---------- where it all stands ---------- */
 const PR=[],tree=(x,y,v)=>{PR.push({k:"tree",x,y,v});R.solid.push([x,y,15,8])},giant=(x,y,v)=>{PR.push({k:"giant",x,y,v});R.solid.push([x,y-8,[52,46,58][v],18])},down=(x,y,v)=>{PR.push({k:"down",x,y,v});for(const i of[-.66,-.22,.22,.66])R.solid.push([x+i*DOWN[v].width,y-10,DOWN[v].width*.3,[13,11,17][v]])},stump=(x,y,v)=>{PR.push({k:"stump",x,y,v});R.solid.push([x,y-8,[26,38][v],12])},pile=(x,y)=>PR.push({k:"pile",x,y});
-const land=(x,y)=>[R.floor,...R.more].some(p=>inPoly(p,x,y)),edge=(x,y,r)=>{for(let a=0;a<12;a++)if(land(x+Math.cos(a/12*TAU)*r,y+Math.sin(a/12*TAU)*r*.7))return true;return false},gorge=(x,y)=>Math.abs(x-(1400+Math.sin(y*.006)*34+Math.sin(y*.021)*12))<(108+Math.sin(y*.011+2)*20);
+const land=(x,y)=>[R.floor,...R.more].some(p=>inPoly(p,x,y)),edge=(x,y,r)=>{for(let a=0;a<12;a++)if(land(x+Math.cos(a/12*TAU)*r,y+Math.sin(a/12*TAU)*r*.7))return true;return false},gorge=(x,y)=>x<2000&&Math.abs(x-(1400+Math.sin(y*.006)*34+Math.sin(y*.021)*12))<(108+Math.sin(y*.011+2)*20);
 /* on the open ground, by hand */
 giant(330,350,0);tree(150,350,0);stump(455,520,0);tree(545,352,1);giant(770,312,1);tree(1000,330,2);stump(1010,540,1);down(860,555,1);tree(620,540,4);giant(930,900,0);tree(470,960,1);tree(478,1176,3);down(800,1190,0);tree(955,1170,0);stump(415,1035,0);tree(860,905,5);
 stump(1700,330,1);stump(1810,300,0);down(1905,335,1);stump(2080,330,1);giant(2140,540,2);stump(1720,520,0);stump(2020,566,0);stump(1880,455,1);tree(1950,730,1);tree(1720,790,2);tree(2420,262,3);giant(2570,300,1);stump(2350,410,0);tree(180,1190,5);tree(330,1290,0);
 pile(700,360);pile(960,455);pile(640,760);pile(2030,450);pile(1850,690);pile(2440,390);pile(1090,1010);
+/* the east, by hand: homes cut into the giants round the fire, then the deep wood */
+const home=(x,y,v)=>{PR.push({k:"home",x,y,v});R.solid.push([x,y-10,[62,66,215][v],[22,22,20][v]])};home(3015,318,0);home(3318,262,2);home(3655,322,1);stump(3420,525,0);stump(3232,522,0);pile(3500,640);stump(3050,560,1);R.solid.push([3320,446,46,16]);down(3720,575,1);
+stump(3230,1040,1);down(3330,1275,1);giant(3590,1050,0);stump(3560,1240,0);tree(3130,1230,1);pile(3270,1160);pile(3480,1290);stump(3965,600,0);pile(3900,700);stump(2850,1040,0);
+/* what bars the two ways */
+for(const[k,x,y,v,w]of[["giant",1852,1088,1,0],["snag",1800,1052,1,0],["bush",1808,1128,1,0],["bush",1898,1132,2,0],["snag",1900,1050,3,0],["down",4116,1058,0,1],["down",4104,1100,1,1],["down",4092,1018,1,1],["snag",3950,1110,1,1],["snag",3944,1012,3,1]])PR.push({k,x,y,v,bar:w+1});
 /* and a thick wood all round, kept off the paths */
 const over=(x,y,w,a,b)=>{for(let d=a;d<=b;d+=34)for(let i=-w;i<=w;i+=w/2)if(land(x+i,y-d))return true;return false};
-for(let y=60;y<TH+330;y+=62)for(let x=-10;x<TW+40;x+=84){const X=x+(R0()-.5)*56+(((y/62)|0)%2)*42,Y=y+(R0()-.5)*36,q=R0();if(land(X,Y)||edge(X,Y,30)||gorge(X-30,Y)||gorge(X+30,Y)||/* never in front of something that matters */[[HOLLOW[0]-40,HOLLOW[1]-60,HOLLOW[2]+40,HOLLOW[3]+60],[1120,960,1700,1120],[2560,900,2752,1130]].some(b=>X>b[0]&&X<b[2]&&Y>b[1]&&Y<b[3]))continue;
+for(const[xa,xb]of[[-10,TW0+40],[TW0+66,TW+40]])for(let y=60;y<TH+330;y+=62)for(let x=xa;x<xb;x+=84){const X=x+(R0()-.5)*56+(((y/62)|0)%2)*42,Y=y+(R0()-.5)*36,q=R0();if(land(X,Y)||edge(X,Y,30)||gorge(X-30,Y)||gorge(X+30,Y)||/* never in front of something that matters */[[HOLLOW[0]-40,HOLLOW[1]-60,HOLLOW[2]+40,HOLLOW[3]+60],[1120,960,1700,1120],[2560,900,2900,1130],[3860,960,4128,1160]].some(b=>X>b[0]&&X<b[2]&&Y>b[1]&&Y<b[3]))continue;
   if(!over(X,Y,96,60,320)&&!over(X,Y,40,0,60)&&!(X>1040&&X<1720&&Y<1420&&Y>900)){if(q<.86)PR.push({k:q<.12?"giant":"tree",x:X,y:Y,v:(R0()*6)|0,far:1})}
   else if(Y<TH+30){if(q<.24&&!over(X,Y,26,30,150))PR.push({k:"snag",x:X,y:Y,v:(R0()*4)|0});else if(q<.7&&!over(X,Y,40,10,64))PR.push({k:"bush",x:X,y:Y,v:(R0()*5)|0})}}
 for(const p of PR)if(p.k=="giant"&&p.v>2)p.v%=3;
@@ -89,12 +115,13 @@ function paint(){const w=TW/2,h=TH/2,[mk,m]=mkc(w,h),fill=(P,k)=>{m.fillStyle=k;
 /* ---------- drawing the pieces ---------- */
 const seen=(x,y,w,h)=>Math.abs(x-cam.x)<W/2/cam.z+w&&y>cam.y-H/2/cam.z-20&&y-h<cam.y+H/2/cam.z,put=(k,x,y,z=2)=>g.drawImage(k,Math.round(x-k.width*z/2),Math.round(y-k.height*z),k.width*z,k.height*z);
 const behind=(p,x,y,w,h)=>{const k=cats[0],b=k&&k.y<y&&k.y>y-h&&Math.abs(k.x-x)<w;p.a=lerp(p.a==null?1:p.a,b?.42:1,.12);g.globalAlpha=p.a};
-function piece1(p){const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
+function piece1(p){if(p.bar&&STORY.flags.amb_boss)return;const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
   if(p.k=="tree"){const T=TREE[p.v%6],wd=TF.wind,s=Math.sin(time*1.1+p.x*.02)*3+wd*16*(1+.3*Math.sin(time*7+p.x));shadow(x,y-2,44,.34);behind(p,x,y,92,330);put(T.tk,x,y+8);/* the crown sways in three slices, more the higher it is */for(let i=0;i<3;i++)g.drawImage(T.ck,0,i*40,120,40,Math.round(x-120+s*(3-i)*.5),y-322+i*80,240,80)}
   else if(p.k=="giant"){shadow(x,y-6,84,.4);behind(p,x,y,70,340);put(GIANT[p.v%3],x,y+8)}
   else if(p.k=="down"){shadow(x,y-4,DOWN[p.v].width*.9,.36);put(DOWN[p.v],x,y+10)}
   else if(p.k=="stump"){shadow(x,y-4,[44,62][p.v],.34);put(STUMP[p.v],x,y+8)}
   else if(p.k=="snag"){shadow(x,y-4,40,.36);put(SNAG[p.v],x,y+8)}
+  else if(p.k=="home"){const w=[116,122,250][p.v],u=.8+.12*Math.sin(time*3+p.x)+.06*Math.sin(time*11+p.x);shadow(x,y-6,w,.4);if(p.v<2)behind(p,x,y,80,360);put(HOMES[p.v],x,y+8);g.globalAlpha=1;for(const[a,b,r]of HLIT[p.v])glow(x+a,y+b,r,"#ffa348",.42*u)}
   else if(p.k=="bush"){shadow(x,y-3,46,.3);put(BUSH[p.v],x+Math.round(Math.sin(time*1.4+p.x)*1.2+TF.wind*5),y+6)}
   else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0;shadow(x,y-2,70,.25);g.translate(j,0);put(PILE,x,y+12)}
   g.restore()}
@@ -106,11 +133,15 @@ function fallen(){if(TF.fell<2)return;const x=SX+T0[0]+14,y=SY+1036;if(!seen(x+2
 function roof(){const x=SX+(HOLLOW[0]+HOLLOW[2])/2,y=SY+HOLLOW[3]+6,k=cats[0];if(!seen(x,y,300,220))return;const i=k&&k.x>SX+HOLLOW[0]-64&&k.x<SX+HOLLOW[2]+64&&k.y>SY+HOLLOW[1]-46&&k.y<y+8;TF.roof=lerp(TF.roof==null?1:TF.roof,i?.2:1,.1);g.save();g.imageSmoothingEnabled=false;g.globalAlpha=TF.roof;put(ROOF,x,y);g.restore()}
 function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;shadow(x,y-8,130,.42);g.save();g.imageSmoothingEnabled=false;put(BOWLP,x,y+14);g.restore()}
 /* ---------- coming in ---------- */
-const HARD={mini:1,hp:9,gd:2},FOES=[{id:"t1",foes:[{t:"ronin",...HARD,path:[[720,430],[980,400]]},{t:"ronin",...HARD,x:900,y:300,look:[-1,.6]}]},{id:"t2",foes:[{t:"ronin",x:1640,y:1035,...HARD,look:[-1,0]}]},{id:"t3",foes:[{t:"breaker",x:1860,y:400,look:[-1,.2]},{t:"ronin",...HARD,path:[[1800,540],[2060,480]]}]},{id:"t4",foes:[{t:"witch",x:2480,y:340,look:[-1,.3]}]},{id:"boss",foes:[{t:"redhound",x:2330,y:1080,look:[-1,.1]}]}];
+/* it gets harder as he goes: a witch who dies in one hit and never teases, one who teases, Bone Breaker, one who puts the lights out, and one with four lights in the deep wood */
+const FOES=[{id:"t1",foes:[{t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0}]},{id:"t2",foes:[{t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1}]},{id:"t3",foes:[{t:"breaker",x:1900,y:410,look:[-1,.2]}]},{id:"t4",foes:[{t:"witch",x:2470,y:330,look:[-1,.3],lv:1}]},{id:"t5",foes:[{t:"witch",x:3390,y:1130,look:[.2,-1],lv:2}]},{id:"boss",foes:[{t:"redhound",x:2230,y:1080,look:[1,-.1]}]}];
 PACKS.timber=FOES;const back=p=>FOES.forEach(f=>f.back=p);back([150,440]);
 MK.data.rooms.timber=MK.data.rooms.timber||{enemies:[],things:[],people:{}};
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
-stRoom=(f=>(r,at)=>{if(r=="timber"){art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
+/* the shut ways come and go with Red Hound */
+function bars(){const o=!!STORY.flags.amb_boss;for(const p of[ROOTS,EXIT]){const i=R.more.indexOf(p);if(o&&i<0)R.more.push(p);if(!o&&i>=0)R.more.splice(i,1)}TF.open=o;GND.room=null;WAYS.room=null}
+function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3320,560]);STORY.flags.tfrest=1;floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
+stRoom=(f=>(r,at)=>{if(r=="timber"){bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* the list of who is away is only about the Shrine of Bastet */STORY.npcs=CAST.timber();Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
   props=props.concat(PR.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(T0[1]+4,leanTree),mkP(-900,fallen),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
@@ -155,6 +186,9 @@ update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];
   if(hid&&!AMBUSH)for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!TF.hide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
   /* the forest breathes: now and then a gust, and somewhere far off another tree goes down */
   TF.creak-=e;if(TF.creak<0){TF.creak=rnd(13,22);TF.g=2.6;if(!AMBUSH&&!STORY.talk){tone(70,1.2,"sawtooth",.014,-26);setTimeout(()=>{if(STORY.on&&STORY.room=="timber"){tone(46,.6,"sine",.05,-10);noise(.5,.018,300)}},1300)}noise(1.6,.02,900)}
+  if(!TF.open!=!STORY.flags.amb_boss){bars();for(const p of PR)if(p.bar)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
+  /* nobody follows him into the village */
+  if(inVil(k.x-SX,k.y-SY,20)){if(!STORY.flags.tfvil){STORY.flags.tfvil=1;STORY.place={n:"The village in the trees",t:0}}if(AMBUSH&&!k.down){for(const d of hunting())ambHome(d);zones=[];eps=[];shocks=[];threads=[];floatText(k.x,k.y-84,"They won't follow him in","#ffd98a",true)}}
   TF.g=Math.max(0,(TF.g||0)-e);TF.wind=lerp(TF.wind,TF.g>0?Math.sin(clamp(TF.g/2.6,0,1)*Math.PI):0,1-Math.exp(-e*5));leaves(e);
   /* his paws throw leaves up */
   const v=Math.hypot(k.vx,k.vy);if(v>60&&!k.down&&STORY.mode!="nest"&&Math.random()<e*(hid?34:v>240?20:9)*(k.dash>0?2.5:1))kick(k.x-k.vx*.05,k.y+8,1,hid?170:90);
@@ -167,8 +201,13 @@ drawHUD=(f=>()=>{f();if(!STORY.on||STORY.room!="timber"||TF.fell||STORY.talk||ST
 /* where the guide lantern leads */
 window.tfLead=()=>{const F=STORY.flags,x=cats[0].x-SX;const y=cats[0].y-SY;/* always along the path, never straight through the trees */
   if(x<1250){if(!F.nest)return y<620?(x<640?[740,440]:x>980?[850,460]:[770,620]):y<840?[700,900]:[700,1080];return TF.fell?[1330,1036]:y<620?[1130,352]:[1180,1060]}
-  if(F.amb_boss)return x<2000?[2100,1090]:[2680,1000];if(x<1620&&y<420)return[1660,352];if(y<560)return x>2180?[2150,410]:[1890,610];if(y<700)return[1860,760];if(y<940&&x<1980)return[1700,1000];return x<1880?[1900,1080]:[2270,1090]};
-window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!TF.fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?"Reach the Great Stump":"Follow the road out of the forest";
+  /* east of the gorge it is one long path: find where he is on it, then point to the next bend */
+  if(x<2010&&y>560&&!(F.amb_boss&&x>1840)){return y>940||x<1740?[1760,900]:y>785?[1860,740]:[1890,560]}
+  const C=F.amb_boss?[[2270,1090],[2620,1010],[2900,1010],[3110,1125],[3400,1130],[3700,1120],[3900,1062],[4060,1038]]:CH;if(F.amb_boss&&y<900&&!(x>3400&&y>700))return x<2900?[Math.min(x+260,2950),x>2560?410:x>2100?340:400]:x<3380||y<600?[3420,610]:[3440,960];
+  let b=0,bd=1e9;for(let i=0;i<C.length-1;i++){const[p,q]=[C[i],C[i+1]],X=q[0]-p[0],Y=q[1]-p[1],u=clamp(((x-p[0])*X+(y-p[1])*Y)/(X*X+Y*Y),0,1),z=Math.hypot(p[0]+X*u-x,p[1]+Y*u-y);if(z<bd-1){bd=z;b=i+1}}
+  if(b<C.length-1&&Math.hypot(C[b][0]-x,C[b][1]-y)<110)b++;return C[b]};
+const CH=[[1660,352],[1890,420],[2170,410],[2470,340],[2760,380],[3000,440],[3340,570],[3490,790],[3430,960],[3390,1130],[3110,1125],[2910,1015],[2620,1010],[2270,1090]];
+window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!TF.fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?(F.tfvil?"Go through the deep wood to the Great Stump":"Find the village in the trees"):"Follow the road out of the forest";
 dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="redhound")for(let i=0;i<14;i++)drops.push(Object.assign(mkCoin(d.x+rnd(-70,70),d.y+rnd(-40,40),3)))})(dropCoins);
 groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||y>990&&y<1080&&x>1240&&x<1600||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
 startStory=(f=>w=>{TF.fell=0;TF.cuts=0;const i=R.more.indexOf(LOG);if(i>=0)R.more.splice(i,1);back([150,440]);return f(w)})(startStory);
@@ -179,7 +218,7 @@ const CELL=[...[0,1,2,3,4].map(i=>[TREE[i].ck,0,6+i*136,2,120,120,0]),[TREE[5].c
  ...[[468,258],[540,258],[612,258],[468,318],[540,318]].map((c,i)=>[BUSH[i],0,c[0],c[1],58,40,0]),[PILE,0,606,322,72,34,0],
  ...[0,1,2].map(i=>[GIANT[i],1,6+i*120,6,110,190,0]),[LEANT,1,370,4,60,214,0],[BOWLP,1,480,6,150,92,0],[ROOF,1,436,104,HW,104,0],[DOWN[2],1,8,236,DOWN[2].width,DOWN[2].height,0],[DOWN[0],1,284,236,DOWN[0].width,DOWN[0].height,0],[DOWN[1],1,500,236,DOWN[1].width,DOWN[1].height,0]];
 let artOn=0;function art(){if(artOn)return;artOn=1;const L=[0,1].map(()=>new Image()),G=new Image();for(const n of[0,1]){L[n].onload=()=>{for(const[k,s,x,y,w,h,f]of CELL)if(s==n){const c=k.getContext("2d");if(k==ROOF)k.height=h;c.clearRect(0,0,k.width,k.height);c.drawImage(L[n],x,y,w,h,0,f,w,h);if(k==ROOF||1)delete k.sil}/* two trees share trunks with the others */if(n==0)for(const i of[4,5]){const c=TREE[i].tk.getContext("2d");c.clearRect(0,0,120,170);c.drawImage(TREE[i-4].tk,0,0)}};L[n].src="assets/story/timber_"+"ab"[n]+".webp"}
-  G.onload=()=>{STORY.img.timber=G};G.src="assets/story/timber.webp"}
+  G.onload=()=>{STORY.img.timber=G};G.src="assets/story/timber.webp";const Q=new Image();Q.onload=()=>{let x=0;for(const k of HOMES){k.getContext('2d').drawImage(Q,x,0,k.width,k.height,0,0,k.width,k.height);x+=k.width}};Q.src="assets/story/timber_homes.webp"}
 if(/try=timber/.test(location.search))art();
 if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Test map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
 }
