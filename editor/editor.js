@@ -8,7 +8,7 @@ const TIPS={enemies:"Pick one, then click the map. Each click puts down another.
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
 const E={room:"stair",tab:"enemies",put:null,sel:null,mx:0,my:0,over:false,cam:{x:0,y:0,z:.5},fit:true,walk:false,undo:[],redo:[],items:[],thumbs:{},ready:false};
 window.EDITOR=E;
-const pub=JSON.stringify(MK.data);/* what the public game has right now */
+let pub=JSON.stringify(MK.data);/* what the public game has right now */
 const str=()=>JSON.stringify(MK.data),R=()=>MK.data.rooms[E.room],uid=()=>Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
 let last=pub;
 const store=()=>{try{const j=str();if(j==pub)localStorage.removeItem("kcMapDraft");else localStorage.kcMapDraft=JSON.stringify({d:MK.data,base:E.base})}catch(e){}};
@@ -44,8 +44,10 @@ function start(){
   /* wipe the whole picture first: past the edge of the map nothing else would */
   draw=(f=>()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over";g.fillStyle="#0a1022";g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore();f()})(draw);
   drawCat=()=>{};drawPause=()=>{};drawPetals=()=>{};drawDrop=(f=>p=>{p.life=1e6;f(p)})(drawDrop);drawHUD=overlay;togglePause=()=>{};endStory=()=>{};startGame=()=>{};actx=(f=>()=>f())(actx);
+  /* the public page is a minute behind a save, so for a little while trust what was just sent */
+  try{const S=JSON.parse(localStorage.kcMapSent||"null");if(S&&Date.now()-S.t<6e5&&S.d!=pub){MK.data=MK.fix(JSON.parse(S.d));pub=str()}}catch(e){}
   E.base=pub;let D=null;try{D=JSON.parse(localStorage.kcMapDraft||"null")}catch(e){}
-  if(D&&D.d&&JSON.stringify(D.d)!=pub){MK.data=MK.fix(D.d);E.base=D.base;if(D.base!=pub)ask()}last=str();
+  if(D&&D.d&&JSON.stringify(D.d)!=pub){MK.data=MK.fix(D.d);E.base=D.base;if(D.base!=pub)asked()}last=str();
   const h=location.hash.slice(1);if(PLACE[h])E.room=h;build();fit();E.ready=true;ui();$("load").remove();for(const t of[300,1500,4000,9000])setTimeout(thumbs,t)}
 /* world to picture */
 const px=(x,y)=>[(x+SX-cam.x)*cam.z+W/2,(y+SY-cam.y)*cam.z+H/2];
@@ -86,7 +88,7 @@ function ui(){
   else{$("tiles").style.display="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
   panel()}
 function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;ov.classList.toggle("put",!!E.put);
-  const n=R().enemies.length;$("hint").textContent=`${n} ${n==1?"enemy":"enemies"} here. ${str()==pub?"Same as the public game.":"Changes saved on this device."}`;
+  const n=R().enemies.length;$("hint").textContent=`${n} ${n==1?"enemy":"enemies"} here. ${str()==pub?"Same as the public game.":"Not in the public game yet."}`;
   const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2><p>Click the map to put one down.</p>${btn("Stop placing",null,'data-a="stop"')}`;return}
   if(!s){el.innerHTML="<h2>Nothing picked</h2><p>Click anything on the map to move it, change it or delete it. Drag the snow to look around.</p>";return}
   let h=`<h2>${name(s)}</h2>`;const o=s.o;
@@ -153,17 +155,46 @@ $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];
 /* one thing on each line, so the file stays easy to read */
 function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}}`).join(",\n")+"}};\n"}
 E.file=file;
-const dlg=$("dlg"),GH="https://github.com/kiotdstudios/cataclysm-the-fallen-iv/edit/main/maps.js";
-const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
-$("pub").onclick=()=>{const n=Object.values(E.items).filter(bad).length;
-  if(str()==pub)return show(`<h2>Nothing to send yet</h2><p>This map is the same as the public game.</p>${btn("Close",null,'data-x="close"')}`);
-  show(`<h2>Put it in the game</h2>${n?`<p id="warn">${n} ${n==1?"enemy is":"enemies are"} stuck in a wall or water here. You may want to fix that first.</p>`:""}<ol><li>Press the red button. It copies your map and opens the map file on GitHub. Sign in as kiotdstudios if it asks.</li><li>Click inside the big text box, press <b>Ctrl+A</b>, then <b>Ctrl+V</b>.</li><li>Press the green <b>Commit changes</b> button, twice.</li></ol><p>The public game has it a few minutes later. Refresh to see it.</p><div class="row">${btn("Copy and open GitHub",null,'class="go" data-x="gh"')}${btn("Close",null,'data-x="close"')}</div><p id="said" role="status"></p><div class="row">${btn("Save a copy as a file",null,'data-x="save"')}${btn("Undo everything",null,'data-x="reset"')}</div>`)};
-function ask(){show(`<h2>The public map has changed</h2><p>It was updated after you started these changes. Sending yours would replace that update.</p><div class="row">${btn("Keep my changes",null,'data-x="keep"')}${btn("Use the public map",null,'data-x="reset"')}</div>`)}
+const dlg=$("dlg"),show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},shut=btn("Close",null,'data-x="close"');
+
+/* ---------- saving: one button puts the map in the public game ----------
+   It writes maps.js on GitHub with a key the owner makes once. The key stays in this browser and is only ever sent to api.github.com. */
+const API=E.api||"https://api.github.com/repos/kiotdstudios/cataclysm-the-fallen-iv/contents/maps.js",LIVE=()=>"maps.js?t="+Date.now();
+const KEYPAGE="https://github.com/settings/personal-access-tokens/new?name=Map+editor&description=Saves+levels+from+the+map+editor&target_name=kiotdstudios&expires_in=366&contents=write";
+const key=()=>{try{return localStorage.kcMapKey||""}catch(e){return""}};
+const read64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0))),write64=t=>{let s="";for(const b of new TextEncoder().encode(t))s+=String.fromCharCode(b);return btoa(s)};
+/* what a maps.js says, as text that can be compared; null if it cannot be read */
+const says=t=>{try{return JSON.stringify(MK.fix(JSON.parse(t.replace(/^[\s\S]*?MAPS\s*=/,"").replace(/;\s*$/,""))))}catch(e){return null}};
+async function git(opt={}){const r=await fetch(API+(opt.method?"":"?ref=main&t="+Date.now()),{cache:"no-store",...opt,headers:{Authorization:"Bearer "+key(),Accept:"application/vnd.github+json"}});if(!r.ok)throw r.status;return r.json()}
+function setup(why=""){show(`<h2>Set up saving, just once</h2>${why?`<p id="warn">${why}</p>`:""}<p>GitHub needs to know it's you. Make a key there, and after that saving is one press.</p><ol><li>Press <b>Open GitHub</b>. Most of the page is already filled in.</li><li>Under <b>Repository access</b>, pick <b>Only select repositories</b>, then <b>cataclysm-the-fallen-iv</b>.</li><li>Press <b>Generate token</b> at the bottom, then copy the key it shows.</li><li>Paste it here.</li></ol><div class="row">${btn("Open GitHub",null,'data-x="keypage"')}</div><label for="key">Your key</label><input id="key" type="password" autocomplete="off" spellcheck="false"><p id="said" role="status">Treat it like a password. It stays in this browser and only works on this game.</p><div class="row">${btn("Save new level",null,'class="go" data-x="setkey"')}${shut}</div>`)}
+let busy=false,watch=0;
+async function save(force){if(busy)return;const mine=str();if(mine==pub&&!force)return show(`<h2>Nothing new to save</h2><p>This map is the same as the public game.</p><div class="row">${shut}</div>`);if(!key())return setup();
+  busy=true;$("pub").disabled=true;$("pub").textContent="Saving...";
+  try{const now=await git(),there=says(read64(now.content));
+    if(there!=mine){if(!force&&there!=null&&there!=E.base)return ask();
+      await git({method:"PUT",body:JSON.stringify({message:"New level from the map editor",content:write64(file()),sha:now.sha,branch:"main"})})}
+    pub=E.base=mine;store();try{localStorage.kcMapSent=JSON.stringify({d:mine,t:Date.now()})}catch(e){}panel();if(dlg.open)dlg.close();const n=E.items.filter(bad).length;
+    show(`<h2>Saved</h2>${n?`<p id="warn">${n} ${n==1?"enemy is":"enemies are"} stuck in a wall or water here. You can move them and save again.</p>`:""}<p id="said" role="status">The public game gets it in about a minute.</p><div class="row">${shut}</div>`);live(mine)}
+  catch(e){if(typeof e!="number")console.warn("save",e);if(e==401){localStorage.removeItem("kcMapKey");setup("GitHub didn't accept that key. It may have run out or been copied only partly. Make a new one.")}
+    else if(e==403||e==404)setup("That key can't change this game. Make a new one, and check step 2.");
+    else if(e==409||e==422)show(`<h2>Not saved yet</h2><p>The map changed on GitHub at the same moment. Press save again.</p><div class="row">${btn("Save new level",null,'class="go" data-x="again"')}${shut}</div>`);
+    else show(`<h2>Not saved</h2><p>GitHub could not be reached. Your changes are still here on this device. Check your internet and press save again.</p><div class="row">${btn("Save new level",null,'class="go" data-x="again"')}${shut}</div>`)}
+  finally{busy=false;$("pub").disabled=false;$("pub").textContent="Save new level"}}
+/* looks at the public game until the new map is really there */
+function live(want){clearInterval(watch);let n=0;watch=setInterval(async()=>{let t=null;try{t=says(await(await fetch(LIVE(),{cache:"no-store"})).text())}catch(e){}const s=$("said");if(t==want){clearInterval(watch);if(s&&dlg.open)s.textContent="It's in the public game now. Refresh the game to play it."}else if(++n>40){clearInterval(watch);if(s&&dlg.open)s.textContent="Saved on GitHub. The public game is taking longer than usual, so check again in a few minutes."}},E.beat||6000)}
+$("pub").onclick=()=>save();
+$("file").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([file()],{type:"text/javascript"}));a.download="maps.js";a.click()};
+const reset=()=>{MK.data=MK.fix(JSON.parse(pub));E.base=pub;E.sel=null;done();ui()};
+$("reset").onclick=reset;
+function ask(){show(`<h2>The public map has changed</h2><p>It was updated after you started these changes. Saving yours will replace that update.</p><div class="row">${btn("Save mine",null,'class="go" data-x="force"')}${btn("Use the public map",null,'data-x="fresh"')}${shut}</div>`)}
+function asked(){show(`<h2>The public map has changed</h2><p>It was updated after you started these changes. Saving yours will replace that update.</p><div class="row">${btn("Keep my changes",null,'data-x="keep"')}${btn("Use the public map",null,'data-x="reset"')}</div>`)}
 dlg.addEventListener("click",async e=>{const x=e.target.dataset&&e.target.dataset.x;if(!x)return;
-  if(x=="gh"){let ok=true;try{await navigator.clipboard.writeText(file())}catch(e){const t=document.createElement("textarea");t.value=file();dlg.append(t);t.select();ok=document.execCommand("copy");t.remove()}
-    if(ok){$("said").textContent="Copied. GitHub is open in another tab.";open(GH,"_blank","noopener")}else $("said").textContent="Your browser blocked copying. Use Save a copy as a file, then paste what is in it."}
-  else if(x=="save"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([file()],{type:"text/javascript"}));a.download="maps.js";a.click()}
-  else if(x=="reset"){MK.data=MK.fix(JSON.parse(pub));E.base=pub;E.sel=null;done();ui();dlg.close()}
+  if(x=="keypage")open(KEYPAGE,"_blank","noopener");
+  else if(x=="setkey"){const v=$("key").value.trim();if(!/^(github_pat_|ghp_)\w{20,}$/.test(v)){$("said").textContent="That doesn't look like a whole key. It starts with github_pat_.";return}localStorage.kcMapKey=v;$("key").value="";save()}
+  else if(x=="again"){dlg.close();save()}
+  else if(x=="force"){dlg.close();save(true)}
+  else if(x=="fresh"){dlg.close();try{const t=says(read64((await git()).content));if(t)pub=t}catch(e){}reset()}
+  else if(x=="reset"){reset();dlg.close()}
   else if(x=="keep"){E.base=pub;store();dlg.close()}else dlg.close()});
 
 const wait=setInterval(()=>{if(OPN.on){OPN.on=false;OPN.set=true;document.body.classList.remove("opening")}if(!STORY.asked){STORY.asked=1;STORY_MORE()}if(!(window.SH&&animAll&&animGot>=animAll&&STORY.ready()&&state=="menu"))return;clearInterval(wait);SV.off=true;startStory("kb0");STORY.mode="play";STORY.fade=0;STORY.look=null;Object.assign(STORY.elder,{go:true,there:true,x:764,y:424});start()},100);

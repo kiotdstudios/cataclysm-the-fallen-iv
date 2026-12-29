@@ -1,0 +1,28 @@
+"use strict";
+/* HIGH GROUND. In the story nobody notices, walks or strikes across a cliff, rocks or the river: if Shadow cannot get there in a straight line, neither can they, and he cannot cut them from there either.
+   A demon who is after him runs round by the stairs or a bridge instead.
+   GND is the walkable ground of the room as a grid of 4 pixel squares; WAYS is the way to Shadow from everywhere, worked out again a few times a second while someone needs it. */
+const GND={room:null},WAYS={room:null,t:-9};
+function gnd(){const R=ROOMS[STORY.room];if(GND.room==STORY.room)return GND;const w=Math.ceil(R.w/4)+1,h=Math.ceil(R.h/4)+1,M=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if([R.floor,...(R.more||[])].some(p=>inPoly(p,x*4,y*4)))M[y*w+x]=1;return Object.assign(GND,{room:STORY.room,w,h,M})}
+const onGnd=(x,y)=>{const G=gnd(),i=Math.round((x-SX)/4),j=Math.round((y-SY)/4);return i>=0&&j>=0&&i<G.w&&j<G.h&&G.M[j*G.w+i]==1};
+/* a cliff is more than 22 pixels in a row with nothing to stand on, so clipping a corner does not count */
+function cliff(x1,y1,x2,y2){if(!STORY.on)return false;const q=Math.hypot(x2-x1,y2-y1),n=Math.ceil(q/4);let run=0;for(let i=1;i<n;i++){if(onGnd(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n))run=0;else if((run+=q/n)>22)return true}return false}
+const apart=(a,b)=>cliff(a.x,a.y,b.x,b.y);
+function ways(){const k=cats[0];if(WAYS.room==STORY.room&&time-WAYS.t<.35&&time>=WAYS.t)return WAYS;const R=ROOMS[STORY.room],C=16,w=Math.ceil(R.w/C),h=Math.ceil(R.h/C);
+  if(WAYS.room!=STORY.room){const F=new Uint8Array(w*h),free=(x,y)=>onGnd(SX+x,SY+y)&&!R.solid.some(s=>{if(AWAY.has(s[4]))return false;const a=(x-s[0])/(s[2]+14),b=(y-s[1])/(s[3]+8);return a*a+b*b<1});for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*C+8,Y=y*C+8;F[y*w+x]=free(X,Y)&&free(X-7,Y)&&free(X+7,Y)&&free(X,Y-6)&&free(X,Y+6)?1:0}Object.assign(WAYS,{room:STORY.room,w,h,F,D:new Int32Array(w*h)})}
+  WAYS.t=time;const{F,D}=WAYS;D.fill(-1);const s=near(k.x,k.y,i=>F[i]);if(s<0)return WAYS;const Q=[s];D[s]=0;for(let n=0;n<Q.length;n++){const i=Q[n],x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&F[j]&&D[j]<0){D[j]=D[i]+1;Q.push(j)}}return WAYS}
+/* the closest usable square to a place */
+function near(x,y,ok){const{w,h}=WAYS,cx=Math.floor((x-SX)/16),cy=Math.floor((y-SY)/16);let b=-1,bd=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const X=cx+i,Y=cy+j;if(X<0||Y<0||X>=w||Y>=h||!ok(Y*w+X))continue;const wx=SX+X*16+8,wy=SY+Y*16+8,q=Math.hypot(wx-x,wy-y)+(cliff(x,y,wx,wy)?500:0);if(q<bd){bd=q;b=Y*w+X}}return b}
+/* the furthest square on the way that he can walk to in a straight line */
+function wayTo(d){const{w,h,D}=ways();let i=near(d.x,d.y,i=>D[i]>=0);if(i<0)return null;let go=i;for(let n=0;n<12&&D[i]>0;n++){const x=i%w;let b=-1;for(const j of[i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1])if(j>=0&&j<w*h&&Math.abs(j%w-x)<2&&D[j]>=0&&(b<0||D[j]<D[b]))b=j;if(b<0||D[b]>=D[i])break;i=b;const X=SX+i%w*16+8,Y=SY+Math.floor(i/w)*16+8;let ok=true;for(let s=1;s<8&&ok;s++)ok=onGnd(d.x+(X-d.x)*s/8,d.y+(Y-d.y)*s/8);if(ok||n<1)go=i}
+  return[SX+go%w*16+8,SY+Math.floor(go/w)*16+8]}
+chooseAtk=(f=>(d,q)=>STORY.on&&cats[0]&&apart(d,cats[0])?null:f(d,q))(chooseAtk);
+foeHit=(f=>(k,d,x,y)=>STORY.on&&d&&apart(d,k)?false:f(k,d,x,y))(foeHit);
+hurtCat=(f=>(k,d)=>{if(STORY.on&&d&&apart(d,k))return;f(k,d)})(hurtCat);
+slashHit=(f=>(k,d,s)=>{if(STORY.on&&apart(k,d))return;f(k,d,s)})(slashHit);
+update=(f=>dt=>{const S=STORY.on&&state=="play",P=S?dogs.map(d=>[d,d.x,d.y]):null;f(dt);if(!S||!STORY.on||state!="play"||STORY.mode!="play")return;const k=cats[0];if(!k)return;
+  /* needles stop at rock, but fly over water */
+  for(const e of eps)if(!onGnd(e.x,e.y+10)&&!isWet(e.x-SX,e.y-SY))e.dead=true;
+  for(const d of dogs){if(d.dead||d.nap||!d.gm||d.stun>0||!d.ai||d.ai.st!="chase"||k.down||!apart(d,k))continue;const t=wayTo(d);if(!t)continue;const x=t[0]-d.x,y=t[1]-d.y,m=Math.hypot(x,y)||1;d.vx=x/m*190;d.vy=y/m*190;d.fx=x/m;d.fy=y/m;d.ai.cd=Math.max(d.ai.cd,.35)}
+  /* nobody walks, dashes or gets knocked off the ground they stand on */
+  for(const[d,x,y]of P){if(d.dead||onGnd(d.x,d.y)||!onGnd(x,y)||Math.hypot(d.x-x,d.y-y)>120)continue;if(onGnd(d.x,y))d.y=y;else if(onGnd(x,d.y))d.x=x;else{d.x=x;d.y=y}}})(update);

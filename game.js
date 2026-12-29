@@ -212,7 +212,7 @@ function swingStep(k,dt){
   const tx=k.x+Math.cos(ang)*k.atkR,ty=k.y-14+Math.sin(ang)*k.atkR*.8;
   if(k.bl){const C=STC[4+k.bl];P({x:tx,y:ty,vx:rnd(-70,70),vy:rnd(-110,-10),life:.5,size:rnd(3,7),col:pick([C.m,C.l]),glow:true,shape:k.bl==5||k.bl==3?"star":"c"})}else if(k.lv<1){}else if(k.c==0){P({x:tx,y:ty,vx:rnd(-40,40),vy:rnd(-110,-30),life:.5,size:rnd(3,7),col:pick(["#ff8a1f","#ffd24a","#ff4a1f"]),glow:true});}
   else if(k.c==1){P({x:tx,y:ty,vx:rnd(-90,90),vy:rnd(-140,-20),grav:500,life:.5,size:rnd(3,5),col:"#8fd8ff",glow:true});if(Math.random()<.4)ring(tx,ty,26,"#8fd8ff",.25,3)}
-  else if(k.c==2){P({x:tx,y:ty,vx:rnd(-60,60),vy:rnd(-60,60),life:.5,size:rnd(4,9),col:"#c9a0ff",glow:true,shape:"star"})}
+  else if(k.c==2){P({x:tx,y:ty,vx:rnd(-60,60),vy:rnd(-60,60),life:.5,size:rnd(4,9),col:k.sw?STC[k.sw.st].l:"#c9a0ff",glow:true,shape:"star"})}
   else{if(Math.random()<.35)mkBolt({x:tx,y:ty},{x:tx+rnd(-70,70),y:ty+rnd(-70,70)},"#ffe35a",3,.12,0)}
   if(p>.1)for(const d of dogs){if(d.spawn>0||k.hitSet.has(d))continue;const q=dist(k,d);if(q<k.atkR+d.r*.8){
       if(n==2||Math.abs(angDiff(Math.atan2(d.y-k.y,d.x-k.x),ang))<1.1){k.hitSet.add(d);const dx=(d.x-k.x)/(q||1),dy=(d.y-k.y)/(q||1);slashHit(k,d,{type:k.atkT,dmg:k.atkD,dx,dy,kb:k.atkK||400})}}}
