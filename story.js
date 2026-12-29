@@ -7,7 +7,7 @@ const rw=()=>ROOMS[STORY.room].w||MW,rh=()=>ROOMS[STORY.room].h||MH;
 /* the opener shows the village and the mountain, so those two come at once and the rest after it has started */
 {const get=(k,n)=>{if(STORY.img[k])return;const i=new Image();i.src="assets/story/"+n+".webp";STORY.img[k]=i};let more=false;
 STORY.load=()=>{get("village","village");get("stair","stair")};
-window.STORY_MORE=()=>{more=true;STORY.load();for(const n of["shrine","shelter","home","stair_over","stair_flow"])get(n,n);for(const n in STORY_SHEETS)get("n_"+n,n)};
+window.STORY_MORE=()=>{more=true;STORY.load();for(const n of["shrine","shelter","home","stair_over","stair_flow","maw"])get(n,n);for(const n in STORY_SHEETS)get("n_"+n,n)};
 STORY.ready=()=>more&&setIn("story")&&Object.values(STORY.img).every(i=>i.complete&&i.naturalWidth)}
 
 /* ---------- places: floor outline, solid things, things drawn in front, doors ---------- */

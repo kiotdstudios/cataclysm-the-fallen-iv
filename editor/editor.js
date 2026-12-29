@@ -6,7 +6,7 @@ const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:
 /* the ones offered for story levels; the rest belong to Swarm */
 const STORYFOES=["ronin","breaker","poodle"];
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
-const TIPS={enemies:"Pick one, then click the map. Each click puts down another.",scenery:"Shadow and the demons walk around these.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
+const TIPS={enemies:"Pick one, then click the map. Each click puts down another.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
 const E={room:"stair",tab:"enemies",put:null,sel:null,mx:0,my:0,over:false,cam:{x:0,y:0,z:.5},fit:true,walk:false,undo:[],redo:[],items:[],thumbs:{},ready:false};
 window.EDITOR=E;
@@ -71,7 +71,7 @@ const name=i=>i.t=="enemies"?FOES[i.o.t][0]+(i.o.easy?" (easier)":""):i.t=="thin
 
 /* ---------- little pictures: the game draws each piece on a clean canvas, and it is copied off before the next frame ---------- */
 let want=[];
-function thumbs(){want=[...STORYFOES.map(k=>["enemies",k]),...Object.keys(KIT).map(k=>["things",k])]}
+function thumbs(){want=[...STORYFOES.map(k=>["enemies",k]),...Object.keys(KIT).filter(k=>KIT[k].tab!="scenery").map(k=>["things",k])]}
 function thumbDraw(){if(!want.length)return;const[t,k]=want.shift(),b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],w=b[0]+60,h=b[1]+44;const[q,c]=mkc(w,h),[bk,bc]=mkc(W,H);bc.drawImage(g.canvas,0,0);
   g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const X=W/2,Y=H/2+80,keep=dogs,cx=cam.x,cy=cam.y;
   try{if(t=="enemies"){const F=[fxs,parts,rings,callouts].map(a=>a.slice());dogs=[];spawnDog(k,{x:X,y:Y});const d=dogs[0];Object.assign(d,{spawn:0,nap:1,see:0,el:false,fx:-1,fy:.3,x:X,y:Y,gd:0,gm:0,max:1,hp:1});dogs=keep;drawDog(d);[fxs,parts,rings,callouts]=F}
@@ -84,8 +84,8 @@ function tile(el,q){el.width=168;el.height=132;const c=el.getContext("2d"),s=Mat
 const btn=(t,on,at="")=>`<button ${on==null?"":`aria-pressed="${!!on}"`} ${at}>${t}</button>`;
 function ui(){
   $("rooms").innerHTML=Object.keys(PLACE).map(r=>btn(PLACE[r],r==E.room,`data-r="${r}"`)).join("");
-  $("tabs").innerHTML=[["enemies","Enemies"],["scenery","Scenery"],["pickups","Pickups"],["people","People"]].map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
-  $("tip").textContent=TIPS[E.tab];const L=E.tab=="enemies"?STORYFOES.map(k=>["enemies",k,FOES[k][0]]):Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
+  $("tabs").innerHTML=[["enemies","Enemies"],["pickups","Pickups"],["people","People"]].map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
+  $("tip").textContent=TIPS[E.tab];const L=E.tab=="enemies"?[...STORYFOES.map(k=>["enemies",k,FOES[k][0]]),["things","maw",KIT.maw.n]]:Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
   if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").style.display="block";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${AWAY.has(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
   else{$("tiles").style.display="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
   panel()}
@@ -98,6 +98,7 @@ function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length
     if(!locked(s))h+=`<div class="row"><select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>STORYFOES.includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select></div>`;
     h+=`<div class="row">${btn("Normal",!o.easy,'data-a="hard"')}${btn("Easier",o.easy,'data-a="easy"')}</div>${o.easy?`<p>Easier: less health and a weaker guard.${o.t=="ronin"?" Blue blindfold, single cuts and one dash.":""}</p>`:""}<div class="row">${btn("Stands guard",!o.to,'data-a="stand"')}${btn("Walks a path",o.to,'data-a="walk"')}</div>`;
     h+=o.to?"<p>Drag the yellow dot to where the walk ends. He faces the way he walks. Pick an arrow to make him stand guard facing that way instead.</p>":"<p>Which way he faces:</p>";{const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;h+=`<div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div>`}}
+  if(s.t=="things"&&o.k=="maw")h+="<p>Only his front is drawn so far. He stands here and blocks the way, but he does not fight yet.</p>";
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Back to the usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   else h+=`<div class="row">${btn("Make a copy",null,'data-a="copy"')}${locked(s)?"":btn("Delete",null,'data-a="del"')}</div>`;
   el.innerHTML=h}
