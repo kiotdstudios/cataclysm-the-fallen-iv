@@ -87,7 +87,7 @@ function drawCorpse(c){
   for(const s of[-1,1]){g.save();g.translate(c.x-sa*s*off,c.y+ca*s*off*.6-Math.sin(p*Math.PI)*c.r*.7*(s<0?1.3:.7));g.translate(0,cy);g.rotate(s*p*.7);g.beginPath();const B=500;g.moveTo(-ca*B,-sa*B);g.lineTo(ca*B,sa*B);g.lineTo(ca*B-sa*s*B,sa*B+ca*s*B);g.lineTo(-ca*B-sa*s*B,-sa*B+ca*s*B);g.closePath();g.clip();sprite(c.sh,0,-cy,c.fx,c.fy,c.fr,c.sc,1,1,p<.16,Math.min(1,(1-p)*1.8));
     if(p<.5){g.globalAlpha=1-p*2;g.fillStyle="#ff9ae0";lens(-ca*c.r*1.5,-sa*c.r*1.5,ca*c.r*1.5,sa*c.r*1.5,4)}g.restore()}}
 function updateFx(dt,rdt){
-  stopBank=Math.min(.1,stopBank+rdt*.16);impact-=rdt;impactCd-=rdt;hudKick*=Math.exp(-rdt*9);comboPop*=Math.exp(-rdt*8);shownScore+=(score-shownScore)*(1-Math.exp(-rdt*9));if(score-shownScore<1)shownScore=score;
+  stopBank=Math.min(duel()?.16:.1,stopBank+rdt*(duel()?.32:.2));impact-=rdt;impactCd-=rdt;hudKick*=Math.exp(-rdt*9);comboPop*=Math.exp(-rdt*8);shownScore+=(score-shownScore)*(1-Math.exp(-rdt*9));if(score-shownScore<1)shownScore=score;
   for(const c of corpses){c.t-=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.exp(-dt*4);c.vy*=Math.exp(-dt*4);if(Math.random()<dt*34)P({x:c.x+rnd(-c.r,c.r),y:c.y-rnd(0,c.r*1.6),vx:rnd(-20,20),vy:rnd(-110,-40),life:rnd(.4,.9),size:rnd(2,4),col:pick(["#c04aff","#ff5a8a","#ffb060"]),glow:true,shape:"q",drag:.98})}corpses=corpses.filter(c=>c.t>0);
   for(const q of ghosts)q.t-=dt;ghosts=ghosts.filter(q=>q.t>0);if(parts.length>650)parts.splice(0,parts.length-650)}
 function drawGhosts(){for(const q of ghosts)sprite(q.sh,q.x,q.y,q.fx,q.fy,q.fr,q.sc,1,1,false,q.a*q.t/q.m)}

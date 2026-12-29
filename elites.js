@@ -40,7 +40,7 @@ drawLocks=(f=>()=>{f();if(!duel()||STORY.room!="stair")return;for(const id in ES
 drawHUD=(f=>()=>{f();const F=STORY.flags;if(!duel()||STORY.room!="stair"||!F.fed||STORY.talk||STORY.card||F.whole)return;const X=TOUCH.on?W/2-104:W-214,y=123,s=1+Math.abs(spr("moon",0))*.12,n=shards();if(n!=ES.n){if(n>(ES.n||0))nudge("moon",9);ES.n=n}
   g.save();g.translate(X,y);g.scale(s,s);if(n)glow(0,0,28,"#8fc6ff",.12*n);for(let i=0;i<4;i++){g.globalAlpha=F["frag_"+ELITES[i]]?1:.2;drawPiece(i,0,0,1,0,true)}g.restore()})(drawHUD);
 /* where the guide lantern leads: the nearest elite still standing, by a way he can really walk. The one in the hideout stays a secret until he is the last. */
-stLead=()=>{const x=cats[0].x-SX,y=cats[0].y-SY,F=STORY.flags;if(HP.food)return[HP.food.x-SX,HP.food.y-SY-96];
-  let T=[2140,300];const L=ELITES.filter(id=>!F["frag_"+id]);if(L.length){const M=L.length>1?L.filter(id=>id!="e2"):L;let bs=1e9;for(const id of M){const s=ES.sh[id],p=packOf(id).foes[0],a=s?[s.x-SX,s.y-SY-110]:[p.x,p.y-196],q=Math.hypot(a[0]-x,p.y-y);if(q<bs){bs=q;T=a}}}
+stLead=()=>{const x=cats[0].x-SX,y=cats[0].y-SY,F=STORY.flags;if(HP.food)return[HP.food.x-SX,HP.food.y-SY-96,HP.food.y-SY];/* the third number is the ground below */
+  let T=[2140,300];const L=ELITES.filter(id=>!F["frag_"+id]);if(L.length){const M=L.length>1?L.filter(id=>id!="e2"):L;let bs=1e9;for(const id of M){const s=ES.sh[id],p=packOf(id).foes[0],a=s?[s.x-SX,s.y-SY-110,s.y-SY]:[p.x,p.y-196,p.y],q=Math.hypot(a[0]-x,p.y-y);if(q<bs){bs=q;T=a}}}
   const zone=(x,y)=>x>1130?"E":y<770&&!(x<680&&y>760)?"U":"L",a=zone(x,y),b=zone(T[0],T[1]+(L.length?150:0));if(a==b)return a=="L"&&T[0]<680&&x>740?[720,1050]:a=="E"&&y>800&&T[1]<760&&x<1660?[1600,1010]:a=="E"&&y>800&&T[1]<760?[1780,800]:T;
   if(a=="E")return b=="U"?[1148,446]:[1100,1028];if(a=="U")return b=="L"?[560,770]:[1148,446];return x<690?[740,1050]:b=="U"?[600,800]:[1100,1028]};

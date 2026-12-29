@@ -2,21 +2,27 @@
 /* Everything the map editor can put down that is not an enemy. KIT[kind]: n name, tab, w h its size on the map (for clicking), foot [rx,ry] the ground it blocks, light {r,col,y}, draw(x,y) with x,y the middle of its foot. */
 const PIECE={};/* trees, stones and lanterns from scenery.webp, kept once cut */
 function piece(k,sx,sy,w,h){if(PIECE[k])return PIECE[k];const im=STORY.img.scenery;if(!im||!im.complete||!im.naturalWidth)return null;const[q,c]=mkc(w,h);c.drawImage(im,sx,sy,w,h,0,0,w,h);return PIECE[k]=q}
-const cut=(k,n,r,foot,o={})=>({n,tab:"scenery",wild:1,w:r[2]*2,h:r[3]*2,foot,dy:o.dy||8,...o,draw:(x,y,t)=>{const i=piece(k,...r);if(!i)return;if(foot)shadow(x,y+2,foot[0]*1.15,.3);
+/* the shadow of a piece is made from its own outline: the lowest `low` rows of it, moved a little down and to the right, so it always touches the piece. Trees also get a faint round shade at the root */
+const SHADE={},SP=12;
+function shade(k,i,low,root){if(SHADE[k])return SHADE[k];const w=i.width,h=i.height,A=i.getContext("2d").getImageData(0,0,w,h).data,[q,c]=mkc(w+SP*2,h+SP*2),D=c.createImageData(q.width,q.height),put=(x,y,a)=>{x+=SP;y+=SP;if(x<0||y<0||x>=q.width||y>=q.height)return;const p=(y*q.width+x)*4;D.data[p]=10;D.data[p+1]=14;D.data[p+2]=38;D.data[p+3]=Math.max(D.data[p+3],a)};
+  if(root){const[cx,rx]=root,ry=rx*.34;for(let y=-Math.ceil(ry);y<=ry;y++)for(let x=-rx;x<=rx;x++)if(x*x/rx/rx+y*y/ry/ry<=1)put(cx+x+2,h-5+y,52)}
+  for(let y=Math.max(0,h-low);y<h;y++)for(let x=0;x<w;x++)if(A[(y*w+x)*4+3]>120)for(const[a,b,v]of[[0,1,112],[1,1,112],[-1,1,112],[2,2,112],[0,2,112],[1,3,58],[3,2,58],[4,3,58],[-2,1,58]])put(x+a,y+b,v);
+  c.putImageData(D,0,0);return SHADE[k]=q}
+const cut=(k,n,r,foot,o={})=>({n,tab:"scenery",wild:1,w:r[2]*2,h:r[3]*2,foot,dy:o.dy||8,...o,draw:(x,y,t)=>{const i=piece(k,...r);if(!i)return;
   /* a tall one thins out while Shadow is behind it */
   const b=cats[0],top=r[3]*2,hid=t&&top>130&&b&&b.y<y&&b.y>y-top+30&&Math.abs(b.x-x)<r[2]*.8;if(t)t.a=lerp(t.a==null?1:t.a,hid?.5:1,.12);
-  g.save();g.globalAlpha*=t?t.a:1;g.imageSmoothingEnabled=false;g.drawImage(i,Math.round(x-r[2]),Math.round(y-top+(o.dy||8)),r[2]*2,top);g.restore()}});
+  g.save();g.globalAlpha*=t?t.a:1;g.imageSmoothingEnabled=false;const sd=shade(k,i,o.low||10,o.root);g.drawImage(sd,Math.round(x-r[2])-SP*2,Math.round(y-top+(o.dy||8))-SP*2,sd.width*2,sd.height*2);g.drawImage(i,Math.round(x-r[2]),Math.round(y-top+(o.dy||8)),r[2]*2,top);g.restore()}});
 const made=(n,a,foot)=>({n,tab:"scenery",w:ART[a][0]*2,h:ART[a][1]*2,foot,draw:(x,y)=>{shadow(x,y+2,ART[a][0]*.9,.35);stArt(a,x,y+6)}});
 const dojo=(n,t,r,w,h,o={})=>({n,tab:"scenery",w,h,foot:t=="cushion"?null:[r,7],...o,draw:(x,y)=>_prop({t,x,y,r,w:0,grow:0,cut:false})});
 const KIT={
 /* the four numbers are x, y, w, h in scenery.webp */
-pine:cut("pine","Tall pine",[1,1,97,155],[20,9],{dy:10}),pine2:cut("pine2","Young pine",[189,1,71,80],[24,9]),
-pineB:cut("pineB","Wide pine",[100,1,87,152],[20,9],{dy:10}),boulder:cut("boulder","Boulder",[612,1,59,63],[46,16],{dy:14}),
-bush:cut("bush","Snowy bush",[262,1,40,35],[30,9]),bushes:cut("bushes","Two bushes",[304,1,65,47],[50,12]),
-rock:cut("rock","Big rock",[371,1,61,45],[50,14]),rock2:cut("rock2","Small rock",[567,1,43,28],[32,10]),
+pine:cut("pine","Tall pine",[1,1,97,155],[20,9],{dy:10,low:9,root:[50,30]}),pine2:cut("pine2","Young pine",[189,1,71,80],[24,9],{low:7,root:[35,22]}),
+pineB:cut("pineB","Wide pine",[100,1,87,152],[20,9],{dy:10,low:9,root:[46,30]}),boulder:cut("boulder","Boulder",[612,1,59,63],[46,16],{dy:14,low:26}),
+bush:cut("bush","Snowy bush",[262,1,40,35],[30,9],{low:14}),bushes:cut("bushes","Two bushes",[304,1,65,47],[50,12],{low:24}),
+rock:cut("rock","Big rock",[371,1,61,45],[50,14],{low:26}),rock2:cut("rock2","Small rock",[567,1,43,28],[32,10],{low:14}),
 lampS:cut("lampS","Stone lantern",[434,1,27,53],[18,9],{light:{r:74,col:"#ff9a4a",y:-62}}),lampL:cut("lampL","Iron lantern",[463,1,18,38],[12,6],{light:{r:58,col:"#ff9a4a",y:-44}}),
 rune:cut("rune","Rune stone, lit",[483,1,27,40],[22,8],{light:{r:46,col:"#ffd98a",y:-34}}),rune2:cut("rune2","Rune stone",[512,1,27,38],[22,8]),slab:cut("slab","Plain stone",[541,1,24,39],[20,8]),
-bowl:cut("bowl","Stone bowl",[673,1,80,58],[74,26],{dy:20}),
+bowl:cut("bowl","Stone bowl",[673,1,80,58],[74,26],{dy:20,low:28}),
 fire:{n:"Bonfire",tab:"scenery",wild:1,w:112,h:120,foot:[48,16],light:{r:140,col:"#ff6a1f",y:-10},draw:(x,y)=>stFire([x-SX,y-SY,54])},
 bench:made("Work bench","bench",[30,8]),deck:made("Stack of planks","deck",[56,14]),stump:made("Stump with axe","stump",[14,6]),pile:made("Log pile","pile7",[40,9]),tub:made("Water tub","tub",[34,10]),wall:made("Half-built wall","wall6",[42,8]),
 paper:dojo("Paper lamp","lamp",16,36,68,{light:{r:60,col:"#ffc070",y:-34}}),pot:dojo("Blue pot","pot",16,40,44),post:dojo("Training post","post",16,42,106),bonsai:dojo("Bonsai","bonsai",20,88,84),cushion:dojo("Cushion","cushion",24,72,60),

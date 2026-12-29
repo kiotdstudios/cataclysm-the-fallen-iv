@@ -78,6 +78,7 @@ function replay(L){NET.replay=true;NET.dep++;try{for(const e of L)try{
     else if(n=="P")P({x:e[1],y:e[2],vx:e[3],vy:e[4],life:e[5],size:e[6],col:e[7],grav:e[8],drag:e[9],glow:!!e[10],shape:e[11]});
     else if(n=="sfx"){if(SFX[e[1]])SFX[e[1]](...e.slice(2))}
     else if(n=="gh"){const k=cats.find(z=>z.i==e[1]);if(k&&!(mineCat(k)&&k._me&&!k.rush))ghost(k,e[2],e[3])}
+    else if(n=="dm")hitShow(dogs.find(z=>z.id==e[1]),e[2],e[3],e[4],e[5]);
     else if(n=="hp")hitProps(e[1],e[2],e[3],e[4],e[5],null);
     else if(n=="fx")fxs.push(e[1]);else if(n=="rg")rings.push(e[1]);else if(n=="co")callouts.push(e[1]);else if(n=="ck")cracks.push(e[1]);
     else if(n=="tr"){const d=dogs.find(z=>z.id==e[1]);if(d)trail(d,e[2])}

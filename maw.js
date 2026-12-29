@@ -83,10 +83,17 @@ function mwFloor(){for(const b of MAW.burn){const o=clamp(b.t/.5,0,1);g.save();g
 const drawnBurns=()=>MAW.burn.map(b=>({y:b.y,f:()=>drawBurn(b)}));
 /* under him: heat once he is angry */
 function mwUnder(d){if(d.rage&&!(d.stun>0)){glow(d.x,d.y-60,150,"#ff4a1a",.26+.08*Math.sin(time*9));if(Math.random()<.35)P({x:d.x+rnd(-50,50),y:d.y-rnd(20,190),vy:rnd(-110,-50),life:.7,size:rnd(2,5),col:pick([MWC,"#ffd24a"]),glow:true})}}
-/* the flame from his mouth; when he faces away it is drawn behind him */
+/* FURNACE: at half health the fire in him gets out, straight up from his jaws and high over his head, so it shows from every side */
+function mwFount(d){const ai=d.ai||{};if(ai.type!="mwrage"||!(ai.st=="act"||ai.st=="rec"&&ai.t<.3))return;const on=ai.st=="act"?Math.min(1,ai.t/.12):1-ai.t/.3,[mx,my]=mwMouth(d),N=40;g.save();g.imageSmoothingEnabled=false;glow(mx,my,150*on,"#ffb04a",.9*on);
+  const V=[];for(let i=0;i<N;i++){const u=(time*1.7+i/N)%1,j=((i*17)%N)/N*2-1;V.push([mx+j*(14+105*u*u)*on+Math.sin(time*9+i)*6*u,my+26-215*Math.pow(u,.85)*on,(.7+1.35*Math.sin(Math.min(1,u*1.35)*Math.PI*.75)),i,u,j])}
+  V.sort((p,q)=>q[4]-p[4]);for(const[x,y,z,i,u,j]of V)mwFlame(x,y,z,time*26+i*13,on*Math.min(1,u*7)*(u>.75?(1-u)*4:1),j*.5*u,i%2?1:-1);
+  g.globalCompositeOperation="lighter";for(const[x,y,z,i]of V)if(i%3==0)glow(x,y-20,44*z,MWC,.2*on);g.restore()}
+/* angry: small flames keep burning on his back and shoulders */
+function mwEmber(d){if(!d.rage||d.stun>0||d.dead)return;g.save();g.imageSmoothingEnabled=false;for(let i=0;i<5;i++){const j=(i-2)/2,b=Math.sin(time*7+i*2);mwFlame(d.x+j*46-(d.fx||0)*14,d.y-138+Math.abs(j)*24+b*3,.62+.16*b,time*20+i*7,.9,j*.3,i%2?1:-1)}g.restore()}
+/* the flame from his mouth; when he faces away it is drawn behind him, and arcs up over his head so that his own back does not hide it */
 function mwFlames(d){const ai=d.ai||{},a=ai.a0;
   if(ai.type=="mwroar"&&ai.st=="act"||ai.type=="mwroar"&&ai.st=="rec"&&ai.t<.25){const on=ai.st=="act"?Math.min(1,ai.t/.22):1-ai.t/.25,[mx,my]=mwMouth(d),L=320*(ai.st=="act"?on:1);g.save();g.imageSmoothingEnabled=false;glow(mx,my,80*on,"#ffb04a",.8*on);
-    const N=44,V=[];for(let i=0;i<N;i++){const u=(time*1.9+i/N)%1,j=((i*17)%N)/N*2-1,q=a+j*.42*(.35+.65*u),r=30+u*L,k=Math.pow(u,.8),gx=d.x+Math.cos(q)*r,gy=d.y+Math.sin(q)*r*.85-14,x=lerp(mx,gx,k),y=lerp(my,gy,k);V.push([x,y,.5+u*1.25,i,u,Math.atan2(gy-my,gx-mx)])}
+    const N=44,V=[],away=clamp((-Math.sin(a)-.35)*2,0,1);for(let i=0;i<N;i++){const u=(time*1.9+i/N)%1,j=((i*17)%N)/N*2-1,q=a+j*.42*(.35+.65*u),r=30+u*L,k=Math.pow(u,.8),gx=d.x+Math.cos(q)*r,gy=d.y+Math.sin(q)*r*.85-14,x=lerp(mx,gx,k),y=lerp(my,gy,k)-away*(100*Math.sin(Math.min(1,u*1.2)*Math.PI*.8)+16);V.push([x+away*j*34*u,y,(.5+u*1.25)*(1+away*.3),i,u,Math.atan2(gy-my,gx-mx)])}
     V.sort((p,q)=>p[4]-q[4]);/* each tongue points the way it flies, and stands up as it reaches the ground */for(const[x,y,z,i,u,w]of V){const up=angDiff(w,-Math.PI/2);mwFlame(x-Math.cos(w)*22*z,y-Math.sin(w)*22*z*(1-u)+20*z*u,z,time*26+i*13,on*Math.min(1,u*8)*(u>.82?(1-u)*5.5:1),up*(1-u*u*.75),i%2?1:-1)}
     g.globalCompositeOperation="lighter";for(const[x,y,z,i,u]of V)if(i%2)glow(x,y,40*z,MWC,.2*on);g.restore()}}
 /* over him: the cut, the flame from his mouth, stars while he is stunned */
@@ -116,4 +123,4 @@ enemyAct=(f=>(d,t,dt)=>isMw(d)?mwAct(d,t,dt):f(d,t,dt))(enemyAct);
 drawTele=(f=>d=>isMw(d)?mwTele(d):f(d))(drawTele);
 updateFoes=(f=>dt=>{f(dt);mwStep(dt);for(const d of dogs)if(isMw(d))d.stT=d.stun>0?(d.stT||0)+dt:0})(updateFoes);
 foeAnim=(f=>d=>isMw(d)?mawAnim(d):f(d))(foeAnim);
-drawDog=(f=>d=>{if(!isMw(d))return f(d);mwUnder(d);if(d.ai&&Math.sin(d.ai.a0)<-.5)mwFlames(d);f(d);mwOver(d)})(drawDog);
+drawDog=(f=>d=>{if(!isMw(d))return f(d);mwUnder(d);const away=d.ai&&Math.sin(d.ai.a0)<-.5;if(away)mwFlames(d);mwFount(d);if(!((d.fy||0)<-.3))mwEmber(d);f(d);if((d.fy||0)<-.3)mwEmber(d);mwOver(d)})(drawDog);

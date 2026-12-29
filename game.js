@@ -521,7 +521,7 @@ function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"
 function sprite(sh,x,y,fx,fy,frame,scale,sx=1,sy=1,flash=false,alpha=1){
   if(!sh)return;const cell=sh.cell,deg=(Math.atan2(fy,fx)*180/Math.PI+360)%360,row=Math.round(((deg-90+360)%360)/45)%8;
   const row8=row;if(sh.an){drawAnim(sh,x,y,row8,frame,scale,sx,sy,flash,alpha);return}
-  g.save();g.globalAlpha=alpha;g.translate(x,y);g.scale(sx,sy);const k=sh.k||1,by=sh.k?sh.by:77;g.drawImage(flash?sh.flash:sh.img,frame*cell,row*cell,cell,cell,-cell*scale*k/2,-cell*scale*.72-(by*k-77)*scale,cell*scale*k,cell*scale*k);g.restore();
+  g.save();g.globalAlpha=alpha;g.translate(x,y);g.scale(sx,sy);const k=sh.k||1,by=sh.k?sh.by:77;(tintNow?stained:(...a)=>g.drawImage(...a))(flash&&!tintNow?sh.flash:sh.img,frame*cell,row*cell,cell,cell,-cell*scale*k/2,-cell*scale*.72-(by*k-77)*scale,cell*scale*k,cell*scale*k);g.restore();
 }
 function shadow(x,y,r,a=.3){g.fillStyle="rgba(30,15,5,"+a+")";g.beginPath();g.ellipse(x,y+4,r,r*.38,0,0,TAU);g.fill()}
 const BODY="'Jersey 20', 'Trebuchet MS', sans-serif",BZ=1.22;try{g.letterSpacing='0.4px'}catch(e){}
@@ -576,8 +576,8 @@ function drawDog(d){
   const z=d.z||0;const a=d.spawn>0?1-d.spawn/.45:1;
   shadow(d.x,d.y+(d.type=="boss"?30:10),d.r*1.3*(1-z/140),.35*a*(1-z/120));
   const bob=Math.abs(Math.sin(d.anim))*2,fr=1+Math.floor(d.anim*.8)%6,lean=d.stun>0?Math.sin(time*40)*.08:0;
-  const jx=hitstop>0&&d.flash>0?rnd(-4,4):0;g.save();g.translate(d.x+jx,d.y-bob-z);g.rotate(d.air?(d.fx<0?1:-1)*Math.min(1.15,z/70)+Math.sin(time*22)*.08:lean+(z>0?-(d.fx||0)*.25:0));g.scale(1+d.sq*.35,1-d.sq*.3);
-  const wn=d.ai&&d.ai.st=="wind",cr=wn?1+.12*(d.ai.t/d.ai.w):1;sprite(as?as.sh:sh,0,0,d.fx||0,d.fy||1,as?as.f:wn?0:fr,d.sc,(d.spawn>0?1+d.spawn:1)*(as?1:cr),(d.spawn>0?1-d.spawn:1)/(as?1:cr),d.flash>0||(wn&&Math.floor(time*16)%2==0&&d.ai.t>d.ai.w*.82),a*(d.ghostA!=null?Math.max(.05,d.ghostA):1));g.restore();
+  const jx=hitstop>0&&d.flash>0?rnd(-6,6):0;g.save();g.translate(d.x+jx,d.y-bob-z);g.rotate(d.air?(d.fx<0?1:-1)*Math.min(1.15,z/70)+Math.sin(time*22)*.08:lean+(z>0?-(d.fx||0)*.25:0));g.scale(1+d.sq*.35,1-d.sq*.3);
+  const wn=d.ai&&d.ai.st=="wind",cr=wn?1+.12*(d.ai.t/d.ai.w):1;tintNow=hitTint(d);sprite(as?as.sh:sh,0,0,d.fx||0,d.fy||1,as?as.f:wn?0:fr,d.sc,(d.spawn>0?1+d.spawn:1)*(as?1:cr),(d.spawn>0?1-d.spawn:1)/(as?1:cr),d.flash>0||(wn&&Math.floor(time*16)%2==0&&d.ai.t>d.ai.w*.82),a*(d.ghostA!=null?Math.max(.05,d.ghostA):1));tintNow=null;g.restore();
   // the ronin's cut: the same drawn slash the cats use, in plain steel. It runs through the strike and the start of the recovery
   if(rn&&d.ai&&(d.ai.type=="iai"||d.ai.type=="iai2")&&(d.ai.st=="act"||d.ai.st=="rec")){const e=d.ai.t+(d.ai.st=="rec"?d.ai.a:0);if(e<.3){const s=d.ai.type=="iai"?1:-1;g.save();g.translate(d.x+Math.cos(d.ai.a0)*14,d.y-14+Math.sin(d.ai.a0)*10);g.scale(1,.82);slashSpr(4,0,0,210,d.ai.a0,1,1,s,Math.min(16,3+Math.floor(e/.3*14)));g.restore()}}
   if(bb&&d.ai&&d.ai.type=="cleave"&&(d.ai.st=="act"||d.ai.st=="rec")){const e=d.ai.t+(d.ai.st=="rec"?d.ai.a:0);if(e<.36){g.save();g.translate(d.x+Math.cos(d.ai.a0)*16,d.y-20+Math.sin(d.ai.a0)*12);g.scale(1,.82);slashSpr(4,0,0,300,d.ai.a0,1,1,1,Math.min(16,3+Math.floor(e/.36*14)));g.restore()}}
@@ -645,7 +645,7 @@ function draw(){
   for(const b of bolts)drawBolt(b);
   for(const r of rings){const a=r.t/r.m,rad=lerp(r.max,r.r,a*a);g.save();g.globalCompositeOperation="lighter";g.globalAlpha=a;g.strokeStyle=r.col;g.lineWidth=r.w*a+1;g.beginPath();g.ellipse(r.x,r.y,rad,rad*.7,0,0,TAU);g.stroke();g.restore()}
   for(const p of parts)drawPart(p);drawPetals();drawImpact();
-  for(const f of floaters){const a=f.t/f.m,pop=a>.8?1+(a-.8)*3:1;g.save();g.globalAlpha=Math.min(1,a*2.5);g.translate(f.x,f.y-(1-a)*(f.big?36:46));g.scale(pop,pop);txt(f.s,0,0,f.big?32:24,f.col);g.restore()}
+  for(const f of floaters){const a=f.t/f.m,pop=a>.8?1+(a-.8)*3:1;g.save();g.globalAlpha=Math.min(1,a*2.5);g.translate(f.x,f.y-(1-a)*(f.big?36:46));g.scale(pop,pop);txt(f.s,0,0,f.big?32:24,f.col);g.restore()}drawHits();
   g.restore();
   for(const f of fxs)if(f.k=='screen')drawScreenFx(f);
   if(flashA>0&&!calm){g.save();g.globalAlpha=flashA*.6;g.fillStyle="#fff";g.fillRect(0,0,W,H);g.restore()}
