@@ -92,7 +92,7 @@ function ui(){
 function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;ov.classList.toggle("put",!!E.put);
   const n=R().enemies.length;$("hint").textContent=`${n} ${n==1?"enemy":"enemies"} here. ${str()==pub?"Same as the public game.":"Not in the public game yet."}`;
   const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2><p>Click the map to put one down.</p>${btn("Stop placing",null,'data-a="stop"')}`;return}
-  if(!s){el.innerHTML="<h2>Nothing picked</h2><p>Click anything on the map to move it, change it or delete it. Drag the snow to look around.</p>";return}
+  if(!s){el.innerHTML="<h2>Nothing picked</h2><p>Click anything on the map to move it or change it. Right-click it to delete it. Drag the snow to look around.</p>";return}
   let h=`<h2>${name(s)}</h2>`;const o=s.o;
   if(s.t=="enemies"){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';if(locked(s))h+="<p>Carries a moon shard. The story needs this dog, so you can move it but not delete it.</p>";
     if(!locked(s))h+=`<div class="row"><select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>STORYFOES.includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select></div>`;
@@ -124,7 +124,7 @@ const at=e=>{const r=ov.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H)
 const PT=new Map();
 ov.addEventListener("pointerdown",e=>{if(!E.ready)return;ov.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);if(document.activeElement)document.activeElement.blur();const[x,y]=at(e);E.mx=x;E.my=y;E.over=true;
   if(PT.size>1){E.dr={k:"pinch"};return}
-  if(e.button==1||e.button==2){E.dr={k:"pan",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y,mv:1};return}
+  if(e.button==1||e.button==2){E.dr={k:"pan",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y,mv:e.button==1?1:0,rub:e.button==2};return}
   if(E.put){E.dr={k:"put",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y};return}
   const rad=16/E.cam.z,w=[E.sel,...E.items].find(i=>i&&i.o.to&&i.t=="enemies"&&Math.hypot(i.o.to[0]-x,i.o.to[1]-y)<rad);if(w){E.sel=w;E.dr={k:"to",i:w};panel();return}
   const i=E.sel&&inside(E.sel,x,y)&&!(hit(x,y)&&hit(x,y)!==E.sel&&box(hit(x,y))[0]<box(E.sel)[0]*.6)?E.sel:hit(x,y);
@@ -142,6 +142,8 @@ const up=e=>{PT.delete(e.pointerId);ov.classList.remove("drag");const D=E.dr;if(
   if(e.type=="pointercancel"){build();panel();return}
   if(D.k=="put"&&!D.mv){const[t,k]=E.put,o={x:Math.round(clamp(E.mx,0,rw())),y:Math.round(clamp(E.my,0,rh()))};R()[t].push(t=="enemies"?{g:"m"+uid(),t:k,...o,look:[-1,.3]}:{id:uid(),k,...o});done()}
   else if(D.k=="to")done();
+  /* a right click rubs out what is under it; holding and dragging still looks around */
+  else if(D.k=="pan"&&D.rub&&!D.mv){const i=hit(E.mx,E.my);if(E.put&&!i)stop();else if(i){E.put=null;E.sel=i;if(locked(i)){ui();panel()}else{del();ui()}}}
   else if(D.k=="pan"&&!D.mv){E.sel=null;panel()}
   else if(D.k=="move"&&D.mv){if(D.i.t=="people"){const p=R().people,m=p[D.i.key]||[0,0];p[D.i.key]=[m[0]+D.i.o.x-D.ox,m[1]+D.i.o.y-D.oy]}done()}};
 ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);ov.addEventListener("pointerleave",()=>{if(!E.dr)E.over=false});ov.addEventListener("contextmenu",e=>e.preventDefault());
