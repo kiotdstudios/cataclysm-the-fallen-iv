@@ -17,6 +17,6 @@ function psTrail(){const k=cats[0],x=k.x-SX,y=k.y-SY,L=STORY.prints,l=L[L.length
   if(x<46&&stIn.x<-.2)stGo({to:"stair",at:[2060,322]})}
 /* the guide lantern: Iron Maw, and once he is beaten the gate */
 function psLead(){const d=dogs.find(d=>d.gp=="maw"&&!d.dead);return d?[d.x-SX,d.y-SY-250]:STORY.flags.amb_maw?[3103,200]:[2640,300]}
-/* close enough to see where to go */
-const psClose=()=>{const[x,y]=psLead();return Math.abs(SX+x-cats[0].x)<480};
+/* no lantern where it is plain where to go: in the yard with Iron Maw, in any fight, or right by the gate */
+const psClose=()=>{const k=cats[0],[x]=psLead();return AMBUSH||!STORY.flags.amb_maw&&k.x-SX>2060||Math.abs(SX+x-k.x)<480};
 lightPass=(f=>()=>{f();if(!STORY.on||STORY.room!="pass")return;for(const[x,y,w]of EMBERS){if(Math.abs(SX+x-cam.x)>W/2/cam.z+90)continue;glow(SX+x,SY+y,w+Math.sin(time*2.3+x)*6,"#ff6a1f",.2+.07*Math.sin(time*3.1+y));if(!paused&&Math.random()<UI.dt*.9)P({x:SX+x+rnd(-w,w)*.6,y:SY+y+rnd(-8,8),vx:rnd(-8,8),vy:rnd(-52,-20),life:rnd(.7,1.6),size:rnd(2,3),col:pick(["#ff9a34","#ff7a24","#ffd98a"]),glow:true,drag:.99})}})(lightPass);

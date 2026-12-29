@@ -273,7 +273,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
   if(Math.abs(dx)>6)n.fl=dx>0?1:-1;if(q<=v){n.x=p[0];n.y=p[1];n.i+=n.d;if(n.i>=n.path.length||n.i<0){if(n.once){n.i=1;n.hide=true;n.wt=n.wait;[n.x,n.y]=n.path[0]}else{n.d*=-1;n.i+=n.d*2;{const e=n.d<0?1:0;n.wt=Array.isArray(n.wait)?n.wait[e]:n.wait;if(n.inn&&n.inn[e])n.hide=true;if(n.job)n.job(e,n)}}}}else{n.x+=dx/q*v;n.y+=dy/q*v}}
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
-  const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));
+  const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));/* never so far out that there is something past the edge of the map to see */C.z=Math.max(C.z,W/rw(),H/rh());
   const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
@@ -303,7 +303,7 @@ function stWet(k,dx,dy){const q=Math.hypot(dx,dy)||1,ux=dx/q,uy=dy/q,x=k.x-SX,y=
   const wx=k.x+ux*(d+8),wy=k.y+uy*(d+8);k.dash=0;k.vx=-ux*330;k.vy=-uy*330;k.fx=ux;k.fy=uy||.2;k.sq=.7;STORY.shake=time;fxSpr(8,wx,wy-10,78,.45,{grow:.6,vy:-30});
   for(let i=0;i<12;i++)P({x:wx+rnd(-12,12),y:wy-6,vx:-ux*rnd(20,130)+rnd(-60,60),vy:rnd(-190,-70),grav:460,life:rnd(.3,.6),size:3,col:pick(["#dff0f8","#8fb8de"]),shape:"q"});
   noise(.16,.05,1500);tone(760,.16,"sawtooth",.018,-420);floatText(k.x,k.y-84,"Hsss!","#cfe6ff",true)}
-const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"||STORY.room=="stair"||STORY.room=="pass"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;g.drawImage(im,SX,SY,rw(),rh())}
+const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=STORY.room=="village"||STORY.room=="stair"||STORY.room=="pass"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;/* the outermost pixels carry on a little way, for when the screen shakes */const a=im.naturalWidth,b=im.naturalHeight,w=rw(),h=rh(),e=48;g.drawImage(im,0,0,a,1,SX,SY-e,w,e);g.drawImage(im,0,b-1,a,1,SX,SY+h,w,e);g.drawImage(im,0,0,1,b,SX-e,SY,e,h);g.drawImage(im,a-1,0,1,b,SX+w,SY,e,h);g.drawImage(im,SX,SY,w,h)}
   if(STORY.room=="stair"||STORY.room=="pass"){for(const p of STORY.prints){const a=1-(time-p.t)/16;if(a>0){g.globalAlpha=a*.5;g.fillStyle="#35507e";g.fillRect(Math.round((SX+p.px)/2)*2-3,Math.round((SY+p.py)/2)*2-2,6,4);g.fillRect(Math.round((SX+p.px)/2)*2-1,Math.round((SY+p.py)/2)*2-4,2,2)}}g.globalAlpha=1}
   if(STORY.room=="stair"){
     stWater();
@@ -314,7 +314,7 @@ const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=S
 function stGift(){const t=time-STORY.bowlT,k=cats[0],[x,y]=STORY.giftAt||[SX+1778,SY+1000];if(t<0||t>2.6){STORY.bowlT=null;return}const u=clamp((t-.35)/1.05,0,1),e=u*u*(3-2*u),cx=lerp(x,k.x,e),cy=lerp(y-20,k.y-34,e)-Math.sin(u*Math.PI)*70,R=t<1.4?34+30*Math.sin(u*Math.PI):Math.max(0,64*(1-(t-1.4)/.5)),al=clamp(t*4,0,1)*clamp((1.95-t)*4,0,1);
   glow(cx,cy,130,"#b9a4ff",.45*al);/* the four quarters circle him, closer and closer */g.save();g.globalAlpha=al;for(let i=0;i<4;i++){const a=t*5+i*TAU/4;drawPiece(i,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.6,2)}g.restore()
   if(t>1.75){const q=(t-1.75)/.85;vfx(9,k.x,k.y-34,90+q*190,q*.8,1-q);vfx(7,k.x,k.y-34,60+q*90,-q,(1-q)*.8);glow(k.x,k.y-30,150,"#b57cff",.6*(1-q));if(!STORY.rung){STORY.rung=1;addShake(5);tone(784,.8,"triangle",.05,200)}}}
-const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX,SY,rw(),rh());
+const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX-48,SY-48,rw()+96,rh()+96);
   if(STORY.room=="stair"){const F=STORY.flags.bowl,x=SX+1778,y=SY+1010;glow(x,y-14,120,"#a8dcff",F?.34:.2+.08*Math.sin(time*2));if(!paused&&Math.random()<UI.dt*(F?9:4))P({x:x+rnd(-54,54),y:y+rnd(-12,12),vx:rnd(-6,6),vy:rnd(-46,-18),life:rnd(1,2.2),size:rnd(2,4),col:pick(["#bfe4ff","#e8f6ff","#8fd0ff"]),glow:true,drag:.99})}
   if(STORY.room=="stair")R.lamps.forEach((l,i)=>{const b=STORY.lit[i],u=b==null?0:Math.min(1,(time-b)*2),f=b==null?0:Math.exp(-(time-b)*1.6);glow(SX+l[0],SY+l[1],62+u*30+f*60+Math.sin(time*5+l[0])*4,"#ff9a4a",.16+u*.3+f*.4+.04*Math.sin(time*9+l[1]))});else for(const l of R.lamps)glow(SX+l[0],SY+l[1],74+Math.sin(time*5+l[0])*5,"#ff9a4a",.34+.05*Math.sin(time*9+l[1]));
   for(const f of R.fires){if(AWAY.has(f[4]))continue;const x=SX+f[0],y=SY+f[1];/* the big blaze is drawn among the cats by stFire; here it only warms whoever is near */
