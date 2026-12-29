@@ -5,12 +5,11 @@ var MAPS={
  "stair":{
   "enemies":[
    {"g":"clearing","t":"ronin","easy":1,"x":650,"y":430,"to":[800,410]},
-   {"g":"clearing","t":"ronin","easy":1,"x":738,"y":634,"to":[618,644]},
+   {"g":"clearing","t":"ronin","x":765,"y":625,"easy":1,"to":[645,625]},
    {"g":"e1","t":"poodle","x":955,"y":480,"look":[-1,0.2]},
-   {"g":"e2","t":"poodle","x":380,"y":1025,"look":[1,0.1]},
-   {"g":"e3","t":"poodle","x":1835,"y":625,"look":[-0.6,1]},
-   {"g":"bank","t":"breaker","x":1562,"y":1004,"look":[-1,0.1],"to":[1770,883]},
-   {"g":"e4","t":"poodle","x":2000,"y":315,"look":[-1,0.3]}],
+   {"g":"e2","t":"poodle","x":380,"y":1025,"look":[1,0]},
+   {"g":"e3","t":"poodle","x":1989,"y":332,"look":[-0.6,1]},
+   {"g":"e4","t":"poodle","x":1544,"y":1022,"look":[-1,0.3]}],
   "things":[],
   "people":{}},
  "village":{
