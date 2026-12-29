@@ -393,12 +393,12 @@ function update(rdt){
     if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);continue}
     if(k.sta==null)k.sta=1;const want=inp.run&&Math.hypot(inp.x,inp.y)>.3&&!k.charging&&k.atk<=0;
     if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35)*(1+.4*bo(k,"breath")));if(k.sta>.35)k.tired=false}
-    const spd=(k.charging?105:k.atk>0?200:k.sprint?420:260)*(1+.09*bo(k,"quick")),col=PC[k.c];
+    const spd=(k.charging?0:k.hv>0?90:k.atk>0?200:k.sprint?420:260)*(1+.09*bo(k,"quick")),col=PC[k.c];
     if(k.sprint&&Math.hypot(k.vx,k.vy)>300){k.runT=(k.runT||0)-dt;if(k.runT<=0){k.runT=.06;ghost(k,.28,.2);P({x:k.x+rnd(-8,8),y:k.y+16,vx:-k.vx*.15,vy:rnd(-60,-20),life:.4,size:rnd(4,7),col:"#e8d6aa"})}}
     if(k.dash>0){k.dash-=dt;k.vx=k.dx*820;k.vy=k.dy*820;k.afterT-=dt;if(k.afterT<=0){k.afterT=.028;ghost(k,.7,.26)}
       if(k.lv>=3)for(const d of dogs){if(d.spawn>0||k.dashSet.has(d))continue;if(dist(k,d)<d.r+34){k.dashSet.add(d);slashHit(k,d,{type:null,dmg:1,dx:k.dx,dy:k.dy,kb:320})}}
       P({x:k.x+rnd(-12,12),y:k.y-rnd(4,44),vx:-k.dx*260,vy:-k.dy*260,life:.22,size:3,col:col.glow,glow:true})}
-    else{const turn=k.atk<=0&&inp.x*k.vx+inp.y*k.vy<0,f=1-Math.exp(-dt*(k.atk>0?4.5:turn?26:Math.hypot(inp.x,inp.y)>.1?15:11));if(turn&&Math.hypot(k.vx,k.vy)>200&&!k.skid){k.skid=.18;k.sq=.84;fxSpr(13,k.x,k.y,58,.3,{vx:k.vx*.1,grow:.5,fl:k.vx<0?-1:1});burst(k.x,k.y+12,"#e8d6aa",6,110,{life:.35,size:5})}k.skid=Math.max(0,(k.skid||0)-dt);k.vx+=(inp.x*spd-k.vx)*f;k.vy+=(inp.y*spd-k.vy)*f}
+    else{const turn=k.atk<=0&&inp.x*k.vx+inp.y*k.vy<0,f=1-Math.exp(-dt*(k.charging?24:k.atk>0?4.5:turn?26:Math.hypot(inp.x,inp.y)>.1?15:11));if(turn&&Math.hypot(k.vx,k.vy)>200&&!k.skid){k.skid=.18;k.sq=.84;fxSpr(13,k.x,k.y,58,.3,{vx:k.vx*.1,grow:.5,fl:k.vx<0?-1:1});burst(k.x,k.y+12,"#e8d6aa",6,110,{life:.35,size:5})}k.skid=Math.max(0,(k.skid||0)-dt);k.vx+=(inp.x*spd-k.vx)*f;k.vy+=(inp.y*spd-k.vy)*f}
     k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1);
     lockStep(k,inp);if(k.atk<=0){if(Math.hypot(inp.x,inp.y)>.2){k.fx=inp.x;k.fy=inp.y}if(!k.lk&&Math.hypot(inp.ax,inp.ay)>.35){k.fx=inp.ax;k.fy=inp.ay}}lockFace(k);
     k.dA=Math.max(0,(k.dA||0)-dt);k.anim+=dt*(Math.hypot(k.vx,k.vy)/22);k.inv=Math.max(0,k.inv-dt);k.dashCd=Math.max(0,k.dashCd-dt);k.hurt=Math.max(0,k.hurt-dt);

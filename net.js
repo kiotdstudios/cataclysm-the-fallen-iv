@@ -130,7 +130,7 @@ function myCat(k,c,rdt){
   if(k.rush||k.down||h.hurt>.05){// carried by the host: follow closely
     if(k.sw)endSwing(k);k.atk=0;k.dash=0;k.dA=0;k._local=false;const e=1-Math.exp(-rdt*20);k.x+=(clamp(h.x+h.vx*Math.min(.12,away),AX0,AX1)-k.x)*e;k.y+=(clamp(h.y+h.vy*Math.min(.12,away),AY0,AY1)-k.y)*e;k.vx=h.vx;k.vy=h.vy;k.fx=h.fx;k.fy=h.fy;k.anim=h.anim;k.sq=h.sq;return}
   const mag=Math.hypot(i.x,i.y);k.atk=Math.max(0,k.atk-dt);k.atkBuf=Math.max(0,(k.atkBuf||0)-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;if(k.atk<=0&&k.sw){endSwing(k)}if(k.atk<=0)k._local=false;
-  const spd=(k.charging?105:k.atk>0?200:i.run&&!k.tired&&k.sta>0&&mag>.3?420:260)*(1+.09*bo(k,"quick"));
+  const spd=(k.charging?0:k.hv>0?90:k.atk>0?200:i.run&&!k.tired&&k.sta>0&&mag>.3?420:260)*(1+.09*bo(k,"quick"));
   if(k.dash>0){k.dash-=dt;k.vx=k.dx*820;k.vy=k.dy*820;k.afterT=(k.afterT||0)-dt;if(k.afterT<=0){k.afterT=.028;ghost(k,.7,.26)}}
   else{const turn=k.atk<=0&&i.x*k.vx+i.y*k.vy<0,f=1-Math.exp(-dt*(k.atk>0?4.5:turn?26:mag>.1?15:11));k.vx+=(i.x*spd-k.vx)*f;k.vy+=(i.y*spd-k.vy)*f}
   if(!paused){k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1)}
