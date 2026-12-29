@@ -5,7 +5,7 @@
    PACKS[room]: id; foes {t type, x, y, look [dx,dy] or path [[x,y],[x,y]], and hp, gd, sc, mini to change one}; when(F) if it is there at all; back, where Shadow wakes if he falls to it before his first bowl.
    All places are the area's own map pixels. mini is a lesser ronin: single cuts and one dash. AMBUSH is true while anybody is after him. */
 var AMBUSH=false;
-const SCOUT={t:"ronin",mini:1,hp:9,gd:2,sc:1.32};
+const SCOUT={t:"ronin",mini:1,hp:9,gd:2};
 const PACKS={stair:[
   {id:"scout",when:F=>!F.amb_clearing,back:[250,430],foes:[{...SCOUT,x:470,y:600,look:[-1,-.4],les:1}]},
   {id:"clearing",back:[420,640],foes:[{...SCOUT,path:[[650,430],[800,410]]},{...SCOUT,path:[[820,590],[700,600]]}]},
@@ -26,7 +26,7 @@ function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map
     if(f.hp)d.hp=d.max=Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc}
   [fxs,parts,rings,callouts]=keepF}
 function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
-  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?96:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
+  for(const d of L){d.nap=0;d.see=0;d.ai.cd=rnd(.7,1.4);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
   tone(150,.3,"sawtooth",.05,-60);tone(620,.14,"square",.03,260);addShake(3);
   /* a pack that has beaten him before leaves food lying about */
   const t=first&&dm().food?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}

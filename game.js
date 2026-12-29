@@ -130,7 +130,7 @@ function spawnDog(type,at){
   // appear in a ring around the cats, never on top of one
   const live=cats.filter(k=>!k.down),o=live.length?pick(live):{x:WW/2,y:WH/2};let x=0,y=0;for(let n=0;n<24;n++){const a=rnd(0,TAU),r=rnd(330,540);x=clamp(o.x+Math.cos(a)*r,AX0,AX1);y=clamp(o.y+Math.sin(a)*r*.8,AY0,AY1);if(live.every(k=>Math.hypot(k.x-x,k.y-y)>240))break}
   if(at){x=at.x;y=at.y}
-  const T={pup:{hp:1,sp:118,sc:1.05,sh:"pup",r:15},dog:{hp:2,sp:78,sc:1.4,sh:"dog",r:21},brute:{hp:6,sp:52,sc:1.8,sh:"brute",r:30},ghost:{hp:3,sp:88,sc:1.4,sh:"ghost",r:21},boss:{hp:34,sp:42,sc:3.0,sh:"boss",r:58},ronin:{hp:5,sp:175,sc:1.55,sh:"ronin",r:21},breaker:{hp:10,sp:66,sc:1.95,sh:"breaker",r:28},poodle:{hp:16,sp:150,sc:1.8,sh:"poodle",r:23},puppet:{hp:1,sp:105,sc:1.55,sh:"poodleT",r:20}}[type];
+  const T={pup:{hp:1,sp:118,sc:1.05,sh:"pup",r:15},dog:{hp:2,sp:78,sc:1.4,sh:"dog",r:21},brute:{hp:6,sp:52,sc:1.8,sh:"brute",r:30},ghost:{hp:3,sp:88,sc:1.4,sh:"ghost",r:21},boss:{hp:34,sp:42,sc:3.0,sh:"boss",r:58},ronin:{hp:5,sp:175,sc:1.72,sh:"ronin",r:23},breaker:{hp:10,sp:66,sc:1.95,sh:"breaker",r:28},poodle:{hp:16,sp:150,sc:1.8,sh:"poodle",r:23},puppet:{hp:1,sp:105,sc:1.55,sh:"poodleT",r:20}}[type];
   dogs.push({type,el:(wave>=7&&type!="boss"&&type!="ghost"&&type!="ronin"&&type!="breaker"&&type!="poodle"&&type!="puppet"&&Math.random()<.22),ai:{st:"chase",cd:rnd(1,2.2)},x,y,vx:0,vy:0,fx:0,fy:1,max:T.hp,hp:T.hp,spd:T.sp+wave*2,sc:T.sc,sh:T.sh,r:T.r,flash:0,anim:rnd(0,6),stun:0,sp:0,fire:0,spawn:.45,dashT:rnd(2,4)});
   if(type=="breaker"&&!breakerMet){breakerMet=true;callouts.push({s:"BONE BREAKER",sub:"Dodge the big smash, then hit him while his sword is stuck!",col:"#ff9a4a",t:2.8,m:2.8,o:Math.min(2,callouts.length)})}
   if(type=="poodle")pdMeet();
@@ -581,8 +581,8 @@ function drawDog(d){
   if(bb&&d.ai&&d.ai.type=="cleave"&&(d.ai.st=="act"||d.ai.st=="rec")){const e=d.ai.t+(d.ai.st=="rec"?d.ai.a:0);if(e<.36){g.save();g.translate(d.x+Math.cos(d.ai.a0)*16,d.y-20+Math.sin(d.ai.a0)*12);g.scale(1,.82);slashSpr(4,0,0,300,d.ai.a0,1,1,1,Math.min(16,3+Math.floor(e/.36*14)));g.restore()}}
   if(pd)pdOver(d);
   if(d.fire>0)glow(d.x,d.y-10,d.r*1.6,"#ff8a1f",.5);if(d.cold>0){glow(d.x,d.y-10,d.r*1.9,"#8fe6ff",.6);if(Math.random()<.15)P({x:d.x+rnd(-d.r,d.r),y:d.y-rnd(0,d.r*1.5),vy:20,life:.6,size:3,col:"#e8fbff",glow:true,shape:"star"})}if(d.el){glow(d.x,d.y-10,d.r*1.9,"#c04aff",.45+.15*Math.sin(time*8));if(Math.random()<.3)P({x:d.x+rnd(-d.r,d.r),y:d.y-d.r,vy:-60,life:.5,size:4,col:"#c04aff",glow:true})}if(d.type=="boss")glow(d.x,d.y-20,d.r*2.4,"#ff2a4a",.4);
-  if(d.max>2){const w=d.r*1.8;const by=d.y-z-(pd?122:bb?118:rn?90:d.r*2.1);g.fillStyle="#000a";g.fillRect(d.x-w/2,by,w,7);g.fillStyle=d.type=="boss"?"#ff4a4a":"#ff8fa3";g.fillRect(d.x-w/2+1,by+1,(w-2)*Math.max(0,d.hp/d.max),5)}
-  if(d.stun>0)txt("✦",d.x,d.y-z-(pd?128:bb?124:rn?96:d.r*2.2),22,"#fff6a0");
+  if(d.max>2){const w=d.r*1.8;const by=d.y-z-(pd?122:bb?118:rn?100:d.r*2.1);g.fillStyle="#000a";g.fillRect(d.x-w/2,by,w,7);g.fillStyle=d.type=="boss"?"#ff4a4a":"#ff8fa3";g.fillRect(d.x-w/2+1,by+1,(w-2)*Math.max(0,d.hp/d.max),5)}
+  if(d.stun>0)txt("✦",d.x,d.y-z-(pd?128:bb?124:rn?106:d.r*2.2),22,"#fff6a0");
 }
 function drawSword(k){
   if(k.down||((k.atk>0||k.rush)&&slashSh(k.c,k.cos)))return;const col=PC[k.c],a=k.swA,giant=k.pw=="giant",L=giant?100:74,act=k.atk>0||k.charging||k.rush;

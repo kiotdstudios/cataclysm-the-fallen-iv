@@ -309,7 +309,7 @@ const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=S
     g.globalAlpha=1}};
 /* the moon stone's light climbs out of the water in crescents, circles Shadow and sinks into him */
 function stGift(){const t=time-STORY.bowlT,k=cats[0],[x,y]=STORY.giftAt||[SX+1778,SY+1000];if(t<0||t>2.6){STORY.bowlT=null;return}const u=clamp((t-.35)/1.05,0,1),e=u*u*(3-2*u),cx=lerp(x,k.x,e),cy=lerp(y-20,k.y-34,e)-Math.sin(u*Math.PI)*70,R=t<1.4?34+30*Math.sin(u*Math.PI):Math.max(0,64*(1-(t-1.4)/.5)),al=clamp(t*4,0,1)*clamp((1.95-t)*4,0,1);
-  glow(cx,cy,130,"#b9a4ff",.45*al);for(let i=0;i<4;i++){const a=t*7+i*TAU/4;vfx(i&1?4:2,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.6,56,a+1.2,al)}
+  glow(cx,cy,130,"#b9a4ff",.45*al);/* the four quarters circle him, closer and closer */g.save();g.globalAlpha=al;for(let i=0;i<4;i++){const a=t*5+i*TAU/4;drawPiece(i,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.6,2)}g.restore()
   if(t>1.75){const q=(t-1.75)/.85;vfx(9,k.x,k.y-34,90+q*190,q*.8,1-q);vfx(7,k.x,k.y-34,60+q*90,-q,(1-q)*.8);glow(k.x,k.y-30,150,"#b57cff",.6*(1-q));if(!STORY.rung){STORY.rung=1;addShake(5);tone(784,.8,"triangle",.05,200)}}}
 const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";g.fillRect(SX,SY,rw(),rh());
   if(STORY.room=="stair"){const F=STORY.flags.bowl,x=SX+1778,y=SY+1010;glow(x,y-14,120,"#a8dcff",F?.34:.2+.08*Math.sin(time*2));if(!paused&&Math.random()<UI.dt*(F?9:4))P({x:x+rnd(-54,54),y:y+rnd(-12,12),vx:rnd(-6,6),vy:rnd(-46,-18),life:rnd(1,2.2),size:rnd(2,4),col:pick(["#bfe4ff","#e8f6ff","#8fd0ff"]),glow:true,drag:.99})}

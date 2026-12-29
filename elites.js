@@ -18,10 +18,27 @@ function eliteStep(dt){const k=cats[0],F=STORY.flags;if(STORY.room!="stair"||!k)
   if(shards()==4&&!F.whole&&!AMBUSH&&STORY.mode=="play"&&!STORY.talk&&!STORY.fadeTo&&callouts.length==0){F.whole=1;say("whole",()=>{k.lv=3;STORY.bowlT=time;STORY.rung=0;STORY.giftAt=[k.x-60,k.y+6];addShake(5);callouts.push({s:"MOON STYLE",sub:"Hold Heavy to charge a moon rush. Dash through demons to cut them.",col:"#d9b8ff",t:3.6,m:3.6,o:0})})}}
 update=(f=>dt=>{f(dt);if(duel()&&state=="play")eliteStep(Math.min(dt,.05))})(update);
 startStory=(f=>w=>{ES.at={};ES.sh={};return f(w)})(startStory);
-function drawShard(x,y,z,a=1){glow(x,y,z*1.5,"#a8dcff",.5*a);vfx(4,x,y,z,Math.sin(time*2)*.25-.5,a);vfx(2,x,y,z*.7,Math.sin(time*2)*.25-.5,a*.8)}
-/* the piece he guards hangs over his head, so an elite is known from far off */
-drawDog=(f=>d=>{f(d);if(d.elite&&!d.dead){const y=d.y-(d.nap?142:152)+Math.sin(time*2.4)*4;drawShard(d.x,y,34);if(Math.random()<.12)P({x:d.x+rnd(-14,14),y:y+rnd(-8,8),vy:rnd(10,30),life:rnd(.5,1),size:rnd(2,4),col:"#cfe6ff",glow:true})}})(drawDog);
-drawLocks=(f=>()=>{f();if(!duel()||STORY.room!="stair")return;for(const id in ES.sh){const s=ES.sh[id],u=back(clamp(s.t/.6,0,1),1.6);shadow(s.x,s.y+4,14,.3);drawShard(s.x,s.y-26-30*(1-u)+Math.sin(time*4)*4,58*u)}})(drawLocks);
+/* the moon stone, drawn here pixel by pixel and broken in four: MOONP[0..3] are its quarters, each cut along the same two cracks so they fit back together */
+const MOONP=(()=>{const N=44,C=22,R=17,Z=[0,-3,3,-1,2,-3,0],zg=(v,o)=>{const t=clamp((v+o+21)/7,0,5.99),i=Math.floor(t);return Math.round(lerp(Z[i],Z[i+1],t-i)+v*.14)}/* long clean breaks */,PAL=["#3a4f9c","#5c7fce","#83aaf0","#aed0ff","#d8ecff","#ffffff"],CR=[[-7,-6,4],[6,-9,2.6],[8,3,4.4],[-3,7,3.2],[-11,3,2.2],[3,12,2.4],[1,-2,1.8]];
+  const quad=(x,y)=>x*x+y*y>R*R+4?-1:(x>zg(y,3)?1:0)+(y>zg(x,8)?2:0);
+  return[0,1,2,3].map(q=>{const[k,c]=mkc(N,N),px=(x,y,col)=>{c.fillStyle=col;c.fillRect(C+x,C+y,1,1)},on=(x,y)=>quad(x,y)==q;let sx=0,sy=0,n=0;
+    for(let y=-C;y<C;y++)for(let x=-C;x<C;x++){if(on(x,y)){sx+=x;sy+=y;n++;continue}
+      if(on(x,y-1)||on(x,y-2))px(x,y,on(x,y-1)?"#5a78c4":"#2c3a78");/* the thick lower side of the stone */
+      else if(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-3)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y-2)||on(x+1,y-2))px(x,y,"#10142e")}
+    for(let y=-C;y<C;y++)for(let x=-C;x<C;x++){if(!on(x,y))continue;let v=3.1-((x-sx/n)*.13+(y-sy/n)*.17)-(Math.hypot(x,y)>R-1.6&&x+y>0?.8:0);for(const[a,b,r]of CR){const d=Math.hypot(x-a,y-b);if(d<r)v-=1.25-(x-a+y-b)/r*.55;else if(d<r+1.2&&x-a+y-b>0)v+=.8}
+      const rim=Math.hypot(x,y)<R-1&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!on(x+a,y+b));px(x,y,rim?(x-sx/n+y-sy/n<2?"#ffffff":"#9cc2fb"):PAL[clamp(Math.round(v),0,5)])}
+    return{k,x:sx/n,y:sy/n}})})();
+/* one quarter by itself, centred on x,y; or in its own place in the whole stone when `whole` is set */
+function drawPiece(i,x,y,z=2,rot=0,whole=false){const p=MOONP[i],s=22*z;g.save();g.translate(x,y);g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(p.k,-s-(whole?0:p.x*z),-s-(whole?0:p.y*z),44*z,44*z);g.restore()}
+/* lying in the snow: a thin beam to find it by, soft light, and a glint now and then */
+function drawShard(i,x,y,u){const a=clamp(u,0,1),v=.5+.5*Math.sin(time*2.2+i),b=g.createLinearGradient(0,y-190,0,y+10);b.addColorStop(0,"rgba(168,216,255,0)");b.addColorStop(1,"rgba(200,232,255,"+(.3+.12*v)*a+")");g.save();g.globalCompositeOperation="lighter";g.fillStyle=b;g.fillRect(x-7,y-190,14,200);g.fillRect(x-2,y-190,4,200);g.restore();
+  glow(x,y,58+6*v,"#5f9cff",(.3+.1*v)*a);drawPiece(i,x,y,2,Math.sin(time*1.7+i)*.1);const t=(time*.7+i*.3)%1;if(t<.22){const s=Math.sin(t/.22*Math.PI)*9;g.fillStyle="#fff";g.fillRect(x+7-s,y-9,s*2,2);g.fillRect(x+6,y-8-s,2,s*2)}
+  if(Math.random()<.1)P({x:x+rnd(-14,14),y:y+rnd(-4,12),vy:rnd(-34,-14),life:rnd(.6,1.2),size:rnd(2,3),col:"#dff0ff",glow:true,drag:.99})}
+/* he keeps it hidden; it springs out of him when he falls, and lands a little way off */
+drawLocks=(f=>()=>{f();if(!duel()||STORY.room!="stair")return;for(const id in ES.sh){const s=ES.sh[id],u=clamp(s.t/.75,0,1),hop=u<1?Math.sin(u*Math.PI)*92+(1-u)*40:Math.abs(Math.sin(Math.min(1,(s.t-.75)/.3)*Math.PI))*14;shadow(s.x,s.y+4,16,.32);drawShard(ELITES.indexOf(id),s.x,s.y-24-hop-(s.t>1.05?Math.sin((s.t-1.05)*3)*4:0),u*2)}})(drawLocks);
+/* beside the count, the stone fills in as the quarters come back */
+drawHUD=(f=>()=>{f();const F=STORY.flags;if(!duel()||STORY.room!="stair"||!F.fed||STORY.talk||STORY.card||F.whole)return;const X=TOUCH.on?W/2-104:W-214,y=123,s=1+Math.abs(spr("moon",0))*.12,n=shards();if(n!=ES.n){if(n>(ES.n||0))nudge("moon",9);ES.n=n}
+  g.save();g.translate(X,y);g.scale(s,s);if(n)glow(0,0,28,"#8fc6ff",.12*n);for(let i=0;i<4;i++){g.globalAlpha=F["frag_"+ELITES[i]]?1:.2;drawPiece(i,0,0,1,0,true)}g.restore()})(drawHUD);
 /* where the guide lantern leads: the nearest elite still standing, by a way he can really walk. The one in the hideout stays a secret until he is the last. */
 stLead=()=>{const x=cats[0].x-SX,y=cats[0].y-SY,F=STORY.flags;if(HP.food)return[HP.food.x-SX,HP.food.y-SY-96];
   let T=[2140,300];const L=ELITES.filter(id=>!F["frag_"+id]);if(L.length){const M=L.length>1?L.filter(id=>id!="e2"):L;let bs=1e9;for(const id of M){const s=ES.sh[id],p=packOf(id).foes[0],a=s?[s.x-SX,s.y-SY-110]:[p.x,p.y-196],q=Math.hypot(a[0]-x,p.y-y);if(q<bs){bs=q;T=a}}}
