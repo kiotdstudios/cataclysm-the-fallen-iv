@@ -4,9 +4,9 @@ var MAPS={
 "rooms":{
  "stair":{
   "enemies":[
-   {"g":"clearing","t":"ronin","easy":1,"x":650,"y":430,"to":[800,410]},
-   {"g":"clearing","t":"ronin","x":765,"y":625,"easy":1,"to":[645,625]},
-   {"g":"e1","t":"poodle","x":955,"y":480,"look":[-1,0.2]},
+   {"g":"clearing","t":"ronin","easy":1,"x":867,"y":425,"to":[610,437]},
+   {"g":"clearing","t":"ronin","x":671,"y":599,"easy":1,"look":[-1,0],"to":[893,558]},
+   {"g":"e1","t":"poodle","x":1153,"y":442,"look":[-1,0.2]},
    {"g":"e2","t":"poodle","x":380,"y":1025,"look":[1,0]},
    {"g":"e3","t":"poodle","x":1989,"y":332,"look":[-0.6,1]},
    {"g":"e4","t":"poodle","x":1544,"y":1022,"look":[-1,0.3],"to":[1796,939]}],
