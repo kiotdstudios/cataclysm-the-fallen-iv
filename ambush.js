@@ -51,6 +51,9 @@ startStory=(f=>w=>{AMB.tries={};AMB.on.clear();return f(w)})(startStory);
 endStory=(f=>()=>{ambWipe();f()})(endStory);
 /* his power only comes back with the shards, so no scrolls fall here */
 mkDrop=(f=>(x,y,t)=>{const d=f(x,y,t);if(STORY.on&&d.t=="scroll")d.t="fish";return d})(mkDrop);
+/* the easier ronin is told apart by his blindfold, standing, fighting or falling */
+drawDog=(f=>d=>{easyR=d.mini==1&&d.type=="ronin";try{f(d)}finally{easyR=false}})(drawDog);
+slice=(f=>(d,...a)=>{easyR=d.mini==1&&d.type=="ronin";try{f(d,...a)}finally{easyR=false}})(slice);
 /* a question mark fills while a dog is making up his mind */
 drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
 /* how many are after him, where the ones off screen are, and the arrow that says where to go next */
