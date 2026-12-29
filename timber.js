@@ -1,6 +1,7 @@
 "use strict";
-/* TIMBERFALL FOREST, area 2: a ROUGH MAP to walk through and test before anything is painted. Nothing in the story leads here yet; open it with ?try=timber
-   Everything you see is drawn in code as a stand-in. PixelLab paintings replace it: the ground is one picture (STORY.img.timber, 1376 by 768, shown at double size), the trees and trunks are loose pieces.
+/* TIMBERFALL FOREST, area 2. Nothing in the story leads here yet; open it with ?try=timber
+   The ground is one PixelLab picture (assets/story/timber.webp, 1376 by 768, shown at double size); trees and trunks are loose pieces cut from two sheets (timber_a, timber_b).
+   What the code draws is only there until the pictures have loaded.
    What makes it different from Frostfall Peak: no snow and no water. Autumn trees that shed their leaves, giants broken off by the storm, a dry gorge crossed on fallen trunks,
    leaf heaps to hide in, a leaning tree Shadow can cut down to make his own bridge, and a Purification Bowl that is a hollow stump full of glowing leaves. */
 {
@@ -109,7 +110,7 @@ const HARD={mini:1,hp:9,gd:2},FOES=[{id:"t1",foes:[{t:"ronin",...HARD,path:[[720
 PACKS.timber=FOES;const back=p=>FOES.forEach(f=>f.back=p);back([150,440]);
 MK.data.rooms.timber=MK.data.rooms.timber||{enemies:[],things:[],people:{}};
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
-stRoom=(f=>(r,at)=>{if(r=="timber"&&!STORY.img.timber)STORY.img.timber=paint();f(r,at);if(r!="timber")return;Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
+stRoom=(f=>(r,at)=>{if(r=="timber"){art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
   props=props.concat(PR.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(T0[1]+4,leanTree),mkP(-900,fallen),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
@@ -171,5 +172,14 @@ window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_bo
 dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="redhound")for(let i=0;i<14;i++)drops.push(Object.assign(mkCoin(d.x+rnd(-70,70),d.y+rnd(-40,40),3)))})(dropCoins);
 groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||y>990&&y<1080&&x>1240&&x<1600||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
 startStory=(f=>w=>{TF.fell=0;TF.cuts=0;const i=R.more.indexOf(LOG);if(i>=0)R.more.splice(i,1);back([150,440]);return f(w)})(startStory);
-if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Rough map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
+/* ---------- the painted pieces ----------
+   Two PixelLab sheets lie in assets/story/ (timber_a, timber_b). Each cell is painted over the coded stand-in it replaces, so size, feet and collisions stay as they were. [canvas, sheet, x, y, w, h, from y in the canvas] */
+const CELL=[...[0,1,2,3,4].map(i=>[TREE[i].ck,0,6+i*136,2,120,120,0]),[TREE[5].ck,0,6,126,120,120,0],...[0,1,2,3].map(i=>[TREE[i].tk,0,142+i*136,126,120,116,54]),
+ ...[[6,262],[74,262],[160,262],[218,262]].map((c,i)=>[SNAG[i],0,c[0],c[1],SNAG[i].width,SNAG[i].height,0]),[STUMP[0],0,294,262,STUMP[0].width,STUMP[0].height,0],[STUMP[1],0,372,262,STUMP[1].width,STUMP[1].height,0],
+ ...[[468,258],[540,258],[612,258],[468,318],[540,318]].map((c,i)=>[BUSH[i],0,c[0],c[1],58,40,0]),[PILE,0,606,322,72,34,0],
+ ...[0,1,2].map(i=>[GIANT[i],1,6+i*120,6,110,190,0]),[LEANT,1,370,4,60,214,0],[BOWLP,1,480,6,150,92,0],[ROOF,1,436,104,HW,104,0],[DOWN[2],1,8,236,DOWN[2].width,DOWN[2].height,0],[DOWN[0],1,284,236,DOWN[0].width,DOWN[0].height,0],[DOWN[1],1,500,236,DOWN[1].width,DOWN[1].height,0]];
+let artOn=0;function art(){if(artOn)return;artOn=1;const L=[0,1].map(()=>new Image()),G=new Image();for(const n of[0,1]){L[n].onload=()=>{for(const[k,s,x,y,w,h,f]of CELL)if(s==n){const c=k.getContext("2d");if(k==ROOF)k.height=h;c.clearRect(0,0,k.width,k.height);c.drawImage(L[n],x,y,w,h,0,f,w,h);if(k==ROOF||1)delete k.sil}/* two trees share trunks with the others */if(n==0)for(const i of[4,5]){const c=TREE[i].tk.getContext("2d");c.clearRect(0,0,120,170);c.drawImage(TREE[i-4].tk,0,0)}};L[n].src="assets/story/timber_"+"ab"[n]+".webp"}
+  G.onload=()=>{STORY.img.timber=G};G.src="assets/story/timber.webp"}
+if(/try=timber/.test(location.search))art();
+if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Test map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
 }
