@@ -257,7 +257,8 @@ function slashHit(k,d,s){
   if(type=="shock"){let from=d,n=0;const used=new Set([d]);while(n<3){let best=null,bd=200;for(const o of dogs){if(used.has(o)||o.spawn>0||o.dead)continue;const dd=dist(from,o);if(dd<bd){bd=dd;best=o}}if(!best)break;used.add(best);mkBolt({x:from.x,y:from.y-14},{x:best.x,y:best.y-14},"#9ff0ff",6,.28,2);dmgDog(best,1,k,0,0,"shock");from=best;n++}
     if(n)SFX.zap();ring(d.x,d.y,70,"#7fe6ff",.25,4)}
 }
-function thunder(){storm=1;const x=rnd(HOLE.x+80,HOLE.x+HOLE.w-80);mkBolt({x,y:HOLE.y},{x:x+rnd(-60,60),y:HOLE.y+HOLE.h-46},"#cfe6ff",5,.35,3);SFX.thunder();addShake(2);for(const px of [560,820,1080])pulse(px,AY0+20,420,"#9fb8ff",.3)}
+/* the storm over the arena roof. It is only weather, so it never shakes the screen, and the story has no such roof */
+function thunder(){if(typeof STORY!="undefined"&&STORY.on)return;storm=1;const x=rnd(HOLE.x+80,HOLE.x+HOLE.w-80);mkBolt({x,y:HOLE.y},{x:x+rnd(-60,60),y:HOLE.y+HOLE.h-46},"#cfe6ff",5,.35,3);SFX.thunder();for(const px of [560,820,1080])pulse(px,AY0+20,420,"#9fb8ff",.3)}
 let eps=[],zones=[];
 const MV={ronin:["iai","flash"],breaker:["cleave","smash","charge"],pup:["claw","rake","pounce"],dog:["claw","rake","pounce","howl"],brute:["claw","slam","charge"],ghost:["claw","rake","blink","fan","phase"],boss:["claw","slam","fan","rain","summon","charge"]};
 const AT={cleave:{w:.82,a:.16,r:.7},smash:{w:.95,a:.1,r:1.4},iai:{w:.32,a:.1,r:.26},iai2:{w:.17,a:.1,r:.45},flash:{w:.46,a:.2,r:1.05},claw:{w:.46,a:.14,r:.45},rake:{w:.56,a:.16,r:.5},pounce:{w:.55,a:.3,r:.6},charge:{w:.85,a:.6,r:.8},slam:{w:.8,a:.1,r:.7},fan:{w:.6,a:.1,r:.5},blink:{w:.32,a:.05,r:.05},rain:{w:.9,a:.1,r:.9},summon:{w:.9,a:.1,r:.8},howl:{w:.45,a:.55,r:.35},phase:{w:.5,a:.42,r:.5}};
