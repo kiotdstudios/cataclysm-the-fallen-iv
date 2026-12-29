@@ -167,7 +167,7 @@ const h=location.hash.slice(1);if(C.some(c=>c.id==h))S.c=h;
 let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,t=0,gt=0,auto=false,autoT=0,cells=[],mv,ch;
 const IM={};/* his rage colours are painted over the same sheets, as the game does */
 function red(i,h){const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='multiply';for(let r=0;r<5;r++){const q=x.createLinearGradient(0,r*h,0,(r+1)*h);q.addColorStop(.05,'#ffc4b4');q.addColorStop(.45,'#ff6a68');q.addColorStop(1,'#e8304a');x.fillStyle=q;x.fillRect(0,r*h,k.width,h)}x.globalCompositeOperation='destination-in';x.drawImage(i,0,0);k.ok=true;return k}
-function im(s){if(s.startsWith('anim/poodleR_')){if(!IM[s]){const b=im(s.replace('poodleR','poodle'));if(!b.ok)return b;IM[s]=red(b,AN.poodle[s.slice(13)].h)}return IM[s]}if(!IM[s]){const i=IM[s]=new Image();i.onload=()=>{i.ok=true;stale=true};i.onerror=()=>i.bad=true;i.src=A+s+'.png'}return IM[s]}
+function im(s){if(s.startsWith('anim/poodleR_')){if(!IM[s]){const b=im(s.replace('poodleR','poodle'));if(!b.ok)return b;IM[s]=red(b,AN.poodle[s.slice(13)].h)}return IM[s]}if(!IM[s]){const i=IM[s]=new Image();i.onload=()=>{i.ok=true;stale=true};i.onerror=()=>i.bad=true;i.src=A+s+'.webp'}return IM[s]}
 let stale=true;
 const moves=(c,fit)=>{const M=c.m?c.m():catMoves(c.k,fit);M.forEach(m=>{if(m.id=='idle')m.st='art';if(c.c&&m.st=='art')m.st='shared'});return M};
 const len=m=>m.q.reduce((a,q)=>a+q.t,0);
