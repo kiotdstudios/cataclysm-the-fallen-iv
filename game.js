@@ -635,7 +635,7 @@ function draw(){
   for(const z of zones)drawZone(z);
   for(const d of dogs)drawTele(d);
   mwFloor();for(const f of fires){glow(f.x,f.y,f.r*2.2,"#ff7a1f",.5*Math.min(1,f.t/.8))}
-  const act=drawnBurns();for(const k of cats)act.push({y:k.y,f:()=>drawCat(k)});for(const d of dogs)act.push({y:d.y,f:()=>drawDog(d)});for(const p of drops)act.push({y:p.y,f:()=>drawDrop(p)});for(const p of props)act.push({y:p.y-(p.t=="cushion"?30:0),f:()=>drawProp(p)});for(const d of debris)act.push({y:d.y,f:()=>drawDebris(d)});for(const c of corpses)act.push({y:c.y,f:()=>drawCorpse(c)});
+  const act=drawnBurns();for(const k of cats)act.push({y:k.y+(k.over||0),f:()=>drawCat(k)});for(const d of dogs)act.push({y:d.y,f:()=>drawDog(d)});for(const p of drops)act.push({y:p.y,f:()=>drawDrop(p)});for(const p of props)act.push({y:p.y-(p.t=="cushion"?30:0),f:()=>drawProp(p)});for(const d of debris)act.push({y:d.y,f:()=>drawDebris(d)});for(const c of corpses)act.push({y:c.y,f:()=>drawCorpse(c)});
   act.sort((a,b)=>a.y-b.y);act.forEach(o=>o.f());
   for(const e of eps)drawEp(e);
   lightPass();for(const p of props)if(p.t=="lamp")glow(p.x,p.y-34,46,"#ffc070",.55);drawGhosts();drawLocks();

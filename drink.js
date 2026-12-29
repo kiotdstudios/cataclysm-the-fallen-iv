@@ -18,9 +18,9 @@ icon=(f=>(n,x,y,sz=32,rot=0,sx=1,sy=1,al=1)=>{if(n!="coin")return f(n,x,y,sz,rot
   g.save();g.globalAlpha*=al;g.translate(x,y);g.rotate(rot);g.scale(1,sy);g.imageSmoothingEnabled=false;g.drawImage(k,-k.width*z/2,-k.height*z/2,k.width*z,k.height*z);g.restore()})(icon);
 
 /* ---------- drinking from the Purification Bowl ---------- */
-/* He walks round to the front of the bowl, puts his sword away, bows down to the water and laps. Every lap gives a heart back while the moonlight climbs out of the water into him;
+/* He walks up to the side of the bowl, puts his sword away, bows down to the water and laps. Every lap gives a heart back while the moonlight climbs out of the water into him;
    then he rises, shakes the drops off, and his sword is in his paw again. The poses are the bow out of his own dash, with the sword lifted off the picture. */
-const DR={on:false,t:0,s:1,x:0,y:0,laps:0,hp:0,rp:[],T:4.5},BOWLX=1778,BOWLY=1046;
+const DR={on:false,t:0,s:1,x:0,y:0,laps:0,hp:0,rp:[],T:4.5},BOWLX=1778,BOWLY=1046,DSX=92,DSY=-6;/* he drinks from the side, level with the water, so he looks straight at it */
 /* the same cat with no sword: take away steel-coloured pixels, then whatever is no longer joined to him */
 const BARE={};function bare(nm,f,row){const key=nm+f+"_"+row;if(BARE[key])return BARE[key];const s=AN.black[nm],{w,h}=s,[k,c]=mkc(w,h);c.drawImage(s.img,f*w,row*h,w,h,0,0,w,h);const m=c.getImageData(0,0,w,h),d=m.data,n=w*h,G=new Int32Array(n);
   for(let i=0;i<n;i++){const o=i*4,r=d[o],q=d[o+1],b=d[o+2];if(d[o+3]&&b>=r-6&&q>=r-14&&r>92&&!(b>q+38))d[o+3]=0}
@@ -31,12 +31,12 @@ const BARE={};function bare(nm,f,row){const key=nm+f+"_"+row;if(BARE[key])return
   c.putImageData(m,0,0);return BARE[key]=k}
 function stDrink(spot){const k=cats[0],F=STORY.flags,first=!F.bowl,x=k.x-SX,y=k.y-SY,s=x<BOWLX?-1:1,go=()=>{
     /* round the rim, never through it */
-    const P=[[k.x-SX,k.y-SY]];if(k.y-SY<BOWLY+20)P.push([BOWLX+s*116,Math.min(k.y-SY,BOWLY-8)],[BOWLX+s*112,BOWLY+18]);P.push([BOWLX+s*64,BOWLY+37]);
-    stAuto(P,()=>{STORY.mode="drink";Object.assign(DR,{on:true,t:0,s,x:BOWLX+s*64,y:BOWLY+37,laps:0,rp:[],hp:k.hp,first});k.fx=-s;k.fy=.01;k.vx=k.vy=0;STORY.look={x:SX+BOWLX+s*22,y:SY+BOWLY-30,z:1.72};
-      DR.end=()=>{DR.on=false;STORY.look=null;STORY.mode="play";STORY.hold=true;if(first){F.bowl=1;SFX.perfect&&SFX.perfect();stBowl();say("bowl3")}else{ring(k.x,k.y,110,"#bfe4ff",.6,4);floatText(k.x,k.y-80,"All hearts full","#bfe4ff",true)}}})};
+    const P=[[k.x-SX,k.y-SY]];if(k.y-SY<BOWLY+20)P.push([BOWLX+s*116,Math.min(k.y-SY,BOWLY-8)]);P.push([BOWLX+s*(DSX+22),BOWLY+14]);
+    stAuto(P,()=>{STORY.mode="drink";Object.assign(DR,{on:true,t:0,s,x:BOWLX+s*DSX,y:BOWLY+DSY,laps:0,rp:[],hp:k.hp,first});k.fx=-s;k.fy=.01;k.vx=k.vy=0;STORY.look={x:SX+BOWLX+s*22,y:SY+BOWLY-30,z:1.72};
+      DR.end=()=>{DR.on=false;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;if(first){F.bowl=1;SFX.perfect&&SFX.perfect();stBowl();say("bowl3")}else{ring(k.x,k.y,110,"#bfe4ff",.6,4);floatText(k.x,k.y-80,"All hearts full","#bfe4ff",true)}}})};
   first?say("bowl1",go):go()}
-const LAP0=1.15,LAPS=5,LAPT=.44,mouth=()=>[SX+DR.x-DR.s*33,SY+DR.y-52];
-function drinkStep(dt){const k=cats[0],t0=DR.t,t=DR.t+=dt,at=v=>t0<v&&t>=v,[mx,my]=mouth();k.x=STORY.px=SX+DR.x;k.y=STORY.py=SY+DR.y;k.vx=k.vy=0;k.inv=Math.max(k.inv,.2);STORY.near=null;
+const LAP0=1.15,LAPS=5,LAPT=.44,mouth=()=>[SX+DR.x-DR.s*48,SY+DR.y-22];
+function drinkStep(dt){const k=cats[0],t0=DR.t,t=DR.t+=dt,at=v=>t0<v&&t>=v,[mx,my]=mouth();{/* a step in to the water, and a step back from it when he has had enough */const e=clamp((t-.12)/.4,0,1)*clamp((3.86-t)/.36,0,1),u=1-e*e*(3-2*e);k.x=STORY.px=SX+DR.x+DR.s*22*u;k.y=STORY.py=SY+DR.y+(14-DSY)*u-Math.sin(u*Math.PI)*5;k.over=34}k.vx=k.vy=0;k.inv=Math.max(k.inv,.2);STORY.near=null;
   if(at(.12)){tone(1300,.12,"triangle",.035,-700);noise(.09,.03,4200);fxs.push({k:"star",x:k.x-DR.s*-16,y:k.y-26,a:.4,r:30,col:"#fff",st:4,t:.2,m:.2})}
   if(at(.62))tone(196,1.6,"sine",.05,120);
   for(let i=0;i<LAPS;i++)if(at(LAP0+i*LAPT)){DR.laps++;DR.rp.push({t:0});tone(760+i*70,.05,"sine",.05,-260);noise(.03,.03,2600);
@@ -49,14 +49,14 @@ function drinkStep(dt){const k=cats[0],t0=DR.t,t=DR.t+=dt,at=v=>t0<v&&t>=v,[mx,m
   if(at(4.2)){tone(900,.12,"triangle",.04,700);fxs.push({k:"star",x:k.x-DR.s*26,y:k.y-30,a:.2,r:36,col:"#fff",st:4,t:.2,m:.2})}
   if(t>=DR.T)DR.end()}
 stStep=(f=>dt=>{if(STORY.mode!="drink"||STORY.fadeTo)return f(dt);STORY.t+=dt;STORY.dt=dt;drinkStep(dt)})(stStep);
-stRoom=(f=>(r,at)=>{DR.on=false;if(STORY.mode=="drink")STORY.mode="play";f(r,at)})(stRoom);
+stRoom=(f=>(r,at)=>{DR.on=false;cats[0]&&(cats[0].over=0);if(STORY.mode=="drink")STORY.mode="play";f(r,at)})(stRoom);
 /* which pose, and how far down he is */
 function drinkPose(){const t=DR.t,up=LAP0+LAPS*LAPT+.15;if(t<.55)return[0,0];if(t<.75)return[2,0];if(t<up){const u=((t-LAP0)/LAPT)%1,lap=t>LAP0-.1&&t<LAP0+LAPS*LAPT;return[3,lap?(u<.32?3:u<.55?1.5:0):0,lap&&u<.4]}if(t<up+.2)return[2,0];return[0,0]}
 drawCat=(f=>k=>{if(!DR.on||STORY.mode!="drink"||k!==cats[0]||!AN.black||!AN.black.dash)return f(k);if(DR.t>4.24)return f(k);
   const[fr,dip,tg]=drinkPose(),s=AN.black.dash,im=DR.t<.14?null:bare("dash",fr,2);if(!im)return f(k);const z=1.7*s.k,sh=DR.t>3.7&&DR.t<4.1?Math.sin(time*62)*2.6:0,q=DR.t>3.7&&DR.t<4.1?1+Math.sin(time*62)*.05:1;
   shadow(k.x,k.y+10,26,.45);g.save();g.globalAlpha=.75;g.strokeStyle=PC[k.c].col;g.lineWidth=2.5;g.beginPath();g.ellipse(k.x,k.y+13,29,12,0,0,TAU);g.stroke();g.restore();
   const al=clamp((DR.t-LAP0)/1.8,0,1)*clamp((4.3-DR.t)*2,0,1);glow(k.x,k.y-32,76,"#8fc6ff",.45*al);
-  g.save();g.translate(k.x+sh,k.y+dip);g.scale(-DR.s*q,1);g.imageSmoothingEnabled=false;g.drawImage(im,s.ox*z,s.oy*z+7.88*1.7,s.w*z,s.h*z);if(tg){g.fillStyle="#ff8fa3";g.fillRect(33,-52,4,7);g.fillStyle="#d85a78";g.fillRect(33,-46,4,2)}g.restore()})(drawCat);
+  g.save();g.translate(k.x+sh,k.y+dip);g.scale(-DR.s*q,1);g.imageSmoothingEnabled=false;g.drawImage(im,s.ox*z,s.oy*z+7.88*1.7,s.w*z,s.h*z);if(tg){g.fillStyle="#ff8fa3";g.fillRect(43,-21,4,7);g.fillStyle="#d85a78";g.fillRect(43,-15,4,2)}g.restore()})(drawCat);
 /* rings on the water, and a moon in it that breaks up with every lap. Drawn over the bowl, before the light */
 lightPass=(f=>()=>{if(DR.on&&STORY.room=="stair"){const u=clamp(DR.t/.8,0,1)*clamp((DR.T-DR.t)*2,0,1),x=SX+BOWLX,y=SY+BOWLY-34,[mx,my]=mouth(),w=DR.rp.length?1-DR.rp[DR.rp.length-1].t/1.3:0;
     g.save();g.beginPath();g.ellipse(x,y,56,19,0,0,TAU);g.clip();g.globalCompositeOperation="lighter";
