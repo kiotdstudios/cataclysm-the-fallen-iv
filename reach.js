@@ -3,7 +3,7 @@
    A demon who is after him runs round by the stairs or a bridge instead.
    GND is the walkable ground of the room as a grid of 4 pixel squares; WAYS is the way to Shadow from everywhere, worked out again a few times a second while someone needs it. */
 const GND={room:null},WAYS={room:null,t:-9};
-function gnd(){const R=ROOMS[STORY.room];if(GND.room==STORY.room)return GND;const w=Math.ceil(R.w/4)+1,h=Math.ceil(R.h/4)+1,M=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if([R.floor,...(R.more||[])].some(p=>inPoly(p,x*4,y*4)))M[y*w+x]=1;return Object.assign(GND,{room:STORY.room,w,h,M})}
+function gnd(){const R=ROOMS[STORY.room];if(GND.room==STORY.room)return GND;const w=Math.ceil(R.w/4)+1,h=Math.ceil(R.h/4)+1,M=new Uint8Array(w*h);for(const p of[R.floor,...(R.more||[])]){/* only as far as each piece of ground goes */let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}for(let y=Math.max(0,Math.floor(b/4));y<=Math.min(h-1,Math.ceil(d/4));y++)for(let x=Math.max(0,Math.floor(a/4));x<=Math.min(w-1,Math.ceil(c/4));x++)if(!M[y*w+x]&&inPoly(p,x*4,y*4))M[y*w+x]=1}return Object.assign(GND,{room:STORY.room,w,h,M})}
 const onGnd=(x,y)=>{const G=gnd(),i=Math.round((x-SX)/4),j=Math.round((y-SY)/4);return i>=0&&j>=0&&i<G.w&&j<G.h&&G.M[j*G.w+i]==1};
 /* a cliff is more than 22 pixels in a row with nothing to stand on, so clipping a corner does not count */
 function cliff(x1,y1,x2,y2){if(!STORY.on)return false;const q=Math.hypot(x2-x1,y2-y1),n=Math.ceil(q/4);let run=0;for(let i=1;i<n;i++){if(onGnd(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n))run=0;else if((run+=q/n)>22)return true}return false}
