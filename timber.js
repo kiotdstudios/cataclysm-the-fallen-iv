@@ -85,7 +85,7 @@ const PR=TF.PR=[],tree=(x,y,v)=>{PR.push({k:"tree",x,y,v});R.solid.push([x,y,15,
 const land=(x,y)=>[R.floor,...R.more].some(p=>inPoly(p,x,y)),edge=(x,y,r)=>{for(let a=0;a<12;a++)if(land(x+Math.cos(a/12*TAU)*r,y+Math.sin(a/12*TAU)*r*.7))return true;return false},GX=[1400,4330,5110],gorge=(x,y)=>GX.some(c=>Math.abs(x-(c+Math.sin(y*.006)*34+Math.sin(y*.021)*12))<(108+Math.sin(y*.011+2)*20));
 /* on the open ground, by hand */
 giant(330,350,0);tree(150,350,0);stump(455,520,0);tree(545,352,1);giant(770,312,1);tree(1000,330,2);stump(1010,540,1);down(860,555,1);tree(620,540,4);giant(930,900,0);tree(470,960,1);tree(478,1176,3);down(800,1190,0);tree(955,1170,0);stump(415,1035,0);tree(860,905,5);
-stump(1700,330,1);stump(1810,300,0);down(1905,335,1);stump(2080,330,1);giant(2140,540,2);stump(1720,520,0);stump(2020,566,0);stump(1880,455,1);tree(1950,730,1);tree(1720,790,2);tree(2420,262,3);giant(2570,300,1);stump(2350,410,0);tree(180,1190,5);tree(330,1290,0);
+stump(1700,330,1);stump(1810,300,0);down(1905,335,1);stump(2080,330,1);giant(2140,540,2);stump(1720,520,0);stump(2020,566,0);stump(1880,455,1);tree(1962,806,1);tree(1712,850,2);tree(2420,262,3);giant(2570,300,1);stump(2350,410,0);tree(180,1190,5);tree(330,1290,0);
 pile(700,360);pile(960,455);pile(640,760);pile(2030,450);pile(1850,690);pile(2440,390);pile(1090,1010);
 /* the east, by hand: homes cut into the giants round the fire, then the deep wood */
 const home=(x,y,v,m)=>{PR.push({k:"home",x,y,v,m});R.solid.push([x,y-10,[62,66,215,58,62][v],[22,22,20,20,22][v]])};home(2985,385,4);home(3205,318,1);home(3452,300,2);home(3705,328,0);home(3905,402,4,1);home(3085,742,2,1);home(3775,752,3);home(3985,545,3,1);
@@ -122,7 +122,7 @@ function paint(){const w=TW/2,h=TH/2,[mk,m]=mkc(w,h),fill=(P,k)=>{m.fillStyle=k;
   k.complete=true;k.naturalWidth=w;k.naturalHeight=h;return k}
 /* ---------- drawing the pieces ---------- */
 const seen=(x,y,w,h)=>Math.abs(x-cam.x)<W/2/cam.z+w&&y>cam.y-H/2/cam.z-20&&y-h<cam.y+H/2/cam.z,put=(k,x,y,z=2)=>g.drawImage(k,Math.round(x-k.width*z/2),Math.round(y-k.height*z),k.width*z,k.height*z);
-const behind=(p,x,y,w,h)=>{const k=cats[0],b=k&&k.y<y&&k.y>y-h&&Math.abs(k.x-x)<w;p.a=lerp(p.a==null?1:p.a,b?.42:1,.12);g.globalAlpha=p.a};
+const behind=(p,x,y,w,h)=>{const k=cats[0],hd=o=>o&&o.y<y&&o.y>y-h&&Math.abs(o.x-x)<w,b=hd(k)||AMBUSH&&dogs.some(d=>!d.nap&&!d.dead&&hd(d));p.a=lerp(p.a==null?1:p.a,b?AMBUSH?.26:.42:1,.12);g.globalAlpha=p.a};
 function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
   if(p.k=="tree"){const T=TREE[p.v%6],wd=TF.wind,s=Math.sin(time*1.1+p.x*.02)*3+wd*16*(1+.3*Math.sin(time*7+p.x));shadow(x,y-2,44,.34);behind(p,x,y,92,330);put(T.tk,x,y+8);/* the crown sways in three slices, more the higher it is */for(let i=0;i<3;i++)g.drawImage(T.ck,0,i*40,120,40,Math.round(x-120+s*(3-i)*.5),y-322+i*80,240,80)}
   else if(p.k=="giant"){shadow(x,y-6,84,.4);behind(p,x,y,70,340);put(GIANT[p.v%3],x,y+8)}
