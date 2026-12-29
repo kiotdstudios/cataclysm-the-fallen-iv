@@ -12,7 +12,7 @@
 const isRh=d=>d.type=="redhound",RHC="#ff2038",RHD="#5a0a18",RH={tear:[],bite:[],ch:[],bar:0,lag:1,hp:1};
 /* his PixelLab moves: strips of 256 by 160 pictures, feet on line 154, body in the middle (128). "_b" is the same move seen from behind. They load the first time he is needed */
 const RHA={},RHN=["idle","run","windup","slash","back","plunge","stuck","land","throw","yank","stun","hurt","roar"];let rhAsk=0;
-function rhLoad(){if(rhAsk)return;rhAsk=1;for(const n of RHN)for(const b of["","_b"]){const i=new Image();i.onload=()=>{RHA[n+b]={img:i,n:Math.round(i.naturalWidth/256)}};i.src="assets/anim/rh_"+n+b+".webp"}
+function rhLoad(){if(rhAsk)return;rhAsk=1;for(const n of RHN)for(const b of n=="roar"?[""]:["","_b"]){const i=new Image();i.onload=()=>{RHA[n+b]={img:i,n:Math.round(i.naturalWidth/256)}};i.src="assets/anim/rh_"+n+b+".webp"}
   for(const n of["g_open","g_loop","g_eyes","g_break","h_open","h_burst","h_storm","s_loop"]){const i=new Image();i.onload=()=>{RHA[n]={img:i,n:Math.round(i.naturalWidth/172)}};i.src="assets/anim/rhv_"+n+".webp"}
   const f=new Image();f.onload=()=>{RHA.fx={img:f}};f.src="assets/rh_fx.webp"}
 /* one picture of an effect: cells of 172 by 192, (ax,ay) of the cell lands on x,y */
