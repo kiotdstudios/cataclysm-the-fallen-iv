@@ -4,7 +4,7 @@ const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,k:false,run:false};
   if(!matchMedia("(any-pointer:coarse)").matches)return;
   const css=document.createElement("style");css.textContent=`
 #pad{position:fixed;inset:0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;font:700 15px/1 system-ui,sans-serif;color:#fff4e0}
-#pad>*{position:absolute;touch-action:none;-webkit-tap-highlight-color:transparent}
+#pad>*,a,button{touch-action:none}#pad>*{position:absolute;-webkit-tap-highlight-color:transparent}
 #stick{left:22px;bottom:26px;width:136px;height:136px;border-radius:50%;background:#1a0f0a88;border:3px solid #ffd98a66}
 #nub{position:absolute;left:38px;top:38px;width:60px;height:60px;border-radius:50%;background:#ffd98acc}
 #pad button{border:3px solid #ffd98a88;background:#1a0f0a99;color:#fff4e0;font:inherit;border-radius:50%;padding:0;margin:0}
@@ -34,5 +34,14 @@ const TOUCH={on:false,x:0,y:0,t:false,a:false,h:false,k:false,run:false};
   $("bS").addEventListener("click",()=>{const a=actx();a.resume&&a.resume();
     if(state=="menu"&&NET.role!="client"&&!slots.some(q=>q.dev)){slots[0].dev="touch";wearStart(slots[0]);slots[0].ready=true;joined[0]=true}startGame()});
   addEventListener("contextmenu",e=>e.preventDefault());
+  /* two thumbs or a quick double tap must never zoom the page: iPhones ignore the zoom setting in the page header */
+  const no=e=>{if(e.cancelable)e.preventDefault()},O={passive:false},ui=e=>e.target.closest&&e.target.closest("input,a,button,#np");let lt=0;
+  for(const n of["gesturestart","gesturechange","gestureend","dblclick"])document.addEventListener(n,no,O);
+  document.addEventListener("touchmove",e=>{if(e.touches.length>1||e.target.id=="pad"||e.target===c||e.target.closest&&e.target.closest("#stick"))no(e)},O);
+  document.addEventListener("touchend",e=>{const t=performance.now();if(t-lt<350&&!ui(e))no(e);lt=t},O);
+  /* and if it is zoomed anyway, put it back: changing the header makes the browser lay the page out again at normal size */
+  const vp=document.querySelector("meta[name=viewport]"),V=window.visualViewport,base=vp.content;let bt=0;
+  const fix=()=>{if(!V||V.scale<1.02||performance.now()-bt<700||document.activeElement&&document.activeElement.tagName=="INPUT")return;bt=performance.now();vp.content="width=device-width,initial-scale=1.0001,minimum-scale=1,maximum-scale=1.0001,user-scalable=no";setTimeout(()=>{vp.content=base;scrollTo(0,0)},60)};
+  if(V)V.addEventListener("resize",()=>setTimeout(fix,120));setInterval(fix,900);addEventListener("orientationchange",()=>setTimeout(fix,400));
   setInterval(()=>{$("bS").style.display=state=="play"?"none":"";$("bS").textContent=state=="over"?"Play again":"Start";$("bP").style.display=state=="play"?"":"none";$("bP").textContent=paused?"Resume":"Pause"},120);
 })();

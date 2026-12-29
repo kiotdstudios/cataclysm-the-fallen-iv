@@ -164,5 +164,5 @@ window.tfLead=()=>{const F=STORY.flags,x=cats[0].x-SX;return!F.nest&&x<1300?[700
 window.tfQuest=F=>!F.nest?"Find the bowl of leaves":!F.amb_boss?"Reach the Great Stump":"Follow the road out of the forest";
 groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||y>990&&y<1080&&x>1240&&x<1600||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
 startStory=(f=>w=>{TF.fell=0;TF.cuts=0;const i=R.more.indexOf(LOG);if(i>=0)R.more.splice(i,1);back([150,440]);return f(w)})(startStory);
-if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent="Rough map: back to the game";a.href="./"}
+if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Rough map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
 }
