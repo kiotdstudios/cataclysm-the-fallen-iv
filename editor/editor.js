@@ -6,7 +6,7 @@ const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:
 /* the ones offered for story levels; the rest belong to Swarm */
 const STORYFOES=["ronin","breaker","poodle"];
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
-const TIPS={enemies:"Pick one, then click the map. Each click puts down another.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
+const TIPS={enemies:"Pick an enemy above, then click the map to put one down.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
 const E={room:"stair",tab:"enemies",put:null,sel:null,mx:0,my:0,over:false,cam:{x:0,y:0,z:.5},fit:true,walk:false,undo:[],redo:[],items:[],thumbs:{},ready:false};
 window.EDITOR=E;
@@ -85,22 +85,23 @@ const btn=(t,on,at="")=>`<button ${on==null?"":`aria-pressed="${!!on}"`} ${at}>$
 function ui(){
   $("rooms").innerHTML=Object.keys(PLACE).map(r=>btn(PLACE[r],r==E.room,`data-r="${r}"`)).join("");
   $("tabs").innerHTML=[["enemies","Enemies"],["pickups","Pickups"],["people","People"]].map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
-  $("tip").textContent=TIPS[E.tab];const L=E.tab=="enemies"?[...STORYFOES.map(k=>["enemies",k,FOES[k][0]]),["things","maw",KIT.maw.n]]:Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
-  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").style.display="block";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${AWAY.has(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
-  else{$("tiles").style.display="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
+  const L=E.tab=="enemies"?[...STORYFOES.map(k=>["enemies",k,FOES[k][0]]),["things","maw",KIT.maw.n]]:Object.keys(KIT).filter(k=>KIT[k].tab==E.tab).map(k=>["things",k,KIT[k].n]);
+  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${AWAY.has(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
+  else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
   panel()}
 function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;ov.classList.toggle("put",!!E.put);
   const n=R().enemies.length;$("hint").textContent=`${n} ${n==1?"enemy":"enemies"} here. ${str()==pub?"Same as the public game.":"Not in the public game yet."}`;
-  const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2><p>Click the map to put one down.</p>${btn("Stop placing",null,'data-a="stop"')}`;return}
-  if(!s){el.innerHTML="<h2>Nothing picked</h2><p>Click anything on the map to move it or change it. Right-click it to delete it. Drag the snow to look around.</p>";return}
-  let h=`<h2>${name(s)}</h2>`;const o=s.o;
-  if(s.t=="enemies"){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';if(locked(s))h+="<p>Carries a moon shard. The story needs this dog, so you can move it but not delete it.</p>";
-    if(!locked(s))h+=`<div class="row"><select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>STORYFOES.includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select></div>`;
-    h+=`<div class="row">${btn("Normal",!o.easy,'data-a="hard"')}${btn("Easier",o.easy,'data-a="easy"')}</div>${o.easy?`<p>Easier: less health and a weaker guard.${o.t=="ronin"?" Blue blindfold, single cuts and one dash.":""}</p>`:""}<div class="row">${btn("Stands guard",!o.to,'data-a="stand"')}${btn("Walks a path",o.to,'data-a="walk"')}</div>`;
-    h+=o.to?"<p>Drag the yellow dot to where the walk ends. He faces the way he walks. Pick an arrow to make him stand guard facing that way instead.</p>":"<p>Which way he faces:</p>";{const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;h+=`<div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div>`}}
-  if(s.t=="things"&&o.k=="maw")h+="<p>Only his front is drawn so far. He stands here and blocks the way, but he does not fight yet.</p>";
-  if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Back to the usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
-  else h+=`<div class="row">${btn("Make a copy",null,'data-a="copy"')}${locked(s)?"":btn("Delete",null,'data-a="del"')}</div>`;
+  const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<div class="top"><h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2>${btn("Stop",null,'data-a="stop"')}</div><p>Click the map to put one down. Each click puts down another.</p>`;return}
+  if(!s){el.innerHTML=`<p>${TIPS[E.tab]}</p><p>Click anything on the map to move or change it. Right-click it to delete it.</p>`;return}
+  const o=s.o,foe=s.t=="enemies",lk=locked(s),seg=(a,b)=>`<div class="seg">${a}${b}</div>`;
+  let h=`<div class="top">${foe&&!lk?`<select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>STORYFOES.includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select>`:`<h2>${name(s)}</h2>`}${s.t=="people"?"":btn("Copy",null,'data-a="copy"')+(lk?"":btn("Delete",null,'data-a="del"'))}</div>`;
+  if(foe){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';
+    h+=seg(btn("Normal",!o.easy,'data-a="hard" title="Full health, full guard, every move"'),btn("Easier",o.easy,`data-a="easy" title="Less health and a weaker guard${o.t=="ronin"?". Blue blindfold, single cuts and one dash":""}"`))+seg(btn("Stands guard",!o.to,'data-a="stand"'),btn("Walks a path",o.to,'data-a="walk"'));
+    const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
+    h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
+    if(lk)h+="<p>Carries a moon shard, so he can't be deleted.</p>"}
+  if(s.t=="things"&&o.k=="maw")h+="<p>He stands here and blocks the way. He does not fight yet.</p>";
+  if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
 function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){MK.data.away.push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
 function copy(){const s=E.sel;if(!s||s.t=="people")return;const o=JSON.parse(JSON.stringify(s.o));o.x+=50;o.y+=26;if(o.to)o.to=[o.to[0]+50,o.to[1]+26];if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}
