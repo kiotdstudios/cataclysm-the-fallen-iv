@@ -91,7 +91,8 @@ function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam
   if(E.sel){mark(E.sel,"#ffd98a",3);const q=px(E.sel.o.x,E.sel.o.y-box(E.sel)[1]),[ax,ay]=px(E.sel.o.x,E.sel.o.y);g.strokeStyle="#ffd98a";g.lineWidth=2;g.beginPath();g.moveTo(ax-11,ay);g.lineTo(ax+11,ay);g.moveTo(ax,ay-11);g.lineTo(ax,ay+11);g.stroke();g.fillStyle="#ffd98a";g.fillRect(ax-3,ay-3,6,6);if(!bad(E.sel))tag(name(E.sel),q[0],q[1]-8,"#ffd98a")}
   if(E.put&&E.over&&!E.space){const[t,k]=E.put,q=px(coord(E.mx,rw()),coord(E.my,rh())),T=E.thumbs[t+k],b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],ok=t!="enemies"||stFree(SX+E.mx,SY+E.my);g.strokeStyle=ok?"#58e08a":"#ff5a6e";g.lineWidth=3;g.beginPath();g.ellipse(q[0],q[1],b[0]/2*z,b[0]/5*z,0,0,TAU);g.stroke();if(T){g.globalAlpha=.75;g.imageSmoothingEnabled=false;const s=T.s*z;g.drawImage(T.k,q[0]-T.k.width*s/2,q[1]-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}}
   g.restore()}
-const name=i=>i.t=="enemies"?FOES[i.o.t][0]+(i.o.easy?" (easier)":""):i.t=="things"?KIT[i.o.k].n:FOLK[i.o.sh]||"Villager";
+const RANK_LABEL={novice:"Novice",veteran:"Veteran",champion:"Champion"};
+const name=i=>i.t=="enemies"?FOES[i.o.t][0]+" ("+RANK_LABEL[MK.tier(i.o)]+")":i.t=="things"?KIT[i.o.k].n:FOLK[i.o.sh]||"Villager";
 
 /* ---------- little pictures: the game draws each piece on a clean canvas, and it is copied off before the next frame ---------- */
 let want=[];
@@ -126,7 +127,7 @@ function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length
   let h=`<div class="top">${foe&&!lk?`<select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>foeKinds().includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select>`:`<h2>${name(s)}</h2>`}${s.t=="people"?"":(lk?"":btn("Copy",null,'data-a="copy"')+btn("Delete",null,'data-a="del"'))}</div>`;
   h+=`<div class="pos"><label>X <input type="number" aria-label="X position" data-axis="x" value="${Math.round(o.x)}" min="0" max="${rw()}" step="1"></label><label>Y <input type="number" aria-label="Y position" data-axis="y" value="${Math.round(o.y)}" min="0" max="${rh()}" step="1"></label></div><div class="row">${btn("Focus",null,'data-a="focus"')}${btn("Next overlapping",null,'data-a="cycle"')}</div>`;
   if(foe){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';
-    h+=seg(btn("Normal",!o.easy,'data-a="hard" title="Full health, full guard, every move"'),btn("Easier",o.easy,`data-a="easy" title="Less health and a weaker guard${o.t=="ronin"?". Blue blindfold, single cuts and one dash":""}"`))+seg(btn("Stands guard",!o.to,'data-a="stand"'),btn("Walks a path",o.to,'data-a="walk"'));
+    const rank=MK.tier(o),rankHelp={novice:o.t==="witch"?"One life; no feints":"Lower health and guard",veteran:"Standard combat and detection",champion:o.t==="witch"?"Two lives, more feints, four lights and faster detection":"50% more health, stronger guard, faster movement and detection"};h+=`<div class="ranklabel">Enemy rank</div><div class="seg ranks">${MK.tiers.map(t=>btn(RANK_LABEL[t],rank===t,`data-rank="${t}" title="${rankHelp[t]}"`)).join("")}</div><p class="rankhelp">${rankHelp[rank]}</p>`+seg(btn("Stands guard",!o.to,'data-a="stand"'),btn("Walks a path",o.to,'data-a="walk"'));
     const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
     h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
     if(lk)h+=`<p>${E.room==="timber"?"Chapter 2 needs Red Hound":E.room=="pass"?"The story ends with him":"Carries a moon shard"}, so he can't be deleted.</p>`}
@@ -146,7 +147,7 @@ $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(D.a=="stop")stop();else if(D.a=="del"||D.a=="away")del();else if(D.a=="copy")copy();
   else if(D.a=="home"){delete R().people[s.key];done()}
   else if(D.a==="mirror"&&s?.t==="things"){if(s.o.m)delete s.o.m;else s.o.m=1;done()}
-  else if(D.a=="hard"){delete s.o.easy;done()}else if(D.a=="easy"){s.o.easy=1;done()}
+  else if(D.rank&&s?.t==="enemies"){MK.setTier(s.o,D.rank);done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
 $("side").addEventListener("change",e=>{const t=e.target;if(t.dataset.axis&&E.sel){const i=E.sel,v=t.value.trim()===""?NaN:Number(t.value);commitPosition(i,t.dataset.axis==="x"?v:i.o.x,t.dataset.axis==="y"?v:i.o.y);panel()}else if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
 $("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
