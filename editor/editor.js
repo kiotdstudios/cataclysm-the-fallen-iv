@@ -28,8 +28,9 @@ function build(){AWAY.clear();MK.data.away.forEach(a=>AWAY.add(a));for(const k i
 /* call after every change: remembers the step, saves the draft, redraws */
 function done(){const j=str();if(j!=last){E.undo.push(last);if(E.undo.length>200)E.undo.shift();E.redo=[];last=j}store();build();panel()}
 function step(a,b){if(!a.length)return;b.push(last);last=a.pop();MK.data=MK.fix(JSON.parse(last));E.sel=null;store();build();panel()}
-const box=i=>{if(i.t=="enemies")return[FOES[i.o.t][1],FOES[i.o.t][2]];if(i.t=="things")return[KIT[i.o.k].w,KIT[i.o.k].h];return i.o.flat?[110,60]:[64,96]};
-const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+16};
+const box=i=>{if(i.t=="enemies")return[FOES[i.o.t][1],FOES[i.o.t][2]];if(i.t=="things")return[KIT[i.o.k].w,KIT[i.o.k].h];return i.o.market?[78,110]:i.o.flat?[110,60]:[64,96]};
+const bottom=i=>i.o.market?30:16;
+const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+bottom(i)};
 /* Selection filter is independent of the asset library. Alt-click cycles overlapping pieces. */
 const itemLayer=i=>i.t==="things"?KIT[i.o.k].tab:i.t;
 const eligible=i=>E.filter==="all"||itemLayer(i)===E.filter;
@@ -86,13 +87,13 @@ function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam
   for(const i of E.items){if(i.t!="enemies")continue;const e=i.o,on=i===E.sel;
     if(e.to){g.strokeStyle=on?"#ffd98a":"#ffd98a99";g.lineWidth=on?3:2;g.setLineDash([8,7]);line([[e.x,e.y],e.to]);g.stroke();g.setLineDash([]);const q=px(...e.to);g.fillStyle="#140b12";g.beginPath();g.arc(q[0],q[1],10,0,TAU);g.fill();g.fillStyle="#ffd98a";g.beginPath();g.arc(q[0],q[1],7,0,TAU);g.fill()}
     if(bad(i)){const q=px(e.x,e.y-box(i)[1]);tag("Stuck here",q[0],q[1]-4,"#ff8a90",18)}}
-  const mark=(i,col,w)=>{const[a,b]=box(i),q=px(i.o.x-a/2,i.o.y-b);g.strokeStyle="#140b12";g.lineWidth=w+3;g.strokeRect(q[0],q[1],a*z,(b+10)*z);g.strokeStyle=col;g.lineWidth=w;g.strokeRect(q[0],q[1],a*z,(b+10)*z)};
+  const mark=(i,col,w)=>{const[a,b]=box(i),q=px(i.o.x-a/2,i.o.y-b);g.strokeStyle="#140b12";g.lineWidth=w+3;g.strokeRect(q[0],q[1],a*z,(b+(i.o.market?30:10))*z);g.strokeStyle=col;g.lineWidth=w;g.strokeRect(q[0],q[1],a*z,(b+(i.o.market?30:10))*z)};
   const hv=E.over&&!E.dr&&!E.space&&(E.tool==="select"||E.tool==="erase")?hit(E.mx,E.my):null;if(hv&&hv!==E.sel){mark(hv,E.tool==="erase"?"#ff5a6e":"#fff4e0",2);const q=px(hv.o.x,hv.o.y-box(hv)[1]);tag(name(hv),q[0],q[1]-8)}
   if(E.sel){mark(E.sel,"#ffd98a",3);const q=px(E.sel.o.x,E.sel.o.y-box(E.sel)[1]),[ax,ay]=px(E.sel.o.x,E.sel.o.y);g.strokeStyle="#ffd98a";g.lineWidth=2;g.beginPath();g.moveTo(ax-11,ay);g.lineTo(ax+11,ay);g.moveTo(ax,ay-11);g.lineTo(ax,ay+11);g.stroke();g.fillStyle="#ffd98a";g.fillRect(ax-3,ay-3,6,6);if(!bad(E.sel))tag(name(E.sel),q[0],q[1]-8,"#ffd98a")}
   if(E.put&&E.over&&!E.space){const[t,k]=E.put,q=px(coord(E.mx,rw()),coord(E.my,rh())),T=E.thumbs[t+k],b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],ok=t!="enemies"||stFree(SX+E.mx,SY+E.my);g.strokeStyle=ok?"#58e08a":"#ff5a6e";g.lineWidth=3;g.beginPath();g.ellipse(q[0],q[1],b[0]/2*z,b[0]/5*z,0,0,TAU);g.stroke();if(T){g.globalAlpha=.75;g.imageSmoothingEnabled=false;const s=T.s*z;g.drawImage(T.k,q[0]-T.k.width*s/2,q[1]-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}}
   g.restore()}
 const RANK_LABEL={novice:"Novice",veteran:"Veteran",champion:"Champion"};
-const name=i=>i.t=="enemies"?FOES[i.o.t][0]+" ("+RANK_LABEL[MK.tier(i.o)]+")":i.t=="things"?KIT[i.o.k].n:FOLK[i.o.sh]||"Villager";
+const name=i=>i.t=="enemies"?FOES[i.o.t][0]+" ("+RANK_LABEL[MK.tier(i.o)]+")":i.t=="things"?KIT[i.o.k].n:i.o.market?"Fishmonger (Market)":FOLK[i.o.sh]||"Villager";
 
 /* ---------- little pictures: the game draws each piece on a clean canvas, and it is copied off before the next frame ---------- */
 let want=[];
@@ -111,7 +112,7 @@ function ui(){
   $("rooms").innerHTML=Object.keys(PLACE).map(r=>`<option value="${r}"${r===E.room?" selected":""}>${PLACE[r]}</option>`).join("");
   $("tabs").innerHTML=tabs().map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
   const query=$("assetSearch").value.trim().toLowerCase(),L=(E.tab=="enemies"?foeKinds().map(k=>["enemies",k,FOES[k][0]]):kinds(E.tab).map(k=>["things",k,KIT[k].n])).filter(([t,k,n])=>!query||n.toLowerCase().includes(query)||k.toLowerCase().includes(query)).sort((a,b)=>a[2].localeCompare(b[2]));
-  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.filter(s=>!query||(FOLK[s]||s).toLowerCase().includes(query)||s.includes(query)).map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${folksAway().includes(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
+  if(E.tab=="people"){const folkLabel=s=>E.room==="timber"&&s==="fish"?"Fishmonger (Market)":FOLK[s]||s;const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.filter(s=>!query||folkLabel(s).toLowerCase().includes(query)||s.includes(query)).map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${folksAway().includes(s)?"":"checked"}>${folkLabel(s)}</label>`).join("")||"<p>Nobody lives here.</p>"}
   else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k],el=document.querySelector(`[data-put="${t}:${k}"] canvas`);if(T&&el)tile(el,T.k)}if(!L.length)$("tiles").innerHTML="<p>No matching assets.</p>"}
   panel()}
 function sceneList(){if(E.library!=="scene")return;const q=$("sceneSearch").value.trim().toLowerCase(),L=E.items.map((i,n)=>({i,n})).filter(({i})=>eligible(i)&&(!q||name(i).toLowerCase().includes(q)||String(i.o.id||i.o.g||i.key||"").toLowerCase().includes(q)));
@@ -132,7 +133,7 @@ function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length
     h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
     if(lk)h+=`<p>${E.room==="timber"?"Chapter 2 needs Red Hound":E.room=="pass"?"The story ends with him":"Carries a moon shard"}, so he can't be deleted.</p>`}
   if(s.t==="things"&&KIT[o.k].tfKind==="home")h+=btn(o.m?"Unmirror":"Mirror",null,'data-a="mirror"');
-  if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
+  if(s.t=="people")h+=`<p>${o.market?"Move the entire fish market: seller, stall, collision and shop interaction.":"Drag to move."}</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
 function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){folksAway().push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
 function copy(){const s=E.sel;if(!s||s.t=="people"||locked(s))return;const o=JSON.parse(JSON.stringify(s.o));const x=coord(o.x+48,rw()),y=coord(o.y+32,rh());if(o.to)o.to=shiftedPath(o.to,x-o.x,y-o.y);o.x=x;o.y=y;if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}

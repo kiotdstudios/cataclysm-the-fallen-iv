@@ -15,11 +15,20 @@ dropCoins=(f=>(d,by)=>{f(d,by);if(!STORY.on||!["maw","redhound"].includes(d.type
 const roadReady=()=>STORY.on&&STORY.mode=="play"&&!STORY.talk&&!STORY.card&&!STORY.fadeTo&&!AMBUSH&&!cats[0].down;
 function roadCross(room,at){STORY.near=null;STORY.title=null;STORY.look=null;stRoom(room,at);STORY.fade=0;STORY.cam.x=cats[0].x;STORY.cam.y=cats[0].y-30;cats[0].inv=Math.max(cats[0].inv,.5);svWrite(true)}
 /* Fishmonger: a stock of healing fish, separate from Swarm's automatic pickups. */
-const PROV={open:null,msg:"",cost:350,cap:9,pads:[false,false],x:3525,y:580};
+const MARKET_HOME=[3525,580];
+/* The merchant is a real map NPC. The editor's existing people.fish offset is
+   the source of truth; during a drag the live NPC also drives all shop parts. */
+CAST.timber=(f=>()=>[...f(),N("fish",...MARKET_HOME,null,{fl:1,market:true})])(CAST.timber);
+const marketNPC=()=>STORY.room==="timber"&&STORY.npcs?.find(n=>n.market);
+const marketOffset=()=>MK.data.rooms.timber.people.fish||[0,0];
+const marketVisible=()=>STORY.room==="timber"?!!marketNPC():!MK.data.rooms.timber.away.includes("fish");
+const PROV={open:null,msg:"",cost:350,cap:9,pads:[false,false],
+  get x(){return marketNPC()?.x??MARKET_HOME[0]+marketOffset()[0]},
+  get y(){return marketNPC()?.y??MARKET_HOME[1]+marketOffset()[1]}};
 const fishCount=()=>clamp(STORY.flags.fishStock|0,0,PROV.cap);
 const provReady=()=>roadReady()&&!paused;
 function provClose(){PROV.open=null;STORY.mode="play";STORY.hold=true;STORY.near=null}
-function provOpen(kind){if(!provReady()||kind=="market"&&STORY.room!="timber")return;PROV.open=kind;PROV.msg="";STORY.mode="provisions";STORY.near=null}
+function provOpen(kind){if(!provReady()||kind=="market"&&(STORY.room!="timber"||!marketVisible()))return;PROV.open=kind;PROV.msg="";STORY.mode="provisions";STORY.near=null}
 function provBuy(){if(fishCount()>=PROV.cap){PROV.msg="Your satchel is full.";return false}if(SAVE.coins<PROV.cost){PROV.msg="Not enough coins.";return false}
   SAVE.coins-=PROV.cost;STORY.flags.fishStock=fishCount()+1;PROV.msg="Fish added to satchel.";SFX.coin();svWrite(true);if(!SV.off)keep(true);return true}
 function provUse(){const k=cats[0];if(!k||k.down||paused||STORY.talk||STORY.card||(!PROV.open&&(STORY.mode!="play"||STORY.fadeTo||STORY.fade>.1)))return false;
@@ -27,11 +36,14 @@ function provUse(){const k=cats[0];if(!k||k.down||paused||STORY.talk||STORY.card
   if(!fishCount()){PROV.msg="No fish left.";return false}
   if(k.atk>0||k.dash>0||k.rush||k.hurt>0||k.charging){PROV.msg="Finish your move first.";return false}
   STORY.flags.fishStock=fishCount()-1;k.hp++;PROV.msg="Restored one heart.";SFX.pick();ring(k.x,k.y,85,"#ff9eb0",.45,5);floatText(k.x,k.y-68,"+1 HEART","#ff8fa3",true);if(!AMBUSH)svWrite(true);else if(!SV.off&&SAVE.story){SAVE.story.flags.fishStock=fishCount();keep(true)}return true}
-SPOTS.timber.push({x:PROV.x,y:PROV.y+40,r:82,name:"Buy fish — 350 coins",act:()=>provOpen("market")});
-const merchant=N("fish",PROV.x,PROV.y,null,{fl:1});
-stProps=(f=>()=>{f();if(!c2On())return;props.push({t:"story",r:-1e4,x:-9999,y:SY+PROV.y,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>stNpc(merchant)},
- {t:"story",r:-1e4,x:-9999,y:SY+PROV.y+24,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>{const x=SX+PROV.x,y=SY+PROV.y+22;g.save();g.fillStyle="#211416";g.fillRect(x-35,y-26,70,30);g.fillStyle="#825139";g.fillRect(x-33,y-26,66,11);g.fillStyle="#c58a50";g.fillRect(x-32,y-26,64,3);g.fillStyle="#533123";g.fillRect(x-29,y-12,58,5);for(let i=0;i<3;i++)icon("fish",x-20+i*20,y-22,22);g.restore()}})})(stProps);
-ROOMS.timber.solid.push([PROV.x,PROV.y+10,29,12]);
+SPOTS.timber.push({get x(){return PROV.x},get y(){return PROV.y+40},r:82,when:marketVisible,name:"Buy fish — 350 coins",act:()=>provOpen("market")});
+/* The NPC's usual depth-sorted prop renders the seller; the stall follows him. */
+stProps=(f=>()=>{f();const n=marketNPC();if(!n)return;const stall={t:"story",r:-1e4,x:-9999,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>{const x=SX+n.x,y=SY+n.y+22;g.save();g.fillStyle="#211416";g.fillRect(x-35,y-26,70,30);g.fillStyle="#825139";g.fillRect(x-33,y-26,66,11);g.fillStyle="#c58a50";g.fillRect(x-32,y-26,64,3);g.fillStyle="#533123";g.fillRect(x-29,y-12,58,5);for(let i=0;i<3;i++)icon("fish",x-20+i*20,y-22,22);g.restore()}};
+  Object.defineProperty(stall,"y",{get:()=>SY+n.y+24,set(){}});props.push(stall)})(stProps);
+/* One dynamic footprint, including when the seller is moved, reset, or hidden. */
+const marketFoot=[0,0,29,12];
+Object.defineProperties(marketFoot,{0:{get:()=>marketVisible()?PROV.x:-1e7},1:{get:()=>marketVisible()?PROV.y+10:-1e7}});
+ROOMS.timber.solid.push(marketFoot);
 collect=(f=>(k,p)=>{if(!c2On()||p.t!="fish")return f(k,p);if(fishCount()>=PROV.cap)return f(k,p);STORY.flags.fishStock=fishCount()+1;SFX.pick();ring(p.x,p.y,65,"#ffd98a",.3,4);floatText(k.x,k.y-60,"+1 FISH","#ffd98a");})(collect);
 startStory=(f=>w=>{PROV.open=null;PROV.msg="";return f(w)})(startStory);
 endStory=(f=>()=>{PROV.open=null;return f()})(endStory);
@@ -50,11 +62,11 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   if(typeof MT!=="undefined")for(const o of MT.blocks)for(const [dx,dy,rx,ry] of mtFeet(o)){g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(o.x+dx),yy(o.y+dy),Math.max(1,rx*sc),Math.max(1,ry*sc),0,0,TAU);g.fill()}
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
-  if(STORY.room==="timber"){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}
+  if(STORY.room==="timber"&&marketVisible()){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}
   for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);
   g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.atan2(k.fy,k.fx));g.fillStyle="#fcf2d5";g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-3,0);g.lineTo(-5,5);g.closePath();g.fill();g.restore();g.restore()}
 drawHUD=(f=>()=>{f();if(!STORY.on||!STORY.flags.woke||STORY.talk||STORY.card||STORY.fade>.15||!cats[0]||paused)return;
-  if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
+  if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&marketVisible()&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
   if(!PROV.open)return;g.fillStyle="#100b17bd";g.fillRect(0,0,W,H);nine("panel",W/2-240,H/2-184,480,368,2.3);
   txt(PROV.open=="market"?"TIMBERFALL MARKET":"PROVISION SATCHEL",W/2,H/2-128,32,"#ffd98a");icon("fish",W/2,H/2-53,90);
   txt("Fresh fish",W/2,H/2+10,27,"#fff1d3");txt("Restores 1 heart  •  "+fishCount()+" / "+PROV.cap+" carried",W/2,H/2+44,21,"#e0cbb2");

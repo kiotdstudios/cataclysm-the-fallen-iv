@@ -38,4 +38,14 @@ click(300,300);assert.equal(E.sel.o.t,"ronin");
 const inspector=$("sel").innerHTML;assert.ok(inspector.indexOf("Novice")<inspector.indexOf("Veteran")&&inspector.indexOf("Veteran")<inspector.indexOf("Champion"));
 button("side",{rank:"champion"});assert.equal(current().enemies[0].tier,"champion");
 button("side",{rank:"novice"});assert.equal(current().enemies[0].tier,"novice");
+ctx.CAST.timber=()=>[{sh:"fish",market:true,x:900,y:500}];ctx.MT.key=(L,n)=>n.sh;
+ctx.stRoom=r=>{ctx.STORY.npcs=ctx.CAST[r]().filter(n=>!current().away.includes(n.sh));for(const n of ctx.STORY.npcs){const d=current().people[n.sh]||[0,0];n.x+=d[0];n.y+=d[1]}};
+$("rooms").events.change({target:{value:"timber"}});E.cam={x:640,y:360,z:1};
+$("selectFilter").value="people";$("selectFilter").onchange();key("s"); // turn snap off
+drag(900,520,940,550);assert.equal(E.sel.o.market,true);assert.deepEqual(Array.from(current().people.fish),[40,30]);
+assert.match($("sel").innerHTML,/Fishmonger.*Market/);assert.match($("sel").innerHTML,/entire fish market/);
+$("side").events.change({target:{dataset:{axis:"x"},value:"970"}});assert.equal(E.sel.o.x,970);
+$("un").onclick();assert.equal(current().people.fish[0],40);
+$("showScene").onclick();$("sceneSearch").value="fishmonger";$("sceneSearch").oninput();assert.equal($("sceneList").children.length,1);
+button("side",{scene:$("sceneList").children[0].dataset.scene});button("side",{a:"home"});assert.equal(E.sel.o.x,900);assert.equal(current().people.fish,undefined);
 console.log("Editor tool modes, selection cycling and filtering, movement, cancellation, precise inspector, snapping, erase/undo/redo and outliner passed.");
