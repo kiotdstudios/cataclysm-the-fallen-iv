@@ -94,7 +94,7 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
 /* ---------- start, once the try link has put Shadow in the room ---------- */
 const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.mode=="play"&&cats[0]))return;clearInterval(go);
   for(const n of["hwLoad","lsLoad","rhLoad","bkLoad","c2Load"])if(typeof window[n]=="function")window[n]();
-  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.on=true;
+  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.on=true;STORY.noGoal=true;
   for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
   const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
 })();
