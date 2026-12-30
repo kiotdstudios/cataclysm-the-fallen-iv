@@ -42,7 +42,7 @@ for(const p of roads){
   const A=run(`STREAM.paint["${p.id}"]`);
   assert.ok(fs.statSync(path.join(root,A.im.src)).size>10000);
   assert.equal(run(`streamPainting(streamRoad("${p.id}")).im.src`),`assets/story/connectors/${p.id}.webp`);
-  const R=run(`ROOMS["${p.id}"]`);assert.equal(R.w,A.w);assert.equal(R.h,A.h);
+  const R=run(`ROOMS["${p.id}"]`);assert.equal(R.w,A.w);assert.equal(R.h,A.h);assert.ok(Array.isArray(R.lamps));assert.equal(R.dark,0);
   for(const [x,y] of p.points){assert.ok(x>=A.x&&x<=A.x+A.w&&y>=A.y&&y<=A.y+A.h);}
   const [x,y]=at(p,.5);ctx.MK.data.rooms[p.id]={things:[{k:"rock",x:x-A.x,y:y-A.y}]};
   for(const r of [p.a,p.b]){place(r,[x,y]);assert.equal(run("stFree(cats[0].x,cats[0].y)"),false,"editor scenery collision persists across handoff");}

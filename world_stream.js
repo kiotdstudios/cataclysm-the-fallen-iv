@@ -37,7 +37,7 @@ if(typeof MK!=="undefined"&&typeof CAST!=="undefined")for(const p of STREAM.road
     polys.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]].map(loc));
   }
   for(const [x,y] of p.points)polys.push(Array.from({length:20},(_,i)=>loc([x+Math.cos(i*Math.PI/10)*p.width,y+Math.sin(i*Math.PI/10)*p.width])));
-  ROOMS[p.id]={w:A.w,h:A.h,floor:polys[0],more:polys.slice(1),solid:[],front:[],fires:[],doors:[],spawn:loc(p.points[Math.floor(p.points.length/2)]),back:"#141823"};
+  ROOMS[p.id]={w:A.w,h:A.h,floor:polys[0],more:polys.slice(1),solid:[],front:[],fires:[],lamps:[],dark:0,snow:0,doors:[],spawn:loc(p.points[Math.floor(p.points.length/2)]),back:"#141823"};
   CAST[p.id]=()=>[];SPOTS[p.id]=[];
 }
 
