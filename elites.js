@@ -6,7 +6,7 @@ const ES={at:{},sh:{}};
 const ETIP=["He carries a moon shard. Cut the glowing thread!","This one throws needles. Dodge through them!","This one can cage you. Cut your way out!","The last one uses everything he has."],ESET=[["stitch","jab"],["stitch","jab","wool"],["stitch","jab","wool","cage"],null];
 pdChoose=(f=>(d,q)=>{if(!duel()||!d.elite||!ESET[d.stage])return f(d,q);const r=d.rage;d.rage=1;let m=null;for(let i=0;i<14;i++){m=f(d,q);if(m&&ESET[d.stage].includes(m))break;m=null}d.rage=r;return m||(q<d.r+96?"jab":q<560?"stitch":null)})(pdChoose);
 /* what he can do is settled when he sees Shadow */
-ambWake=(f=>(id,by)=>{if(by&&by.nap&&by.elite){by.stage=shards();by.hp=by.max=Math.round((20+by.stage*4)*dm().hp)}f(id,by)})(ambWake);
+ambWake=(f=>(id,by)=>{if(by&&by.nap&&by.elite){by.stage=shards();by.hp=by.max=Math.round((20+by.stage*4)*dm().hp*(by.rank?.hp||1))}f(id,by)})(ambWake);
 ambPlace=(f=>p=>{f(p);if(ELITES.includes(p.id))for(const d of packDogs(p.id))d.elite=p.id})(ambPlace);
 dmgDog=(f=>(d,...a)=>{f(d,...a);if(d.elite&&d.dead)ES.at[d.elite]=[d.x,d.y]})(dmgDog);
 function eliteStep(dt){const k=cats[0],F=STORY.flags;if(STORY.room!="stair"||!k)return;

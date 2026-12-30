@@ -17,7 +17,7 @@ const hwFx=(n,x,y,T,fl=1,z=HWZ)=>HW.fx.push({n,x,y,t:0,T,fl,z});
 const hwPuff=(x,y,n=14)=>{for(let i=0;i<n;i++)P({x:x+rnd(-26,26),y:y-rnd(0,90),vx:rnd(-90,90),vy:rnd(-110,20),life:rnd(.4,.9),size:rnd(5,12),col:pick(["#2f5a2a","#1d3a1c","#477a38"]),drag:.94});for(let i=0;i<n/2;i++)P({x:x+rnd(-20,20),y:y-rnd(40,100),vx:rnd(-160,160),vy:rnd(-160,40),life:rnd(.4,.8),size:rnd(2,3),col:pick(["#fff","#dfe6e6",HWC]),glow:true,drag:.95})};
 const hwCreak=(p=1)=>{tone(210*p,.16,"sawtooth",.028,130);tone(330*p,.24,"triangle",.03,-120)},hwLaugh=()=>{for(let i=0;i<4;i++)setTimeout(()=>tone(520-i*62,.09,"square",.022,-90),i*85)};
 /* how hard this one is, from his line in PACKS: 0 never teases, 1 teases, 2 teases more and brings four lights */
-const hwLv=d=>{const p=d.gp&&packOf(d.gp),f=p&&p.foes.find(f=>f.t=="witch");return f&&f.lv!=null?f.lv:1};
+const hwLv=d=>{if(d.witchLv!=null)return d.witchLv;const p=d.gp&&packOf(d.gp),f=p&&p.foes.find(f=>f.t=="witch");return f&&f.lv!=null?f.lv:1};
 const hwUnit=k=>{const q=Math.hypot(k.fx||0,k.fy||0)||1;return[(k.fx||(k.fy?0:1))/q,(k.fy||0)/q]};
 /* somewhere he can stand: at angle a and distance q from the cat, or the nearest angle that works */
 function hwSpot(k,a,q){for(const z of[1,.8,1.2,.6])for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.4,-2.4,Math.PI]){const x=k.x+Math.cos(a+o)*q*z,y=k.y+Math.sin(a+o)*q*z*.82;if(stFree(x,y)&&!wetLine(k.x,k.y,x,y))return[x,y]}return[k.x+20,k.y]}

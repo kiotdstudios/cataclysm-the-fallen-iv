@@ -1,7 +1,7 @@
 "use strict";
 /* THE MAP FILE. maps.js holds everything that has been placed in the story: enemies, scenery, pickups and where the villagers stand. It is written by the map editor (editor/), so change it there.
    This file turns it into what the game uses. If maps.js is missing or damaged the story still runs, with the four shard dogs in their usual places.
-   rooms[room]: enemies {g pack name, t type, x, y, look [dx,dy] or to [x,y] for one who walks there and back, easy 1 for a weaker one}; things {id, k kind in KIT, x, y}; people {villager: [dx,dy]}. away: villagers sent off. */
+   rooms[room]: enemies {g pack name, t type, x, y, look [dx,dy] or to [x,y] for one who walks there and back, tier novice/veteran/champion (legacy easy 1 still supported)}; things {id, k kind in KIT, x, y}; people {villager: [dx,dy]}. away: villagers sent off. */
 const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)"};
 const MK_TIMBER=[
  {g:"t1",t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0},
@@ -30,6 +30,16 @@ MK.data=MK.fix(d)}
 /* the lesson dog leaves once the clearing is won, and the first packs know where Shadow wakes if he falls to them */
 const PACKRULE={scout:{when:F=>!F.amb_clearing,back:[250,430]},clearing:{back:[420,640]},e1:{back:[420,640]},e2:{back:[930,1040]},e3:{back:[1500,455]},bank:{back:[960,446]},low:{back:[930,1040]},bowl:{back:[1330,1030]},e4:{back:[1780,860]}};
 /* a weaker one has half the health and less guard; an easy ronin also only knows single cuts and one dash */
-const EASY={ronin:{mini:1,hp:9,gd:2},breaker:{hp:9,gd:2.5},poodle:{hp:14,gd:2},dog:{hp:3,gd:1},pup:{hp:1,gd:.5},ghost:{hp:3,gd:.5},brute:{hp:7,gd:2},boss:{hp:30,gd:4},maw:{hp:30,gd:3},witch:{hp:1,lv:0},longshot:{hp:10,gd:1}};
+const EASY={ronin:{mini:1,hp:9,gd:2},breaker:{hp:9,gd:2.5},poodle:{hp:14,gd:2},dog:{hp:3,gd:1},pup:{hp:1,gd:.5},ghost:{hp:3,gd:.5},brute:{hp:7,gd:2},boss:{hp:30,gd:4},maw:{hp:30,gd:3},witch:{hp:1,lv:0},longshot:{hp:10,gd:1},redhound:{hp:33,gd:2.5}};
+/* Per-enemy ranks stack with the player's story difficulty. Untouched legacy maps keep their authored variants. */
+MK.tiers=["novice","veteran","champion"];
+MK.tier=e=>MK.tiers.includes(e.tier)?e.tier:e.easy?"novice":"veteran";
+MK.setTier=(e,t)=>{if(!MK.tiers.includes(t))return;delete e.easy;e.tier=t;if(e.t==="witch"){delete e.hp;delete e.lv}};
+MK.rank={novice:{hp:.5,guard:.6,speed:1,see:1,react:1},veteran:{hp:1,guard:1,speed:1,see:1,react:1},champion:{hp:1.5,guard:1.3,speed:1.15,see:1.2,react:1.25}};
+/* Apply to the fully spawned enemy, after global difficulty and chapter adjustments. Witches have a fixed 2-life mechanic. */
+MK.applyRank=(d,f)=>{d.tier=f.tier||"veteran";const q=MK.rank[d.tier]||MK.rank.veteran;d.rank=q;d.witchLv=f.t==="witch"?(f.lv??1):undefined;
+  if(d.tier==="champion"){if(d.type!=="witch"){d.hp=d.max=Math.ceil(d.max*q.hp);if(d.gm>0)d.gd=d.gm=Math.max(d.gm+1,d.gm*q.guard)}d.sp0=(d.sp0||d.spd)*q.speed;d.spd=d.sp0}
+};
 MK.packs=()=>{const P={};for(const r in MK.data.rooms){const L=P[r]=[];for(const e of MK.data.rooms[r].enemies){let p=L.find(q=>q.id==e.g);if(!p)L.push(p=Object.assign({id:e.g,foes:[]},r=="stair"?PACKRULE[e.g]:r==="timber"?{back:[150,440]}:null));
-  p.foes.push(Object.assign({t:e.t,x:e.x,y:e.y,look:e.look||[1,.3]},r==="timber"&&e.t==="witch"?{...(Number.isFinite(e.hp)?{hp:e.hp}:{}),...(Number.isFinite(e.lv)?{lv:e.lv}:{})}:null,e.easy?EASY[e.t]:null,e.to?{path:[[e.x,e.y],e.to]}:null,e.g=="scout"&&r=="stair"?{les:1}:null))}}return P};
+  const tier=MK.tier(e);
+  p.foes.push(Object.assign({t:e.t,x:e.x,y:e.y,look:e.look||[1,.3],tier},r==="timber"&&e.t==="witch"?{...(Number.isFinite(e.hp)?{hp:e.hp}:{}),...(Number.isFinite(e.lv)?{lv:e.lv}:{})}:null,tier==="novice"?EASY[e.t]:null,tier==="champion"&&e.t==="witch"?{hp:2,lv:2}:null,e.to?{path:[[e.x,e.y],e.to]}:null,e.g=="scout"&&r=="stair"?{les:1}:null))}}return P};

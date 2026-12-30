@@ -6,7 +6,7 @@ const DM={i:(()=>{try{const v=localStorage.getItem("kc_mode");return v==null?1:c
 const dm=()=>MODES3[DM.i];
 function dmSet(i){const o=dm();DM.i=(i+3)%3;try{localStorage.setItem("kc_mode",DM.i)}catch(e){}tone(420+DM.i*180,.08,"triangle",.05,80);
   /* dogs already standing on the map take on the new health */
-  if(STORY.on)for(const d of dogs)if(d.gm&&!d.dead){const p=d.hp/d.max;d.max=Math.max(1,Math.round(d.max/o.hp*dm().hp));d.hp=Math.max(1,d.max*p)}}
+  if(STORY.on)for(const d of dogs)if(d.gm&&!d.dead&&d.type!=="witch"){const p=d.hp/d.max;d.max=Math.max(1,Math.round(d.max/o.hp*dm().hp));d.hp=Math.max(1,d.max*p)}}
 drawPause=(f=>()=>{f();if(!STORY.on)return;pauseLine("mode",pads().length?pb("l"):TOUCH.on?"":"[N]","Difficulty",dm().n);
   const p=pads().some(p=>p.buttons[6]&&p.buttons[6].pressed);if(p&&!DM.pad)dmSet(DM.i+1);DM.pad=p})(drawPause);
 addEventListener("keydown",e=>{if(e.code=="KeyN"&&!e.repeat&&paused&&state=="play"&&STORY.on)dmSet(DM.i+1)});
