@@ -12,10 +12,10 @@ function muBuild(){MU.on=true;const hit=(f0,f1,d,nz,sec)=>mkBuf(sec,(x,R,n)=>{le
   MU.f=AC.createBiquadFilter();MU.f.type="lowpass";MU.f.frequency.value=9000;MU.f.Q.value=.4;MU.g=AC.createGain();MU.g.gain.value=0;MU.f.connect(MU.g);MU.g.connect(AC.destination);
   /* a soft echo gives the hall some room */
   const d=AC.createDelay(1),fb=AC.createGain(),lp=AC.createBiquadFilter();d.delayTime.value=.33;fb.gain.value=.34;lp.type="lowpass";lp.frequency.value=2300;MU.e=AC.createGain();MU.e.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(MU.f)}
-function play(b,t,v,rate=1,echo=0,pan=0){const s=AC.createBufferSource(),G=AC.createGain();s.buffer=b;s.playbackRate.value=rate;G.gain.value=v;s.connect(G);let o=G;if(pan&&AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;G.connect(o)}o.connect(MU.f);if(echo){const E=AC.createGain();E.gain.value=echo;G.connect(E);E.connect(MU.e)}s.start(t)}
+function play(b,t,v,rate=1,echo=0,pan=0){const s=AC.createBufferSource(),G=AC.createGain();s.buffer=b;s.playbackRate.value=rate;G.gain.value=v;s.connect(G);let o=G;if(pan&&AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;G.connect(o)}o.connect(MU.bus||MU.f);if(echo){const E=AC.createGain();E.gain.value=echo;G.connect(E);E.connect(MU.e)}s.start(t)}
 function hold(t,f,d,v,type,cut,vib){const o=AC.createOscillator(),G=AC.createGain(),q=AC.createBiquadFilter();o.type=type;o.frequency.value=f;q.type="lowpass";q.frequency.value=cut;G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(v,t+Math.min(.09,d*.3));G.gain.setValueAtTime(v,t+d*.65);G.gain.linearRampToValueAtTime(.0001,t+d);
   if(vib){const w=AC.createOscillator(),W=AC.createGain();w.frequency.value=5.2;W.gain.setValueAtTime(0,t);W.gain.linearRampToValueAtTime(f*.011,t+d*.6);w.connect(W);W.connect(o.frequency);w.start(t);w.stop(t+d+.05)}
-  o.connect(q);q.connect(G);G.connect(MU.f);if(vib){const E=AC.createGain();E.gain.value=.5;G.connect(E);E.connect(MU.e)}o.start(t);o.stop(t+d+.05)}
+  o.connect(q);q.connect(G);G.connect(MU.bus||MU.f);if(vib){const E=AC.createGain();E.gain.value=.5;G.connect(E);E.connect(MU.e)}o.start(t);o.stop(t+d+.05)}
 /* eight bars: numbers are steps of the scale, . is a rest */
 const pat=s=>s.trim().split(/\s+/).map(q=>q=="."?null:+q);
 const ROOT=[0,0,4,3,0,0,1,3],

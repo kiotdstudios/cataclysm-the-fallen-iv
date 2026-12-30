@@ -27,7 +27,7 @@ function provUse(){const k=cats[0];if(!k||k.down||paused||STORY.talk||STORY.card
   if(!fishCount()){PROV.msg="No fish left.";return false}
   if(k.atk>0||k.dash>0||k.rush||k.hurt>0||k.charging){PROV.msg="Finish your move first.";return false}
   STORY.flags.fishStock=fishCount()-1;k.hp++;PROV.msg="Restored one heart.";SFX.pick();ring(k.x,k.y,85,"#ff9eb0",.45,5);floatText(k.x,k.y-68,"+1 HEART","#ff8fa3",true);if(!AMBUSH)svWrite(true);else if(!SV.off&&SAVE.story){SAVE.story.flags.fishStock=fishCount();keep(true)}return true}
-SPOTS.timber.push({x:PROV.x,y:PROV.y+40,r:82,name:"Trade with fishmonger",act:()=>provOpen("market")});
+SPOTS.timber.push({x:PROV.x,y:PROV.y+40,r:82,name:"Buy fish — 350 coins",act:()=>provOpen("market")});
 const merchant=N("fish",PROV.x,PROV.y,null,{fl:1});
 stProps=(f=>()=>{f();if(!c2On())return;props.push({t:"story",r:-1e4,x:-9999,y:SY+PROV.y,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>stNpc(merchant)},
  {t:"story",r:-1e4,x:-9999,y:SY+PROV.y+24,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>{const x=SX+PROV.x,y=SY+PROV.y+22;g.save();g.fillStyle="#211416";g.fillRect(x-35,y-26,70,30);g.fillStyle="#825139";g.fillRect(x-33,y-26,66,11);g.fillStyle="#c58a50";g.fillRect(x-32,y-26,64,3);g.fillStyle="#533123";g.fillRect(x-29,y-12,58,5);for(let i=0;i<3;i++)icon("fish",x-20+i*20,y-22,22);g.restore()}})})(stProps);
@@ -49,10 +49,11 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   for(const s of R.solid){if(AWAY.has(s[4]))continue;g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(s[0]),yy(s[1]),Math.max(1,s[2]*sc),Math.max(1,s[3]*sc),0,0,TAU);g.fill()}
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
+  if(STORY.room==="timber"){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}
   for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);
   g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.atan2(k.fy,k.fx));g.fillStyle="#fcf2d5";g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-3,0);g.lineTo(-5,5);g.closePath();g.fill();g.restore();g.restore()}
 drawHUD=(f=>()=>{f();if(!STORY.on||!STORY.flags.woke||STORY.talk||STORY.card||STORY.fade>.15||!cats[0]||paused)return;
-  if(STORY.mode=="play"){storyMini();const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
+  if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
   if(!PROV.open)return;g.fillStyle="#100b17bd";g.fillRect(0,0,W,H);nine("panel",W/2-240,H/2-184,480,368,2.3);
   txt(PROV.open=="market"?"TIMBERFALL MARKET":"PROVISION SATCHEL",W/2,H/2-128,32,"#ffd98a");icon("fish",W/2,H/2-53,90);
   txt("Fresh fish",W/2,H/2+10,27,"#fff1d3");txt("Restores 1 heart  •  "+fishCount()+" / "+PROV.cap+" carried",W/2,H/2+44,21,"#e0cbb2");
