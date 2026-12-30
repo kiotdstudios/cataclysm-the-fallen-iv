@@ -9,17 +9,17 @@ const STREAM={
     village:{x:0,y:0,w:1376,h:768},
     stair:{x:1632,y:0,w:2176,h:1248},
     pass:{x:4096,y:-130,w:3296,h:768},
-    timber:{x:7776,y:-640,w:6720,h:1536}
+    timber:{x:3180,y:1294,w:6720,h:1536}
   },
   roads:[
     {id:"mountain-road",a:"village",b:"stair",width:72,gate:F=>!!(F.road&&F.stone),points:[[1106,130],[1106,0],[1110,-130],[1230,-240],[1990,-240],[2160,-140],[2232,0],[2217,112]]},
     {id:"iron-road",a:"stair",b:"pass",width:70,gate:F=>!!F.whole,points:[[3700,312],[3808,300],[3900,300],[4000,300],[4120,300],[4226,300]]},
-    {id:"timber-road",a:"pass",b:"timber",width:64,gate:F=>!!F.ch1,points:[[7220,170],[7220,68],[7220,-102],[7250,-180],[7350,-272],[7520,-272],[7670,-228],[7776,-200],[7896,-200]],warm:true}
+    {id:"river-road",a:"stair",b:"timber",width:40,gate:F=>!!F.ch1,points:[[2370,1040],[2350,1110],[2360,1170],[2370,1248],[2355,1370],[2347,1460],[2390,1540],[2460,1610],[2575,1670],[2730,1725],[2910,1735],[3060,1734],[3180,1734],[3300,1734]],warm:true}
   ],
   art:new Map(),preview:new Map(),paint:{
     "mountain-road":{x:866,y:-503,w:1606,h:896},
     "iron-road":{x:3275,y:-78,w:1376,h:768},
-    "timber-road":{x:6760,y:-680,w:1652,h:922}
+    "river-road":{x:2020,y:870,w:1280,h:1280}
   }
 };
 const streamRegion=r=>STREAM.atlas[r];
@@ -129,12 +129,27 @@ streamVillageGate.when=F=>!F.road;
 streamVillageGate.act=()=>{if(!STORY.flags.stone)return say("gate0");say("end",()=>{STORY.flags.road=1;streamBounds()})};
 SPOTS.stair=SPOTS.stair.filter(s=>!s.back);
 SPOTS.pass[0].when=F=>!F.ch1;
-/* On connecting roads, hand the same idle lantern the next real bend. */
-stAim=(f=>()=>{const r=STORY.room,k=cats[0];if(STORY.on&&k&&streamRegion(r)){const [wx,wy]=streamWorld(r,k.x,k.y);if(!streamInMap(r,wx,wy)){
-  const road=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);if(!road)return null;const pts=road.points; // route toward story progression on either side of the handoff
-  let best=pts[pts.length-1],dist=Infinity;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((wx-a[0])*dx+(wy-a[1])*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(wx-a[0]-u*dx,wy-a[1]-u*dy);if(d<dist){dist=d;best=pts[Math.min(pts.length-1,i+(u>.9?1:0))]}}
-  const q=streamLocal(r,...best).map((v,i)=>v-(i?SY:SX));q.direct=true;return q
-  }if(r==="pass"&&STORY.flags.ch1&&!STORY.near)return[3124,290]}return f()})(stAim);
+/* The Chapter 1 gate is the rescue chamber, not the road to the next biome.
+   The idle lantern sends Shadow back along the Iron road, then down the low river bank. */
+function streamBend(p,x,y,reverse=false){
+  const q=streamProject(p,x,y),pts=p.points,walk=reverse?[...pts].reverse():pts;
+  let d=0,goal=walk.at(-1),left=(reverse?1-q.t:q.t)*pts.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-pts[i][0],b[1]-pts[i][1]),0)+110;
+  for(let i=1;i<walk.length;i++){const a=walk[i-1],b=walk[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d+l>=left){const t=clamp((left-d)/l,0,1);goal=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];break}d+=l}
+  const v=streamLocal(STORY.room,...goal).map((a,i)=>a-(i?SY:SX));v.direct=true;return v
+}
+stAim=(f=>()=>{const r=STORY.room,k=cats[0],F=STORY.flags;if(!STORY.on||!k||!streamRegion(r)||STORY.near)return f();
+  const [wx,wy]=streamWorld(r,k.x,k.y),p=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);
+  if(!streamInMap(r,wx,wy))return p?streamBend(p,wx,wy,p.id==="iron-road"&&!!F.ch1):null;
+  if(F.ch1&&r==="pass"){
+    const iron=streamRoad("iron-road");if(p===iron)return streamBend(iron,wx,wy,true);
+    const v=[125,430];v.direct=true;return v
+  }
+  if(F.ch1&&r==="stair"){
+    const river=streamRoad("river-road");if(p===river)return streamBend(river,wx,wy);
+    return [738,1040]; // normal navigation grid finds the low bridge from either bank
+  }
+  return f()
+})(stAim);
 /* Use cached half-resolution terrain strips, with pixels sampled from a deterministic
    distance field. The final trail thaws into autumn. Original map paintings stay untouched. */
 function streamArt(p){
@@ -160,6 +175,20 @@ function streamRoadDraw(p,o){
   if(!streamVisible(SX+minX-o.x,SY+minY-o.y,maxX-minX,maxY-minY))return;
   const A=streamArt(p);g.drawImage(A.im,SX+A.x-o.x,SY+A.y-o.y,A.w,A.h);
 }
+/* Feather the downstream extension into the original lower riverbank, leaving the bridge
+   and the old snow map intact. River and walkable lane are both visible at this seam. */
+function streamRiverMouth(o){
+  const p=streamRoad("river-road"),A=streamArt(p),x=2180,y=1056,w=650,h=192;
+  if(!streamVisible(SX+x-o.x,SY+y-o.y,w,h))return;
+  const key="river-mouth:"+!!streamPainting(p);let M=STREAM.preview.get(key);
+  if(!M){const [im,c]=mkc(w/2,h/2);c.imageSmoothingEnabled=false;
+    c.drawImage(A.im,(x-A.x)*A.im.width/A.w,(y-A.y)*A.im.height/A.h,w*A.im.width/A.w,h*A.im.height/A.h,0,0,w/2,h/2);
+    c.globalCompositeOperation="destination-in";let fade=c.createLinearGradient(0,0,0,h/2);fade.addColorStop(0,"transparent");fade.addColorStop(.65,"black");c.fillStyle=fade;c.fillRect(0,0,w/2,h/2);
+    fade=c.createLinearGradient(0,0,w/2,0);fade.addColorStop(0,"transparent");fade.addColorStop(.15,"black");fade.addColorStop(.87,"black");fade.addColorStop(1,"transparent");c.fillStyle=fade;c.fillRect(0,0,w/2,h/2);
+    M=im;STREAM.preview.set(key,M)
+  }g.drawImage(M,SX+x-o.x,SY+y-o.y,w,h)
+}
+if(typeof stOver==="function")stOver=(f=>o=>{if(STORY.room==="stair"&&STORY.flags.ch1&&[636,774].includes(o[4])&&o[5]>=1004)return;f(o)})(stOver);
 /* Existing map-editor sprites dress the corridor shoulders. They are outside the walkable
    ribbon, so the decorative terrain can never create an invisible roadblock. */
 function streamRoadProps(p,o){
@@ -207,16 +236,14 @@ drawStage=(f=>()=>{if(window.EDITOR){
   const p=streamRoad(STORY.room);if(!p)return f();
   f();const A=streamPainting(p);if(A){g.imageSmoothingEnabled=false;g.drawImage(A.im,SX,SY,A.w,A.h)}
   // Show exactly which parts of the adjoining maps cover the new connector.
-  if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore()}return
+  if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore();if(p.id==="river-road")streamRiverMouth(A)}return
 }const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
   // Trails paint under original map rectangles; the mouths line up with the original paths.
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadDraw(p,o);
   for(const n in STREAM.atlas)if(n!==r)streamNeighbor(n,o);
   g.save();g.beginPath();g.rect(SX,SY,o.w,o.h);g.clip();f();g.restore();
-  // The Iron Gate opens into a real tunnel through the painted cliff, not a teleport.
-  if(STORY.flags.ch1){const p=STREAM.roads[2],n=streamRegion("pass"),x=SX+n.x-o.x,y=SY+n.y-o.y;
-    if(streamVisible(x+3068,y,112,184)){g.save();g.beginPath();g.rect(x+3070,y,108,92);g.clip();streamRoadDraw(p,o);g.restore()}}
+  if(STORY.flags.ch1)streamRiverMouth(o);
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadProps(p,o);
   g.restore()
 })(drawStage);
@@ -231,3 +258,4 @@ function streamMiniPaths(r,x0,y0,sc,xx,yy){
   for(const p of STREAM.roads)if(p.gate(STORY.flags)){g.beginPath();p.points.forEach(([x,y],i)=>i?g.lineTo(xx(x-o.x),yy(y-o.y)):g.moveTo(xx(x-o.x),yy(y-o.y)));g.lineWidth=p.width*2*sc;g.lineJoin="round";g.lineCap="round";g.strokeStyle="#aaa08a";g.stroke()}
   return true;
 }
+

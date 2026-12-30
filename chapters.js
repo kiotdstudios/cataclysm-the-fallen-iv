@@ -37,7 +37,7 @@ function scStep(dt){const k=cats[0],m=ENDG.m;ENDG.t+=dt;const t=ENDG.t;STORY.nea
 function hopMo(){const m=ENDG.m;m.hop=1;tone(620,.12,"triangle",.05,260);for(let i=0;i<12;i++)P({x:SX+m.x+rnd(-14,14),y:SY+m.y-40,vx:rnd(-70,70),vy:rnd(-150,-50),grav:120,life:rnd(.5,1),size:rnd(4,7),col:pick(["#ffb070","#ffd98a","#ff9fc0"]),glow:true,shape:"star"})}
 /* the chapter counts from here on, also if the page is closed on the title card. It stays complete when a new story is started */
 function chSave(){STORY.flags.ch1=1;SAVE.chap=Math.max(1,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
-stStep=(f=>dt=>{const S=STORY.mode=="scene";if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;if(STORY.room=="pass"&&STORY.flags.ch1&&!S&&ENDG.open<1){ENDG.open=1;ENDG.eyes=0;if(!ENDG.m)ENDG.m=mochiAt(3086,330)}SPOTS.pass[0].name=STORY.flags.ch1?"Go through the gate":"Open the iron gate";
+stStep=(f=>dt=>{const S=STORY.mode=="scene";if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;if(STORY.room=="pass"&&STORY.flags.ch1&&!S&&ENDG.open<1){ENDG.open=1;ENDG.eyes=0;if(!ENDG.m)ENDG.m=mochiAt(3086,330)}SPOTS.pass[0].name=STORY.flags.ch1?"Inspect the open gate":"Open the iron gate";
   f(dt);if(S&&STORY.mode=="scene"&&STORY.on)scStep(dt);STORY.seen.delete("mochi1")})(stStep);
 stRoom=(f=>(r,at)=>{Object.assign(ENDG,{on:false,st:0,t:0,open:0,eyes:0,m:null,asked:0});if(r=="pass"&&STORY.flags.ch1){ENDG.open=1;ENDG.m=mochiAt(3086,330)}f(r,at)})(stRoom);
 CAST.pass=()=>STORY.flags.ch1?[N("mochi",3086,330,"mochi1")]:[];
@@ -90,3 +90,4 @@ function chPage(live,go){const e=UI.rt-STORY.chapAt,CW=272,CH=372,y0=352,sv=svGe
     if(!dn)txt(open?(sv&&(svIn==i||i==1&&sv.flags.timber)?"In progress: "+REST[svIn==i?sv.at:sv.flags.tfat||"timber"].n:"Not started"):i==1?"Finish Chapter One first":"Coming soon",0,CH/2-34,16,open?"#cfe0ff":"#7a7290");
     else{const t=UI.rt-(ENDG.stCh===i&&ENDG.stamp||-9),k=clamp(t/.16,0,1);if(t>0){if(ENDG.fresh&&k>=1){ENDG.fresh=0;tone(70,.3,"sine",.12,-30);noise(.1,.05,500)}const z=lerp(2.6,1,in3(k));g.save();g.translate(0,CH/2-46);g.scale(z,z);g.globalAlpha*=k;g.rotate(-.05);g.fillStyle="#0f2a18";g.fillRect(-92,-21,184,42);g.fillStyle="#6fd46a";g.fillRect(-92,-21,184,3);g.fillRect(-92,18,184,3);g.strokeStyle="#8dffb0";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(-78,0);g.lineTo(-71,8);g.lineTo(-58,-9);g.stroke();txt("COMPLETE",14,8,23,"#d8ffe0");g.restore()}}
     g.restore();if(live&&u>.8)inBox(x-CW/2,y0-CH/2,CW,CH,()=>go(i))})}
+
