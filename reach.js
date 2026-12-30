@@ -33,22 +33,27 @@ update=(f=>dt=>{const S=STORY.on&&state=="play",P=S?dogs.map(d=>[d,d.x,d.y]):nul
   for(const d of dogs){if(d.dead||d.nap||!d.gm||d.stun>0||!d.ai||d.ai.st!="chase"||k.down)continue;const cut=apart(d,k);if(!cut&&(dist(d,k)<110||clear(d,k)))continue;const t=wayTo(d);if(!t)continue;const x=t[0]-d.x,y=t[1]-d.y,m=Math.hypot(x,y)||1;const v=cut?190:Math.max(70,Math.hypot(d.vx,d.vy));d.vx=x/m*v;d.vy=y/m*v;d.fx=x/m;d.fy=y/m;/* round a tree he may strike whenever he likes, up a cliff he may not */if(cut)d.ai.cd=Math.max(d.ai.cd,.35)}
   /* nobody walks, dashes or gets knocked off the ground they stand on */
   for(const[d,x,y]of P){if(d.dead||onGnd(d.x,d.y)||!onGnd(x,y)||Math.hypot(d.x-x,d.y-y)>120)continue;if(onGnd(d.x,y))d.y=y;else if(onGnd(x,d.y))d.x=x;else{d.x=x;d.y=y}}})(update);
-/* THE GUIDE LANTERN only helps when he is lost: stand still for IDLE seconds and it lights on the path a few steps ahead, with sparks drifting that way. It goes out as soon as he moves, fights or talks.
+/* THE GUIDE LANTERN only helps when he is lost: stand still for IDLE seconds and it lights on the path a few steps ahead, without a trail. It goes out as soon as he moves, fights or talks.
    It follows the way he has to walk: round cliffs, down stairs, over bridges. Close to the goal it marks that instead.
    GUIDE.D is how many squares every place is from the goal, worked out again only when the goal changes. */
-const GUIDE={key:"",D:null,x:0,y:0,t:-9,s:-1},AHEAD=11,IDLE=2;
+const GUIDE={key:"",D:null,x:0,y:0,t:-9,s:-1},AHEAD=11,IDLE=10;
 function guideStep(p){const{w,h,F}=ways();let s=-1;for(const e of[0,64,110])if((s=near(SX+p[0],SY+(p[2]==null?p[1]:p[2])+e,i=>F[i]))>=0)break;if(s<0)return null;const key=STORY.room+s;
   if(GUIDE.key!=key||GUIDE.F!=F){const D=new Int32Array(w*h).fill(-1),Q=[s];D[s]=0;for(let n=0;n<Q.length;n++){const i=Q[n],x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&F[j]&&D[j]<0){D[j]=D[i]+1;Q.push(j)}}Object.assign(GUIDE,{key,D,F})}
   const D=GUIDE.D,k=cats[0];let i=near(k.x,k.y,i=>D[i]>=0);if(i<0||D[i]<AHEAD+5&&(p[2]!=null||!real(p[0],p[1])))return null;
   for(let n=0;n<AHEAD;n++){const x=i%w;let b=i;for(const j of[i-w-1,i-w+1,i+w-1,i+w+1,i-1,i+1,i-w,i+w])if(j>=0&&j<w*h&&Math.abs(j%w-x)<2&&D[j]>=0&&D[j]<D[b]&&(j%w==x||Math.floor(j/w)==Math.floor(i/w)||D[i-x+j%w]>=0&&D[j-j%w+x]>=0))b=j;if(b==i)break;i=b}
   return[SX+i%w*16+8,SY+Math.floor(i/w)*16+8]}
-stArrow=(f=>()=>{const G=GUIDE,k=cats[0],p=stAim(),rt=UI.rt,gap=rt-G.t>.5||G.room!=STORY.room,dt=clamp(rt-G.t,0,.1);G.t=rt;
-  if(gap||!p||AMBUSH||k.down||k.atk>0||k.dash>0||k.rush||k.chg>0||STORY.mode!="play"||STORY.talk||STORY.fadeTo||Math.hypot(k.x-G.ax,k.y-G.ay)>9){G.ax=k.x;G.ay=k.y;G.still=rt;if(gap){G.room=STORY.room;G.on=null}}
-  const idle=rt-G.still>=IDLE;
-  if(idle&&(!G.on||!G.on.lit)){const w=STORY.room=="pass"?psWay():p,q=guideStep(w);G.on=q?{x:q[0],y:q[1],a:0}:{edge:1,a:0};G.on.lit=true}
-  const o=G.on;if(!o)return;if(!idle)o.lit=false;o.a=clamp(o.a+dt*(o.lit?2.5:-5),0,1);if(o.a<=0&&!o.lit){G.on=null;return}
-  g.save();g.globalAlpha=o.a;
-  if(o.edge){if(p)f()}else{const[x,y]=stScreen(o.x,o.y),[a,c]=stScreen(k.x,k.y),b=Math.sin(rt*3)*4;
-    for(let n=0;n<4;n++){const u=(rt*.55+n/4)%1,v=.22+u*.7,z=Math.sin(u*Math.PI);g.globalAlpha=o.a*z;glow(a+(x-a)*v,c+(y-c)*v-8-z*8,13,"#ffc070",.9*z*o.a);g.fillStyle="#ffe2a8";g.fillRect(Math.round(a+(x-a)*v)-2,Math.round(c+(y-c)*v-8-z*8)-2,4,4)}
-    g.globalAlpha=o.a;g.save();g.translate(x,y);g.scale(1,.42);glow(0,0,84,"#ffb060",.55*o.a);g.restore();g.globalAlpha=o.a;g.fillStyle="rgba(10,14,38,.42)";g.beginPath();g.ellipse(x,y,13-b*.4,5,0,0,TAU);g.fill();glow(x,y-30+b,46,"#ffb060",.45*o.a);icon("lantern",x,y-30+b,44,Math.sin(rt*2)*.1)}
-  g.restore()})(stArrow);
+/* Render only one lantern after continuous inactivity; no sparks, arrows or lines. */
+stArrow=()=>{const G=GUIDE,k=cats[0],rt=UI.rt,gap=rt-G.t>.5||rt<G.t||G.room!==STORY.room;G.t=rt;
+  const busy=!k||paused||AMBUSH||k.down||k.atk>0||k.dash>0||k.rush||k.charging||k.chg>0||STORY.mode!=="play"||STORY.talk||STORY.card||STORY.fadeTo||STORY.fade>.1||Math.hypot(k.vx||0,k.vy||0)>8||Math.hypot(stIn.x||0,stIn.y||0)>.1;
+  if(gap||busy||Math.hypot(k.x-G.ax,k.y-G.ay)>3){G.ax=k?.x;G.ay=k?.y;G.still=rt;G.room=STORY.room;G.on=null;return}
+  if(rt-G.still<IDLE)return;
+  const p=stAim();if(!p){G.on=null;return}
+  const key=p.join(",")+":"+!!p.direct;
+  if(!G.on||G.on.key!==key){const w=STORY.room==="pass"&&!p.direct?psWay():p,q=p.direct?null:guideStep(w);G.on={key,x:q?.[0]??SX+p[0],y:q?.[1]??SY+(p[2]??p[1])}}
+  const o=G.on,[x,y]=stScreen(o.x,o.y),[px,py]=stScreen(k.x,k.y),dx=x-px,dy=y-py;
+  if(Math.hypot(dx,dy)<22)return; // already at the next waypoint
+  // Keep the cue on-screen, projected in the direction of the reachable waypoint.
+  const scale=Math.min(1,dx>0?(W-45-px)/dx:dx<0?(45-px)/dx:1,dy>0?(H-75-py)/dy:dy<0?(145-py)/dy:1);
+  const X=clamp(px+dx*Math.max(0,scale),45,W-45),Y=clamp(py+dy*Math.max(0,scale)-26,130,H-55);
+  icon("lantern",X,Y+Math.sin(rt*3)*4,44,Math.sin(rt*2)*.1)
+};

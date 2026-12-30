@@ -26,6 +26,8 @@ const inVil=(x,y,m=0)=>((x-VIL[0])/(VIL[2]+m))**2+((y-VIL[1])/(VIL[3]+m))**2<1;
 const TUN=[[HOLLOW[0],HOLLOW[1]],[HOLLOW[2],HOLLOW[1]],[HOLLOW[2],HOLLOW[3]],[HOLLOW[0],HOLLOW[3]]];
 ROOMS.timber={w:TW,h:TH,floor:LAND[0],more:[...LAND.slice(1),TUN],solid:[],front:[],doors:[],spawn:[120,440],fires:[[3440,505,46,1,"campfire"]],lamps:[],dark:.06,snow:0,chap:"Chapter 2",back:"#120c10"};
 const R=ROOMS.timber,BOWL=[700,1010],LEAN=[1226,1006],TF={ca:0,creak:9,wind:0,hide:0,leaf:[],nest:null,rust:0,D:[],YARD,EAST:[...EAST,EXIT]};window.TF=TF;
+/* The bowl is solid at ground level; its scripted rest hop still enters it. */
+R.solid.push([BOWL[0],BOWL[1]+38,100,43]);
 /* people who left the Shrine of Bastet, and people who were here before them */
 Object.assign(TALK,{
 tvlamp:[["Lamp keeper","Warm light, see? Yellow. If you ever see a green one out there, don't walk to it."],["Lamp keeper","And if it goes out all at once, look for the eyes. Only one of them has any."]],
@@ -38,7 +40,11 @@ tvsweep:[["Sweeper","You try sweeping a forest."]],
 tvhug:[["Two sisters","We're staying together from now on. Even if it's in a log."]],
 tvwood:[["Woodcutter","Everything's down already. Storm did my whole year's work in one night. I just cut it up."],["Woodcutter","The red one moved into the far stump, past the deep wood. Both bridges went down in the storm. Two trees are leaning over the gaps, though. That sword of yours still cut?"],[S_,"It cuts."]]});
 /* the three leaning trees: where the foot is, the ground each one makes when it is down, and the flag that remembers it */
-const LT=[[LEAN[0],LEAN[1]+30,"tflog"],[4156,1036,"tflog2"],[4936,700,"tflog3"]].map(([x,y,flag],i)=>({x,y,flag,i,fell:0,cuts:0,t:0,hit:0,log:[[x+10,y-34],[x+374,y-34],[x+374,y+34],[x+10,y+34]]}));TF.LT=LT;
+/* Match the visible fallen trunk: the artwork is rotated almost 90 degrees,
+   with transparent margins. Only the narrow wooden surface is walkable. */
+const LOG_ANGLE=Math.PI/2-.02,LOG_ROOT=8,LOG_LENGTH=428,LOG_WIDTH=17;
+const logSurface=(x,y)=>[[-LOG_WIDTH,-8],[-LOG_WIDTH,-LOG_LENGTH],[LOG_WIDTH,-LOG_LENGTH],[LOG_WIDTH,-8]].map(([u,v])=>[x+LOG_ROOT+u*Math.cos(LOG_ANGLE)-v*Math.sin(LOG_ANGLE),y+u*Math.sin(LOG_ANGLE)+v*Math.cos(LOG_ANGLE)]);
+const LT=[[LEAN[0],LEAN[1]+30,"tflog"],[4156,1036,"tflog2"],[4936,700,"tflog3"]].map(([x,y,flag],i)=>({x,y,flag,i,fell:0,cuts:0,t:0,hit:0,log:logSurface(x,y)}));TF.LT=LT;
 CAST.timber=()=>[N("lamp",3075,505,"tvlamp",{fl:-1}),N("sad",3318,482,"tvold"),N("mother",3630,480,"tvmum",{still:1,fl:-1}),N("father",3692,502,"tvdad",{still:1}),N("kitten",3585,520,"tvkit",{still:1,small:1}),N("crutch",3200,430,"tvhurt"),N("sweep",3575,705,"tvsweep"),N("hug",3445,392,"tvhug"),N("saw",3790,575,"tvwood",{fl:-1})];
 SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:6630,y:776,r:80,when:F=>F.ch2,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},
  {x:3440,y:552,r:74,act:()=>vilRest(),name:"Rest by the fire"},{x:3950,y:590,r:70,act:()=>{if(STORY.flags.tfcoin2)return say([["","Just moss."]]);STORY.flags.tfcoin2=1;SFX.coin&&SFX.coin();burst(SX+3950,SY+585,"#ffd24a",16,220,{glow:true});for(let i=0;i<8;i++)drops.push(Object.assign(mkCoin(SX+3950+rnd(-50,50),SY+590+rnd(-20,20),2)));say([["","A little shrine of stacked stones, and an offering nobody came back for."]])},name:"Look at the stones"},
@@ -157,7 +163,7 @@ TF.preview=()=>{for(const p of barriers)piece1(p)};TF.previewPiece=piece1;
 function leanTree(T){const x=SX+T.x,y=SY+T.y;if(!seen(x+180,y+60,420,480))return;const u=T.fell>=2?1:T.fell==1?clamp(T.t/1.15,0,1):0,a=.16+(Math.PI/2-.16-.02)*u*u*u+(T.fell?0:Math.sin(time*1.3+T.i)*.008+(T.hit>0?Math.sin(T.hit*60)*T.hit*.08:0));
   g.save();g.imageSmoothingEnabled=false;shadow(x+6,y-2,42,.35);g.save();g.translate(x,y+(T.fell>=2?2:0));if(!T.fell||u<1){g.rotate(a);g.drawImage(LEANT,-60,-420,120,428)}g.restore();
   /* the notch, deeper with every cut */if(!T.fell)for(let i=0;i<T.cuts;i++){px(g,x-18+i*2,y-46+i*3,14+i*5,5,WOOD[3]);px(g,x-18+i*2,y-42+i*3,12+i*5,4,WOOD[1])}else{put(STUMP[0],x,y+6)}g.restore()}
-function fallen(T){if(T.fell<2)return;const x=SX+T.x+14,y=SY+T.y;if(!seen(x+200,y+60,440,200))return;g.save();g.imageSmoothingEnabled=false;g.fillStyle="rgba(6,3,8,.45)";g.fillRect(x+10,y+34,356,12);g.translate(x-6,y);g.rotate(Math.PI/2-.02);g.drawImage(LEANT,-44,-428,88,428);g.restore()}
+function fallen(T){if(T.fell<2)return;const x=SX+T.x+14,y=SY+T.y;if(!seen(x+200,y+60,440,200))return;g.save();g.imageSmoothingEnabled=false;g.fillStyle="rgba(6,3,8,.45)";g.fillRect(x+10,y+34,356,12);g.translate(SX+T.x+LOG_ROOT,y);g.rotate(LOG_ANGLE);g.drawImage(LEANT,-44,-LOG_LENGTH,88,LOG_LENGTH);g.restore()}
 function roof(){const x=SX+(HOLLOW[0]+HOLLOW[2])/2,y=SY+HOLLOW[3]+6,k=cats[0];if(!seen(x,y,300,220))return;const i=k&&k.x>SX+HOLLOW[0]-64&&k.x<SX+HOLLOW[2]+64&&k.y>SY+HOLLOW[1]-46&&k.y<y+8;TF.roof=lerp(TF.roof==null?1:TF.roof,i?.2:1,.1);g.save();g.imageSmoothingEnabled=false;g.globalAlpha=TF.roof;put(ROOF,x,y);g.restore()}
 function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;shadow(x,y-8,130,.42);g.save();g.imageSmoothingEnabled=false;put(BOWLP,x,y+14);g.restore()}
 /* ---------- coming in ---------- */
@@ -193,7 +199,7 @@ const stringEnds=()=>{const homes=original.map((p,i)=>({...p,id:"tf-original-"+i
 function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;stringEnds().forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
 function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;STORY.flags.tfat="wood";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
 stRoom=(f=>(r,at)=>{if(r=="timber"){pieceSource=null;/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* map_things has already applied the editor’s NPC positions */Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
-  props=props.concat(barriers.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
+  props=props.concat(barriers.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+48,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
 function leaf(x,y,a,c){const q=((a*1.6|0)%4+4)%4;g.fillStyle=c;if(q==0)g.fillRect(x-4,y-1,8,3),g.fillRect(x-2,y-3,4,7);else if(q==1)g.fillRect(x-3,y-3,4,4),g.fillRect(x-1,y-1,4,4);else if(q==2)g.fillRect(x-1,y-4,3,8);else g.fillRect(x-1,y-3,4,4),g.fillRect(x-3,y-1,4,4)}
@@ -261,7 +267,7 @@ const ND=[[1660,352],[1890,420],[2170,410],[2470,340],[2760,380],[2960,490],[344
 const WE=[[18,1],...[...Array(18).keys()].map(i=>[i,i+1]),[9,19],...[...Array(13).keys()].map(i=>[i+19,i+20])];
 window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!LT[0].fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?(!F.tfvil?"Find the village in the trees":LT[2].fell?"Defeat Red Hound":"Cut a way east to Red Hound"):F.ch2?"Complete. Biscuit is free":F.wstone?"Cut the last gate":"Pick up the water stone";
 dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="redhound")for(let i=0;i<14;i++)drops.push(Object.assign(mkCoin(d.x+rnd(-70,70),d.y+rnd(-40,40),3)))})(dropCoins);
-groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||LT.some(T=>inPoly(T.log,x,y))||((x-YARD[0])/YARD[2])**2+((y-YARD[1])/YARD[3])**2<1||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
+groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||LT.some(T=>T.fell===2&&inPoly(T.log,x,y))||((x-YARD[0])/YARD[2])**2+((y-YARD[1])/YARD[3])**2<1||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
 startStory=(f=>w=>{for(const T of LT){T.fell=T.cuts=T.t=T.hit=0;const i=R.more.indexOf(T.log);if(i>=0)R.more.splice(i,1)}back([150,440]);return f(w)})(startStory);
 /* ---------- the painted pieces ----------
    Two PixelLab sheets lie in assets/story/ (timber_a, timber_b). Each cell is painted over the coded stand-in it replaces, so size, feet and collisions stay as they were. [canvas, sheet, x, y, w, h, from y in the canvas] */

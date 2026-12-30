@@ -98,10 +98,12 @@ streamVillageGate.when=F=>!F.road;
 streamVillageGate.act=()=>{if(!STORY.flags.stone)return say("gate0");say("end",()=>{STORY.flags.road=1;streamBounds()})};
 SPOTS.stair=SPOTS.stair.filter(s=>!s.back);
 SPOTS.pass[0].when=F=>!F.ch1;
-stAim=(f=>()=>{if(STORY.on&&STORY.room==="pass"&&STORY.flags.ch1&&!STORY.near)return[3124,290];return f()})(stAim);
-stArrow=(f=>()=>{const r=STORY.room,k=cats[0];if(!STORY.on||!k||!streamRegion(r))return f();const [wx,wy]=streamWorld(r,k.x,k.y);if(streamInMap(r,wx,wy))return f();
-  const p=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);if(!p)return;const q=streamProject(p,wx,wy),pts=r===p.a?p.points:[...p.points].reverse();let best=pts[pts.length-1],d=Infinity;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((wx-a[0])*dx+(wy-a[1])*dy)/(dx*dx+dy*dy),0,1),dist=Math.hypot(wx-a[0]-u*dx,wy-a[1]-u*dy);if(dist<d){d=dist;best=b}}const [lx,ly]=streamLocal(r,...best),[x,y]=stScreen(lx,ly);if(x<0||x>W||y<0||y>H){const X=clamp(x,45,W-45),Y=clamp(y,155,H-55);hintRow(r===p.a?"Road continues":"Return along the road",X,Y,18)}
-})(stArrow);
+/* On connecting roads, hand the same idle lantern the next real bend. */
+stAim=(f=>()=>{const r=STORY.room,k=cats[0];if(STORY.on&&k&&streamRegion(r)){const [wx,wy]=streamWorld(r,k.x,k.y);if(!streamInMap(r,wx,wy)){
+  const road=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);if(!road)return null;const pts=road.points; // route toward story progression on either side of the handoff
+  let best=pts[pts.length-1],dist=Infinity;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((wx-a[0])*dx+(wy-a[1])*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(wx-a[0]-u*dx,wy-a[1]-u*dy);if(d<dist){dist=d;best=pts[Math.min(pts.length-1,i+(u>.9?1:0))]}}
+  const q=streamLocal(r,...best).map((v,i)=>v-(i?SY:SX));q.direct=true;return q
+  }if(r==="pass"&&STORY.flags.ch1&&!STORY.near)return[3124,290]}return f()})(stAim);
 /* Use cached half-resolution terrain strips, with pixels sampled from a deterministic
    distance field. The final trail thaws into autumn. Original map paintings stay untouched. */
 function streamArt(p){
