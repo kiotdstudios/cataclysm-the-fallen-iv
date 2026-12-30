@@ -78,7 +78,7 @@ function streamRebase(to){
   if(sw){sw.x+=dx;sw.y+=dy;fxs.push(sw)}
   for(const q of [...carryGhosts,...carryParts]){q.x+=dx;q.y+=dy}ghosts.push(...carryGhosts);parts.push(...carryParts);
   STORY.px=nx;STORY.py=ny;STORY.cam.x=cx+dx;STORY.cam.y=cy+dy;STORY.cam.z=cz;cam.x=fx+dx;cam.y=fy+dy;
-  if(to==="timber"){k.lv=Math.max(3,k.lv);TF.back((REST[STORY.flags.tfat]||REST.timber).p)}
+  if(to==="timber"){k.lv=Math.max(3,k.lv);STORY.flags.tfat="leaf";TF.back()}
   STORY.fade=0;STORY.fadeTo=null;svWrite(true);
 }
 function streamStep(){

@@ -1,0 +1,23 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),read=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8");
+const timber=read("timber.js"),save=read("save.js"),c2=read("chapter2.js");
+const k={hp:1,mhp:5},story={room:"timber",flags:{tfat:"hound"},cam:{},elder:{}};
+const ctx=vm.createContext({TF:{},BOWL:[700,1010],PACKS:{timber:[{id:"boss",foes:[{x:6308,y:785}]},{id:"t1",foes:[{x:882,y:396}]}],stair:[],pass:[]},STORY:story,cats:[k],SX:100,SY:200,TAU:Math.PI*2,clamp:(v,l,h)=>Math.max(l,Math.min(h,v)),isWet:()=>false,stFree:()=>true,SAVE:{},location:{search:""},window:{},ELITES:[],storyMax:()=>5,startStory:()=>true,stRoom:(r,p)=>{story.room=r;k.x=p[0]+100;k.y=p[1]+200},AMB:{from:[100,100]}});
+const run=s=>vm.runInContext(s,ctx),plain=v=>JSON.parse(JSON.stringify(v));
+run(timber.slice(timber.indexOf("TF.bowlHome="),timber.indexOf("const mkP=")));
+run(save.slice(save.indexOf("const REST="),save.indexOf("function svWrite")));
+run(c2.slice(c2.indexOf("Object.assign(REST"),c2.indexOf("const C2=")));
+run(save.slice(save.indexOf("const svBack="),save.indexOf("drawHUD=")));
+const bowl=[824,1072];
+for(const at of ["timber","leaf","wood","hound"]){ctx.SAVE.story={v:1,at,flags:{ch1:1,timber:1,tfat:at,amb_t2:1},hp:1,mhp:5};story.flags.tfat=at;assert.equal(run("svAt()"),"leaf");assert.equal(run("svGet().at"),"leaf");assert.equal(run("svGet().flags.tfat"),"leaf");assert.equal(run("svGet().flags.amb_t2"),1);assert.deepEqual(plain(run("svBack()")),bowl)}
+assert.ok(ctx.PACKS.timber.every(p=>p.back[0]===824&&p.back[1]===1072));
+ctx.PACKS.timber.push({id:"new",foes:[{x:824,y:1072,path:[[824,1072],[900,1050]]}]});
+assert.notDeepEqual(plain(run("svBack()")),bowl,"edited enemy placement avoids original spawn");
+story.flags.amb_new=1;assert.deepEqual(plain(run("svBack()")),bowl,"defeated enemies don't affect spawn");
+ctx.stFree=(x,y)=>!(x===924&&y===1272);assert.notDeepEqual(plain(run("svBack()")),bowl,"edited collision avoids blocked spawn");
+ctx.stFree=()=>true;run(c2.slice(c2.indexOf("const C1F="),c2.indexOf("/* through the iron gate")));
+ctx.SAVE.story={v:1,at:"hound",flags:{ch1:1,timber:1,tfat:"hound",amb_new:1,tflog3:1},mhp:5,hp:1};
+run('chapterTwo("keyboard","on")');assert.deepEqual([k.x,k.y],[924,1272]);assert.equal(k.hp,5);assert.equal(story.flags.tflog3,1);assert.equal(story.flags.tfat,"leaf");
+run('chapterTwo("keyboard","boss")');assert.deepEqual([k.x,k.y],[5492,912]);assert.equal(story.flags.tfat,"leaf");
+run('chapterTwo("keyboard","new")');assert.deepEqual([k.x,k.y],[220,640]);assert.equal(story.flags.tfat,"leaf");
+story.room="stair";story.flags.bowl=1;assert.deepEqual(plain(run("svBack()")),[1778,925]);
+console.log("Chapter 2 checkpoint: legacy migration, all pack deaths, safe placement, full-hearts Continue, boss rematch and fresh chapter preserved");
