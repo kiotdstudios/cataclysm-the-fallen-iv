@@ -52,7 +52,8 @@ function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.s
   $("modeHelp").textContent=({select:"Click to select · drag to move · Alt-click cycles",hand:"Drag to pan · wheel or pinch to zoom",place:E.put?"Click to place · V returns to selection":"Choose an asset from the library",erase:"Click an object to erase · V returns to selection"})[E.tool]}
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
-const LOOSE=["pass","timber"],tabs=()=>[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room)&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
+const connector=()=>typeof streamRoad!=="undefined"&&streamRoad(E.room);
+const LOOSE=["pass","timber"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||E.room==="timber-road"&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
 const folksAway=()=>E.room==="timber"?R().away:MK.data.away;
 const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.o.to&&(!stFree(SX+i.o.to[0],SY+i.o.to[1])));
 
@@ -71,7 +72,7 @@ function start(){
   E.base=pub;let D=null;try{D=JSON.parse(localStorage.kcMapDraft||"null")}catch(e){}
   /* a draft from before a new map was added gets it too */if(D)try{D.base=JSON.stringify(MK.fix(JSON.parse(D.base)));D.d=MK.fix(D.d)}catch(e){}
   if(D&&D.d&&JSON.stringify(D.d)!=pub){MK.data=MK.fix(D.d);E.base=D.base;if(D.base!=pub)asked()}last=str();
-  const h=location.hash.slice(1);if(PLACE[h])E.room=h;build();fit();E.ready=true;ui();$("load").remove();for(const t of[300,1500,4000,9000])setTimeout(thumbs,t)}
+  const h=location.hash.slice(1);if(PLACE[h])E.room=h;if(connector())E.tab="scenery";build();fit();E.ready=true;ui();$("load").remove();for(const t of[300,1500,4000,9000])setTimeout(thumbs,t)}
 /* world to picture */
 const px=(x,y)=>[(x+SX-cam.x)*cam.z+W/2,(y+SY-cam.y)*cam.z+H/2];
 const tag=(s,x,y,col="#fff4e0",sz=20)=>{g.font=sz+"px "+BODY;const w=g.measureText(s).width+14;g.fillStyle="#140b12d8";g.fillRect(x-w/2,y-sz,w,sz+7);g.fillStyle=col;g.textAlign="center";g.fillText(s,x,y);g.textAlign="left"};
@@ -120,7 +121,7 @@ function sceneList(){if(E.library!=="scene")return;const q=$("sceneSearch").valu
   $("sceneCount").textContent=L.length+" objects · "+(q?"search results":"nearest to view first");$("sceneMore").hidden=L.length<=E.sceneLimit;
   const root=$("sceneList");root.replaceChildren();for(const{i,n}of L.slice(0,E.sceneLimit)){const b=document.createElement("button"),label=document.createElement("span"),pos=document.createElement("small");b.className="scene-row";b.dataset.scene=String(n);b.setAttribute("aria-pressed",String(i===E.sel));label.textContent=name(i);pos.textContent=Math.round(i.o.x)+", "+Math.round(i.o.y);b.append(label,pos);root.append(b)}}
 function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;toolState();sceneList();
-  const n=R().enemies.length;$("hint").textContent=n+" enemies · "+(str()==pub?"Saved":"Unsaved changes");
+  const n=connector()?R().things.length:R().enemies.length;$("hint").textContent=n+(connector()?" scenery objects · ":" enemies · ")+(str()==pub?"Saved":"Unsaved changes");
   const s=E.sel,el=$("sel");$("selectionStatus").textContent=s?itemLayer(s):"No selection";
   if(E.tool==="place"){el.innerHTML=E.put?`<div class="top"><h2>Placing: ${E.put[0]==="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2>${btn("Select",null,'data-a="stop"')}</div><p>Click the map to place. Press V to select.</p>`:"<p>Choose an asset below to start placing.</p>";return}
   if(!s){el.innerHTML=E.tool==="erase"?"<p>Click an object to erase it. Story-critical objects are protected.</p>":E.tool==="hand"?"<p>Drag the map or switch to Select to edit.</p>":"<p>Select an object on the map, or find it in Scene Objects.</p>";return}
@@ -151,7 +152,7 @@ $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(D.rank&&s?.t==="enemies"){MK.setTier(s.o,D.rank);done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
 $("side").addEventListener("change",e=>{const t=e.target;if(t.dataset.axis&&E.sel){const i=E.sel,v=t.value.trim()===""?NaN:Number(t.value);commitPosition(i,t.dataset.axis==="x"?v:i.o.x,t.dataset.axis==="y"?v:i.o.y);panel()}else if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
-$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
+$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab=tabs()[0][0];build();fit();ui()});
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tool)setTool(b.dataset.tool);else if(b.id==="grid"){E.grid=!E.grid;toolState()}else if(b.id==="snap"){E.snap=!E.snap;if(E.snap)E.grid=true;toolState()}else if(b.id==="frame"){frameSelection();sceneList()}});
 $("selectFilter").onchange=()=>{E.filter=$("selectFilter").value;if(E.sel&&!eligible(E.sel))E.sel=null;E.sceneLimit=80;panel()};
 $("gridSize").onchange=()=>{E.gridSize=Number($("gridSize").value)||16;toolState()};
@@ -214,7 +215,7 @@ window.addEventListener("blur",()=>{if(E.space){E.space=false;toolState()}});
 /* ---------- trying it, and putting it in the game ---------- */
 $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];let p=[E.cam.x,E.cam.y];if(s)p=[s.o.x-150,s.o.y+40];/* the nearest open ground to what is being looked at */
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}
-  open(`./?try=${E.room}${b?","+b.map(Math.round).join(","):""}`,"kcTry")};
+  const road=connector();let room=E.room;if(road){const A=STREAM.paint[road.id],o=streamRegion(road.b);room=road.b;b=(b||C.spawn).map((v,i)=>v+(i?A.y-o.y:A.x-o.x))}open(`./?try=${room}${b?","+b.map(Math.round).join(","):""}`,"kcTry")};
 /* one thing on each line, so the file stays easy to read */
 function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away)+',\n  "sceneryVersion":'+j(d.rooms[r].sceneryVersion):""}}`).join(",\n")+"}};\n"}
 E.file=file;

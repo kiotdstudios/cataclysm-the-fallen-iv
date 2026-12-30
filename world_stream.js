@@ -16,9 +16,31 @@ const STREAM={
     {id:"iron-road",a:"stair",b:"pass",width:70,gate:F=>!!F.whole,points:[[3700,312],[3808,300],[3900,300],[4000,300],[4120,300],[4226,300]]},
     {id:"timber-road",a:"pass",b:"timber",width:64,gate:F=>!!F.ch1,points:[[7220,170],[7220,68],[7220,-102],[7250,-180],[7350,-272],[7520,-272],[7670,-228],[7776,-200],[7896,-200]],warm:true}
   ],
-  art:new Map(),preview:new Map()
+  art:new Map(),preview:new Map(),paint:{
+    "mountain-road":{x:866,y:-503,w:1606,h:896},
+    "iron-road":{x:3275,y:-78,w:1376,h:768},
+    "timber-road":{x:6760,y:-680,w:1652,h:922}
+  }
 };
 const streamRegion=r=>STREAM.atlas[r];
+const streamRoad=id=>STREAM.roads.find(p=>p.id===id);
+const streamPainting=p=>{const A=STREAM.paint[p.id];return A?.im?.complete&&A.im.naturalWidth?A:null};
+if(typeof Image!=="undefined")for(const [id,A] of Object.entries(STREAM.paint)){
+  A.im=new Image();A.im.src="assets/story/connectors/"+id+".webp";
+}
+/* The connectors are independent scenery layers in the editor, not loading zones.
+   Their local origin is the painted rectangle in world space. */
+if(typeof MK!=="undefined"&&typeof CAST!=="undefined")for(const p of STREAM.roads){
+  const A=STREAM.paint[p.id],loc=([x,y])=>[x-A.x,y-A.y],polys=[];
+  for(let i=1;i<p.points.length;i++){
+    const a=p.points[i-1],b=p.points[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len*p.width,ny=dx/len*p.width;
+    polys.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]].map(loc));
+  }
+  for(const [x,y] of p.points)polys.push(Array.from({length:20},(_,i)=>loc([x+Math.cos(i*Math.PI/10)*p.width,y+Math.sin(i*Math.PI/10)*p.width])));
+  ROOMS[p.id]={w:A.w,h:A.h,floor:polys[0],more:polys.slice(1),solid:[],front:[],fires:[],doors:[],spawn:loc(p.points[Math.floor(p.points.length/2)]),back:"#141823"};
+  CAST[p.id]=()=>[];SPOTS[p.id]=[];
+}
+
 const streamWorld=(r,x,y)=>{const o=streamRegion(r);return [x+o.x-SX,y+o.y-SY]};
 const streamLocal=(r,x,y)=>{const o=streamRegion(r);return [x-o.x+SX,y-o.y+SY]};
 const streamOpen=r=>STREAM.roads.filter(p=>(p.a===r||p.b===r)&&p.gate(STORY.flags));
@@ -42,10 +64,19 @@ const streamLimits=r=>{
 };
 function streamBounds(){const o=streamRegion(STORY.room);if(!o)return;const B=streamLimits(STORY.room);AX0=B[0]-o.x+SX;AY0=B[1]-o.y+SY;AX1=B[2]-o.x+SX;AY1=B[3]-o.y+SY}
 stBounds=(f=>on=>{AX0=70;AY0=274;f(on);if(on)streamBounds()})(stBounds);
+const streamLoose=p=>typeof MK==="undefined"?[]:(MK.data.rooms[p.id]?.things||[]).filter(o=>typeof KIT!=="undefined"&&KIT[o.k]?.tab==="scenery");
+function streamLooseBlock(r,wx,wy){
+  if(typeof mtFeet==="undefined")return false;
+  return streamOpen(r).some(p=>{const A=STREAM.paint[p.id];return streamLoose(p).some(o=>mtFeet(o).some(([dx,dy,rx,ry])=>((wx-A.x-o.x-dx)/(rx+12))**2+((wy-A.y-o.y-dy)/(ry+5))**2<1))});
+}
 const streamBaseFree=stFree;
 stFree=(x,y)=>{
-  if(streamBaseFree(x,y))return true;
-  const r=STORY.room;if(!STORY.on||!streamRegion(r))return false;const [wx,wy]=streamWorld(r,x,y);
+  const r=STORY.room;
+  if(STORY.on&&streamRegion(r)){
+    const [wx,wy]=streamWorld(r,x,y);
+    if(streamLooseBlock(r,wx,wy))return false;
+  }
+  if(streamBaseFree(x,y))return true;if(!STORY.on||!streamRegion(r))return false;const [wx,wy]=streamWorld(r,x,y);
   return streamOnRoad(r,wx,wy);
 };
 /* Guide/camera keep their local coordinate contract. Only the camera clamp expands when
@@ -107,6 +138,7 @@ stAim=(f=>()=>{const r=STORY.room,k=cats[0];if(STORY.on&&k&&streamRegion(r)){con
 /* Use cached half-resolution terrain strips, with pixels sampled from a deterministic
    distance field. The final trail thaws into autumn. Original map paintings stay untouched. */
 function streamArt(p){
+  if(streamPainting(p))return streamPainting(p);
   if(STREAM.art.has(p.id))return STREAM.art.get(p.id);
   const m=440,minX=Math.floor(Math.min(...p.points.map(q=>q[0]))-m),minY=Math.floor(Math.min(...p.points.map(q=>q[1]))-m),
     maxX=Math.ceil(Math.max(...p.points.map(q=>q[0]))+m),maxY=Math.ceil(Math.max(...p.points.map(q=>q[1]))+m),w=Math.ceil((maxX-minX)/2),h=Math.ceil((maxY-minY)/2),[im,c]=mkc(w,h),data=c.createImageData(w,h);
@@ -124,13 +156,14 @@ function streamArt(p){
 }
 const streamVisible=(x,y,w,h)=>x+w>cam.x-W/2/cam.z-250&&x<cam.x+W/2/cam.z+250&&y+h>cam.y-H/2/cam.z-250&&y<cam.y+H/2/cam.z+250;
 function streamRoadDraw(p,o){
-  const minX=Math.min(...p.points.map(q=>q[0]))-440,minY=Math.min(...p.points.map(q=>q[1]))-440,maxX=Math.max(...p.points.map(q=>q[0]))+440,maxY=Math.max(...p.points.map(q=>q[1]))+440;
+  const P=streamPainting(p),minX=P?P.x:Math.min(...p.points.map(q=>q[0]))-440,minY=P?P.y:Math.min(...p.points.map(q=>q[1]))-440,maxX=P?P.x+P.w:Math.max(...p.points.map(q=>q[0]))+440,maxY=P?P.y+P.h:Math.max(...p.points.map(q=>q[1]))+440;
   if(!streamVisible(SX+minX-o.x,SY+minY-o.y,maxX-minX,maxY-minY))return;
   const A=streamArt(p);g.drawImage(A.im,SX+A.x-o.x,SY+A.y-o.y,A.w,A.h);
 }
 /* Existing map-editor sprites dress the corridor shoulders. They are outside the walkable
    ribbon, so the decorative terrain can never create an invisible roadblock. */
 function streamRoadProps(p,o){
+  if(streamPainting(p))return; // PixelLab artwork already includes terrain and vegetation.
   let s=0;
   for(let i=1;i<p.points.length;i++){
     const a=p.points[i-1],b=p.points[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
@@ -156,7 +189,26 @@ function streamNeighbor(r,o){
     if(r==="pass"&&STORY.flags.ch1&&gateCut()){const was=ENDG.open;ENDG.open=1;drawGate();ENDG.open=was}
   }finally{cam.x=ox;cam.y=oy;g.restore()}
 }
-drawStage=(f=>()=>{if(window.EDITOR)return f();const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
+/* Give edited connector props the same depth sorting as the rest of the world.
+   Attach both sides of the road to the current floating origin; they remain stable
+   when the engine rebases on the opposite region. */
+if(typeof MK!=="undefined")stRoom=(f=>(r,at)=>{
+  f(r,at);const o=streamRegion(r);if(!o||window.EDITOR)return;
+  for(const p of STREAM.roads.filter(p=>p.a===r||p.b===r))for(const item of streamLoose(p)){
+    const A=STREAM.paint[p.id],x=SX+A.x+item.x-o.x,y=SY+A.y+item.y-o.y,K=KIT[item.k],t={};
+    if(!K.draw)continue;const q={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>{if(p.gate(STORY.flags)&&streamVisible(x-K.w/2,y-K.h,K.w,K.h))K.draw(x,y,t,item)}};
+    Object.defineProperty(q,"x",{get:()=>-9999,set(){}});Object.defineProperty(q,"y",{get:()=>y,set(){}});props.push(q);
+  }
+})(stRoom);
+if(typeof lightPass!=="undefined")lightPass=(f=>()=>{f();const o=STORY.on&&streamRegion(STORY.room);if(!o||window.EDITOR)return;
+  for(const p of streamOpen(STORY.room))for(const item of streamLoose(p)){const l=KIT[item.k].light,A=STREAM.paint[p.id];if(l)glow(SX+A.x+item.x-o.x,SY+A.y+item.y-o.y+l.y,l.r,l.col,.34)}
+})(lightPass);
+drawStage=(f=>()=>{if(window.EDITOR){
+  const p=streamRoad(STORY.room);if(!p)return f();
+  f();const A=streamPainting(p);if(A){g.imageSmoothingEnabled=false;g.drawImage(A.im,SX,SY,A.w,A.h)}
+  // Show exactly which parts of the adjoining maps cover the new connector.
+  if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore()}return
+}const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
   // Trails paint under original map rectangles; the mouths line up with the original paths.
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadDraw(p,o);

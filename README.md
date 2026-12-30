@@ -66,3 +66,7 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 ### Music
 - Original WebAudio score in `score.js`: distinct themes for all seven Story rooms and four named boss types (Iron Maw, Red Hound, Oni Warlord and the Poodle). Local combat adds percussion and bass without replacing the regional melody. Boss activation crossfades to its own theme; each boss death plays a one-shot victory cue, then returns to the current area or combat track. Existing music volume controls still apply.
 - Regression: `node tests/score.test.cjs` validates selection, motif data, scheduling, victory completion and deduplication.
+
+### Continuous-world connector art
+
+The three outdoor roads (Village → Frostfall Peak, Frostfall Peak → Iron Gate, and Iron Gate → Timberfall) have PixelLab-generated pixel-art terrain in `assets/story/connectors/`. The images are registered against the same world-space paths used by movement and camera streaming, including the unbroken snow-to-autumn transition. In the map editor, choose a **Connector:** entry to add, move, and delete scenery on that connector; the painted terrain itself is a background, like the original regional paintings. The Try It Here button starts in the adjoining region on the real route. Enemies and pickups remain in their existing chapter maps.

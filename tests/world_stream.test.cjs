@@ -8,6 +8,9 @@ const storySrc=read("story.js");vm.runInContext(storySrc.slice(storySrc.indexOf(
 const pass=read("pass.js");vm.runInContext(pass.slice(pass.indexOf("ROOMS.pass="),pass.indexOf("CAST.pass=")),ctx);
 const timber=read("timber.js");vm.runInContext("{"+timber.slice(timber.indexOf("const TW="),timber.indexOf("const R=ROOMS.timber"))+"}",ctx);
 vm.runInContext('var stFree=(x,y)=>{const R=ROOMS[STORY.room];return [R.floor,...(R.more||[])].some(p=>inPoly(p,x-SX,y-SY))}',ctx);
+// Load the published connector layer as the editor does, with fake browser images.
+ctx.CAST={};ctx.MK={data:{rooms:{}}};ctx.KIT={rock:{tab:"scenery",w:60,h:40,draw:noop}};ctx.mtFeet=o=>o.k==="rock"?[[0,0,30,15]]:[];
+ctx.props=[];ctx.Image=class{constructor(){this.complete=true;this.naturalWidth=688}};
 vm.runInContext(read("world_stream.js"),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const roads=run("STREAM.roads"),atlas=run("STREAM.atlas");
@@ -33,6 +36,17 @@ for(const road of roads){
     }
     assert.equal(story.room,to);
   }
+}
+// Every generated painting covers the complete path, with a separately editable scenery layer.
+for(const p of roads){
+  const A=run(`STREAM.paint["${p.id}"]`);
+  assert.ok(fs.statSync(path.join(root,A.im.src)).size>10000);
+  assert.equal(run(`streamPainting(streamRoad("${p.id}")).im.src`),`assets/story/connectors/${p.id}.webp`);
+  const R=run(`ROOMS["${p.id}"]`);assert.equal(R.w,A.w);assert.equal(R.h,A.h);
+  for(const [x,y] of p.points){assert.ok(x>=A.x&&x<=A.x+A.w&&y>=A.y&&y<=A.y+A.h);}
+  const [x,y]=at(p,.5);ctx.MK.data.rooms[p.id]={things:[{k:"rock",x:x-A.x,y:y-A.y}]};
+  for(const r of [p.a,p.b]){place(r,[x,y]);assert.equal(run("stFree(cats[0].x,cats[0].y)"),false,"editor scenery collision persists across handoff");}
+  ctx.MK.data.rooms[p.id].things=[];assert.equal(run("stFree(cats[0].x,cats[0].y)"),true);
 }
 // Locked gates provide no connector collision on the gaps.
 for(const [road,flag] of [[roads[0],"road"],[roads[1],"whole"],[roads[2],"ch1"]]){
