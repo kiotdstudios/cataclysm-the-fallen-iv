@@ -169,7 +169,16 @@ function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;
 /* ---------- coming in ---------- */
 /* it gets harder as he goes: a witch who dies in one hit and never teases, one who teases, Bone Breaker, one who puts the lights out, and one with four lights in the deep wood */
 /* The editor's map data is now the single source of truth for Chapter 2 encounters. */
-const LAST=[5392,712],back=p=>(PACKS.timber||[]).forEach(f=>f.back=f.id==="boss"&&LT[2].fell?LAST:p);back([150,440]);TF.back=back;
+/* One checkpoint for the whole chapter. Keep it beside the bowl, never in a pack. */
+TF.bowlHome=[BOWL[0]+124,BOWL[1]+62];
+const back=()=>{for(const f of PACKS.timber||[])f.back=TF.bowlHome};back();TF.back=back;
+TF.bowlSpawn=()=>{
+  const F=STORY.flags,foes=(PACKS.timber||[]).filter(p=>!F["amb_"+p.id]&&(!p.when||p.when(F))).flatMap(p=>p.foes);
+  const clearance=([x,y])=>foes.reduce((min,f)=>{const a=f.path?.[0]||[f.x,f.y],b=f.path?.[1]||a,dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.min(min,Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy))},Infinity);
+  const candidates=[TF.bowlHome];for(const r of[126,150,180,210,250,300,360])for(let i=0;i<16;i++){const a=i*TAU/16;candidates.push([Math.round(BOWL[0]+Math.cos(a)*r),Math.round(BOWL[1]+Math.sin(a)*r*.8)])}
+  let best=null,d=-1;for(const p of candidates){if(!stFree(SX+p[0],SY+p[1])||isWet(...p))continue;const q=clearance(p);if(q>=560)return p;if(q>d){best=p;d=q}}
+  return best||TF.bowlHome
+};
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
 /* the shut ways come and go with Red Hound */
 function bars(){const o=!!STORY.flags.ch2;for(const p of[EXIT]){const i=R.more.indexOf(p);if(o&&i<0)R.more.push(p);if(!o&&i>=0)R.more.splice(i,1)}TF.open=o;GND.room=null;WAYS.room=null}
@@ -197,7 +206,7 @@ function yardStep(e){const k=cats[0],d=dogs.find(d=>d.type=="redhound"),F=STORY.
 const STR=[[2985,120,3205,60],[3205,60,3452,120],[3452,120,3705,70],[3705,70,3905,140]];
 const stringEnds=()=>{const homes=original.map((p,i)=>({...p,id:"tf-original-"+i})).filter(p=>p.k==="home"),active=MK.data.rooms.timber.things;return STR.flatMap(([a,b,c,d])=>{const A=homes.find(p=>p.x===a),B=homes.find(p=>p.x===c),P=active.find(p=>p.id===A?.id),Q=active.find(p=>p.id===B?.id);return P&&Q?[[P.x,b+P.y-A.y,Q.x,d+Q.y-B.y]]:[]})};
 function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;stringEnds().forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
-function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;STORY.flags.tfat="wood";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
+function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back();STORY.flags.tfrest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he will wake at the bowl of leaves."]])}}
 stRoom=(f=>(r,at)=>{if(r=="timber"){pieceSource=null;/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* map_things has already applied the editor’s NPC positions */Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
   props=props.concat(barriers.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+48,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
@@ -227,7 +236,7 @@ stStep=(f=>dt=>{const N=TF.nest;if(!STORY.on||STORY.room!="timber"||!N||STORY.fa
   k.over=t<5.25?60:0;if(at(.62)){noise(.2,.06,2600);kick(k.x,k.y+4,22,170)}
   for(let i=0;i<k.mhp;i++)if(at(2.2+i*.55)){tone(392+i*130,.4,"triangle",.05,90);kick(k.x,k.y,8,220);if(N.hp+i<k.mhp){k.hp=Math.min(k.mhp,N.hp+i+1);floatText(k.x,k.y-84,"+1 HEART","#ffb060",true)}}
   if(at(4.75)){noise(.25,.06,3000);kick(k.x,k.y,40,300);ring(k.x,k.y,200,"#ffd98a",.8,5);tone(784,.7,"triangle",.05,200);addShake(2)}
-  if(t>=T){k.hp=k.mhp;TF.nest=null;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back([bx+N.s*124,BOWL[1]+62]);STORY.flags.nest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
+  if(t>=T){k.hp=k.mhp;TF.nest=null;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back();STORY.flags.nest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
 drawCat=(f=>k=>{const N=TF.nest;if(!N||STORY.room!="timber"||k!==cats[0]||N.t<.8||N.t>4.75)return f(k);const S=AN.black&&AN.black.ko;if(!S)return f(k);const u=clamp((N.t-.8)/.7,0,1);{const x=SX+BOWL[0],y=SY+BOWL[1]-28;g.save();/* nothing of him shows through the front of the bowl */g.beginPath();g.rect(x-200,y-260,400,260);g.ellipse(x,y,84,32,0,0,Math.PI);g.clip();sprite(S,k.x+4,k.y+2-u*4,0,1,Math.round(5+u*10),1.7);g.restore()}})(drawCat);
 /* the leaves that bury him, and the ones that wheel round him, over everything */
 drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")return;if(N&&N.in){const x=SX+BOWL[0],y=SY+BOWL[1]-24,u=clamp((N.t-1.1)/1,0,1)*clamp((4.75-N.t)*5,0,1);for(let i=0;i<70*u;i++){const a=i*2.4,q=Math.sqrt(i/70);leaf(Math.round(x+Math.cos(a)*q*62),Math.round(y+Math.sin(a)*q*20-8*(1-q)-2),i,LC[i%8])}
@@ -235,7 +244,6 @@ drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")retur
 /* ---------- every moment ---------- */
 function fall(T){T.fell=1;T.t=0;STORY.look={x:SX+T.x+174,y:SY+T.y-26,z:1.05};tone(90,1.1,"sawtooth",.05,-40);noise(1,.05,500);floatText(SX+T.x,SY+T.y-120,"TIMBER!","#ffd98a",true)}
 function landed(T){T.fell=2;T.t=0;STORY.flags[T.flag]=1;if(!R.more.includes(T.log))R.more.push(T.log);GND.room=null;WAYS.room=null;addShake(16);SFX.boom&&SFX.boom();tone(44,.7,"sine",.16,-14);for(let i=0;i<9;i++)kick(SX+T.x+34+i*44,SY+T.y+4,7,260);burst(SX+T.x+374,SY+T.y+4,"#c89a58",18,300,{life:.7,size:6});gust(SX+T.x+214,SY+T.y+4,400,0,-60,300);
-  /* once the way to Red Hound is open, that is where he tries again */if(T.i==2){back(LAST);STORY.flags.tfat="hound"}
   /* whoever stands where it lands wishes he did not */for(const d of dogs)if(!d.dead&&d.x>SX+T.x+254&&d.x<SX+T.x+474&&Math.abs(d.y-SY-T.y)<54){if(d.nap)ambWake(d.gp,d);dmgDog(d,7,cats[0],260,0,"bomb");d.stun=2.4}}
 update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];let hid=false;const prevHide=TF.hide,was=S?dogs.map(d=>[d,d.see||0]):null;
   if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&timberPieces().some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
@@ -268,7 +276,7 @@ const WE=[[18,1],...[...Array(18).keys()].map(i=>[i,i+1]),[9,19],...[...Array(13
 window.tfQuest=F=>!F.nest&&cats[0].x-SX<1250?"Find the bowl of leaves":!F.amb_boss&&!LT[0].fell&&cats[0].x-SX<1250?(cats[0].y-SY<620?"Go through the hollow trunk":"Cut the leaning tree to cross"):!F.amb_boss?(!F.tfvil?"Find the village in the trees":LT[2].fell?"Defeat Red Hound":"Cut a way east to Red Hound"):F.ch2?"Complete. Biscuit is free":F.wstone?"Cut the last gate":"Pick up the water stone";
 dropCoins=(f=>(d,by)=>{f(d,by);if(STORY.on&&d.type=="redhound")for(let i=0;i<14;i++)drops.push(Object.assign(mkCoin(d.x+rnd(-70,70),d.y+rnd(-40,40),3)))})(dropCoins);
 groundAt=(f=>(x,y)=>STORY.room!="timber"?f(x,y):x>HOLLOW[0]&&x<HOLLOW[2]&&y<HOLLOW[3]+4&&y>HOLLOW[1]-4||LT.some(T=>T.fell===2&&inPoly(T.log,x,y))||((x-YARD[0])/YARD[2])**2+((y-YARD[1])/YARD[3])**2<1||((x-2270)/364)**2+((y-1090)/224)**2<1?"wood":"snow")(groundAt);
-startStory=(f=>w=>{for(const T of LT){T.fell=T.cuts=T.t=T.hit=0;const i=R.more.indexOf(T.log);if(i>=0)R.more.splice(i,1)}back([150,440]);return f(w)})(startStory);
+startStory=(f=>w=>{for(const T of LT){T.fell=T.cuts=T.t=T.hit=0;const i=R.more.indexOf(T.log);if(i>=0)R.more.splice(i,1)}back();return f(w)})(startStory);
 /* ---------- the painted pieces ----------
    Two PixelLab sheets lie in assets/story/ (timber_a, timber_b). Each cell is painted over the coded stand-in it replaces, so size, feet and collisions stay as they were. [canvas, sheet, x, y, w, h, from y in the canvas] */
 const CELL=[...[0,1,2,3,4].map(i=>[TREE[i].ck,0,6+i*136,2,120,120,0]),[TREE[5].ck,0,6,126,120,120,0],...[0,1,2,3].map(i=>[TREE[i].tk,0,142+i*136,126,120,116,54]),

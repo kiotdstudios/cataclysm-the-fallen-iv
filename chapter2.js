@@ -2,9 +2,9 @@
 /* CHAPTER TWO: FIND BISCUIT. The forest itself is in timber.js; this is what makes a chapter of it.
    In:    through the iron gate on foot, or from the page of chapters. Shadow has all his moon power here.
    Out:   Red Hound drops Biscuit's water stone, and the last gate he cut will not close. Cut it, and Biscuit falls out. Then the title card.
-   Saved: at four places (REST: timber, leaf, wood, hound); flags.tfat says which one was last.
+   Saved: the Bowl of Leaves; legacy checkpoint keys remain readable.
    Harder than Chapter One, for a cat who has his powers back: see HARDER below. */
-Object.assign(REST,{timber:{room:"timber",p:[150,440],n:"Timberfall Forest"},leaf:{room:"timber",p:[824,1072],n:"The bowl of leaves"},wood:{room:"timber",p:[3440,610],n:"The village in the trees"},hound:{room:"timber",p:[5392,712],n:"Red Hound's stump"}});
+Object.assign(REST,{timber:{room:"timber",p:[150,440],n:"Timberfall Forest"},leaf:{room:"timber",p:TF.bowlHome,n:"The bowl of leaves"},wood:{room:"timber",p:[3440,610],n:"The village in the trees"},hound:{room:"timber",p:[5392,712],n:"Red Hound's stump"}});
 const C2={sc:null,gate:null,ask:0},c2On=()=>STORY.on&&STORY.room=="timber",BIF=new Image();
 /* the forest's pictures come in while he is still at the iron gate, or while the page of chapters is open */
 function c2Load(){if(C2.ask)return;C2.ask=1;TF.art();hwLoad();lsLoad();rhLoad();bkLoad();BIF.src="assets/story/biscuit_free.webp"}
@@ -14,11 +14,13 @@ const C1F=["heart_maw","woke","stone","road","stair","fed","les1","les2","les3",
 /* go: "on" carries on where he was, "new" from the first tree, "boss" straight to Red Hound */
 function chapterTwo(dev,go="on"){const s=svGet(),F=s&&s.flags.ch1?Object.assign({},s.flags):{};if(!startStory(dev))return false;const k=cats[0],e=STORY.elder;if(go!="on")for(const f in F)if(C2F.test(f))delete F[f];
   /* whoever comes straight to this chapter has done the first one */
-  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"hound",amb_t1:1,amb_t2:1,amb_t3:1,amb_t4:1,amb_t5:1,amb_t6:1});
+  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"leaf",amb_t1:1,amb_t2:1,amb_t3:1,amb_t4:1,amb_t5:1,amb_t6:1});
   STORY.flags=F;STORY.been=new Set(s&&s.been||[]);STORY.seen=new Set(s&&s.seen||[]);STORY.mode="play";STORY.talk=null;STORY.look=null;STORY.fade=1;STORY.fadeTo=null;STORY.hold=true;Object.assign(e,{ghost:0,go:true,there:true,x:764,y:424,sh:"elder",fl:-1});
-  const R=REST[F.tfat]||REST.timber,first=!F.timber;stRoom("timber",first?[120,440]:R.p);TF.back(first?REST.timber.p:R.p);k.lv=3;k.mhp=storyMax(go=="on"?s:null,F);k.hp=go=="on"&&s?clamp(s.hp||k.mhp,1,k.mhp):k.mhp;k.fx=1;k.fy=.2;k.inv=1.5;SV.last="";SV.wake=.9;if(!first)STORY.place={n:R.n,t:0};return true}
+  const first=go==="new"||go==="on"&&!s,rematch=go==="boss",R=rematch?REST.hound:first?REST.timber:REST.leaf;F.tfat="leaf";stRoom("timber",first?[120,440]:R.p);TF.back();
+  if(!first&&!rematch){const p=TF.bowlSpawn();k.x=STORY.px=SX+p[0];k.y=STORY.py=SY+p[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30}
+  k.lv=3;k.mhp=storyMax(go=="on"?s:null,F);k.hp=k.mhp;k.fx=1;k.fy=.2;k.inv=2.5;SV.last="";SV.wake=.9;if(!first)STORY.place={n:R.n,t:0};return true}
 /* through the iron gate on foot */
-function c2Walk(){STORY.near=null;STORY.fadeTo=()=>{stRoom("timber",[60,440]);TF.back(REST.timber.p);const k=cats[0];k.lv=3;stAuto([[40,440],[200,440]],()=>{})}}
+function c2Walk(){STORY.near=null;STORY.fadeTo=()=>{stRoom("timber",[60,440]);STORY.flags.tfat="leaf";TF.back();const k=cats[0];k.lv=3;stAuto([[40,440],[200,440]],()=>{})}}
 startStory=(f=>w=>{C2.sc=C2.gate=null;return f(w)})(startStory);
 Object.assign(TALK,{
 iron2:[["","The gate stands open. The snow stops a few steps past it, and there are red leaves on the road."],[S_,"Biscuit's down there."]],
@@ -76,7 +78,7 @@ function c2Step(dt){const S=C2.sc,k=cats[0],b=S.b;S.t+=dt;const t=S.t,to=s=>{S.s
     if(u>=1&&!S.n){S.n=1;const X=SX+b.x,Y=SY+b.y-44;SFX.perfect();tone(1040,.9,"sine",.06,-180);pulse(X,Y,520,"#5fd0ff",.6);for(let i=0;i<3;i++)rings.push({x:X,y:Y+20,r:6,max:120+i*70,col:"#8fe4ff",t:.6+i*.15,m:.6+i*.15,w:6});bisHop();STORY.flags.wstone=2}
     if(t>2.6){to(6);say("c2stone",()=>{to(7);bisHop();c2Save()})}return}
   if(S.st==7&&t>1.4&&!STORY.card){STORY.card={t:0,ch:1};[392,523,659,880].forEach((f,i)=>setTimeout(()=>{tone(f,.5,"triangle",.06);tone(f/2,.5,"sine",.05)},500+i*150))}}
-function c2Save(){STORY.flags.ch2=1;STORY.flags.tfat="hound";SAVE.chap=Math.max(2,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
+function c2Save(){STORY.flags.ch2=1;STORY.flags.tfat="leaf";SAVE.chap=Math.max(2,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
 stStep=(f=>dt=>{const S=STORY.mode=="scene2"&&C2.sc;if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;f(dt);if(S&&STORY.on&&STORY.mode=="scene2")c2Step(dt);STORY.seen.delete("c2bis")})(stStep);
 stRoom=(f=>(r,at)=>{C2.gate=C2.sc=null;f(r,at)})(stRoom);
 drawGhosts=(f=>()=>{f();const S=C2.sc;if(!S||!S.s||!c2On())return;const[x,y,u]=S.s,z=2+Math.sin(u*Math.PI)*.8;glow(x,y,60*z*.5,"#5fd0ff",.6);g.save();g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(Math.sin(time*3)*.15);g.drawImage(C2.art,-8.5*z,-10.5*z,17*z,21*z);g.restore()})(drawGhosts);
