@@ -8,7 +8,7 @@ const STORYFOES=["ronin","breaker","poodle","maw"],foeKinds=()=>E.room==="timber
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
 const TIPS={scenery:"Pick a tree, rock or lantern above, then click the map to put one down.",enemies:"Pick an enemy above, then click the map to put one down.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
-const E={room:"stair",tab:"enemies",put:null,sel:null,mx:0,my:0,over:false,cam:{x:0,y:0,z:.5},fit:true,walk:false,undo:[],redo:[],items:[],thumbs:{},ready:false};
+const E={room:"stair",tab:"enemies",tool:"select",filter:"all",grid:false,snap:false,gridSize:16,space:false,brush:null,library:"assets",sceneLimit:80,put:null,sel:null,mx:0,my:0,over:false,cam:{x:0,y:0,z:.5},fit:true,walk:false,undo:[],redo:[],items:[],thumbs:{},ready:false};
 window.EDITOR=E;
 let pub=JSON.stringify(MK.data);/* what the public game has right now */
 const str=()=>JSON.stringify(MK.data),R=()=>MK.data.rooms[E.room],uid=()=>Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
@@ -30,10 +30,25 @@ function done(){const j=str();if(j!=last){E.undo.push(last);if(E.undo.length>200
 function step(a,b){if(!a.length)return;b.push(last);last=a.pop();MK.data=MK.fix(JSON.parse(last));E.sel=null;store();build();panel()}
 const box=i=>{if(i.t=="enemies")return[FOES[i.o.t][1],FOES[i.o.t][2]];if(i.t=="things")return[KIT[i.o.k].w,KIT[i.o.k].h];return i.o.flat?[110,60]:[64,96]};
 const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+16};
-/* the smallest thing under the pointer wins, so nothing hides behind a tree */
-const hit=(x,y)=>{const L=E.items.filter(i=>inside(i,x,y)),match=i=>E.tab==="scenery"?i.t==="things"&&KIT[i.o.k].tab==="scenery":E.tab==="pickups"?i.t==="things"&&KIT[i.o.k].tab==="pickups":i.t===E.tab;
-  const F=L.filter(match);return (F.length?F:L).sort((a,b)=>{const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area})[0]||null};
+/* Selection filter is independent of the asset library. Alt-click cycles overlapping pieces. */
+const itemLayer=i=>i.t==="things"?KIT[i.o.k].tab:i.t;
+const eligible=i=>E.filter==="all"||itemLayer(i)===E.filter;
+const hits=(x,y)=>E.items.filter(i=>eligible(i)&&inside(i,x,y)).sort((a,b)=>{const ap=itemLayer(a)===E.tab,bp=itemLayer(b)===E.tab;if(ap!==bp)return bp-ap;const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area});
+const hit=(x,y)=>hits(x,y)[0]||null;
+const selectAt=(x,y,cycle=false)=>{const L=hits(x,y);if(!L.length)return null;if(cycle)return L[(L.indexOf(E.sel)+1)%L.length];return E.sel&&L.includes(E.sel)&&box(L[0])[0]>=box(E.sel)[0]*.6?E.sel:L[0]};
 const place=(i,x,y)=>{i.o.x=x;i.o.y=y;if(i.d){i.d.x=i.d.hx=SX+x;i.d.y=i.d.hy=SY+y}};
+const coord=(v,max,snap=E.snap)=>Math.round(clamp(snap?Math.round(v/E.gridSize)*E.gridSize:v,0,max));
+const shiftedPath=(p,dx,dy)=>p&&[coord(p[0]+dx,rw(),false),coord(p[1]+dy,rh(),false)];
+function commitPosition(i,x,y){if(!i||!Number.isFinite(x)||!Number.isFinite(y))return;const X=coord(x,rw(),false),Y=coord(y,rh(),false),dx=X-i.o.x,dy=Y-i.o.y;
+  if(!dx&&!dy)return;if(i.t==="people"){const p=R().people,m=p[i.key]||[0,0];p[i.key]=[m[0]+dx,m[1]+dy]}else{place(i,X,Y);if(i.o.to)i.o.to=shiftedPath(i.o.to,dx,dy)}done()}
+function setTool(tool){if(E.dr){restoreDrag(E.dr);E.dr=null;ov.classList.remove("drag");build()}E.tool=tool;E.space=false;E.put=tool==="place"?E.brush:null;if(tool==="erase")E.sel=null;if(tool==="place")E.library="assets";ui()}
+function frameSelection(){if(!E.sel)return;const [w,h]=box(E.sel),o=E.sel.o;E.cam.x=o.x;E.cam.y=o.y-h/2;E.cam.z=clamp(Math.min(W/(w+220),H/(h+200)),minZ()*.96,2.1);clampCam()}
+function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.setAttribute("aria-pressed",String(E.tool===b.dataset.tool));
+  for(const [id,on] of [["grid",E.grid],["snap",E.snap],["showAssets",E.library==="assets"],["showScene",E.library==="scene"]])$(id).setAttribute("aria-pressed",String(on));
+  $("selectFilter").value=E.filter;$("gridSize").value=String(E.gridSize);$("frame").disabled=!E.sel;
+  $("assetBox").hidden=E.library!=="assets";$("sceneBox").hidden=E.library!=="scene";
+  ov.classList.toggle("hand",E.tool==="hand"||E.space);ov.classList.toggle("erase",E.tool==="erase"&&!E.space);ov.classList.toggle("put",!E.space&&E.tool==="place"&&!!E.put);ov.classList.toggle("on",false);
+  $("modeHelp").textContent=({select:"Click to select · drag to move · Alt-click cycles",hand:"Drag to pan · wheel or pinch to zoom",place:E.put?"Click to place · V returns to selection":"Choose an asset from the library",erase:"Click an object to erase · V returns to selection"})[E.tool]}
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
 const LOOSE=["pass","timber"],tabs=()=>[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room)&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
@@ -61,6 +76,8 @@ const px=(x,y)=>[(x+SX-cam.x)*cam.z+W/2,(y+SY-cam.y)*cam.z+H/2];
 const tag=(s,x,y,col="#fff4e0",sz=20)=>{g.font=sz+"px "+BODY;const w=g.measureText(s).width+14;g.fillStyle="#140b12d8";g.fillRect(x-w/2,y-sz,w,sz+7);g.fillStyle=col;g.textAlign="center";g.fillText(s,x,y);g.textAlign="left"};
 const line=(P,close)=>{g.beginPath();P.forEach((p,i)=>{const q=px(p[0],p[1]);i?g.lineTo(...q):g.moveTo(...q)});if(close)g.closePath()};
 function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam.z;
+  if(E.grid){let step=E.gridSize;while(step*z<12)step*=2;const l=Math.max(0,E.cam.x-W/2/z),r=Math.min(rw(),E.cam.x+W/2/z),t=Math.max(0,E.cam.y-H/2/z),b=Math.min(rh(),E.cam.y+H/2/z);g.strokeStyle="#e4d7a630";g.lineWidth=1;g.beginPath();for(let x=Math.ceil(l/step)*step;x<=r;x+=step){g.moveTo(...px(x,t));g.lineTo(...px(x,b))}for(let y=Math.ceil(t/step)*step;y<=b;y+=step){g.moveTo(...px(l,y));g.lineTo(...px(r,y))}g.stroke()}
+
   if(E.walk){g.fillStyle="#58e08a38";g.strokeStyle="#58e08a";g.lineWidth=2;for(const p of[Q.floor,...(Q.more||[])]){line(p,1);g.fill();g.stroke()}g.fillStyle="#ff4a5a70";for(const s of Q.solid){if(AWAY.has(s[4]))continue;const q=px(s[0],s[1]);g.beginPath();g.ellipse(q[0],q[1],(s[2]+12)*z,(s[3]+5)*z,0,0,TAU);g.fill()}for(const o of R().things)for(const [dx,dy,rx,ry] of mtFeet(o)){const q=px(o.x+dx,o.y+dy);g.beginPath();g.ellipse(q[0],q[1],(rx+12)*z,(ry+5)*z,0,0,TAU);g.fill()}}
   for(const d of Q.doors){const q=px(d.x,d.y);tag("Door: "+PLACE[d.to],q[0],q[1]-6,"#bfe4ff",17)}
   if(E.room=="stair"){for(const[n,x,y]of[["Shadow comes in",470,150],["Purification Bowl",1778,1075],["Way out",2110,300]])tag(n,...px(x,y),"#bfe4ff",17)}
@@ -70,9 +87,9 @@ function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam
     if(e.to){g.strokeStyle=on?"#ffd98a":"#ffd98a99";g.lineWidth=on?3:2;g.setLineDash([8,7]);line([[e.x,e.y],e.to]);g.stroke();g.setLineDash([]);const q=px(...e.to);g.fillStyle="#140b12";g.beginPath();g.arc(q[0],q[1],10,0,TAU);g.fill();g.fillStyle="#ffd98a";g.beginPath();g.arc(q[0],q[1],7,0,TAU);g.fill()}
     if(bad(i)){const q=px(e.x,e.y-box(i)[1]);tag("Stuck here",q[0],q[1]-4,"#ff8a90",18)}}
   const mark=(i,col,w)=>{const[a,b]=box(i),q=px(i.o.x-a/2,i.o.y-b);g.strokeStyle="#140b12";g.lineWidth=w+3;g.strokeRect(q[0],q[1],a*z,(b+10)*z);g.strokeStyle=col;g.lineWidth=w;g.strokeRect(q[0],q[1],a*z,(b+10)*z)};
-  const hv=E.over&&!E.put&&!E.dr?hit(E.mx,E.my):null;if(hv&&hv!==E.sel){mark(hv,"#fff4e0",2);const q=px(hv.o.x,hv.o.y-box(hv)[1]);tag(name(hv),q[0],q[1]-8)}
-  if(E.sel){mark(E.sel,"#ffd98a",3);const q=px(E.sel.o.x,E.sel.o.y-box(E.sel)[1]);if(!bad(E.sel))tag(name(E.sel),q[0],q[1]-8,"#ffd98a")}
-  if(E.put&&E.over){const[t,k]=E.put,q=px(E.mx,E.my),T=E.thumbs[t+k],b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],ok=t!="enemies"||stFree(SX+E.mx,SY+E.my);g.strokeStyle=ok?"#58e08a":"#ff5a6e";g.lineWidth=3;g.beginPath();g.ellipse(q[0],q[1],b[0]/2*z,b[0]/5*z,0,0,TAU);g.stroke();if(T){g.globalAlpha=.75;g.imageSmoothingEnabled=false;const s=T.s*z;g.drawImage(T.k,q[0]-T.k.width*s/2,q[1]-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}}
+  const hv=E.over&&!E.dr&&!E.space&&(E.tool==="select"||E.tool==="erase")?hit(E.mx,E.my):null;if(hv&&hv!==E.sel){mark(hv,E.tool==="erase"?"#ff5a6e":"#fff4e0",2);const q=px(hv.o.x,hv.o.y-box(hv)[1]);tag(name(hv),q[0],q[1]-8)}
+  if(E.sel){mark(E.sel,"#ffd98a",3);const q=px(E.sel.o.x,E.sel.o.y-box(E.sel)[1]),[ax,ay]=px(E.sel.o.x,E.sel.o.y);g.strokeStyle="#ffd98a";g.lineWidth=2;g.beginPath();g.moveTo(ax-11,ay);g.lineTo(ax+11,ay);g.moveTo(ax,ay-11);g.lineTo(ax,ay+11);g.stroke();g.fillStyle="#ffd98a";g.fillRect(ax-3,ay-3,6,6);if(!bad(E.sel))tag(name(E.sel),q[0],q[1]-8,"#ffd98a")}
+  if(E.put&&E.over&&!E.space){const[t,k]=E.put,q=px(coord(E.mx,rw()),coord(E.my,rh())),T=E.thumbs[t+k],b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],ok=t!="enemies"||stFree(SX+E.mx,SY+E.my);g.strokeStyle=ok?"#58e08a":"#ff5a6e";g.lineWidth=3;g.beginPath();g.ellipse(q[0],q[1],b[0]/2*z,b[0]/5*z,0,0,TAU);g.stroke();if(T){g.globalAlpha=.75;g.imageSmoothingEnabled=false;const s=T.s*z;g.drawImage(T.k,q[0]-T.k.width*s/2,q[1]-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}}
   g.restore()}
 const name=i=>i.t=="enemies"?FOES[i.o.t][0]+(i.o.easy?" (easier)":""):i.t=="things"?KIT[i.o.k].n:FOLK[i.o.sh]||"Villager";
 
@@ -92,16 +109,22 @@ const btn=(t,on,at="")=>`<button ${on==null?"":`aria-pressed="${!!on}"`} ${at}>$
 function ui(){
   $("rooms").innerHTML=Object.keys(PLACE).map(r=>`<option value="${r}"${r===E.room?" selected":""}>${PLACE[r]}</option>`).join("");
   $("tabs").innerHTML=tabs().map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
-  const L=E.tab=="enemies"?foeKinds().map(k=>["enemies",k,FOES[k][0]]):kinds(E.tab).map(k=>["things",k,KIT[k].n]);
-  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${folksAway().includes(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
-  else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
+  const query=$("assetSearch").value.trim().toLowerCase(),L=(E.tab=="enemies"?foeKinds().map(k=>["enemies",k,FOES[k][0]]):kinds(E.tab).map(k=>["things",k,KIT[k].n])).filter(([t,k,n])=>!query||n.toLowerCase().includes(query)||k.toLowerCase().includes(query)).sort((a,b)=>a[2].localeCompare(b[2]));
+  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.filter(s=>!query||(FOLK[s]||s).toLowerCase().includes(query)||s.includes(query)).map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${folksAway().includes(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
+  else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k],el=document.querySelector(`[data-put="${t}:${k}"] canvas`);if(T&&el)tile(el,T.k)}if(!L.length)$("tiles").innerHTML="<p>No matching assets.</p>"}
   panel()}
-function panel(){/* the settings of an enemy need the room that the many scenery tiles take up */if(E.sel&&E.sel.t=="enemies"&&E.tab=="scenery"){E.tab="enemies";return ui()}$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;ov.classList.toggle("put",!!E.put);
-  const n=R().enemies.length;$("hint").textContent=`${n} ${n==1?"enemy":"enemies"} here. ${str()==pub?"Same as the public game.":"Not in the public game yet."}`;
-  const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<div class="top"><h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2>${btn("Stop",null,'data-a="stop"')}</div><p>Click the map to put one down. Each click puts down another.</p>`;return}
-  if(!s){el.innerHTML=`<p>${TIPS[E.tab]}</p><p>Click anything on the map to move or change it. Right-click it to delete it.</p>`;return}
+function sceneList(){if(E.library!=="scene")return;const q=$("sceneSearch").value.trim().toLowerCase(),L=E.items.map((i,n)=>({i,n})).filter(({i})=>eligible(i)&&(!q||name(i).toLowerCase().includes(q)||String(i.o.id||i.o.g||i.key||"").toLowerCase().includes(q)));
+  if(q)L.sort((a,b)=>name(a.i).localeCompare(name(b.i)));else L.sort((a,b)=>Math.hypot(a.i.o.x-E.cam.x,a.i.o.y-E.cam.y)-Math.hypot(b.i.o.x-E.cam.x,b.i.o.y-E.cam.y));
+  $("sceneCount").textContent=L.length+" objects · "+(q?"search results":"nearest to view first");$("sceneMore").hidden=L.length<=E.sceneLimit;
+  const root=$("sceneList");root.replaceChildren();for(const{i,n}of L.slice(0,E.sceneLimit)){const b=document.createElement("button"),label=document.createElement("span"),pos=document.createElement("small");b.className="scene-row";b.dataset.scene=String(n);b.setAttribute("aria-pressed",String(i===E.sel));label.textContent=name(i);pos.textContent=Math.round(i.o.x)+", "+Math.round(i.o.y);b.append(label,pos);root.append(b)}}
+function panel(){$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;toolState();sceneList();
+  const n=R().enemies.length;$("hint").textContent=n+" enemies · "+(str()==pub?"Saved":"Unsaved changes");
+  const s=E.sel,el=$("sel");$("selectionStatus").textContent=s?itemLayer(s):"No selection";
+  if(E.tool==="place"){el.innerHTML=E.put?`<div class="top"><h2>Placing: ${E.put[0]==="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2>${btn("Select",null,'data-a="stop"')}</div><p>Click the map to place. Press V to select.</p>`:"<p>Choose an asset below to start placing.</p>";return}
+  if(!s){el.innerHTML=E.tool==="erase"?"<p>Click an object to erase it. Story-critical objects are protected.</p>":E.tool==="hand"?"<p>Drag the map or switch to Select to edit.</p>":"<p>Select an object on the map, or find it in Scene Objects.</p>";return}
   const o=s.o,foe=s.t=="enemies",lk=locked(s),seg=(a,b)=>`<div class="seg">${a}${b}</div>`;
   let h=`<div class="top">${foe&&!lk?`<select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>foeKinds().includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select>`:`<h2>${name(s)}</h2>`}${s.t=="people"?"":(lk?"":btn("Copy",null,'data-a="copy"')+btn("Delete",null,'data-a="del"'))}</div>`;
+  h+=`<div class="pos"><label>X <input type="number" aria-label="X position" data-axis="x" value="${Math.round(o.x)}" min="0" max="${rw()}" step="1"></label><label>Y <input type="number" aria-label="Y position" data-axis="y" value="${Math.round(o.y)}" min="0" max="${rh()}" step="1"></label></div><div class="row">${btn("Focus",null,'data-a="focus"')}${btn("Next overlapping",null,'data-a="cycle"')}</div>`;
   if(foe){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';
     h+=seg(btn("Normal",!o.easy,'data-a="hard" title="Full health, full guard, every move"'),btn("Easier",o.easy,`data-a="easy" title="Less health and a weaker guard${o.t=="ronin"?". Blue blindfold, single cuts and one dash":""}"`))+seg(btn("Stands guard",!o.to,'data-a="stand"'),btn("Walks a path",o.to,'data-a="walk"'));
     const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
@@ -111,19 +134,28 @@ function panel(){/* the settings of an enemy need the room that the many scenery
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
 function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){folksAway().push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
-function copy(){const s=E.sel;if(!s||s.t=="people"||locked(s))return;const o=JSON.parse(JSON.stringify(s.o));o.x+=50;o.y+=26;if(o.to)o.to=[o.to[0]+50,o.to[1]+26];if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}
-const stop=()=>{E.put=null;ui()};
+function copy(){const s=E.sel;if(!s||s.t=="people"||locked(s))return;const o=JSON.parse(JSON.stringify(s.o));const x=coord(o.x+48,rw()),y=coord(o.y+32,rh());if(o.to)o.to=shiftedPath(o.to,x-o.x,y-o.y);o.x=x;o.y=y;if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}
+const stop=()=>setTool("select");
 $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset,s=E.sel;
-  if(D.t){E.tab=D.t;E.put=null;ui()}
-  else if(D.put){const p=D.put.split(":");E.put=E.put&&E.put[1]==p[1]&&E.put[0]==p[0]?null:p;E.sel=null;ui()}
+  if(D.t){E.tab=D.t;$("assetSearch").value="";if(E.tool==="place")setTool("select");else ui()}
+  else if(D.put){E.brush=D.put.split(":");E.sel=null;setTool("place")}
+  else if(D.scene!==undefined){const i=E.items[+D.scene];if(i){E.sel=i;E.pickAt=[i.o.x,i.o.y-8];setTool("select");frameSelection();panel()}}
+  else if(D.a==="focus"){frameSelection();sceneList()}
+  else if(D.a==="cycle"&&s){const next=selectAt(...(E.pickAt||[s.o.x,s.o.y-8]),true);if(next){E.sel=next;panel()}}
   else if(D.d&&s){const d=DIRS[D.d];s.o.look=d;delete s.o.to;done()}
   else if(D.a=="stop")stop();else if(D.a=="del"||D.a=="away")del();else if(D.a=="copy")copy();
   else if(D.a=="home"){delete R().people[s.key];done()}
   else if(D.a==="mirror"&&s?.t==="things"){if(s.o.m)delete s.o.m;else s.o.m=1;done()}
   else if(D.a=="hard"){delete s.o.easy;done()}else if(D.a=="easy"){s.o.easy=1;done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
-$("side").addEventListener("change",e=>{const t=e.target;if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
-$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
+$("side").addEventListener("change",e=>{const t=e.target;if(t.dataset.axis&&E.sel){const i=E.sel,v=t.value.trim()===""?NaN:Number(t.value);commitPosition(i,t.dataset.axis==="x"?v:i.o.x,t.dataset.axis==="y"?v:i.o.y);panel()}else if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
+$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
+$("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tool)setTool(b.dataset.tool);else if(b.id==="grid"){E.grid=!E.grid;toolState()}else if(b.id==="snap"){E.snap=!E.snap;if(E.snap)E.grid=true;toolState()}else if(b.id==="frame"){frameSelection();sceneList()}});
+$("selectFilter").onchange=()=>{E.filter=$("selectFilter").value;if(E.sel&&!eligible(E.sel))E.sel=null;E.sceneLimit=80;panel()};
+$("gridSize").onchange=()=>{E.gridSize=Number($("gridSize").value)||16;toolState()};
+$("showAssets").onclick=()=>{E.library="assets";ui()};$("showScene").onclick=()=>{E.library="scene";E.sceneLimit=80;panel()};
+$("sceneSearch").oninput=()=>{E.sceneLimit=80;sceneList()};$("assetSearch").oninput=()=>ui();
+$("sceneMore").onclick=()=>{E.sceneLimit+=80;sceneList()};
 $("un").onclick=()=>step(E.undo,E.redo);$("re").onclick=()=>step(E.redo,E.undo);
 const zoom=(f,x,y)=>{const C=E.cam;if(x==null){x=C.x;y=C.y}const z=C.z;C.z=clamp(z*f,minZ()*.96,2.4);C.x=x+(C.x-x)*z/C.z;C.y=y+(C.y-y)*z/C.z;clampCam()};
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);$("zf").onclick=fit;
@@ -131,37 +163,52 @@ $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);$("zf").onclick=
 /* ---------- pointer and keys ---------- */
 const at=e=>{const r=ov.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*s)/2)/s,y=(e.clientY-r.top-(r.height-H*s)/2)/s;return[(x-W/2)/E.cam.z+E.cam.x,(y-H/2)/E.cam.z+E.cam.y,s]};
 const PT=new Map();
+function restoreDrag(D){if(!D||!D.i)return;if(D.k==="move"){place(D.i,D.ox,D.oy);if(D.to)D.i.o.to=D.to.slice()}else if(D.k==="to")D.i.o.to=D.to.slice()}
+function dragCamera(e,x,y,s){const D=E.dr;ov.classList.add("drag");E.cam.x=D.X-(e.clientX-D.cx)/s/E.cam.z;E.cam.y=D.Y-(e.clientY-D.cy)/s/E.cam.z;clampCam()}
 ov.addEventListener("pointerdown",e=>{if(!E.ready)return;ov.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);if(document.activeElement)document.activeElement.blur();const[x,y]=at(e);E.mx=x;E.my=y;E.over=true;
-  if(PT.size>1){E.dr={k:"pinch"};return}
-  if(e.button==1||e.button==2){E.dr={k:"pan",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y,mv:e.button==1?1:0,rub:e.button==2};return}
-  if(E.put){E.dr={k:"put",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y};return}
-  const rad=16/E.cam.z,w=[E.sel,...E.items].find(i=>i&&i.o.to&&i.t=="enemies"&&Math.hypot(i.o.to[0]-x,i.o.to[1]-y)<rad);if(w){E.sel=w;E.dr={k:"to",i:w};panel();return}
-  const i=E.sel&&inside(E.sel,x,y)&&!(hit(x,y)&&hit(x,y)!==E.sel&&box(hit(x,y))[0]<box(E.sel)[0]*.6)?E.sel:hit(x,y);
-  if(i){E.sel=i;E.dr={k:"move",i,dx:i.o.x-x,dy:i.o.y-y,ox:i.o.x,oy:i.o.y,to:i.o.to&&i.o.to.slice(),path:i.t=="people"&&i.o.path&&i.o.path.map(p=>p.slice()),cx:e.clientX,cy:e.clientY};panel()}
-  else E.dr={k:"pan",cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y}});
-ov.addEventListener("pointermove",e=>{if(!E.ready)return;const old=PT.get(e.pointerId);if(old&&PT.size==2){const o=[...PT].find(p=>p[0]!=e.pointerId)[1],a=Math.hypot(old[0]-o[0],old[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);PT.set(e.pointerId,[e.clientX,e.clientY]);const m=at({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});if(a>10)zoom(b/a,m[0],m[1]);return}
+  if(PT.size>1){restoreDrag(E.dr);build();panel();E.dr={k:"pinch"};return}
+  const D={cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y};
+  if(e.button===1||e.button===2||E.space||E.tool==="hand"){E.dr={k:"pan",...D};return}
+  if(E.tool==="erase"){E.dr={k:"erase",i:hit(x,y),...D};return}
+  if(E.tool==="place"){E.dr={k:"put",...D};return}
+  const rad=16/E.cam.z,w=[E.sel,...E.items].find(i=>i&&eligible(i)&&i.o.to&&i.t==="enemies"&&Math.hypot(i.o.to[0]-x,i.o.to[1]-y)<rad);
+  if(w){E.sel=w;E.dr={k:"to",i:w,to:w.o.to.slice(),...D};panel();return}
+  E.pickAt=[x,y];const i=selectAt(x,y,e.altKey);
+  if(i){E.sel=i;E.dr={k:"move",i,dx:i.o.x-x,dy:i.o.y-y,ox:i.o.x,oy:i.o.y,to:i.o.to&&i.o.to.slice(),...D};panel()}
+  else{E.sel=null;E.dr={k:"blank",...D};panel()}
+});
+ov.addEventListener("pointermove",e=>{if(!E.ready)return;const old=PT.get(e.pointerId);if(old&&PT.size===2){const o=[...PT].find(p=>p[0]!==e.pointerId)[1],a=Math.hypot(old[0]-o[0],old[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);PT.set(e.pointerId,[e.clientX,e.clientY]);const m=at({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});if(a>10)zoom(b/a,m[0],m[1]);return}
   if(old)PT.set(e.pointerId,[e.clientX,e.clientY]);const[x,y,s]=at(e);E.mx=x;E.my=y;E.over=true;const D=E.dr;
-  if(!D){ov.classList.toggle("on",!E.put&&!!hit(x,y));return}
+  if(!D){ov.classList.toggle("on",E.tool==="select"&&!E.space&&!!hit(x,y));return}
   if(D.cx!=null&&!D.mv){if(Math.hypot(e.clientX-D.cx,e.clientY-D.cy)<5)return;D.mv=1}
-  const lx=clamp(x,0,rw()),ly=clamp(y,0,rh());
-  if(D.k=="pan"||D.k=="put"){ov.classList.add("drag");E.cam.x=D.X-(e.clientX-D.cx)/s/E.cam.z;E.cam.y=D.Y-(e.clientY-D.cy)/s/E.cam.z;clampCam()}
-  else if(D.k=="to"){D.mv=1;D.i.o.to=[Math.round(lx),Math.round(ly)]}
-  else if(D.k=="move"){const X=Math.round(clamp(x+D.dx,0,rw())),Y=Math.round(clamp(y+D.dy,0,rh()));place(D.i,X,Y);if(D.to)D.i.o.to=[clamp(D.to[0]+X-D.ox,0,rw()),clamp(D.to[1]+Y-D.oy,0,rh())];const m=MT.items.find(p=>p.mt===D.i.o)||drops.find(p=>p.mt===D.i.o);if(m){m.x=SX+X;m.y=SY+Y}}});
-const up=e=>{PT.delete(e.pointerId);ov.classList.remove("drag");const D=E.dr;if(!D)return;if(D.k=="pinch"){if(!PT.size)E.dr=null;return}E.dr=null;
-  if(e.type=="pointercancel"){build();panel();return}
-  if(D.k=="put"&&!D.mv){const[t,k]=E.put,o={x:Math.round(clamp(E.mx,0,rw())),y:Math.round(clamp(E.my,0,rh()))};R()[t].push(t=="enemies"?{g:"m"+uid(),t:k,...o,look:[-1,.3]}:{id:uid(),k,...o});done()}
-  else if(D.k=="to")done();
-  /* a right click rubs out what is under it; holding and dragging still looks around */
-  else if(D.k=="pan"&&D.rub&&!D.mv){const i=hit(E.mx,E.my);if(E.put&&!i)stop();else if(i){E.put=null;E.sel=i;if(locked(i)){ui();panel()}else{del();ui()}}}
-  else if(D.k=="pan"&&!D.mv){E.sel=null;panel()}
-  else if(D.k=="move"&&D.mv){if(D.i.t=="people"){const p=R().people,m=p[D.i.key]||[0,0];p[D.i.key]=[m[0]+D.i.o.x-D.ox,m[1]+D.i.o.y-D.oy]}done()}};
-ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);ov.addEventListener("pointerleave",()=>{if(!E.dr)E.over=false});ov.addEventListener("contextmenu",e=>e.preventDefault());
+  if(D.k==="pan"){dragCamera(e,x,y,s);return}
+  if(D.k==="to"){D.i.o.to=[coord(x,rw()),coord(y,rh())];return}
+  if(D.k==="move"){let X=coord(x+D.dx,rw()),Y=coord(y+D.dy,rh());if(e.shiftKey){if(Math.abs(X-D.ox)>=Math.abs(Y-D.oy))Y=D.oy;else X=D.ox}place(D.i,X,Y);if(D.to)D.i.o.to=shiftedPath(D.to,X-D.ox,Y-D.oy);
+    const m=MT.items.find(p=>p.mt===D.i.o)||drops.find(p=>p.mt===D.i.o);if(m){m.x=SX+X;m.y=SY+Y}for(const input of $("sel").querySelectorAll("[data-axis]"))input.value=Math.round(D.i.o[input.dataset.axis]);}
+});
+const up=e=>{PT.delete(e.pointerId);ov.classList.remove("drag");const D=E.dr;if(!D)return;if(D.k==="pinch"){if(!PT.size)E.dr=null;return}E.dr=null;
+  if(e.type==="pointercancel"){restoreDrag(D);build();panel();return}
+  if(D.k==="put"&&!D.mv&&E.put){const[t,k]=E.put,o={x:coord(E.mx,rw()),y:coord(E.my,rh())};R()[t].push(t==="enemies"?{g:"m"+uid(),t:k,...o,look:[-1,.3]}:{id:uid(),k,...o});done()}
+  else if(D.k==="erase"&&!D.mv&&D.i){E.sel=D.i;del();panel()}
+  else if(D.k==="to"&&D.mv)done();
+  else if(D.k==="move"&&D.mv){if(D.i.t==="people"){const p=R().people,m=p[D.i.key]||[0,0];p[D.i.key]=[m[0]+D.i.o.x-D.ox,m[1]+D.i.o.y-D.oy]}E.pickAt=[D.i.o.x,D.i.o.y-8];done()}
+  else if(D.k==="pan")sceneList();
+};
+ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);ov.addEventListener("pointerleave",()=>{if(!E.dr){E.over=false;ov.classList.remove("on")}});ov.addEventListener("contextmenu",e=>e.preventDefault());
 ov.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=at(e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y)},{passive:false});
-window.EDKEY=e=>{if(e.type!="keydown"||!E.ready||$("dlg").open)return;const k=e.key,m=e.ctrlKey||e.metaKey;
-  if(m&&k.toLowerCase()=="z"){e.preventDefault();e.shiftKey?step(E.redo,E.undo):step(E.undo,E.redo)}else if(m&&k.toLowerCase()=="y"){e.preventDefault();step(E.redo,E.undo)}else if(m&&k.toLowerCase()=="d"){e.preventDefault();copy()}
-  else if(k=="Escape"){if(E.put)stop();else{E.sel=null;panel()}}else if((k=="Delete"||k=="Backspace")&&!m){e.preventDefault();del()}
-  else if(k.startsWith("Arrow")&&E.sel&&(document.activeElement===document.body||!document.activeElement)){e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],n=e.shiftKey?20:4,s=E.sel;if(s.t=="people"){const p=R().people,q=p[s.key]||[0,0];p[s.key]=[q[0]+v[0]*n,q[1]+v[1]*n]}else{s.o.x+=v[0]*n;s.o.y+=v[1]*n}done()}};
-
+window.EDKEY=e=>{if(!E.ready)return;const k=e.key,m=e.ctrlKey||e.metaKey,low=k.toLowerCase();
+  if(e.type==="keyup"){if(k===" "&&E.space){E.space=false;toolState()}return}
+  if($("dlg").open)return;
+  if(k===" "&&!m){e.preventDefault();E.space=true;toolState();return}
+  if(m&&low==="z"){e.preventDefault();e.shiftKey?step(E.redo,E.undo):step(E.undo,E.redo)}
+  else if(m&&low==="y"){e.preventDefault();step(E.redo,E.undo)}
+  else if(m&&low==="d"){e.preventDefault();copy()}else if(m&&low==="s"){e.preventDefault();save()}
+  else if(k==="Escape"){if(E.dr){restoreDrag(E.dr);E.dr=null;build()}E.sel=null;setTool("select")}
+  else if((k==="Delete"||k==="Backspace")&&!m){e.preventDefault();del()}
+  else if(!m&&!e.altKey&&["v","h","b","x","g","s","f"].includes(low)){e.preventDefault();const tool={v:"select",h:"hand",b:"place",x:"erase"}[low];if(tool)setTool(tool);else if(low==="g"){E.grid=!E.grid;toolState()}else if(low==="s"){E.snap=!E.snap;if(E.snap)E.grid=true;toolState()}else{frameSelection();sceneList()}}
+  else if(k.startsWith("Arrow")&&E.sel){e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],n=(E.snap?E.gridSize:1)*(e.shiftKey?10:1),s=E.sel;commitPosition(s,s.o.x+v[0]*n,s.o.y+v[1]*n)}
+};
+window.addEventListener("blur",()=>{if(E.space){E.space=false;toolState()}});
 /* ---------- trying it, and putting it in the game ---------- */
 $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];let p=[E.cam.x,E.cam.y];if(s)p=[s.o.x-150,s.o.y+40];/* the nearest open ground to what is being looked at */
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}

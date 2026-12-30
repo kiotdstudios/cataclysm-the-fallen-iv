@@ -9,12 +9,12 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:15px/1.4 'Trebuchet MS',Verdana,sans-serif}
 /* only the picture and the editor's own parts: the game's touch pad and menus stay away */
-body>*:not(#c):not(#ov):not(#bar):not(#side):not(dialog):not(#load){display:none!important}
-#c,#ov{position:fixed;left:0;top:56px;width:calc(100vw - 340px);height:calc(100vh - 56px);object-fit:contain;image-rendering:pixelated;background:#0b1022}
-#ov{background:none;touch-action:none;cursor:grab}#ov.put{cursor:copy}#ov.on{cursor:move}#ov.drag{cursor:grabbing}
+body>*:not(#c):not(#ov):not(#bar):not(#tools):not(#side):not(dialog):not(#load){display:none!important}
+#c,#ov{position:fixed;left:0;top:106px;width:calc(100vw - 370px);height:calc(100vh - 106px);object-fit:contain;image-rendering:pixelated;background:#0b1022}
+#ov{background:none;touch-action:none;cursor:default}#ov.put{cursor:copy}#ov.on{cursor:move}#ov.hand{cursor:grab}#ov.erase{cursor:crosshair}#ov.drag{cursor:grabbing}
 #bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;gap:6px;align-items:center;padding:0 12px;background:var(--wood);border-bottom:2px solid var(--rim);overflow-x:auto}
 #bar h1{font:26px var(--head);margin:0 14px 0 0;color:var(--gold);white-space:nowrap}#bar i{flex:1}
-#side{position:fixed;right:0;top:56px;bottom:0;width:340px;background:var(--wood);border-left:2px solid var(--rim);display:flex;flex-direction:column}
+#side{position:fixed;right:0;top:106px;bottom:0;width:370px;background:var(--wood);border-left:2px solid var(--rim);display:flex;flex-direction:column}
 #scroll{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--rim) #0000}#scroll .row{margin:0;flex:none}
 button,select{font:19px/1 var(--head);color:var(--paper);background:var(--wood2);border:2px solid #0000;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 select#rooms{border-color:var(--rim);max-width:260px;color:var(--gold)}button:hover{border-color:var(--rim)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
@@ -22,7 +22,7 @@ select#rooms{border-color:var(--rim);max-width:260px;color:var(--gold)}button:ho
 .go{background:#b3263c}.go:hover{background:#cc3049}
 h2{font:21px var(--head);color:var(--gold);margin:0 0 8px}p{margin:0 0 10px;color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:6px 4px}
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}#tiles.names{grid-template-columns:1fr 1fr;gap:0 8px}#tiles.names label{min-height:30px;font-size:14px;line-height:1.1}#tiles.names input{flex:none;width:18px;height:18px}
+#assetBox{display:flex;flex-direction:column;gap:8px}#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}#tiles.names{grid-template-columns:1fr 1fr;gap:0 8px}#tiles.names label{min-height:30px;font-size:14px;line-height:1.1}#tiles.names input{flex:none;width:18px;height:18px}
 #tiles button{height:90px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;white-space:normal;font-size:15px;line-height:.95}
 #tiles canvas{width:64px;height:50px;image-rendering:pixelated}
 #sel{border-top:2px solid var(--rim);padding-top:12px;display:flex;flex-direction:column;gap:8px;flex:none}#sel h2,#sel p{margin:0}#sel button,#sel select{min-height:36px}.top{display:flex;gap:6px;align-items:center}.top>:first-child{flex:1;min-width:0}
@@ -35,16 +35,35 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
 dialog{background:var(--wood);color:var(--paper);border:2px solid var(--rim);border-radius:14px;padding:22px;max-width:520px;width:calc(100vw - 32px)}dialog::backdrop{background:#0a0610c0}
 dialog ol{padding-left:22px;margin:0 0 16px}dialog li{margin-bottom:8px}dialog h2{font-size:28px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font:28px var(--head);color:var(--gold);z-index:5;text-align:center;padding:20px}
-@media(max-width:760px){#c,#ov{width:100vw;height:44vh}#side{top:calc(56px + 44vh);left:0;width:auto;border-left:0;border-top:2px solid var(--rim)}#hint{display:none}#scroll{padding:10px}}
+#tools{position:fixed;top:56px;left:0;right:0;height:50px;background:#1a1119;border-bottom:1px solid #594335;display:flex;align-items:center;gap:6px;padding:5px 12px;overflow-x:auto;scrollbar-width:thin;z-index:2}
+#tools .toolset{display:flex;align-items:center;gap:4px;flex:none}#tools button,#tools select{min-height:36px;font-size:16px;padding:5px 10px}#tools button{display:flex;align-items:center;gap:6px}#tools button svg{width:17px;height:17px;flex:none}#tools kbd{font:11px monospace;opacity:.65}#tools .sep{width:1px;height:25px;background:#594335;flex:none}#tools label{font-size:13px;color:var(--dim);white-space:nowrap}#tools .mode-on{box-shadow:inset 0 0 0 1px #ffd98a}#tools select{border:1px solid #594335}
+#sel{border:1px solid #594335;background:#1b111a;border-radius:10px;padding:12px;min-height:80px}#inspector-head{display:flex;justify-content:space-between;align-items:center;gap:6px}#inspector-head h2{margin:0}#inspector-head small{color:var(--dim);font-size:12px}.pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pos label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.pos input,#sceneSearch{width:100%;min-width:0;border:1px solid #594335;background:#100b13;border-radius:6px;color:var(--paper);font:14px monospace;padding:8px}.pos input:focus,#sceneSearch:focus{border-color:var(--gold)}
+#sceneBox{display:flex;flex-direction:column;gap:8px}#sceneList{display:flex;flex-direction:column;gap:3px}.scene-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;text-align:left;font:14px 'Trebuchet MS',sans-serif;min-height:34px;padding:7px 9px;border-radius:5px}.scene-row span{overflow:hidden;text-overflow:ellipsis}.scene-row small{flex:none;font:11px monospace;opacity:.7}#sceneCount{color:var(--dim);font-size:12px}#assetSearch{width:100%;min-width:0;border:1px solid #594335;background:#100b13;border-radius:6px;color:var(--paper);font:14px 'Trebuchet MS',sans-serif;padding:8px}#modeHelp{font-size:12px;color:var(--dim);margin:0;white-space:nowrap}#libraryMode{display:grid;grid-template-columns:1fr 1fr;gap:5px}#libraryMode button{min-height:34px}
+@media(max-width:760px){#bar h1{font-size:20px;margin:0 4px 0 0}#bar{padding:0 8px}#rooms{max-width:180px!important}#c,#ov{width:100vw;height:38vh}#side{top:calc(106px + 38vh);left:0;width:auto;border-left:0;border-top:2px solid var(--rim)}#hint{display:none}#scroll{padding:10px}#tools{padding:5px 8px}#tools kbd{display:none}#modeHelp{display:none}}
 </style></head><body>
 <canvas id="c" width="1280" height="720"></canvas><div id="ov"></div>
 <div id="bar"><h1>Map Editor</h1><select id="rooms" aria-label="Choose map"></select><i></i><span id="hint"></span><button id="zo" aria-label="Zoom out">−</button><button id="zf">Whole map</button><button id="zi" aria-label="Zoom in">+</button><button id="un">Undo</button><button id="re">Redo</button></div>
-<div id="side"><div id="scroll"><div class="row tabs" id="tabs"></div><div id="tiles"></div><label class="ck"><input type="checkbox" id="walk">Show where he can walk</label><div id="sel"></div><div class="row" id="more"><button id="file">Save as a file</button><button id="reset">Undo everything</button></div></div>
+<div id="tools" role="toolbar" aria-label="Map editing tools">
+ <div class="toolset">
+ <button id="toolSelect" data-tool="select" aria-pressed="true" title="Select and move (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3l15 11-7 1-3 6z"/></svg>Select <kbd>V</kbd></button>
+ <button id="toolHand" data-tool="hand" aria-pressed="false" title="Pan map (H or hold Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v7c0 3-2 6-6 6h-2c-3 0-5-2-6-4l-3-5a1.5 1.5 0 0 1 2.5-1.5z"/></svg>Hand <kbd>H</kbd></button>
+ <button id="toolPlace" data-tool="place" aria-pressed="false" title="Place asset (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Place <kbd>B</kbd></button>
+ <button id="toolErase" data-tool="erase" aria-pressed="false" title="Erase objects (X)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 14 9-10 8 8-9 9H9zM9 9l9 9M12 21h10"/></svg>Erase <kbd>X</kbd></button>
+ </div><div class="sep"></div>
+ <div class="toolset"><label for="selectFilter">Select</label><select id="selectFilter" aria-label="Selection filter"><option value="all">All objects</option><option value="scenery">Scenery only</option><option value="enemies">Enemies only</option><option value="people">People only</option><option value="pickups">Pickups only</option></select></div>
+ <div class="toolset"><button id="grid" aria-pressed="false" title="Show grid (G)">Grid</button><button id="snap" aria-pressed="false" title="Snap to grid (S)">Snap</button><select id="gridSize" aria-label="Grid size"><option value="8">8 px</option><option value="16" selected>16 px</option><option value="32">32 px</option><option value="64">64 px</option></select><button id="frame" title="Frame selected object (F)" disabled>Focus <kbd>F</kbd></button></div><p id="modeHelp">Click an object to select it.</p>
+</div>
+<div id="side"><div id="scroll">
+ <div id="inspector-head"><h2>Inspector</h2><small id="selectionStatus">No selection</small></div><div id="sel"></div>
+ <div id="libraryMode"><button id="showAssets" aria-pressed="true">Asset Library</button><button id="showScene" aria-pressed="false">Scene Objects</button></div>
+ <div id="assetBox"><div class="row tabs" id="tabs"></div><input id="assetSearch" type="search" placeholder="Search assets…" aria-label="Search asset library"><div id="tiles"></div></div>
+ <div id="sceneBox" hidden><input id="sceneSearch" type="search" placeholder="Find objects by name or ID…" aria-label="Search scene objects"><small id="sceneCount"></small><div id="sceneList"></div><button id="sceneMore" hidden>Show more</button></div>
+ <label class="ck"><input type="checkbox" id="walk">Show walkable ground and collision</label><div class="row" id="more"><button id="file">Save as a file</button><button id="reset">Undo everything</button></div></div>
 <div id="foot"><button id="try">Try it here</button><button id="pub" class="go">Save new level</button></div></div>
 <dialog id="dlg"></dialog><div id="load">Opening the map...</div>
 <script>
 /* keys belong to the editor, so the game never hears them */
-for(const n of["keydown","keyup"])addEventListener(n,e=>{if(!/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName||"")||e.key=="Escape")window.EDKEY&&EDKEY(e);e.stopImmediatePropagation()},true);
+for(const n of["keydown","keyup"])addEventListener(n,e=>{if(!/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName||"")||e.key=="Escape"||(n==="keyup"&&e.key===" "))window.EDKEY&&EDKEY(e);e.stopImmediatePropagation()},true);
 /* the scripts arrive one by one here, so the game's clocks wait until the last one is in */
 let READY=false;const RAF=window.requestAnimationFrame.bind(window),RQ=[],SI=window.setInterval.bind(window);window.requestAnimationFrame=f=>READY?RAF(f):RQ.push(f);window.setInterval=(f,t)=>SI(()=>{if(READY)f()},t);
 /* the editor runs on the game itself, so whatever is seen here is what the game draws. It reads the game's own list of scripts, so it never falls behind. */
