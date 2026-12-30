@@ -22,11 +22,14 @@ const STREAM={
   /* Pictures built by tools/world_wilds.py (private repo) out of the finished maps' own pixels, 2 world px to 1 art px.
      paint lies under the maps, patch over them: trees that stand across an edge. flow: the part of a picture that is moving water, in its art pixels. */
   paint:{
+    /* the deep wood all round the village and Frostfall, so no edge ever looks out into nothing (tools/wilds.py) */
+    "wilds":{x:-760,y:-800,w:5160,h:3200},
     "mountain-road":{x:490,y:-706,w:2830,h:1436,flow:[1142,168,88,185]},
     "iron-road":{x:3320,y:-158,w:1000,h:876},
     "river-road":{x:2112,y:718,w:2208,h:1682,flow:[49,265,279,429]}
   },
   patch:{
+    "edge-wilds":{x:-98,y:-402,w:4498,h:1940},
     "south-gate":{x:2782,y:1082,w:140,h:166},
     "edge-village":{x:490,y:-6,w:986,h:516},
     "edge-stair":{x:1626,y:-6,w:2188,h:1260},
@@ -232,7 +235,8 @@ drawStage=(f=>()=>{if(window.EDITOR){
   if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore();if(p.id==="river-road"){const c=STORY.flags.ch1;STORY.flags.ch1=1;streamEdges(A);STORY.flags.ch1=c}else streamEdges(A)}return
 }const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
-  // Trails paint under original map rectangles; the mouths line up with the original paths.
+  // The deep wood first, then the trails under the original map rectangles; the mouths line up with the original paths.
+  streamPiece("wilds",o);
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadDraw(p,o);
   for(const n in STREAM.atlas)if(n!==r)streamNeighbor(n,o);
   f();

@@ -70,6 +70,22 @@ for r in S["roads"]:
             v = np.zeros((360, 640)); s = w[max(0, o):max(0, o + 360), max(0, l):max(0, l + 640), 3]; v[:s.shape[0], :s.shape[1]] = s; e = 100 * (v < 128).mean()
             if e > worst: worst, at = e, (int(X), int(Y))
     say(worst <= VOID, f"empty       {r['id']}: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
+# 4b. the same from where the cat stands inside a map: every corner of the village's and Frostfall's floors
+st = (R / "story.js").read_text(encoding="utf-8")
+def block(t, at):
+    n = 0
+    for i in range(at, len(t)):
+        n += {"{": 1, "}": -1}.get(t[i], 0)
+        if n == 0: return t[at:i + 1]
+F = json.loads(subprocess.check_output(["node", "-e", st[st.index("const lanternCut="):st.index("const ROOMS={")] + "const ROOMS=" + block(st, st.index("const ROOMS={") + 12) +
+    ";console.log(JSON.stringify(Object.fromEntries(['village','stair'].map(r=>[r,[ROOMS[r].floor,...(ROOMS[r].more||[])]]))))"]))
+for reg, polys in F.items():
+    worst, at = 0, None
+    for X, Y in (q for p in polys for q in p):
+        X, Y = X + A[reg]["x"], Y + A[reg]["y"]; l, o = int((X - 640 - x0) / 2), int((Y - 360 - y0) / 2)
+        v = np.zeros((360, 640)); s = w[max(0, o):max(0, o + 360), max(0, l):max(0, l + 640), 3]; v[:s.shape[0], :s.shape[1]] = s; e = 100 * (v < 128).mean()
+        if e > worst: worst, at = e, (int(X), int(Y))
+    say(worst <= VOID, f"empty       {reg} floor: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
 # 5. nothing left over
 for f in sorted((R / "assets/story/connectors").glob("*")):
     if f.stem.endswith('_flow') and f.stem[:-5] in P: continue      # which pixels of a road are moving water

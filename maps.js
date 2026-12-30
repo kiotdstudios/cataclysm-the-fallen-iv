@@ -14,7 +14,11 @@ var MAPS={
   "people":{}},
  "village":{
   "enemies":[],
-  "things":[],
+  "things":[
+   {"id":"v0","k":"bushes","x":1362,"y":524},
+   {"id":"v1","k":"pine2","x":1338,"y":566},
+   {"id":"v2","k":"bush","x":1310,"y":612},
+   {"id":"v3","k":"pine2","x":1370,"y":622}],
   "people":{"sad":[204,-93],"hug":[164,-143],"sweep":[127,138],"limp":[-121,-13]}},
  "shrine":{
   "enemies":[],
