@@ -499,7 +499,7 @@ function dmgDog(d,n,by,kx,ky,src){
     burst(d.x,d.y-12,"#b04aff",big?60:10,300,{life:.6,size:8,glow:true});burst(d.x,d.y-12,"#ff4a2a",big?40:6,240,{life:.7,size:7,glow:true});
     for(let i=0;i<(big?20:6);i++)P({x:d.x,y:d.y,vx:rnd(-160,160),vy:rnd(-300,-120),grav:900,life:.9,size:rnd(4,7),col:pick(["#ff6a2a","#ffd24a","#c04aff"]),drag:.98,glow:true});
     P({x:d.x,y:d.y-10,vy:-90,life:1.1,size:26,col:"#e0a0ff",glow:true,shape:"star",drag:.97});
-    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
+    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));if(!STORY.on)drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
     else if(d.type=="puppet"){}else if(d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"||d.type=="poodle"||Math.random()<(roomHas("lucky")?.3:.2))drops.push(mkDrop(d.x,d.y));
   }
 }

@@ -53,3 +53,10 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 - **Lighting**: a dynamic light map. Lanterns, slashes, waves, fire and lightning light the dojo, the room dims during techniques, and storms flash through the windows.
 - **Pictures are `.webp`**: identical pixels, about a third of the size. Add art as `.png`, then run `python3 tools/webp.py`. `anim.js` decides what loads first (`first`, `story`, `swarm`, then outfits); the opener only waits for `first`.
 - **Crimson Thread's effects**: `assets/thread_fx.webp` (PixelLab, 16 pictures of 64px), moved by `thread_fx.js`. `poodle.js` still decides what hurts and where.
+
+### Story provisions and world travel
+- **Satchel:** I (keyboard), D-pad Left (controller), Fish button (touch). Open outside combat; confirm to eat, back to close.
+- **Quick heal:** H (keyboard), D-pad Down (controller), Fish button during combat (touch). Restores one heart from stored fish if Shadow is not mid-attack, dodging, or hurt.
+- Timberfall's fishmonger sells fish for 12 coins; carry up to 9. Timberfall fish pickups fill the satchel, while Chapter One's original tutorial meal still heals on contact.
+- Boss heart increases persist in Story saves; Chapter cards return to gameplay. The Iron Gate is two-way on foot. Regional map chunks are still separate internally; the road between Iron Gate and Timberfall switches without a fade. The minimap uses the current region's collision ground and tracks nearby threats.
+- Story parry: wait for the white flash, then tap Light Attack once. In Warrior, the sword must have rested for 0.42 seconds and the hit must land within 0.30 seconds of the swing. Story difficulty grants 0.42 seconds, Legend 0.20. Red attacks must be dodged instead.
