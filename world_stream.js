@@ -6,27 +6,38 @@
    remain identical before and after the rebase. Interiors remain door-loaded rooms. */
 const STREAM={
   atlas:{
-    village:{x:0,y:0,w:1376,h:768},
+    village:{x:94,y:0,w:1376,h:768},
     stair:{x:1632,y:0,w:2176,h:1248},
     pass:{x:4096,y:-130,w:3296,h:768},
-    timber:{x:3180,y:1294,w:6720,h:1536}
+    timber:{x:3600,y:1560,w:6720,h:1536}
   },
   roads:[
-    {id:"mountain-road",a:"village",b:"stair",width:72,gate:F=>!!(F.road&&F.stone),points:[[1106,130],[1106,0],[1110,-130],[1230,-240],[1990,-240],[2160,-140],[2232,0],[2217,112]]},
-    {id:"iron-road",a:"stair",b:"pass",width:70,gate:F=>!!F.whole,points:[[3700,312],[3808,300],[3900,300],[4000,300],[4120,300],[4226,300]]},
-    {id:"river-road",a:"stair",b:"timber",width:40,gate:F=>!!F.ch1,points:[[2370,1040],[2350,1110],[2360,1170],[2370,1248],[2355,1370],[2347,1460],[2390,1540],[2460,1610],[2575,1670],[2730,1725],[2910,1735],[3060,1734],[3180,1734],[3300,1734]],warm:true}
+    {id:"mountain-road",a:"village",b:"stair",width:60,gate:F=>!!(F.road&&F.stone),points:[[1200,130],[1280,60],[1330,-24],[1346,-120],[1440,-212],[1600,-242],[1800,-248],[2000,-236],[2140,-160],[2224,-60],[2238,0],[2216,112]]},
+    {id:"iron-road",a:"stair",b:"pass",width:70,gate:F=>!!F.whole,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
+    /* over the lower bridge, then down the river's east bank and out of the snow */
+    {id:"river-road",a:"stair",b:"timber",width:60,gate:F=>!!F.ch1,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true}
   ],
-  art:new Map(),preview:new Map(),paint:{
-    "mountain-road":{x:866,y:-503,w:1606,h:896},
-    "iron-road":{x:3275,y:-78,w:1376,h:768},
-    "river-road":{x:2020,y:870,w:1280,h:1280}
+  /* Pictures built by tools/world_wilds.py (private repo) out of the finished maps' own pixels, 2 world px to 1 art px.
+     paint lies under the maps, patch over them: trees that stand across an edge. flow: the part of a picture that is moving water, in its art pixels. */
+  paint:{
+    "mountain-road":{x:490,y:-706,w:2830,h:1436,flow:[1142,168,88,185]},
+    "iron-road":{x:3320,y:-158,w:1000,h:876},
+    "river-road":{x:2112,y:718,w:2208,h:1682,flow:[49,265,279,429]}
+  },
+  patch:{
+    "south-gate":{x:2782,y:1082,w:140,h:166},
+    "edge-village":{x:490,y:-6,w:986,h:516},
+    "edge-stair":{x:1626,y:-6,w:2188,h:1260},
+    "edge-pass":{x:4090,y:-136,w:230,h:780},
+    "edge-timber":{x:3594,y:1554,w:148,h:846}
   }
 };
 const streamRegion=r=>STREAM.atlas[r];
 const streamRoad=id=>STREAM.roads.find(p=>p.id===id);
-const streamPainting=p=>{const A=STREAM.paint[p.id];return A?.im?.complete&&A.im.naturalWidth?A:null};
-if(typeof Image!=="undefined")for(const [id,A] of Object.entries(STREAM.paint)){
+const streamPainting=p=>{const A=STREAM.paint[p.id]||STREAM.patch[p.id];return A?.im?.complete&&A.im.naturalWidth?A:null};
+if(typeof Image!=="undefined")for(const [id,A] of [...Object.entries(STREAM.paint),...Object.entries(STREAM.patch)]){
   A.im=new Image();A.im.src="assets/story/connectors/"+id+".webp";
+  if(A.flow){const[x,y,w,h]=A.flow;A.wet={x,y,w,h,at:-1,L:null,im:new Image()};A.wet.im.src="assets/story/connectors/"+id+"_flow.webp"}
 }
 /* The connectors are independent scenery layers in the editor, not loading zones.
    Their local origin is the painted rectangle in world space. */
@@ -89,7 +100,7 @@ function streamClamp(C,hw,hh){
   if(closest){const {p,q}=closest,n=streamRegion(p.a===r?p.b:p.a);a=clamp(1-Math.max(0,q.d-p.width-100)/550,0,1);a=a*a*(3-2*a);
     // Identical world-space limits from either side of the same road.
     B=[Math.min(o.x,n.x),Math.min(o.y,n.y),Math.max(o.x+o.w,n.x+n.w),Math.max(o.y+o.h,n.y+n.h)];
-    for(const [x,y] of p.points){B[0]=Math.min(B[0],x-440);B[1]=Math.min(B[1],y-440);B[2]=Math.max(B[2],x+440);B[3]=Math.max(B[3],y+440)}
+    for(const [x,y] of p.points){B[0]=Math.min(B[0],x-680);B[1]=Math.min(B[1],y-400);B[2]=Math.max(B[2],x+680);B[3]=Math.max(B[3],y+400)}
   }
   const l=lerp(SX,B[0]-o.x+SX,a),t=lerp(SY,B[1]-o.y+SY,a),u=lerp(SX+o.w,B[2]-o.x+SX,a),v=lerp(SY+o.h,B[3]-o.y+SY,a);
   C.x=clamp(C.x,l+hw,u-hw);C.y=clamp(C.y,t+hh,v-hh);return true;
@@ -112,6 +123,9 @@ function streamRebase(to){
   if(to==="timber"){k.lv=Math.max(3,k.lv);STORY.flags.tfat="leaf";TF.back()}
   STORY.fade=0;STORY.fadeTo=null;svWrite(true);
 }
+/* how dark it is here: one value for the whole screen, sliding from one region's to the next along the road */
+function streamDark(){const r=STORY.room,k=cats[0];if(!streamRegion(r)||!k)return null;const[x,y]=streamWorld(r,k.x,k.y);let v=ROOMS[r].dark,d=1e9;
+  for(const p of streamOpen(r)){const q=streamProject(p,x,y);if(q.d>p.width+260||q.d>d)continue;d=q.d;const u=clamp((q.t-.12)/.76,0,1),w=clamp(1-(q.d-p.width)/260,0,1);v=lerp(ROOMS[r].dark,lerp(ROOMS[p.a].dark,ROOMS[p.b].dark,u*u*(3-2*u)),w)}return v}
 function streamStep(){
   if(!roadReady()||paused||!streamRegion(STORY.room))return;
   const r=STORY.room,k=cats[0],[x,y]=streamWorld(r,k.x,k.y);
@@ -146,70 +160,30 @@ stAim=(f=>()=>{const r=STORY.room,k=cats[0],F=STORY.flags;if(!STORY.on||!k||!str
   }
   if(F.ch1&&r==="stair"){
     const river=streamRoad("river-road");if(p===river)return streamBend(river,wx,wy);
-    return [738,1040]; // normal navigation grid finds the low bridge from either bank
+    return [1208,1040]; // the east end of the low bridge; the navigation grid finds the way there
   }
   return f()
 })(stAim);
-/* Use cached half-resolution terrain strips, with pixels sampled from a deterministic
-   distance field. The final trail thaws into autumn. Original map paintings stay untouched. */
-function streamArt(p){
-  if(streamPainting(p))return streamPainting(p);
-  if(STREAM.art.has(p.id))return STREAM.art.get(p.id);
-  const m=440,minX=Math.floor(Math.min(...p.points.map(q=>q[0]))-m),minY=Math.floor(Math.min(...p.points.map(q=>q[1]))-m),
-    maxX=Math.ceil(Math.max(...p.points.map(q=>q[0]))+m),maxY=Math.ceil(Math.max(...p.points.map(q=>q[1]))+m),w=Math.ceil((maxX-minX)/2),h=Math.ceil((maxY-minY)/2),[im,c]=mkc(w,h),data=c.createImageData(w,h);
-  const mix=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],t))),hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const q=streamProject(p,minX+x*2,minY+y*2),n=hash(x,y),big=hash(x>>3,y>>3),edge=q.d+(big-.5)*22+(n-.5)*8;if(edge>420)continue;
-    const z=p.warm?clamp((q.t-.35)*1.75,0,1):0,trail=edge<p.width,bank=edge<p.width+37;
-    const cold=trail?[128,154,177]:bank?[96,117,145]:edge<175?[73,92,119]:edge<290?[46,58,78]:[25,32,47];
-    const fall=trail?[152,106,63]:bank?[106,65,41]:edge<175?[78,47,31]:edge<290?[50,31,25]:[29,20,20];
-    const rgb=mix(cold,fall,z),shade=(n-.5)*17+(big-.5)*22+(trail?Math.sin(q.s*.09+edge*.08)*4:0),i=(y*w+x)*4;
-    for(let a=0;a<3;a++)data.data[i+a]=clamp(rgb[a]+shade,0,255);
-    data.data[i+3]=Math.round(clamp((420-edge)/65,0,1)*255);
-  }
-  c.putImageData(data,0,0);const A={im,x:minX,y:minY,w:w*2,h:h*2};STREAM.art.set(p.id,A);return A;
-}
 const streamVisible=(x,y,w,h)=>x+w>cam.x-W/2/cam.z-250&&x<cam.x+W/2/cam.z+250&&y+h>cam.y-H/2/cam.z-250&&y<cam.y+H/2/cam.z+250;
+/* a picture on the shared world, only as much of it as the screen shows */
+function streamShow(im,X,Y,w,h){const u=cam.x-W/2/cam.z-60,v=cam.y-H/2/cam.z-60,k=w/im.naturalWidth,a=Math.max(0,Math.floor((u-X)/k)),b=Math.max(0,Math.floor((v-Y)/k)),c=Math.min(im.naturalWidth,Math.ceil((u+W/cam.z+120-X)/k)),d=Math.min(im.naturalHeight,Math.ceil((v+H/cam.z+120-Y)/k));if(c>a&&d>b)g.drawImage(im,a,b,c-a,d-b,X+a*k,Y+b*k,(c-a)*k,(d-b)*k)}
+function streamPiece(id,o){const A=streamPainting({id});if(A)streamShow(A.im,SX+A.x-o.x,SY+A.y-o.y,A.w,A.h);return A}
 function streamRoadDraw(p,o){
-  const P=streamPainting(p),minX=P?P.x:Math.min(...p.points.map(q=>q[0]))-440,minY=P?P.y:Math.min(...p.points.map(q=>q[1]))-440,maxX=P?P.x+P.w:Math.max(...p.points.map(q=>q[0]))+440,maxY=P?P.y+P.h:Math.max(...p.points.map(q=>q[1]))+440;
-  if(!streamVisible(SX+minX-o.x,SY+minY-o.y,maxX-minX,maxY-minY))return;
-  const A=streamArt(p);g.drawImage(A.im,SX+A.x-o.x,SY+A.y-o.y,A.w,A.h);
+  const A=streamPiece(p.id,o),Q=A&&A.wet;if(!Q)return;
+  // the river runs here just as it does in Frostfall
+  const X=A.x-o.x,Y=A.y-o.y;if(!streamVisible(SX+X+Q.x*2,SY+Y+Q.y*2,Q.w*2,Q.h*2))return;
+  stWater(Q,X,Y,A.im,Q.im)
 }
-/* Feather the downstream extension into the original lower riverbank, leaving the bridge
-   and the old snow map intact. River and walkable lane are both visible at this seam. */
-function streamRiverMouth(o){
-  const p=streamRoad("river-road"),A=streamArt(p),x=2180,y=1056,w=650,h=192;
-  if(!streamVisible(SX+x-o.x,SY+y-o.y,w,h))return;
-  const key="river-mouth:"+!!streamPainting(p);let M=STREAM.preview.get(key);
-  if(!M){const [im,c]=mkc(w/2,h/2);c.imageSmoothingEnabled=false;
-    c.drawImage(A.im,(x-A.x)*A.im.width/A.w,(y-A.y)*A.im.height/A.h,w*A.im.width/A.w,h*A.im.height/A.h,0,0,w/2,h/2);
-    c.globalCompositeOperation="destination-in";let fade=c.createLinearGradient(0,0,0,h/2);fade.addColorStop(0,"transparent");fade.addColorStop(.65,"black");c.fillStyle=fade;c.fillRect(0,0,w/2,h/2);
-    fade=c.createLinearGradient(0,0,w/2,0);fade.addColorStop(0,"transparent");fade.addColorStop(.15,"black");fade.addColorStop(.87,"black");fade.addColorStop(1,"transparent");c.fillStyle=fade;c.fillRect(0,0,w/2,h/2);
-    M=im;STREAM.preview.set(key,M)
-  }g.drawImage(M,SX+x-o.x,SY+y-o.y,w,h)
-}
-if(typeof stOver==="function")stOver=(f=>o=>{if(STORY.room==="stair"&&STORY.flags.ch1&&[636,774].includes(o[4])&&o[5]>=1004)return;f(o)})(stOver);
-/* Existing map-editor sprites dress the corridor shoulders. They are outside the walkable
-   ribbon, so the decorative terrain can never create an invisible roadblock. */
-function streamRoadProps(p,o){
-  if(streamPainting(p))return; // PixelLab artwork already includes terrain and vegetation.
-  let s=0;
-  for(let i=1;i<p.points.length;i++){
-    const a=p.points[i-1],b=p.points[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
-    for(let t=48;t<l;t+=118){s++;const u=t/l;for(const sign of[-1,1])for(const ring of[0,1]){
-      const off=p.width+45+(s*37%54)+ring*142,wx=a[0]+dx*u-dy/l*off*sign,wy=a[1]+dy*u+dx/l*off*sign;
-      if(Object.keys(STREAM.atlas).some(r=>streamInMap(r,wx,wy))||streamProject(p,wx,wy).d<p.width+22)continue;
-      const x=SX+wx-o.x,y=SY+wy-o.y;if(!streamVisible(x-150,y-330,300,370))continue;
-      const warm=p.warm&&streamProject(p,wx,wy).t>.65;
-      if(warm&&TF.previewPiece){TF.previewPiece({k:s%3?"tree":"stump",x:x-SX,y:y-SY,v:s%2});continue}
-      const type=(s+(sign>0?1:0))%4===0?"rock2":s%2?"pine":"pineB";if(KIT[type]?.draw)KIT[type].draw(x,y,{});
-    }}
-  }
-}
+/* Trees that stand across a map's edge. The south gate opens when the way to Timberfall does. */
+function streamEdges(o){for(const id in STREAM.patch)if(id!=="south-gate"||STORY.flags.ch1)streamPiece(id,o)}
+/* the young pine by the lower bridge is gone once the way south is open */
+if(typeof stOver==="function")stOver=(f=>o=>{if(STORY.room==="stair"&&STORY.flags.ch1&&o[4]===1154&&o[5]===1112)return;f(o);
+  // the big pine beside it reaches the picture's edge: the young trees at its foot stand in front
+  if(STORY.room==="stair"&&o[4]===1268&&o[5]===956&&!window.EDITOR){g.save();g.beginPath();g.rect(SX+1240,SY+1130,240,130);g.clip();streamPiece("edge-stair",streamRegion("stair"));g.restore()}})(stOver);
 function streamNeighbor(r,o){
   const n=streamRegion(r),im=STORY.img[r],x=SX+n.x-o.x,y=SY+n.y-o.y;
   if(!im||!im.complete||!im.naturalWidth||!streamVisible(x,y,n.w,n.h))return;
-  g.drawImage(im,x,y,n.w,n.h);
+  streamShow(im,x,y,n.w,n.h);
   // Local terrain details stay visible from the adjoining road, before its simulation activates.
   const dx=n.x-o.x,dy=n.y-o.y,ox=cam.x,oy=cam.y;g.save();g.translate(dx,dy);cam.x-=dx;cam.y-=dy;
   try{
@@ -236,20 +210,19 @@ drawStage=(f=>()=>{if(window.EDITOR){
   const p=streamRoad(STORY.room);if(!p)return f();
   f();const A=streamPainting(p);if(A){g.imageSmoothingEnabled=false;g.drawImage(A.im,SX,SY,A.w,A.h)}
   // Show exactly which parts of the adjoining maps cover the new connector.
-  if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore();if(p.id==="river-road")streamRiverMouth(A)}return
+  if(A){g.save();g.beginPath();g.rect(SX,SY,A.w,A.h);g.clip();for(const n of[p.a,p.b]){const R=streamRegion(n),im=STORY.img[n];if(im?.complete&&im.naturalWidth)g.drawImage(im,SX+R.x-A.x,SY+R.y-A.y,R.w,R.h)}g.restore();if(p.id==="river-road"){const c=STORY.flags.ch1;STORY.flags.ch1=1;streamEdges(A);STORY.flags.ch1=c}else streamEdges(A)}return
 }const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
   // Trails paint under original map rectangles; the mouths line up with the original paths.
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadDraw(p,o);
   for(const n in STREAM.atlas)if(n!==r)streamNeighbor(n,o);
-  g.save();g.beginPath();g.rect(SX,SY,o.w,o.h);g.clip();f();g.restore();
-  if(STORY.flags.ch1)streamRiverMouth(o);
-  for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadProps(p,o);
+  f();
+  streamEdges(o);
   g.restore()
 })(drawStage);
 /* Preload Timberfall as soon as the story starts so its painting is available before
    it reaches the viewport. No synchronous asset loading at a region handoff. */
-startStory=(f=>w=>{const ok=f(w);if(ok){c2Load();const idle=window.requestIdleCallback||((cb)=>setTimeout(cb,40));let i=0;const next=()=>{if(i<STREAM.roads.length){streamArt(STREAM.roads[i++]);idle(next)}};idle(next)}return ok})(startStory);
+startStory=(f=>w=>{const ok=f(w);if(ok)c2Load();return ok})(startStory);
 /* Minimap uses the same atlas and trail geometry as collision. */
 function streamMiniPaths(r,x0,y0,sc,xx,yy){
   const o=streamRegion(r);if(!o)return false;

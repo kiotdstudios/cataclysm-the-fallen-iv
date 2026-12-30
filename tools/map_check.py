@@ -72,5 +72,6 @@ for r in S["roads"]:
     say(worst <= VOID, f"empty       {r['id']}: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
 # 5. nothing left over
 for f in sorted((R / "assets/story/connectors").glob("*")):
+    if f.stem.endswith('_flow') and f.stem[:-5] in P: continue      # which pixels of a road are moving water
     say(f.stem in P or f.stem in O, f"unused      {f.name}" if f.stem not in P and f.stem not in O else f"used        {f.name}")
 print(f"\n{'FAIL: ' + str(len(bad)) + ' things to fix' if bad else 'PASS'}. Now open docs/map_check.png and look at it."); sys.exit(bool(bad))

@@ -285,21 +285,22 @@ const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,men
 /* Living water. stair_flow.png says which pixels are water and which way each one runs (worked out from the banks and rocks); the painted PixelLab water
    is carried along that current in two overlapping passes, then snapped back to its own colours so it stays crisp. Bowl water only sways. */
 const WET={x:440,y:0,w:490,h:624,at:-1,L:null,k:null};
-function wetInit(){const a=STORY.img.stair,b=STORY.img.stair_flow;if(!a||!b||!a.complete||!b.complete||!b.naturalWidth)return false;const{w,h}=WET,[k,c]=mkc(w,h),[,d]=mkc(w,h);c.drawImage(a,-WET.x,-WET.y);d.drawImage(b,0,0);
+function wetInit(WET,a,b){if(!a||!b||!a.complete||!b.complete||!b.naturalWidth)return false;const{w,h}=WET,[k,c]=mkc(w,h),[,d]=mkc(w,h);c.drawImage(a,-WET.x,-WET.y);d.drawImage(b,0,0);
   const A=c.getImageData(0,0,w,h),p=A.data,f=d.getImageData(0,0,w,h).data,n=w*h,L=new Uint8Array(n),M=new Uint8Array(n),bins=[];let cnt=0;
   for(let i=0;i<n;i++){const o=i*4;M[i]=f[o+3]==255?1:f[o+3]==254?2:0;L[i]=p[o]*.3+p[o+1]*.59+p[o+2]*.11;if(M[i]==1){cnt++;const q=bins[L[i]>>3]||(bins[L[i]>>3]=[0,0,0,0]);q[0]+=p[o];q[1]+=p[o+1];q[2]+=p[o+2];q[3]++}}
   const C=new Uint32Array(256);let lastC=0;for(let j=0;j<32;j++){const q=bins[j];if(q)lastC=(255<<24|Math.round(q[2]/q[3])<<16|Math.round(q[1]/q[3])<<8|Math.round(q[0]/q[3]))>>>0;for(let e=0;e<8;e++)C[j*8+e]=lastC}for(let j=255;j>=0;j--)if(!C[j])C[j]=C[j+1]||lastC;
   const ix=new Uint32Array(cnt+4000),vx=new Float32Array(cnt+4000),vy=new Float32Array(cnt+4000),ph=new Float32Array(cnt+4000),row=new Uint32Array(h+1);let m=0;
   for(let y=0;y<h;y++){row[y]=m;for(let x=0;x<w;x++){const i=y*w+x;if(!M[i])continue;ix[m]=i;vx[m]=(f[i*4]-128)/60;vy[m]=(f[i*4+1]-128)/60;ph[m]=f[i*4+2]/255*2;m++}}row[h]=m;
   const out=c.createImageData(w,h);Object.assign(WET,{L,M,C,ix,vx,vy,ph,row,k,c,out,px:new Uint32Array(out.data.buffer),src:new Uint32Array(A.data.buffer.slice(0))});c.clearRect(0,0,w,h);return true}
-function stWater(){if(!WET.L&&!wetInit())return;const{w,h,L,M,C,ix,vx,vy,ph,row,px,src}=WET,z=cam.z,y0=clamp(Math.floor((cam.y-H/2/z-SY)/2)-2,0,h),y1=clamp(Math.ceil((cam.y+H/2/z-SY)/2)+2,0,h);
-  const f=Math.floor(time*20);if(f!=WET.at){WET.at=f;const t=f/20;for(let j=row[y0],e=row[y1];j<e;j++){const i=ix[j],x=i%w,y=(i-x)/w;
+/* Q: which water. X, Y: where its picture starts, for the river outside Frostfall (world_stream.js) */
+function stWater(Q=WET,X=0,Y=0,a=STORY.img.stair,b=STORY.img.stair_flow){if(!Q.L&&!wetInit(Q,a,b))return;const{w,h,L,M,C,ix,vx,vy,ph,row,px,src}=Q,z=cam.z,T=SY+Y+Q.y*2,y0=clamp(Math.floor((cam.y-H/2/z-T)/2)-2,0,h),y1=clamp(Math.ceil((cam.y+H/2/z-T)/2)+2,0,h);
+  const f=Math.floor(time*20);if(f!=Q.at){Q.at=f;const t=f/20;for(let j=row[y0],e=row[y1];j<e;j++){const i=ix[j],x=i%w,y=(i-x)/w;
     if(M[i]==2){const q=i+Math.round(1.6*Math.sin(y*.75+t*2.6)+.8*Math.sin(x*.3-t*1.7));px[i]=M[q]==2?src[q]:src[i];continue}
     const a=(t*.62+ph[j])%1,b=(a+.5)%1,wa=1-Math.abs(2*a-1),R=30,wob=Math.sin(t*3+y*.21+x*.13)*.6;
     let u=(y-Math.round(vy[j]*R*(a-.5)))*w+x-Math.round(vx[j]*R*(a-.5)+wob),v=(y-Math.round(vy[j]*R*(b-.5)))*w+x-Math.round(vx[j]*R*(b-.5)-wob);if(M[u]!=1)u=i;if(M[v]!=1)v=i;
     const p=L[u],q=L[v];px[i]=C[Math.min(255,p*wa+q*(1-wa)+Math.abs(p-q)*.16)|0]}
-    WET.c.putImageData(WET.out,0,0,0,y0,w,Math.max(1,y1-y0))}
-  g.imageSmoothingEnabled=false;g.drawImage(WET.k,0,y0,w,y1-y0,SX+WET.x*2,SY+y0*2,w*2,(y1-y0)*2);
+    Q.c.putImageData(Q.out,0,0,0,y0,w,Math.max(1,y1-y0))}
+  g.imageSmoothingEnabled=false;if(y1>y0)g.drawImage(Q.k,0,y0,w,y1-y0,SX+X+Q.x*2,T+y0*2,w*2,(y1-y0)*2);if(Q!==WET)return;
   /* drops thrown up where the rapids break */
   if(!paused&&Math.random()<UI.dt*16){const q=pick([[1080,730,110],[1010,690,26],[1064,570,20],[1182,612,16],[960,842,26],[1066,880,20],[1012,942,16],[1152,1180,22],[1050,1176,16],[1096,300,20]]);P({x:SX+q[0]+rnd(-q[2],q[2]),y:SY+q[1]+rnd(-6,6),vx:rnd(-24,24),vy:rnd(-70,-25),grav:240,life:rnd(.25,.5),size:pick([2,2,4]),col:pick(["#dff0f8","#a9c8e6"]),shape:"q"})}}
 const isWet=(x,y)=>STORY.room=="stair"&&WET.M&&x>=880&&x<1860&&y>=0&&y<1248&&WET.M[(y>>1)*WET.w+((x-880)>>1)]==1;
@@ -308,7 +309,7 @@ function stWet(k,dx,dy){const q=Math.hypot(dx,dy)||1,ux=dx/q,uy=dy/q,x=k.x-SX,y=
   const wx=k.x+ux*(d+8),wy=k.y+uy*(d+8);k.dash=0;k.vx=-ux*330;k.vy=-uy*330;k.fx=ux;k.fy=uy||.2;k.sq=.7;STORY.shake=time;fxSpr(8,wx,wy-10,78,.45,{grow:.6,vy:-30});
   for(let i=0;i<12;i++)P({x:wx+rnd(-12,12),y:wy-6,vx:-ux*rnd(20,130)+rnd(-60,60),vy:rnd(-190,-70),grav:460,life:rnd(.3,.6),size:3,col:pick(["#dff0f8","#8fb8de"]),shape:"q"});
   noise(.16,.05,1500);tone(760,.16,"sawtooth",.018,-420);floatText(k.x,k.y-84,"Hsss!","#cfe6ff",true)}
-const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=ROOMS[STORY.room].back?ROOMS[STORY.room].back:STORY.room=="village"||STORY.room=="stair"||STORY.room=="pass"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;/* the outermost pixels carry on a little way, for when the screen shakes */const a=im.naturalWidth,b=im.naturalHeight,w=rw(),h=rh(),e=48;if(!window.EDITOR){g.drawImage(im,0,0,a,1,SX,SY-e,w,e);g.drawImage(im,0,b-1,a,1,SX,SY+h,w,e);g.drawImage(im,0,0,1,b,SX-e,SY,e,h);g.drawImage(im,a-1,0,1,b,SX+w,SY,e,h)}g.drawImage(im,SX,SY,w,h)}
+const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();/* between joined maps the neighbours are already painted, so no backdrop and no smear */const joined=!window.EDITOR&&typeof streamRegion=="function"&&!!streamRegion(STORY.room);if(!joined){g.fillStyle=ROOMS[STORY.room].back?ROOMS[STORY.room].back:STORY.room=="village"||STORY.room=="stair"||STORY.room=="pass"?"#0b1022":"#04051a";g.fillRect(-300,-300,WW+600,WH+600);}const im=STORY.img[STORY.room];if(im&&im.complete){g.imageSmoothingEnabled=false;/* the outermost pixels carry on a little way, for when the screen shakes */const a=im.naturalWidth,b=im.naturalHeight,w=rw(),h=rh(),e=48;if(!window.EDITOR&&!joined){g.drawImage(im,0,0,a,1,SX,SY-e,w,e);g.drawImage(im,0,b-1,a,1,SX,SY+h,w,e);g.drawImage(im,0,0,1,b,SX-e,SY,e,h);g.drawImage(im,a-1,0,1,b,SX+w,SY,e,h)}g.drawImage(im,SX,SY,w,h)}
   if(STORY.room=="stair"||STORY.room=="pass"){for(const p of STORY.prints){const a=1-(time-p.t)/16;if(a>0){g.globalAlpha=a*.5;g.fillStyle="#35507e";g.fillRect(Math.round((SX+p.px)/2)*2-3,Math.round((SY+p.py)/2)*2-2,6,4);g.fillRect(Math.round((SX+p.px)/2)*2-1,Math.round((SY+p.py)/2)*2-4,2,2)}}g.globalAlpha=1}
   if(STORY.room=="stair"){
     stWater();
@@ -319,7 +320,7 @@ const _stage=drawStage;drawStage=()=>{if(!STORY.on)return _stage();g.fillStyle=R
 function stGift(){const t=time-STORY.bowlT,k=cats[0],[x,y]=STORY.giftAt||[SX+1778,SY+1000];if(t<0||t>2.6){STORY.bowlT=null;return}const u=clamp((t-.35)/1.05,0,1),e=u*u*(3-2*u),cx=lerp(x,k.x,e),cy=lerp(y-20,k.y-34,e)-Math.sin(u*Math.PI)*70,R=t<1.4?34+30*Math.sin(u*Math.PI):Math.max(0,64*(1-(t-1.4)/.5)),al=clamp(t*4,0,1)*clamp((1.95-t)*4,0,1);
   glow(cx,cy,130,"#b9a4ff",.45*al);/* the four quarters circle him, closer and closer */g.save();g.globalAlpha=al;for(let i=0;i<4;i++){const a=t*5+i*TAU/4;drawPiece(i,cx+Math.cos(a)*R,cy+Math.sin(a)*R*.6,2)}g.restore()
   if(t>1.75){const q=(t-1.75)/.85;vfx(9,k.x,k.y-34,90+q*190,q*.8,1-q);vfx(7,k.x,k.y-34,60+q*90,-q,(1-q)*.8);glow(k.x,k.y-30,150,"#b57cff",.6*(1-q));if(!STORY.rung){STORY.rung=1;addShake(5);tone(784,.8,"triangle",.05,200)}}}
-const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];g.fillStyle="rgba(8,6,30,"+R.dark+")";{const e=window.EDITOR?0:48;g.fillRect(SX-e,SY-e,rw()+e*2,rh()+e*2)}
+const _light=lightPass;lightPass=()=>{if(!STORY.on)return _light();const R=ROOMS[STORY.room];{const e=window.EDITOR?0:48,j=e&&typeof streamDark=="function"?streamDark():null;/* outdoors the dusk lies over the neighbours too, and changes slowly from one to the next */g.fillStyle="rgba(8,6,30,"+(j==null?R.dark:j)+")";if(j==null)g.fillRect(SX-e,SY-e,rw()+e*2,rh()+e*2);else g.fillRect(cam.x-W/cam.z,cam.y-H/cam.z,2*W/cam.z,2*H/cam.z)}
   if(STORY.room=="stair"){const F=STORY.flags.bowl,x=SX+1778,y=SY+1010;glow(x,y-14,120,"#a8dcff",F?.34:.2+.08*Math.sin(time*2));if(!paused&&Math.random()<UI.dt*(F?9:4))P({x:x+rnd(-54,54),y:y+rnd(-12,12),vx:rnd(-6,6),vy:rnd(-46,-18),life:rnd(1,2.2),size:rnd(2,4),col:pick(["#bfe4ff","#e8f6ff","#8fd0ff"]),glow:true,drag:.99})}
   if(STORY.room=="stair")R.lamps.forEach((l,i)=>{const b=STORY.lit[i],u=b==null?0:Math.min(1,(time-b)*2),f=b==null?0:Math.exp(-(time-b)*1.6);glow(SX+l[0],SY+l[1],62+u*30+f*60+Math.sin(time*5+l[0])*4,"#ff9a4a",.16+u*.3+f*.4+.04*Math.sin(time*9+l[1]))});else for(const l of R.lamps)glow(SX+l[0],SY+l[1],74+Math.sin(time*5+l[0])*5,"#ff9a4a",.34+.05*Math.sin(time*9+l[1]));
   for(const f of R.fires){if(AWAY.has(f[4]))continue;const x=SX+f[0],y=SY+f[1];/* the big blaze is drawn among the cats by stFire; here it only warms whoever is near */

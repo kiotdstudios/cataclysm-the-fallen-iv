@@ -4,7 +4,20 @@ For Codex, and for anyone else who touches the map. Written 2026-12-30 after che
 
 **The one rule:** the world must look like **one painting by one artist**. A player who can point at where a new piece starts has found a bug, even if every test passes.
 
-Pictures of the problems: `docs/map_review_world.jpg` (whole world) and `docs/map_review_roads.jpg` (each road, up close).
+**Status, 2026-12-30: everything in sections 2 and 5 is fixed. Don't start on fix A to H again.** They stay here as the examples to learn from. For the next area, read sections 3, 4 and 6.
+
+- Before: `docs/map_review_world.jpg`, `docs/map_review_roads.jpg`
+- Now: `docs/map_now_world.jpg`, `docs/map_now_roads.jpg`
+
+### How the roads are built now
+
+One script, `tools/world_wilds.py` in the private repo, paints all the ground between the maps in one go, so there are no separate pictures to match up. It costs nothing: it only lays out pieces PixelLab already painted.
+
+- **Snow, earth and paths** are quilted from calm patches of the finished maps. **Trees, bushes and stumps** are the real ones, cut out. **The mountain arc** is Codex's PixelLab painting at its right size, in Frostfall's colours.
+- **The river** is Frostfall's own river, laid in stretches. Each stretch laps 22 rows over the last and is joined along the line where the two differ least. Never cut water straight across.
+- **`STREAM.paint`** lies under the maps. **`STREAM.patch`** lies over them, for trees and ground that cross a map's edge. A map's edge must never be a straight line you can see.
+- **Dusk** is one value for the whole screen (`streamDark`), blended along a road. Never darken one map on its own.
+- Changing a road: edit the script, run it, copy its `out/out.json` numbers into `world_stream.js`, then do section 6.
 
 ---
 
@@ -16,7 +29,7 @@ Pictures of the problems: `docs/map_review_world.jpg` (whole world) and `docs/ma
 
 The mistake was calling it finished because the tests passed. `tests/world_stream.test.cjs` checks that the pictures exist, are over 10 kB and cover the path. It can't see what they look like.
 
-## 2. What is wrong
+## 2. What was wrong
 
 | # | Where | Problem | Measured |
 |---|---|---|---|
@@ -27,7 +40,7 @@ The mistake was calling it finished because the tests passed. `tests/world_strea
 | 5 | Mountain road | Dark green pines with no snow, next to Frostfall's snowy ones. Branches and trunks are cut off along the join. | Cuts at art x = 327 and y = 215. Steps 92 and 36 |
 | 6 | Mountain road, river road | **Empty dark space on screen** while walking. The painting stops and there is nothing behind it. | Up to 37% of the screen on the mountain road, 20% on the river road |
 | 7 | River road | **Invisible walls.** The painting shows a wide clearing, but the cat can only walk a thin strip through it. | About 44 px up and 44 px down |
-| 8 | Start of Timberfall | The game got slower there. Closing the roads brings the speed back. | 2.7 ms a frame with the roads off, about 17 ms with them on (software rendering, so compare the two, don't read them as phone numbers) |
+| 8 | Start of Timberfall | **This one was wrong, and it was Claude's mistake.** The slowdown came from how it was measured. Timed properly, the game is about as fast with the roads as without. | About 11 to 14 ms with the roads, 13 without, when every frame is made to finish |
 | 9 | Housekeeping | `timber-road.webp` is unused but shipped. README still says the third road is Iron Gate to Timberfall. No PNG masters were saved to the private repo. | |
 
 **The cause behind 1, 2, 4 and 5:** each picture was made on its own from a description, then its edges were faded out. A fade can't hide a different colour, a different tree or a different pixel size. It only makes the join blurry.
@@ -73,7 +86,7 @@ This is how the existing maps were made. Use **Edit image (Pro)** on a **688 x 3
 
 **Money:** tell the owner the price and wait for his yes **before** any PixelLab run that costs something. On the website a 688 x 384 Edit Pro run cost $0.15 on 2026-12-29. Check what the API charges. Never put the API key in a file, a commit, a log or a message.
 
-## 5. The fixes, in order
+## 5. The fixes, in order (all done)
 
 Do one road at a time. Show the owner a screenshot of each before starting the next.
 
@@ -89,7 +102,7 @@ Do one road at a time. Show the owner a screenshot of each before starting the n
 
 **F. Walkable ground.** Replace the river road's `width: 40` ribbon with an outline traced from the finished painting. Rocks, trunks and water block, open ground doesn't.
 
-**G. Speed.** Draw only the part of a road picture that is on screen. Make the start of Timberfall as fast as the middle of it, within about 1 ms a frame.
+**G. Speed.** Draw only the part of a road picture that is on screen. (Done, though the slowdown in row 8 was not real.)
 
 **H. Tidy up.** Delete `timber-road.webp`, correct the README, save the masters.
 
@@ -97,7 +110,7 @@ Do one road at a time. Show the owner a screenshot of each before starting the n
 
 ## 6. Before you say it is done
 
-1. `python3 tools/map_check.py` ends with **PASS**. It checks pixel size, cuts inside a picture, colour steps at every join, empty space and unused files. Today it fails on 17 things. Don't raise its limits to get a pass.
+1. `python3 tools/map_check.py` ends with **PASS**. It checks pixel size, cuts inside a picture, colour steps at every join, empty space and unused files. It passes today (it failed on 17 things before the fix). Don't raise its limits to get a pass.
 2. Open `docs/map_check.png`, the whole world laid flat, and look at it at full size. The check can't recognise a wrong kind of tree. You can.
 3. **Walk every road both ways in the real game** and take a screenshot every 300 px, plus one on every join. If you can find the join in the screenshot, it isn't finished.
 4. Look at it on a phone-sized screen as well.
