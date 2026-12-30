@@ -1,0 +1,21 @@
+/* Chapter 2 editor persistence and migration regression. */
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const ctx=vm.createContext({window:{},location:{search:""},localStorage:{}}),run=s=>vm.runInContext(s,ctx),plain=o=>JSON.parse(JSON.stringify(o));
+run(read("maps.js"));ctx.window.MAPS=ctx.MAPS;run(read("mapkit.js"));
+assert.equal(run('MK.rooms.timber'),"Timberfall Forest (Ch. 2)");
+assert.equal(run('MK.data.rooms.timber.enemies.length'),7);
+assert.equal(run('MK.fix({rooms:{timber:{enemies:[],things:[],people:{}}}}).rooms.timber.enemies.length'),7,"legacy local draft");
+assert.deepEqual(plain(run('MK.packs().timber.map(p=>[p.id,p.foes[0].t,p.foes[0].x,p.foes[0].y])')),[["t1","witch",905,380],["t2","witch",1690,1030],["t3","breaker",2270,1080],["t4","witch",2470,330],["t5","witch",3390,1130],["t6","longshot",1930,425],["boss","redhound",6090,790]]);
+assert.equal(run('MK.packs().timber[0].foes[0].lv'),0);assert.equal(run('MK.packs().timber[0].foes[0].hp'),1);assert.equal(run('MK.packs().timber[4].foes[0].lv'),2);
+const old=plain(run("MK.data.rooms.stair"));
+run('MK.data.rooms.timber.enemies[0].x=944;MK.data.rooms.timber.enemies[0].to=[960,400];MK.data.rooms.timber.enemies.push({g:"new",t:"longshot",x:1000,y:400,easy:1});MK.data.rooms.timber.things.push({id:"a",k:"tfTree",x:900,y:500},{id:"b",k:"fish",x:920,y:500});MK.data.rooms.timber.people.lamp=[15,20];MK.data.rooms.timber.away.push("sad")');
+const editor=read("editor/editor.js"),a=editor.indexOf("function file()"),b=editor.indexOf("E.file=file;",a);run("const PLACE=MK.rooms;"+editor.slice(a,b));
+const data=plain(run("MK.data")),exported=run("file()"),fresh=vm.createContext({});vm.runInContext(exported,fresh);ctx.imported=fresh.MAPS;
+assert.deepEqual(plain(run("MK.fix(imported)")),data);run("MK.data=MK.fix(imported)");
+assert.equal(run("MK.packs().timber[0].foes[0].x"),944);assert.deepEqual(plain(run("MK.packs().timber[0].foes[0].path")),[[944,380],[960,400]]);
+assert.equal(run("MK.packs().timber.find(p=>p.id==='new').foes[0].hp"),10);assert.deepEqual(plain(run("MK.data.rooms.stair")),old);
+run('MK.data.rooms.timber.enemies=MK.data.rooms.timber.enemies.filter(e=>e.g!=="boss");MK.data=MK.fix(MK.data)');assert.equal(run('MK.data.rooms.timber.enemies.filter(e=>e.g==="boss"&&e.t==="redhound").length'),1);
+assert.ok(!read("timber.js").includes("PACKS.timber=FOES"));
+assert.ok(read("story.js").includes("MK.data.rooms.timber.away"));
+assert.ok(editor.includes('location.hash=r'));assert.ok(read("map_things.js").includes('editor/#'));
+console.log("Timberfall editor: map migration, default encounters, move/patrol/add, scenery, pickup, people, export/import, protected boss and chapter isolation passed");

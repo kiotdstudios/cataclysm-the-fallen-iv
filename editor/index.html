@@ -17,7 +17,7 @@ body>*:not(#c):not(#ov):not(#bar):not(#side):not(dialog):not(#load){display:none
 #side{position:fixed;right:0;top:56px;bottom:0;width:340px;background:var(--wood);border-left:2px solid var(--rim);display:flex;flex-direction:column}
 #scroll{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--rim) #0000}#scroll .row{margin:0;flex:none}
 button,select{font:19px/1 var(--head);color:var(--paper);background:var(--wood2);border:2px solid #0000;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-button:hover{border-color:var(--rim)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+select#rooms{border-color:var(--rim);max-width:260px;color:var(--gold)}button:hover{border-color:var(--rim)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .go{background:#b3263c}.go:hover{background:#cc3049}
 h2{font:21px var(--head);color:var(--gold);margin:0 0 8px}p{margin:0 0 10px;color:var(--dim)}
@@ -38,7 +38,7 @@ dialog ol{padding-left:22px;margin:0 0 16px}dialog li{margin-bottom:8px}dialog h
 @media(max-width:760px){#c,#ov{width:100vw;height:44vh}#side{top:calc(56px + 44vh);left:0;width:auto;border-left:0;border-top:2px solid var(--rim)}#hint{display:none}#scroll{padding:10px}}
 </style></head><body>
 <canvas id="c" width="1280" height="720"></canvas><div id="ov"></div>
-<div id="bar"><h1>Map Editor</h1><div id="rooms" style="display:flex;gap:6px"></div><i></i><span id="hint"></span><button id="zo" aria-label="Zoom out">−</button><button id="zf">Whole map</button><button id="zi" aria-label="Zoom in">+</button><button id="un">Undo</button><button id="re">Redo</button></div>
+<div id="bar"><h1>Map Editor</h1><select id="rooms" aria-label="Choose map"></select><i></i><span id="hint"></span><button id="zo" aria-label="Zoom out">−</button><button id="zf">Whole map</button><button id="zi" aria-label="Zoom in">+</button><button id="un">Undo</button><button id="re">Redo</button></div>
 <div id="side"><div id="scroll"><div class="row tabs" id="tabs"></div><div id="tiles"></div><label class="ck"><input type="checkbox" id="walk">Show where he can walk</label><div id="sel"></div><div class="row" id="more"><button id="file">Save as a file</button><button id="reset">Undo everything</button></div></div>
 <div id="foot"><button id="try">Try it here</button><button id="pub" class="go">Save new level</button></div></div>
 <dialog id="dlg"></dialog><div id="load">Opening the map...</div>
