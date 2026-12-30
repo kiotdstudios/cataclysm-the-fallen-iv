@@ -20,15 +20,24 @@ function rhFx(n,i,x,y,z,ax,ay,al=1,white){const S=RHA[n];if(!S||al<=0)return fal
 /* a great crimson cut (three sorts on the sheet): it sweeps open, holds, and is eaten away from the tail */
 function rhArc(k,sz,rot,u,dir=1){const S=RHA.fx;if(!S||u<0||u>=1)return;const cx=[60,290,520][k],x0=[48,268,498][k],w=[150,168,166][k],z=sz/260,A=1.75,h=out3(clamp(u/.3,0,1)),t=clamp((u-.45)/.55,0,1),a=-A+2*A*t*t,b=-A+2*A*h;g.save();g.rotate(rot);g.scale(z,z*dir);g.imageSmoothingEnabled=false;g.beginPath();g.moveTo(-60,0);for(let i=0;i<=12;i++){const q=a+(b-a)*i/12;g.lineTo(-60+Math.cos(q)*330,Math.sin(q)*330)}g.closePath();g.clip();g.globalAlpha*=1-t*t*.7;g.drawImage(S.img,x0,4,w,232,x0-cx,-116,w,232);g.restore()}
 if(/try=timber/.test(location.search))rhLoad();
+/* Locomotion is driven by travelled ground distance, not time multiplied by
+   a changing velocity. No phase advance while blocked, stunned or teleporting. */
+function rhStride(d,dt){
+  const prev=d.rhPos,dx=prev?d.x-prev[0]:0,dy=prev?d.y-prev[1]:0,dist=Math.hypot(dx,dy);
+  d.rhPos=[d.x,d.y];const ground=(d.nap||d.ai.st==="chase")&&!(d.stun>0)&&!d.lift&&(d.ghostA==null||d.ghostA>=.95);
+  d.rhMoving=!!(ground&&dist>.05&&dist<=Math.max(35,dt*400));
+  if(d.rhMoving)d.rhPhase=((d.rhPhase||0)+dist/92)%1;
+}
+function rhGait(d,mv){const moving=d.rhMoving??(mv>8),n=RHA.run?.n||RHA.run_b?.n||1;return moving?["run",Math.min(n-1,Math.floor((d.rhPhase||0)*n))]:null}
 /* which move, and how far into it: [name, picture] */
 function rhPose(d,ai,p,mv){const N=k=>RHA[k]?RHA[k].n:1,L=(k,f)=>[k,Math.floor(time*f)%Math.max(1,N(k)-1)],U=(k,u)=>[k,clamp(Math.floor(u*N(k)),0,N(k)-1)],ty=ai.type,t=ai.t;
-  if(d.nap)return L("idle",6);if(d.stun>0){d.stT=(d.stT||0)+UI.dt;return d.stT<.28?U("hurt",d.stT/.28):L("stun",9)}d.stT=0;
+  if(d.nap)return rhGait(d,mv)||L("idle",6);if(d.stun>0){d.stT=(d.stT||0)+UI.dt;return d.stT<.28?U("hurt",d.stT/.28):L("stun",9)}d.stT=0;
   if(ai.st=="wind"){if(ty=="rhsaw"&&ai.n>1)return U("back",p/.7);if(ty=="rhsaw"||ty=="rhcut"||ty=="rhgate")return U("windup",p/.75);if(ty=="rhleash")return U("throw",p*.45);if(ty=="rhwide")return U("roar",p*.55);return p<.5?L("idle",9):L("run",22)}
   if(ai.st=="act"){const S=e=>["slash",clamp(3+Math.floor(e/.05),3,N("slash")-1)];if(ty=="rhsaw"||ty=="rhcut")return S(t);if(ty=="rhstep")return ai.ph=="out"?S(ai.p):L("run",24);
     if(ty=="rhleash")return RH.ch.some(c=>!c.tie&&c.st==1)?L("yank",14):!ai.own?U("throw",.45):U("throw",.5+Math.min(1,(t-(ai.thr||0))/.3)*.5);
     if(ty=="rhgate")return t<.4?U("plunge",.12+t/.4*.88):L("stuck",9);if(ty=="rhfall")return ai.did?U("land",(t-1.02)/.28):["land",0];if(ty=="rhwide")return U("roar",.55+t/ai.a*.45)}
   if(ai.st=="rec"){if(ty=="rhgate"||ty=="rhfall")return L("stuck",9);if(ty=="rhsaw"||ty=="rhcut"||ty=="rhstep")return["slash",N("slash")-1]}
-  if(d.flash>0)return U("hurt",.5);return mv>24?L("run",clamp(mv/11,9,20)):L("idle",9)}
+  if(d.flash>0)return U("hurt",.5);return rhGait(d,mv)||L("idle",9)}
 const RHI=new Image();RHI.src="assets/redhound.webp";
 Object.assign(AT,{rhsaw:{w:.62,a:.2,r:.2},rhcut:{w:.55,a:.3,r:.3},rhstep:{w:.6,a:99,r:.8},rhleash:{w:.8,a:1.5,r:.6},rhgate:{w:.95,a:1.5,r:1.9},rhfall:{w:.6,a:1.35,r:1.5},rhwide:{w:.9,a:.9,r:.3}});
 function rhReset(){RH.tear=[];RH.bite=[];RH.ch=[]}
@@ -101,7 +110,7 @@ function rhHunt(d,t,dt,ai){const N=d.rage?5:3,fast=d.rage?.42:.56;
 function rhHuntEnd(d,t,ai){d.ghostA=null;ai.st="rec";ai.t=0}
 /* a cat's swing counts once for each tear, chain or hound */
 const rhSwing=k=>k.atk>0&&!k.down;
-function rhStep(dt){const B=dogs.find(d=>isRh(d)&&!d.dead),on=B&&!B.nap;for(const d of dogs)if(isRh(d)){d.hopT=9;if(d.ai.type!="rhstep"&&d.ai.type!="rhfall"||d.ai.st=="chase")d.ghostA=null;if(d.stun>0)d.ghostA=null;if(d.ai.type!="rhfall")d.lift=0}
+function rhStep(dt){const B=dogs.find(d=>isRh(d)&&!d.dead),on=B&&!B.nap;for(const d of dogs)if(isRh(d)){rhStride(d,dt);d.hopT=9;if(d.ai.type!="rhstep"&&d.ai.type!="rhfall"||d.ai.st=="chase")d.ghostA=null;if(d.stun>0)d.ghostA=null;if(d.ai.type!="rhfall")d.lift=0}
   if(!RH.tear.length&&!RH.bite.length&&!RH.ch.length)return;
   for(const t of RH.tear){t.t+=dt;t.hot=Math.max(0,(t.hot||0)-dt);if(!on||t.t>t.life)t.shut=t.shut||1;if(t.shut){t.shut+=dt*2.1;continue}
     if(Math.random()<dt*9)P({x:t.x+rnd(-12,12),y:t.y-rnd(10,90),vx:rnd(-20,20),vy:rnd(-50,-10),life:.6,size:rnd(2,4),col:pick([RHC,"#ff8a90","#8a1024"]),glow:true});
@@ -125,11 +134,11 @@ function rhChains(dt,on){for(const C of RH.ch){C.t+=dt;const d=C.o;if(!on||d.stu
 /* ---------- pictures ---------- */
 /* he is a single picture, so the life is in how it moves: he breathes, leans back before a blow, and is thrown forward by it */
 const rhTint=(S,c)=>(S[c]=S[c]||silhouette(S.img,c).img);
-function rhDraw(d){if(!RHI.naturalWidth)return;const ai=d.ai||{},w=RHI.naturalWidth,h=RHI.naturalHeight,z=d.sc,p=ai.w?clamp(ai.t/ai.w,0,1):0,W0=ai.st=="wind",A=ai.st=="act",R_=ai.st=="rec",ty=ai.type,fl=(d.fx||0)<-.15?-1:(d.fx||0)>.15?1:d.fl||1;d.fl=fl;let dx=0,dy=0,rot=0,sx=1,sy=1,al=d.ghostA==null?1:d.ghostA;
+function rhDraw(d){const ai=d.ai||{},w=RHI.naturalWidth,h=RHI.naturalHeight,z=d.sc,p=ai.w?clamp(ai.t/ai.w,0,1):0,W0=ai.st=="wind",A=ai.st=="act",R_=ai.st=="rec",ty=ai.type,fl=(d.fx||0)<-.15?-1:(d.fx||0)>.15?1:d.fl||1;d.fl=fl;let dx=0,dy=0,rot=0,sx=1,sy=1,al=d.ghostA==null?1:d.ghostA;
   const mv=Math.hypot(d.vx,d.vy);if(ai.st=="chase"&&mv>24){dy=-Math.abs(Math.sin(time*9))*7;rot=Math.sin(time*9)*.05}else{sy=1+Math.sin(time*2.6)*.014;sx=2-sy}
   if(W0){const e=Math.pow(p,.6);rot=-.17*e*fl;dx=-(d.fx||0)*14*e;dy=-(ty=="rhgate"||ty=="rhwide")*34*e;sy=1+.05*e;sx=1-.03*e;if(p>.8)dx+=rnd(-2,2)}
   if(A){const e=Math.min(1,ai.t/.12);if(ty=="rhsaw"||ty=="rhcut"||ty=="rhstep"&&ai.ph=="out"){rot=lerp(-.17,.24,Math.min(1,ai.p/.1)||e)*fl;dx=(d.fx||0)*16*e}else if(ty=="rhgate"){rot=.1*fl;dy=lerp(-34,8,e);sy=lerp(1.05,.93,e);sx=2-sy}else if(ty=="rhstep"||ty=="rhfall"){rot=.2*fl;sx=ty=="rhfall"&&d.lift>0?.86:1;sy=2-sx}else{sy=1.04;dx=rnd(-2,2)}}
-  const V=rhPose(d,ai,p,mv),back=(d.fy||0)<-.62&&RHA[V[0]+"_b"],S=back||RHA[V[0]];if(S){rot=0;sx=sy=1;dx=W0&&p>.8?rnd(-2,2):0;dy=0}
+  const V=rhPose(d,ai,p,mv),back=(d.fy||0)<-.62&&RHA[V[0]+"_b"],S=back||RHA[V[0]]||RHA[V[0]+"_b"];if(!S&&!RHI.naturalWidth)return;if(S){rot=0;sx=sy=1;dx=W0&&p>.8?rnd(-2,2):0;dy=0}
   /* pulled thin as he goes into a gate */if(d.ghostA!=null&&al<1&&al>0){sx*=.35+.65*al;sy*=1.1}dy-=d.lift||0;
   if((R_||A&&ai.did)&&(ty=="rhgate"||ty=="rhfall")&&!S){rot=.12*fl+Math.sin(time*16)*.02;dy=8;sy=.96}
   if(d.stun>0&&!S){rot=Math.sin(time*9)*.09;dy=4;sy=.95}

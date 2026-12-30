@@ -1,0 +1,28 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),read=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8");
+const timber=read("timber.js"),story=read("story.js"),rh=read("redhound.js");
+const ctx=vm.createContext({R:{solid:[],floor:[[0,0],[2000,0],[2000,2000],[0,2000]]},BOWL:[700,1010],STORY:{room:"timber",npcs:[]},SX:0,SY:0,AWAY:new Set(),SPOTS:{timber:[]},nestIn(){},RHA:{run:{n:9},run_b:{n:9},idle:{n:4},hurt:{n:5},stun:{n:6}},RH:{ch:[]},time:1,UI:{dt:.016},clamp:(v,l,h)=>Math.max(l,Math.min(h,v))});
+ctx.ROOMS={timber:ctx.R};const run=s=>vm.runInContext(s,ctx);
+const solid=timber.match(/R\.solid\.push\(\[BOWL\[0\],BOWL\[1\][^\n]+/);
+assert.ok(solid);run(solid[0]);run(story.slice(story.indexOf("const inPoly="),story.indexOf("/* ---------- words")));
+assert.equal(run("stFree(700,1010)"),false,"bowl center blocks walking");
+assert.equal(run("stFree(700,1048)"),false,"bowl base is solid");
+assert.equal(run("stFree(824,1072)"),true,"existing rest exit is still open");
+assert.equal(run("stFree(576,1072)"),true,"left-side rest exit is open");
+assert.equal(run("stFree(700,1110)"),true,"front approach is open");
+const spot=timber.match(/SPOTS\.timber=\[(\{x:BOWL[^\n]+?name:"Rest in the leaves"\})/);
+run("SPOTS.timber=["+spot[1]+"]");
+assert.ok(run("Math.hypot(700-SPOTS.timber[0].x,(1110-SPOTS.timber[0].y)*1.25)<SPOTS.timber[0].r"));
+assert.match(timber,/hop\(\[N.x,N.y\],\[bx,by\]/,"scripted hop still enters the bowl");
+const start=rh.indexOf("function rhStride"),end=rh.indexOf("const RHI=",start);run(rh.slice(start,end));
+const d={x:0,y:0,ai:{st:"chase"},stun:0,nap:0};ctx.d=d;
+run("rhStride(d,.016)");
+const frames=new Set();
+for(let i=0;i<40;i++){d.x+=2;run("rhStride(d,.016)");const f=run("rhPose(d,d.ai,0,125)");assert.equal(f[0],"run");frames.add(f[1])}
+assert.ok(frames.size>=7,"actual locomotion advances through the run strip");
+const before=d.rhPhase;run("rhStride(d,.016)");assert.equal(run("rhPose(d,d.ai,0,125)[0]"),"idle");assert.equal(d.rhPhase,before,"blocked movement does not animate");
+d.nap=1;d.x+=3;run("rhStride(d,.016)");assert.equal(run("rhPose(d,d.ai,0,62)[0]"),"run","patrolling boss animates too");
+d.nap=0;d.x+=1000;const prior=d.rhPhase;run("rhStride(d,.016)");assert.equal(d.rhPhase,prior,"teleport doesn't spin the gait");
+d.stun=1;d.x+=2;run("rhStride(d,.016)");assert.equal(run("rhPose(d,d.ai,0,125)[0]"),"hurt");
+assert.match(rh,/rhStride\(d,dt\);d.hopT=9/);
+for(const suffix of ["","_b"])assert.ok(fs.statSync(path.join(__dirname,"../assets/anim/rh_run"+suffix+".webp")).size>100);
+console.log("Timberfall bowl collision, rest approach and exit; Red Hound movement frames, patrol, idle, teleport and stun passed");
