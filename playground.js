@@ -48,17 +48,23 @@ function thumbStep(){const t=FOES.map(f=>tk(f[0])).find(t=>!TH[t]||!TH[t].ok&&TH
   const px=x.getImageData(0,0,w,h).data;let n=0;for(let i=3;i<px.length;i+=16)if(px[i]>40)n++;if(n>30){T.k=q;T.ok=true;paintTiles()}}
 function tile(cv,t){const T=TH[t];cv.width=84;cv.height=66;if(!T||!T.ok)return;const z=cv.getContext("2d"),s=Math.min(84/T.k.width,66/T.k.height);z.imageSmoothingEnabled=false;z.drawImage(T.k,42-T.k.width*s/2,66-T.k.height*s,T.k.width*s,T.k.height*s)}
 function paintTiles(){if(PG.ui)for(const cv of PG.ui.querySelectorAll("canvas[data-t]"))if(!cv.dataset.ok&&TH[cv.dataset.t]&&TH[cv.dataset.t].ok){tile(cv,cv.dataset.t);cv.dataset.ok=1}}
+/* the panel open pauses the fight; hiding it gives Shadow two seconds before anyone moves */
+const HOLD=2;
+function setPanel(v){PG.panel=v;if(!v){PG.placing=false;PG.hold=HOLD}store();draw()}
 /* for tests and the console */
 PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:id=>remove(id)};
 /* ---------- the fight log ---------- */
 function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
 /* ---------- each frame ---------- */
-update=(f=>dt=>{if(!PG.on||!STORY.on||state!="play"||paused||STORY.room!=room)return f(dt);const k=cats[0];if(!k)return f(dt);dt*=PG.speed;PG.clock+=dt;
+update=(f=>dt=>{if(!PG.on||!STORY.on||state!="play"||paused||STORY.room!=room)return f(dt);const k=cats[0];if(!k)return f(dt);if(PG.panel)return;dt*=PG.speed;
+  /* the grace after the panel closes: the room keeps still, Shadow can move */
+  let pin=null;if(PG.hold>0){PG.hold-=dt/PG.speed;pin=[];for(const d of dogs)if(d.gp&&String(d.gp).startsWith("pg")&&!d.dead){d.see=0;pin.push([d,d.x,d.y]);d.vx=d.vy=0;if(d.ai)d.ai.cd=Math.max(d.ai.cd||0,.4)}}
+  PG.clock+=dt;
   k.lv=PG.moon?3:0;if(k.mhp!=PG.hearts){k.mhp=PG.hearts;k.hp=Math.min(Math.max(k.hp,1),k.mhp)}
   const god=PG.god&&!k.down;if(god)k.hp=99;const h0=k.hp;f(dt);
-  const lost=Math.max(0,h0-k.hp);if(god)k.hp=k.mhp;if(PG.fight)PG.fight.lost+=lost;
+  if(pin)for(const[d,x,y]of pin){d.x=x;d.y=y;d.vx=d.vy=0}const lost=Math.max(0,h0-k.hp);if(god)k.hp=k.mhp;if(PG.fight)PG.fight.lost+=lost;
   if(PG.wasDown&&!k.down){home();PG.wakeAt=PG.clock+1.2}PG.wasDown=!!k.down;
-  if(PG.wakeAt&&PG.clock>PG.wakeAt){PG.wakeAt=0;wake(e=>e.awake)}
+  if(PG.wakeAt&&PG.clock>PG.wakeAt&&!(PG.hold>0)){PG.wakeAt=0;wake(e=>e.awake)}
   if(AMBUSH&&!PG.fight&&!k.down)PG.fight={t0:PG.clock,lost,who:new Set()};
   if(PG.fight){for(const d of hunting()){const e=PG.list.find(e=>e.id==d.gp);if(e)PG.fight.who.add(label(e))}
     if(k.down)end("Went down");else if(!AMBUSH)end(PG.list.some(e=>PG.fight.who.has(label(e))&&!beaten(e))?"Got away":"Cleared")}})(update);
@@ -67,13 +73,14 @@ const toWorld=e=>{const r=c.getBoundingClientRect(),sx=(e.clientX-r.left)/r.widt
 addEventListener("mousedown",e=>{if(!PG.on||!PG.placing||e.target!==c)return;e.preventDefault();e.stopImmediatePropagation();const[x,y]=toWorld(e);
   if(e.button==2){let b=null,bd=90;for(const z of PG.list){const d=dogs.find(d=>d.gp==z.id&&!d.dead),p=d?[d.x-SX,d.y-SY]:[z.x,z.y],m=Math.hypot(p[0]-x,p[1]-y);if(m<bd){bd=m;b=z}}if(b)remove(b.id)}else if(e.button==0)place(x,y)},true);
 addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();PG.mx=(e.clientX-r.left)/r.width*W;PG.my=(e.clientY-r.top)/r.height*H},true);
-addEventListener("keydown",e=>{if(!PG.on)return;if(e.code=="Backquote"){PG.panel=!PG.panel;store();draw();e.stopImmediatePropagation()}else if(e.code=="Escape"&&PG.placing){PG.placing=false;draw();e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener("keydown",e=>{if(!PG.on)return;if(e.code=="Backquote"){setPanel(!PG.panel);e.stopImmediatePropagation()}else if(e.code=="Escape"&&PG.placing){PG.placing=false;draw();e.stopImmediatePropagation();e.preventDefault()}},true);
 drawHUD=(f=>()=>{f();if(!PG.on||!STORY.on||STORY.room!=room)return;
   for(const e of PG.list){const d=dogs.find(d=>d.gp==e.id&&!d.dead);if(!d||!d.nap)continue;const s=stScreen(d.x,d.y);txt(e.id.slice(2),s[0],s[1]+26,18,"#ffe6b0")}
   if(PG.placing&&PG.mx>=0){const x=(PG.mx-W/2)/cam.z+cam.x,y=(PG.my-H/2)/cam.z+cam.y,ok=stFree(x,y),col=ok?"#9cff62":"#ff5a5a";g.save();g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.85;g.beginPath();g.ellipse(PG.mx,PG.my,26*cam.z,12*cam.z,0,0,TAU);g.stroke();const T=TH[tk(PG.sel)];
     if(T&&T.ok){g.globalAlpha=ok?.8:.45;g.imageSmoothingEnabled=false;const s=cam.z;g.drawImage(T.k,PG.mx-T.k.width*s/2,PG.my-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}g.restore();
     txt(FN[PG.sel],PG.mx,PG.my-((T&&T.ok?T.k.height-20:0)*cam.z+14),20,col)}
   if(PG.on)thumbStep()
+  if(PG.panel)txt("Paused",W/2,104,30,"#ffc84a");else if(PG.hold>0)txt("Ready "+PG.hold.toFixed(1),W/2,104,30,"#ffc84a");else
   if(PG.fight)txt((PG.clock-PG.fight.t0).toFixed(1)+" s",W/2,104,26,"#ffe6b0")})(drawHUD);
 /* ---------- the panel ---------- */
 const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(100vh - 20px);overflow:auto;z-index:10;background:#1c1016ee;border:2px solid #a8743a;border-radius:12px;color:#ffe6b0;font:16px/1.25 'Jersey 20',system-ui,sans-serif;padding:10px 12px;scrollbar-width:thin}
@@ -90,9 +97,9 @@ const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(10
 const el=(t,a={},...k)=>{const n=document.createElement(t);for(const i in a)i=="on"?n.addEventListener("click",e=>{a.on(e);n.blur()}):i=="ch"?n.addEventListener("change",e=>{a.ch(e);n.blur()}):n.setAttribute(i,a[i]);n.append(...k);n.tabIndex=-1;return n};
 const opts=(L,v)=>L.map(([k,n])=>{const o=el("option",{value:k},n);if(k==v)o.selected=true;return o});
 const seg=(L,v,set)=>el("div",{class:"row"},...L.map(([k,n])=>el("button",{"aria-pressed":String(k==v),on:()=>{set(k);store();draw()}},n)));
-function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.append(el("button",{id:"pgo",on:()=>{PG.panel=true;store();draw()}},"Playground"));return}
+function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.append(el("button",{id:"pgo",on:()=>setPanel(true)},"Playground"));return}
   const k=cats[0],P=el("div",{id:"pg"});U.append(P);
-  P.append(el("h3",{},"PLAYGROUND",el("button",{on:()=>{PG.panel=false;store();draw()}},"Hide")));
+  P.append(el("h3",{},"PLAYGROUND",el("button",{on:()=>setPanel(false)},"Hide")));
   P.append(el("h4",{},"Arena"),el("select",{ch:e=>{location.href=location.pathname+"?try="+e.target.value+","+ARENAS[e.target.value][1][0].slice(1).join(",")+"&playground"}},...opts(Object.entries(ARENAS).map(([k,v])=>[k,v[0]]),room)),
     el("div",{class:"row"},el("select",{ch:e=>{PG.spot=ARENAS[room][1][+e.target.value].slice(1);arm();home();draw()}},...ARENAS[room][1].map((a,i)=>{const o=el("option",{value:i},a[0]);if(a[1]==PG.spot[0]&&a[2]==PG.spot[1])o.selected=true;return o}))));
   P.append(el("h4",{},"Enemy"),el("div",{class:"tiles"},...FOES.map(([k,n])=>{const cv=el("canvas",{"data-t":tk(k)});tile(cv,tk(k));if(TH[tk(k)]&&TH[tk(k)].ok)cv.dataset.ok=1;return el("button",{class:"tile","aria-pressed":String(k==PG.sel),title:n,on:()=>{PG.sel=k;PG.placing=true;store();draw()}},cv,el("span",{},n))})),seg(TIERS,PG.tier,v=>PG.tier=v));
@@ -117,7 +124,7 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
 /* ---------- start, once the try link has put Shadow in the room ---------- */
 const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.mode=="play"&&cats[0]))return;clearInterval(go);
   for(const n of["hwLoad","lsLoad","rhLoad","bkLoad","c2Load"])if(typeof window[n]=="function")window[n]();
-  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.on=true;STORY.noGoal=true;
+  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.hold=PG.panel?0:HOLD;PG.on=true;STORY.noGoal=true;
   for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
   const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
 })();
