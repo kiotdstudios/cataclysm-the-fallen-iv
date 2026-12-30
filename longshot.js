@@ -1,7 +1,7 @@
 "use strict";
 /* LONGSHOT, the greyhound archer of Timberfall Forest. Deadly from far off, weak up close: the fight is about getting to him.
    DEAD EYE     a thin line of light shows where he aims. It follows the cat, then locks, then the arrow comes. Trunks, stumps and logs stop it. A cut at the right moment sends it back to him.
-   TRICK ARROWS he shoots into the sky and three shadows gather round the cat. One arrow is real: just before they land the false ones flicker and his stays solid. Below half his health they come twice.
+   TRICK ARROWS he shoots into the sky and three shadows gather round the cat. One arrow is real: just before they land the false ones flicker and his stays solid. He shoots in pairs. Below half his health it is three in a row, and the shadows come twice.
    BOW SWIPE    whoever stands next to him gets the bow, and is thrown back. White flash: it can be parried.
    LEAF STEP    he goes up in leaves and comes out by another tree. The leaves shake there first: be waiting, and he is caught.
    Place him with spawnDog("longshot",{x,y}). Art: assets/anim/ls_*.webp, cells of 172 by 192, feet on line 178, body centre 86; "_b" is from behind. */
@@ -32,8 +32,8 @@ const lsTip=(d,a)=>{const f=d.fl||1;return[d.x+f*44+Math.cos(a)*28,d.y-84+Math.s
 function lsStep(d,k,quick){const s=lsSpot(d,k);lsFx("leaf",d.x,d.y,.5);lsLeaves(d.x,d.y,22,520);lsSpark(d.x,d.y-50,8,220);ring(d.x,d.y-30,90,LSC,.3,5);noise(.28,.09,2600);tone(620,.22,"triangle",.045,380);d.hid=1;d.vx=d.vy=0;d.stp=time+(lsMad(d)?3.4:4.6);
   /* a streak of leaves runs from here to there */const n=Math.ceil(Math.hypot(s[0]-d.x,s[1]-d.y)/46);for(let i=1;i<n;i++)LS.go.push({x:lerp(d.x,s[0],i/n),y:lerp(d.y,s[1],i/n),t:i/n*.34});
   lsTo(d,"gone",{w:quick?.62:.82,to:s})}
-const lsAim=d=>lsTo(d,"aim",{w:(lsMad(d)?1:1.22)*dm().w,r:.95,n:lsMad(d)?2:1});
-const lsSky=d=>lsTo(d,"sky",{w:.72*dm().w,r:.9,n:lsMad(d)?2:1});
+const lsAim=d=>lsTo(d,"aim",{w:(lsMad(d)?.68:.84)*dm().w,r:.6,n:lsMad(d)?3:2});
+const lsSky=d=>lsTo(d,"sky",{w:.52*dm().w,r:.9,n:lsMad(d)?2:1});
 const lsSwipe=(d,w=.5)=>{lsTo(d,"wind",{type:"lsswipe",w:Math.max(.36,w*dm().w),a:.2,r:1.05,gl:0});tone(180,.2,"sawtooth",.035,120)};
 function lsAct(d,t,dt){const ai=d.ai;ai.t+=dt;const q=dist(d,t);d.vx*=Math.pow(.01,dt);d.vy*=Math.pow(.01,dt);
   if(ai.st=="roam"){lsFace(d,t);if(d.hold>time){ai.t=0;return}if(ai.s==null){ai.s=Math.random()<.5?1:-1;ai.fl=0}ai.fl-=dt;
@@ -43,22 +43,22 @@ function lsAct(d,t,dt){const ai=d.ai;ai.t+=dt;const q=dist(d,t);d.vx*=Math.pow(.
     if(ai.t<ai.cd)return;const wall=lsRay(d.x,d.y,a,q-20,lsLean(d))[2];d.k=(d.k||0)+1;
     if(wall&&time>d.stp&&d.k%2)lsStep(d,t);else if(wall||d.k%3==2)lsSky(d);else lsAim(d);return}
   if(ai.st=="gone"){d.hid=1;const s=ai.to;/* the leaves shake where he is about to be */if(ai.t>ai.w*.3){if(!ai.s1){ai.s1=1;noise(.3,.05,3600)}if(Math.random()<dt*46)lsLeaves(s[0]+rnd(-26,26),s[1]-rnd(0,30),1,240);if(Math.random()<dt*30)P({x:s[0]+rnd(-30,30),y:s[1]-rnd(60,170),vx:rnd(-20,20),vy:rnd(50,130),life:.7,size:rnd(3,6),col:pick(["#c8402a","#e07a2c","#f0b040"]),drag:.99})}
-    if(ai.t<ai.w)return;d.x=s[0];d.y=s[1];STORY.on&&(d.hid=0);lsFx("leaf",d.x,d.y,.45);lsLeaves(d.x,d.y,16,420);noise(.2,.08,2200);lsTo(d,"land",{w:.46});lsFace(d,t);return}
+    if(ai.t<ai.w)return;d.x=s[0];d.y=s[1];STORY.on&&(d.hid=0);lsFx("leaf",d.x,d.y,.45);lsLeaves(d.x,d.y,16,420);noise(.2,.08,2200);lsTo(d,"land",{w:.34});lsFace(d,t);return}
   if(ai.st=="land"){lsFace(d,t);if(ai.t>ai.w){d.k=(d.k||0)+1;d.k%2?lsAim(d):lsSky(d)}return}
-  if(ai.st=="aim"){const lock=ai.w-.34;if(ai.t<lock){lsFace(d,t);ai.D=q-44;if(q<92&&ai.t>.2){lsSwipe(d,.42);return}}if(!ai.s1){ai.s1=1;tone(140,ai.w,"sawtooth",.02,240);noise(.1,.05,900)}
+  if(ai.st=="aim"){const lock=ai.w-.28;if(ai.t<lock){lsFace(d,t);ai.D=q-44;if(q<92&&ai.t>.2){lsSwipe(d,.42);return}}if(!ai.s1){ai.s1=1;tone(140,ai.w,"sawtooth",.02,240);noise(.1,.05,900)}
     /* light and leaves are drawn in to the tip */const[tx,ty]=lsTip(d,ai.a0);if(Math.random()<dt*70){const b=rnd(0,TAU),r=rnd(50,120);P({x:tx+Math.cos(b)*r,y:ty+Math.sin(b)*r,vx:-Math.cos(b)*r*3.4,vy:-Math.sin(b)*r*3.4,life:.28,size:rnd(2,5),col:pick(["#fff",LSC,"#3a8fe0"]),glow:true,drag:1})}
     if(!ai.lk&&ai.t>=lock){ai.lk=1;tone(1900,.12,"triangle",.07,600);ring(tx,ty,46,"#fff",.2,4);pulse(tx,ty,160,LSC,.2)}
-    if(ai.t<ai.w)return;lsLoose(d,ai.a0);if(--ai.n>0){const n=ai.n;lsTo(d,"aim",{w:.72*dm().w,r:.95,n});return}lsTo(d,"rec",{r:ai.r,p:"aim"});return}
-  if(ai.st=="sky"){lsFace(d,t);if(!ai.s1){ai.s1=1;tone(200,.6,"sawtooth",.025,320)}if(q<92&&ai.t<ai.w*.5){lsSwipe(d,.42);return}if(ai.t<ai.w)return;lsVolley(d,t,1.42);if(ai.n>1)LS.vo.push({wait:.95,d});lsTo(d,"rec",{r:ai.n>1?1.5:1.1,p:"sky"});return}
+    if(ai.t<ai.w)return;lsLoose(d,ai.a0);if(--ai.n>0){const n=ai.n;lsTo(d,"aim",{w:.5*dm().w,r:.7,n});return}lsTo(d,"rec",{r:ai.r,p:"aim"});return}
+  if(ai.st=="sky"){lsFace(d,t);if(!ai.s1){ai.s1=1;tone(200,.6,"sawtooth",.025,320)}if(q<92&&ai.t<ai.w*.5){lsSwipe(d,.42);return}if(ai.t<ai.w)return;lsVolley(d,t,1.42);if(ai.n>1)LS.vo.push({wait:.95,d});lsTo(d,"rec",{r:.55,p:"sky"});return}
   if(ai.st=="wind"){if(ai.t<ai.w*.7)lsFace(d,t);if(ai.t<ai.w)return;ai.st="act";ai.t=0;const a=ai.a0;noise(.2,.14,1500);tone(320,.2,"sawtooth",.05,-200);addShake(5);d.vx=Math.cos(a)*260;d.vy=Math.sin(a)*220;lsFx("arc",d.x+Math.cos(a)*54,d.y-36+Math.sin(a)*34,.32,{rot:a,z:1.5});lsLeaves(d.x+Math.cos(a)*50,d.y+Math.sin(a)*40,14,360);lsSpark(d.x+Math.cos(a)*60,d.y-34+Math.sin(a)*40,10,340);
     for(const k of cats){if(k.down)continue;if(dist(k,d)<d.r+96&&Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),a))<1.35){const h=k.hp;if(foeHit(k,d)){if(d.stun>0)return;if(k.hp<h){k.vx=Math.cos(a)*980;k.vy=Math.sin(a)*820}break}}}return}
   if(ai.st=="act"){if(ai.t>ai.a){ai.st="rec";ai.t=0;ai.p="swipe"}return}
-  if(ai.st=="rec"){if(ai.t>ai.r){if(q<190&&time>d.stp)lsStep(d,t);else lsTo(d,"roam",{cd:rnd(.35,.9)})}return}
+  if(ai.st=="rec"){if(ai.t>ai.r){if(q<190&&time>d.stp)lsStep(d,t);else lsTo(d,"roam",{cd:rnd(.04,.16)})}return}
   if(d.wasOpen){d.wasOpen=0;lsStep(d,t,1);return}lsTo(d,"roam",{cd:rnd(.3,.8)})}
 /* ---------- the arrow ---------- */
 function lsLoose(d,a){const ig=lsLean(d),e=lsRay(d.x,d.y,a,980,ig),x=d.x+Math.cos(a)*44,y=d.y+Math.sin(a)*30,[tx,ty]=lsTip(d,a);LS.ar.push({x,y,a,d,ig,q:0,t:0,h:y-ty,h0:y-ty,D:Math.max(60,d.ai.D||300)});{const D=(d.ai.D||300)+44,L=Math.min(Math.hypot(e[0]-d.x,e[1]-d.y),D+130);LS.bm.push({x1:tx,y1:ty,x2:d.x+Math.cos(a)*L,y2:d.y+Math.sin(a)*L-lerp(84,34,Math.min(1.3,L/D)),t:0})};SFX.shoot&&SFX.shoot();noise(.18,.16,4200);tone(980,.22,"triangle",.09,-700);tone(90,.18,"sine",.1,-40);addShake(7);stop(.035);zoom=Math.max(zoom,.012);ring(tx,ty,80,"#fff",.22,6);ring(tx,ty,130,LSC,.34,4);pulse(tx,ty,300,LSC,.22);lsSpark(tx,ty,18,440);lsLeaves(d.x,d.y,10,340);d.vx-=Math.cos(a)*200;d.vy-=Math.sin(a)*160;
   /* the wind of it lifts the leaves all along the way */const L=Math.hypot(e[0]-x,e[1]-y);for(let i=30;i<Math.min(L,760);i+=52)LS.go.push({x:x+Math.cos(a)*i,y:y+Math.sin(a)*i,t:i/1150,n:2})}
-function lsArrows(dt){for(const A of LS.ar){A.t+=dt;const v=A.back?1500:1120;if(A.back){if(A.d.dead||A.d.hid){A.end=1;continue}A.a=Math.atan2(A.d.y-A.y,A.d.x-A.x)}
+function lsArrows(dt){for(const A of LS.ar){A.t+=dt;const v=A.back?1700:1450;if(A.back){if(A.d.dead||A.d.hid){A.end=1;continue}A.a=Math.atan2(A.d.y-A.y,A.d.x-A.x)}
     const n=Math.max(1,Math.ceil(v*dt/8));for(let i=0;i<n&&!A.end;i++){A.x+=Math.cos(A.a)*v*dt/n;A.y+=Math.sin(A.a)*v*dt/n;A.q+=v*dt/n;A.h=A.back?46:lerp(A.h0,34,Math.min(1,A.q/A.D));
       if(A.back){if(Math.hypot(A.d.x-A.x,A.d.y-A.y)<26){A.end=1;const d=A.d,k=cats[0];d.stun=1.7;d.gd=0;d.gt=0;aiReset(d,1);stop(.1);addShake(12);lsFx("hit",d.x,d.y,.5,{z:.95});ring(d.x,d.y-40,150,"#fff",.35,8);pulse(d.x,d.y-40,380,LSC,.3);lsSpark(d.x,d.y-46,28,460);floatText(d.x,d.y-140,"RIGHT BACK!","#fff",true);SFX.perfect();dmgDog(d,4,k,Math.cos(A.a)*340,Math.sin(A.a)*280,"sword")}continue}
       const s=lsWall(A.x,A.y,A.ig);if(s){A.end=1;lsStuck(A,s);break}
@@ -92,7 +92,7 @@ dmgDog=(f=>(d,n,...a)=>{if(isLs(d)&&d.hid)return;f(d,n,...a)})(dmgDog);
 chooseAtk=(f=>(d,q)=>isLs(d)?null:f(d,q))(chooseAtk);
 enemyAct=(f=>(d,t,dt)=>isLs(d)?lsAct(d,t,dt):f(d,t,dt))(enemyAct);
 drawTele=(f=>d=>{if(!isLs(d))f(d)})(drawTele);
-updateFoes=(f=>dt=>{f(dt);for(const d of dogs)if(isLs(d)&&!d.dead){d.hopT=9;if(!d.nap&&!(d.stun>0)&&d.ai.st=="chase"){if(d.wasOpen&&cats[0]){d.wasOpen=0;lsStep(d,cats[0],1)}else lsTo(d,"roam",{cd:rnd(.5,1.1)})}if(d.nap)d.hid=0;if(d.stun>0){d.wasOpen=1;d.hid=0;d.stT=(d.stT||0)+dt}else{d.stT=0;d.cut=0}}
+updateFoes=(f=>dt=>{f(dt);for(const d of dogs)if(isLs(d)&&!d.dead){d.hopT=9;if(!d.nap&&!(d.stun>0)&&d.ai.st=="chase"){if(d.wasOpen&&cats[0]){d.wasOpen=0;lsStep(d,cats[0],1)}else lsTo(d,"roam",{cd:rnd(.12,.3)})}if(d.nap)d.hid=0;if(d.stun>0){d.wasOpen=1;d.hid=0;d.stT=(d.stT||0)+dt}else{d.stT=0;d.cut=0}}
   lsArrows(dt);lsSkyStep(dt);for(const q of LS.fx)q.t+=dt;LS.fx=LS.fx.filter(q=>q.t<q.T);for(const q of LS.bm)q.t+=dt;LS.bm=LS.bm.filter(q=>q.t<(q.stuck?1.4:.42));for(const q of LS.fr)q.t+=dt;LS.fr=LS.fr.filter(q=>q.t<4.5);
   for(const q of LS.go)if((q.t-=dt)<0)lsLeaves(q.x,q.y,q.n||3,q.n?190:260);LS.go=LS.go.filter(q=>q.t>=0);if(LS.die){LS.die.t+=dt;if(LS.die.t>7)LS.die=null}})(updateFoes);
 /* ---------- pictures ---------- */
@@ -101,7 +101,7 @@ function lsCell(n,i,x,y,z,fl=1,al=1,tint){const S=LSA[n];if(!S||al<=0)return fal
 function lsTurn(n,i,x,y,z,a,al=1,cx=86,cy=96){const S=LSA[n];if(!S||al<=0)return;i=((Math.floor(i)%S.n)+S.n)%S.n;g.save();g.imageSmoothingEnabled=false;g.globalAlpha*=al;g.translate(x,y);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.scale(z,z);g.drawImage(S.img,i*172,0,172,192,-cx,-cy,172,192);g.restore()}
 function lsDraw(d){if(d.hid)return;const ai=d.ai,st=ai.st;if(Math.abs(d.fx)>.12)d.fl=d.fx<0?-1:1;const fl=d.fl||1,b=(d.fy||0)<-.42?"_b":"",N=n=>(LSA[n]||{n:1}).n;let q=["idle"+b,Math.floor(time*7)%N("idle"+b)],p=0,jx=0;
   if(d.stun>0)q=["die",d.stT<.12?1:Math.sin(time*15)>-.2?2:3];
-  else if(st=="aim"){p=clamp(ai.t/ai.w,0,1);q=["aim"+b,clamp(ai.t/.42,0,1)*(N("aim"+b)-.01)];if(ai.lk)jx=rnd(-1.4,1.4)}
+  else if(st=="aim"){p=clamp(ai.t/ai.w,0,1);q=["aim"+b,clamp(ai.t/.28,0,1)*(N("aim"+b)-.01)];if(ai.lk)jx=rnd(-1.4,1.4)}
   else if(st=="sky"){p=clamp(ai.t/ai.w,0,1);q=["sky"+b,clamp(p/.6,0,1)*(N("sky"+b)-.01)]}
   else if(st=="wind"){p=clamp(ai.t/ai.w,0,1);q=["swipe"+b,p<.75?p/.75*4:4]}else if(st=="act")q=["swipe"+b,5];
   else if(st=="rec"){const n=(ai.p||"aim")+b,m=N(n);q=[n,ai.p=="swipe"||ai.t<ai.r*.45?m-1:clamp(1-(ai.t-ai.r*.45)/(ai.r*.4),0,1)*(m-1)]}
@@ -109,7 +109,7 @@ function lsDraw(d){if(d.hid)return;const ai=d.ai,st=ai.st;if(Math.abs(d.fx)>.12)
   shadow(d.x,d.y+8,d.r*1.2,.36);const X=d.x+jx,Y=d.y+10,wn=st=="wind"&&ai.t>ai.w*.75&&Math.floor(time*16)%2==0;
   if(!lsCell(q[0],q[1],X,Y,LSZ,fl,1,d.flash>0||wn?"#eafaff":null))glow(X,Y-60,60,LSC,.6);
   if(d.stun>0)for(let i=0;i<3;i++){const a=time*5+i*TAU/3;glow(d.x+Math.cos(a)*24,d.y-138+Math.sin(a)*7,9,"#ffe27a",.9)}
-  if(st=="aim"){const[tx,ty]=lsTip(d,ai.a0);glow(tx,ty,40+90*p,LSC,.3+.5*p);lsTurn("chg",ai.lk&&ai.w-ai.t>.27?1:0,tx,ty,.22+.42*p+(ai.lk?.16:0),time*2.2,.45+.55*p);if(ai.lk)glow(tx,ty,70,"#fff",.7)}
+  if(st=="aim"){const[tx,ty]=lsTip(d,ai.a0);glow(tx,ty,40+90*p,LSC,.3+.5*p);lsTurn("chg",ai.lk&&ai.w-ai.t>.21?1:0,tx,ty,.22+.42*p+(ai.lk?.16:0),time*2.2,.45+.55*p);if(ai.lk)glow(tx,ty,70,"#fff",.7)}
   if(st=="sky"){const tx=d.x+fl*36,ty=d.y-148;glow(tx,ty,40+100*p,LSC,.3+.5*p);lsTurn("chg",0,tx,ty,.25+.6*p,time*2.6,.4+.6*p)}
   if(!d.nap){const w=66,y=d.y-160;g.fillStyle="#000a";g.fillRect(d.x-w/2,y,w,7);g.fillStyle=lsMad(d)?"#4aa8ff":LSC;g.fillRect(d.x-w/2+1,y+1,(w-2)*Math.max(0,d.hp/d.max),5)}}
 drawDog=(f=>d=>{if(!isLs(d))return f(d);lsDraw(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-168,22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0");const A=d.ai;if(A.st=="wind"&&A.gl){const e=time-A.gt,u=Math.min(1,e/.07);glint(0,d.x,d.y-104,104*u*(1-.25*clamp((e-.12)/.2,0,1)),1-clamp((e-.24)/.12,0,1))}})(drawDog);
