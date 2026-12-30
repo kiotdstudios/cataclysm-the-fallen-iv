@@ -52,5 +52,15 @@ for(const p of roads){
 for(const [road,flag] of [[roads[0],"road"],[roads[1],"whole"],[roads[2],"ch1"]]){
   story.flags[flag]=0;place(road.a,at(road,.5));assert.equal(run("stFree(cats[0].x,cats[0].y)"),false);run("streamStep()");assert.equal(story.room,road.a);story.flags[flag]=1;
 }
+// The new Chapter 2 route is downstream of Frostfall, not through Mochi's prison.
+const river=roads[2],iron=roads[1];
+assert.equal(river.id,"river-road");assert.equal(river.a,"stair");assert.equal(river.b,"timber");
+assert.ok(atlas.timber.y>atlas.stair.h);
+place("pass",[7220,-102]);assert.equal(run("stFree(cats[0].x,cats[0].y)"),false,"old gate tunnel is closed to traversal");
+place("pass",[7000,300]);assert.deepEqual(Array.from(run("stAim()")),[125,430],"post-rescue lantern points west");
+place("pass",at(iron,.65));const aim=Array.from(run("stAim()"));assert.ok(aim[0]<player.x-ctx.SX,"guide reverses along Iron road");
+place("stair",[3500,400]);assert.deepEqual(Array.from(run("stAim()")),[738,1040],"guide aims for lower riverbank");
+place("stair",at(river,.40));const q=Array.from(run("stAim()"));assert.ok(q[1]>player.y-ctx.SY,"guide follows the river downstream");
 place("village",[1106,130]);run("stBounds(false)");assert.equal(ctx.AX0,70);assert.equal(ctx.AY0,274);
 console.log("streaming: all six directions, gate locks, mouths, bounds, momentum and camera continuity pass");
+

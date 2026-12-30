@@ -2,7 +2,7 @@
 /* THE MAP FILE. maps.js holds everything that has been placed in the story: enemies, scenery, pickups and where the villagers stand. It is written by the map editor (editor/), so change it there.
    This file turns it into what the game uses. If maps.js is missing or damaged the story still runs, with the four shard dogs in their usual places.
    rooms[room]: enemies {g pack name, t type, x, y, look [dx,dy] or to [x,y] for one who walks there and back, tier novice/veteran/champion (legacy easy 1 still supported)}; things {id, k kind in KIT, x, y}; people {villager: [dx,dy]}. away: villagers sent off. */
-const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)","mountain-road":"Connector: Village → Frostfall","iron-road":"Connector: Frostfall → Iron Gate","timber-road":"Connector: Iron Gate → Timberfall"};
+const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)","mountain-road":"Connector: Village → Frostfall","iron-road":"Connector: Frostfall → Iron Gate","river-road":"Connector: Frostfall River → Timberfall"};
 const MK_TIMBER=[
  {g:"t1",t:"witch",x:882,y:396,look:[-1,.4],hp:1,lv:0},
  {g:"t2",t:"witch",x:1767,y:883,look:[-1,-.3],hp:1,lv:1},
@@ -42,3 +42,4 @@ MK.applyRank=(d,f)=>{d.tier=f.tier||"veteran";const q=MK.rank[d.tier]||MK.rank.v
 MK.packs=()=>{const P={};for(const r in MK.data.rooms){const L=P[r]=[];for(const e of MK.data.rooms[r].enemies){let p=L.find(q=>q.id==e.g);if(!p)L.push(p=Object.assign({id:e.g,foes:[]},r=="stair"?PACKRULE[e.g]:r==="timber"?{back:[150,440]}:null));
   const tier=MK.tier(e);
   p.foes.push(Object.assign({t:e.t,x:e.x,y:e.y,look:e.look||[1,.3],tier},r==="timber"&&e.t==="witch"?{...(Number.isFinite(e.hp)?{hp:e.hp}:{}),...(Number.isFinite(e.lv)?{lv:e.lv}:{})}:null,tier==="novice"?EASY[e.t]:null,tier==="champion"&&e.t==="witch"?{hp:2,lv:2}:null,e.to?{path:[[e.x,e.y],e.to]}:null,e.g=="scout"&&r=="stair"?{les:1}:null))}}return P};
+

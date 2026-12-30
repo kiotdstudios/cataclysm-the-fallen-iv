@@ -1,6 +1,6 @@
 "use strict";
 /* CHAPTER TWO: FIND BISCUIT. The forest itself is in timber.js; this is what makes a chapter of it.
-   In:    through the iron gate on foot, or from the page of chapters. Shadow has all his moon power here.
+   In:    following Frostfall’s river downstream, or from the page of chapters. Shadow has all his moon power here.
    Out:   Red Hound drops Biscuit's water stone, and the last gate he cut will not close. Cut it, and Biscuit falls out. Then the title card.
    Saved: the Bowl of Leaves; legacy checkpoint keys remain readable.
    Harder than Chapter One, for a cat who has his powers back: see HARDER below. */
@@ -19,11 +19,9 @@ function chapterTwo(dev,go="on"){const s=svGet(),F=s&&s.flags.ch1?Object.assign(
   const first=go==="new"||go==="on"&&!s,rematch=go==="boss",R=rematch?REST.hound:first?REST.timber:REST.leaf;F.tfat="leaf";stRoom("timber",first?[120,440]:R.p);TF.back();
   if(!first&&!rematch){const p=TF.bowlSpawn();k.x=STORY.px=SX+p[0];k.y=STORY.py=SY+p[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30}
   k.lv=3;k.mhp=storyMax(go=="on"?s:null,F);k.hp=k.mhp;k.fx=1;k.fy=.2;k.inv=2.5;SV.last="";SV.wake=.9;if(!first)STORY.place={n:R.n,t:0};return true}
-/* through the iron gate on foot */
-function c2Walk(){STORY.near=null;STORY.fadeTo=()=>{stRoom("timber",[60,440]);STORY.flags.tfat="leaf";TF.back();const k=cats[0];k.lv=3;stAuto([[40,440],[200,440]],()=>{})}}
 startStory=(f=>w=>{C2.sc=C2.gate=null;return f(w)})(startStory);
 Object.assign(TALK,{
-iron2:[["","The gate stands open. The snow stops a few steps past it, and there are red leaves on the road."],[S_,"Biscuit's down there."]],
+iron2:[["","The gate was Mochi’s prison. To reach Timberfall, return to the lower bridge and follow the river downstream."],[S_,"Biscuit's down there."]],
 c2in:[["Mochi","Smell that? Leaves. I was in that cage so long I forgot there was anything but snow."],[S_,"Can you keep up?"],["Mochi","Not yet. My legs are still asleep. You go. I'll hold this road so nothing comes up behind you."],["Mochi","He hates the dark, Shadow. Biscuit does. Don't tell him I told you."]],
 c2mochi:[["Mochi","Nothing's got past me. Nothing's tried, but still."]],
 c2mochi2:[["Mochi","You got him out? Then tell him he owes me a fish."]],
@@ -32,8 +30,8 @@ c2gate:[["","The water stone goes cold in his paw and pulls towards the gate."],
 c2wake:[["Biscuit","...Is it over? Is it dark out here too?"],[S_,"No. Look. It's evening. That's just leaves."],["Biscuit","Shadow. He put me in there and I couldn't see my own paws. I counted. I got to nine thousand."],[S_,"I've got something of yours."]],
 c2stone:[["Biscuit","My stone. You know I'm the only cat alive who can't stand getting wet, and THIS is the one I get."],[S_,"Mochi says you owe him a fish."],["Biscuit","Mochi's out? Then it's just Cloud. They took her up, Shadow. Past the trees, past the clouds. Heaven's Divide."],[S_,"Can you walk?"],["Biscuit","I can walk. Let's never stop walking."]],
 c2bis:[["Biscuit","Go on ahead. I'm going to stand in the light for a minute."]]});
-/* the way through the iron gate, once Mochi is free */
-SPOTS.pass[0].act=()=>{const F=STORY.flags;if(F.ch1)say("iron2",c2Walk);else if(F.amb_maw&&F.ironkey)say("iron1",chGate);else if(F.amb_maw)say("iron3");else say("iron0")};
+/* the rescue gate is not the road to Timberfall */
+SPOTS.pass[0].act=()=>{const F=STORY.flags;if(F.ch1)say("iron2");else if(F.amb_maw&&F.ironkey)say("iron1",chGate);else if(F.amb_maw)say("iron3");else say("iron0")};
 stStep=(f=>dt=>{f(dt);if(STORY.on&&STORY.room=="pass"){{const G=SPOTS.pass[0],o=!!STORY.flags.ch1;/* Mochi stands close by, so the way through sits a little to the side of him */G.x=o?3132:3096;G.y=o?290:286;}if(STORY.flags.amb_maw)c2Load()}})(stStep);
 /* ---------- friends without their swords ---------- */
 /* who: his strip, how the frames are laid out, and where his feet are */
@@ -98,3 +96,4 @@ startSlash=(f=>(k,kind="")=>{const w=k.swAt;f(k,kind);if(!c2On()||!AMBUSH)return
 spawnDog=(f=>(t,at)=>{const n=dogs.length;f(t,at);if(!c2On())return;for(const d of dogs.slice(n)){const q=HD.hp[d.type];if(q)d.hp=d.max=Math.round(d.max*q)}})(spawnDog);
 startAtk=(f=>(d,ty,t)=>{f(d,ty,t);if(!c2On()||!d.gm||isHw(d))return;const w=d.ai.w;d.ai.w=Math.max(.34,w*HD.w);for(const z of zones)if(z.o===d&&!z.done&&z.slam&&z.t==w)z.t=z.m=d.ai.w})(startAtk);
 if(/try=timber/.test(location.search))c2Load();
+
