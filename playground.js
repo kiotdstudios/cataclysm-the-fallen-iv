@@ -1,0 +1,100 @@
+"use strict";
+/* PLAYGROUND. The Playground button on the animations page opens the game here: ?try=room,x,y&playground (&foe=type picks one to start with).
+   Put any enemy on the map with its rank, fight it, and read how long it took and how many hearts it cost. Nothing touches the story save:
+   the ?try boot (map_things.js) already keeps it out, and the room's own packs are taken away while the playground is open.
+   Each enemy placed is a pack of one in PACKS[room], so ambush.js does the rest: watching, waking, chasing, going home, and putting them back after Shadow goes down.
+   The setup is kept in localStorage "kc_playground", one list per room. Toggle the panel with the ` key. */
+(()=>{if(!/[?&]playground\b/.test(location.search))return;
+if(!MK.trying){location.replace(location.pathname+"?try=timber,5960,820&playground");return}
+const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
+const FN=Object.fromEntries(FOES),TIERS=[["novice","Novice"],["veteran","Veteran"],["champion","Champion"]];
+const ARENAS={timber:["Timberfall Forest",[["Red Hound's yard",5960,820],["First clearing",800,430],["Village in the trees",3440,640]]],stair:["Frostfall Peak",[["Purification Bowl",1778,960],["The clearing",420,640]]],pass:["The Iron Gate",[["The yard",1700,430]]]};
+const q=(location.search.match(/[?&]try=([\w.,-]+)/)||["",""])[1].split(","),room=ARENAS[q[0]]?q[0]:"timber";
+const KEY="kc_playground";let SV0={};try{SV0=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+const foeQ=(location.search.match(/[?&]foe=([\w:]+)/)||[])[1];
+const PG={on:false,list:((SV0.rooms||{})[room]||[]).filter(e=>FN[e.t+(e.mini?":mini":"")]),sel:FN[foeQ]?foeQ:SV0.sel||"ronin",tier:SV0.tier||"veteran",wlv:SV0.wlv??1,awake:!!SV0.awake,god:!!SV0.god,moon:SV0.moon??true,hearts:SV0.hearts||4,dm:SV0.dm??DM.i,
+  speed:1,placing:false,spot:isFinite(q[1])&&q[1]!==""&&isFinite(q[2])&&q[2]!==""?[+q[1],+q[2]]:ARENAS[room][1][0].slice(1),fight:null,log:[],wakeAt:0,wasDown:false,mx:-1,my:-1,clock:0,ui:null,panel:SV0.panel??true};
+window.PG=PG;
+const store=()=>{try{const s=Object.assign({},SV0,{sel:PG.sel,tier:PG.tier,wlv:PG.wlv,awake:PG.awake,god:PG.god,moon:PG.moon,hearts:PG.hearts,dm:PG.dm,panel:PG.panel});s.rooms=Object.assign({},SV0.rooms,{[room]:PG.list});SV0=s;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const label=e=>FN[e.t+(e.mini?":mini":"")]+(e.t=="witch"?", level "+e.lv:"")+" ("+(TIERS.find(t=>t[0]==e.tier)||TIERS[1])[1]+")";
+const beaten=e=>!!STORY.flags["amb_"+e.id];
+/* ---------- enemies ---------- */
+function packFor(e){const dx=PG.spot[0]-e.x,dy=PG.spot[1]-e.y,m=Math.hypot(dx,dy)||1;return{id:e.id,back:PG.spot.slice(),foes:[{t:e.t,x:Math.round(e.x),y:Math.round(e.y),look:[dx/m,dy/m],tier:e.tier,lv:e.t=="witch"?e.lv:undefined,mini:e.mini?1:undefined}]}}
+const L=()=>PACKS[room]||(PACKS[room]=[]);
+function arm(){const P=L();P.length=0;for(const e of PG.list)P.push(packFor(e))}
+function put(e){const p=L().find(p=>p.id==e.id);if(p&&!AMB.on.has(p.id)&&!beaten(e))ambPlace(p)}
+function wake(test){const k=cats[0];if(!k||k.down)return;for(const e of PG.list)if(test(e))for(const d of packDogs(e.id))if(d.nap)ambWake(e.id,d)}
+function place(x,y){if(!stFree(SX+x,SY+y)){floatText(SX+x,SY+y-30,"Can't stand there","#ff8a8a",true);return}
+  const[t,mini]=PG.sel.split(":"),n=PG.list.reduce((a,e)=>Math.max(a,+e.id.slice(2)||0),0)+1,e={id:"pg"+n,t,mini:mini?1:0,x:Math.round(x),y:Math.round(y),tier:PG.tier,lv:PG.wlv,awake:PG.awake};
+  PG.list.push(e);L().push(packFor(e));delete STORY.flags["amb_"+e.id];put(e);if(e.awake)wake(z=>z===e);tone(520,.1,"triangle",.05,160);store();draw()}
+function remove(id){PG.list=PG.list.filter(e=>e.id!=id);const P=L(),i=P.findIndex(p=>p.id==id);if(i>=0)P.splice(i,1);dogs=dogs.filter(d=>d.gp!=id);AMB.on.delete(id);delete STORY.flags["amb_"+id];if(!hunting().length)AMBUSH=false;store();draw()}
+function home(){const k=cats[0];Object.assign(k,{x:SX+PG.spot[0],y:SY+PG.spot[1],vx:0,vy:0,dash:0,rush:null,atk:0,lk:0});STORY.px=k.x;STORY.py=k.y;STORY.cam.x=k.x;STORY.cam.y=k.y-30}
+function reset(){const k=cats[0];if(PG.fight)end("Reset");ambWipe();callouts=[];drops=[];for(const e of PG.list)delete STORY.flags["amb_"+e.id];arm();
+  Object.assign(k,{down:false,hp:k.mhp,inv:1.2,sta:1,tired:false,dnT:0});home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+.6;draw()}
+function clearAll(){for(const e of PG.list.slice())remove(e.id);reset()}
+/* ---------- the fight log ---------- */
+function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
+/* ---------- each frame ---------- */
+update=(f=>dt=>{if(!PG.on||!STORY.on||state!="play"||paused||STORY.room!=room)return f(dt);const k=cats[0];if(!k)return f(dt);dt*=PG.speed;PG.clock+=dt;
+  k.lv=PG.moon?3:0;if(k.mhp!=PG.hearts){k.mhp=PG.hearts;k.hp=Math.min(Math.max(k.hp,1),k.mhp)}
+  const god=PG.god&&!k.down;if(god)k.hp=99;const h0=k.hp;f(dt);
+  const lost=Math.max(0,h0-k.hp);if(god)k.hp=k.mhp;if(PG.fight)PG.fight.lost+=lost;
+  if(PG.wasDown&&!k.down){home();PG.wakeAt=PG.clock+1.2}PG.wasDown=!!k.down;
+  if(PG.wakeAt&&PG.clock>PG.wakeAt){PG.wakeAt=0;wake(e=>e.awake)}
+  if(AMBUSH&&!PG.fight&&!k.down)PG.fight={t0:PG.clock,lost,who:new Set()};
+  if(PG.fight){for(const d of hunting()){const e=PG.list.find(e=>e.id==d.gp);if(e)PG.fight.who.add(label(e))}
+    if(k.down)end("Went down");else if(!AMBUSH)end(PG.list.some(e=>PG.fight.who.has(label(e))&&!beaten(e))?"Got away":"Cleared")}})(update);
+/* while placing, the mouse belongs to the playground */
+const toWorld=e=>{const r=c.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H;return[(sx-W/2)/cam.z+cam.x-SX,(sy-H/2)/cam.z+cam.y-SY]};
+addEventListener("mousedown",e=>{if(!PG.on||!PG.placing||e.target!==c)return;e.preventDefault();e.stopImmediatePropagation();const[x,y]=toWorld(e);
+  if(e.button==2){let b=null,bd=90;for(const z of PG.list){const d=dogs.find(d=>d.gp==z.id&&!d.dead),p=d?[d.x-SX,d.y-SY]:[z.x,z.y],m=Math.hypot(p[0]-x,p[1]-y);if(m<bd){bd=m;b=z}}if(b)remove(b.id)}else if(e.button==0)place(x,y)},true);
+addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();PG.mx=(e.clientX-r.left)/r.width*W;PG.my=(e.clientY-r.top)/r.height*H},true);
+addEventListener("keydown",e=>{if(!PG.on)return;if(e.code=="Backquote"){PG.panel=!PG.panel;store();draw();e.stopImmediatePropagation()}else if(e.code=="Escape"&&PG.placing){PG.placing=false;draw();e.stopImmediatePropagation();e.preventDefault()}},true);
+drawHUD=(f=>()=>{f();if(!PG.on||!STORY.on||STORY.room!=room)return;
+  for(const e of PG.list){const d=dogs.find(d=>d.gp==e.id&&!d.dead);if(!d||!d.nap)continue;const s=stScreen(d.x,d.y);txt(e.id.slice(2),s[0],s[1]+26,18,"#ffe6b0")}
+  if(PG.placing&&PG.mx>=0){const x=(PG.mx-W/2)/cam.z+cam.x,y=(PG.my-H/2)/cam.z+cam.y,ok=stFree(x,y),col=ok?"#9cff62":"#ff5a5a";g.save();g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.85;g.beginPath();g.ellipse(PG.mx,PG.my,26*cam.z,12*cam.z,0,0,TAU);g.stroke();g.restore();txt(FN[PG.sel],PG.mx,PG.my-22*cam.z,20,col)}
+  if(PG.fight)txt((PG.clock-PG.fight.t0).toFixed(1)+" s",W/2,104,26,"#ffe6b0")})(drawHUD);
+/* ---------- the panel ---------- */
+const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(100vh - 20px);overflow:auto;z-index:10;background:#1c1016ee;border:2px solid #a8743a;border-radius:12px;color:#ffe6b0;font:16px/1.25 'Jersey 20',system-ui,sans-serif;padding:10px 12px;scrollbar-width:thin}
+#pg h3{margin:0 0 6px;font-size:24px;letter-spacing:1px;color:#ffc84a;display:flex;justify-content:space-between;align-items:center}
+#pg h4{margin:10px 0 4px;font-size:15px;color:#c9a878;text-transform:uppercase;letter-spacing:1px}
+#pg button,#pg select{font:inherit;color:#ffe6b0;background:#3a1f24;border:1px solid #a8743a;border-radius:7px;padding:4px 8px;cursor:pointer}
+#pg select{width:100%}#pg button[aria-pressed=true]{background:#ffc84a;color:#1c1016}#pg button.big{width:100%;padding:7px;font-size:19px;margin-top:6px}
+#pg .row{display:flex;gap:5px;margin-top:5px;align-items:center}#pg .row>*{flex:1}#pg ol{margin:4px 0 0;padding:0;list-style:none}
+#pg li{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #3a1f24}#pg li span{flex:1}#pg li button{flex:none;padding:0 7px}
+#pg .dim{color:#a08a70}#pg .live{margin-top:8px;padding:6px 8px;background:#0e080b;border-radius:7px}#pg label{display:flex;gap:6px;align-items:center;margin-top:5px;cursor:pointer}
+#pgo{position:fixed;right:10px;top:10px;z-index:10;font:20px 'Jersey 20',sans-serif;color:#ffe6b0;background:#1c1016e6;border:2px solid #a8743a;border-radius:10px;padding:6px 14px;cursor:pointer}`;
+const el=(t,a={},...k)=>{const n=document.createElement(t);for(const i in a)i=="on"?n.addEventListener("click",e=>{a.on(e);n.blur()}):i=="ch"?n.addEventListener("change",e=>{a.ch(e);n.blur()}):n.setAttribute(i,a[i]);n.append(...k);n.tabIndex=-1;return n};
+const opts=(L,v)=>L.map(([k,n])=>{const o=el("option",{value:k},n);if(k==v)o.selected=true;return o});
+const seg=(L,v,set)=>el("div",{class:"row"},...L.map(([k,n])=>el("button",{"aria-pressed":String(k==v),on:()=>{set(k);store();draw()}},n)));
+function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.append(el("button",{id:"pgo",on:()=>{PG.panel=true;store();draw()}},"Playground"));return}
+  const k=cats[0],P=el("div",{id:"pg"});U.append(P);
+  P.append(el("h3",{},"PLAYGROUND",el("button",{on:()=>{PG.panel=false;store();draw()}},"Hide")));
+  P.append(el("h4",{},"Arena"),el("select",{ch:e=>{location.href=location.pathname+"?try="+e.target.value+","+ARENAS[e.target.value][1][0].slice(1).join(",")+"&playground"}},...opts(Object.entries(ARENAS).map(([k,v])=>[k,v[0]]),room)),
+    el("div",{class:"row"},el("select",{ch:e=>{PG.spot=ARENAS[room][1][+e.target.value].slice(1);arm();home();draw()}},...ARENAS[room][1].map((a,i)=>{const o=el("option",{value:i},a[0]);if(a[1]==PG.spot[0]&&a[2]==PG.spot[1])o.selected=true;return o}))));
+  P.append(el("h4",{},"Enemy"),el("select",{ch:e=>{PG.sel=e.target.value;store();draw()}},...opts(FOES,PG.sel)),seg(TIERS,PG.tier,v=>PG.tier=v));
+  if(PG.sel=="witch")P.append(seg([[0,"Level 0"],[1,"Level 1"],[2,"Level 2"]],PG.wlv,v=>PG.wlv=v));
+  P.append(seg([[false,"Stands guard"],[true,"Comes at you"]],PG.awake,v=>PG.awake=v));
+  P.append(el("button",{class:"big","aria-pressed":String(PG.placing),on:()=>{PG.placing=!PG.placing;draw()}},PG.placing?"Placing: click the map":"Place on the map"));
+  if(PG.placing)P.append(el("div",{class:"dim"},"Right-click one to take it away. Esc stops."));
+  P.append(el("button",{class:"big",on:()=>{const k=cats[0],a=Math.atan2(k.fy||0,k.fx||1);let x=k.x-SX+Math.cos(a)*260,y=k.y-SY+Math.sin(a)*200;for(let i=0;i<12&&!stFree(SX+x,SY+y);i++){x=k.x-SX+Math.cos(a+i*.6)*240;y=k.y-SY+Math.sin(a+i*.6)*180}place(x,y)}},"Drop one in front of Shadow"));
+  P.append(el("h4",{},"On the map ("+PG.list.length+")"));const ol=el("ol");P.append(ol);
+  for(const e of PG.list){const d=dogs.find(d=>d.gp==e.id&&!d.dead),st=beaten(e)?"beaten":d?(d.nap?"on watch":"fighting")+(d.type=="witch"?"":" "+Math.max(0,Math.ceil(d.hp))+"/"+d.max):"";
+    ol.append(el("li",{},el("span",{},e.id.slice(2)+". "+label(e)+" ",el("span",{class:"dim"},st)),el("button",{title:"Remove",on:()=>remove(e.id)},"x")))}
+  if(!PG.list.length)ol.append(el("li",{class:"dim"},"Nobody yet"));
+  P.append(el("div",{class:"row"},el("button",{class:"big",on:()=>wake(()=>true)},"Fight!"),el("button",{class:"big",on:reset},"Reset"),el("button",{class:"big",on:clearAll},"Clear")));
+  P.append(el("h4",{},"Shadow"),el("div",{class:"row"},el("span",{},"Hearts"),el("button",{on:()=>{PG.hearts=Math.max(1,PG.hearts-1);store();draw()}},"-"),el("span",{style:"text-align:center"},String(PG.hearts)),el("button",{on:()=>{PG.hearts=Math.min(10,PG.hearts+1);k.hp=PG.hearts;store();draw()}},"+")));
+  const box=(n,v,set)=>{const i=el("input",{type:"checkbox"});i.checked=v;i.addEventListener("change",()=>{set(i.checked);store();i.blur()});return el("label",{},i,n)};
+  P.append(box("Moon power (Chapter 2 moves)",PG.moon,v=>PG.moon=v),box("Can't die (hearts still counted)",PG.god,v=>PG.god=v));
+  P.append(el("div",{class:"row"},el("select",{ch:e=>{PG.dm=DM.i=+e.target.value;store();reset()}},...opts(MODES3.map((m,i)=>[i,m.n]),PG.dm)),el("select",{ch:e=>{PG.speed=+e.target.value}},...opts([[1,"Speed 1x"],[.5,"Speed 0.5x"],[.25,"Speed 0.25x"]],PG.speed))));
+  if(room=="timber")P.append(el("div",{class:"dim"},"Timberfall uses the Chapter 2 rules (no guard break from quick combos)."));
+  const F=PG.fight;P.append(el("div",{class:"live"},F?"Fighting: "+(PG.clock-F.t0).toFixed(1)+" s, "+F.lost+" heart"+(F.lost==1?"":"s")+" lost":"Not fighting"));
+  if(PG.log.length){P.append(el("h4",{},"Results"));const r=el("ol");P.append(r);for(const z of PG.log)r.append(el("li",{},el("span",{},z.r+" in "+z.t.toFixed(1)+" s, "+z.lost+" heart"+(z.lost==1?"":"s")+" lost",el("br"),el("span",{class:"dim"},z.who||"-"))))}
+  P.append(el("h4",{},""),el("a",{href:"animations/",style:"color:#ffc84a"},"Back to the animations"))}
+/* ---------- start, once the try link has put Shadow in the room ---------- */
+const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.mode=="play"&&cats[0]))return;clearInterval(go);
+  for(const n of["hwLoad","lsLoad","rhLoad","bkLoad","c2Load"])if(typeof window[n]=="function")window[n]();
+  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.on=true;
+  for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
+  const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
+})();

@@ -24,7 +24,8 @@ header{padding-block:20px 12px}
 .cast canvas{width:76px;height:64px;margin:auto}
 @media(min-width:900px){.cast{max-width:1180px;margin:auto;flex-wrap:wrap}}
 </style>
-<header class="in"><h1>Cataclysm: The Fallen IV animations</h1><a href="#standby">Dogs on stand by</a></header>
+<style>header.in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}header.in h1{flex:1 1 100%}.pgb{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:800;text-decoration:none}.pgb:hover{background:var(--cream)}</style>
+<header class="in"><h1>Cataclysm: The Fallen IV animations</h1><a class="pgb" id="pgb" href="../?try=timber,5960,820&amp;playground">Playground</a><a href="#standby">Dogs on stand by</a></header>
 <nav class="cast" id="cast" aria-label="Characters"></nav>
 <style>
 .work{display:grid;gap:14px;padding-bottom:28px}
@@ -246,4 +247,7 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000
   stale=false}
 ZS=sheets(C.flatMap(c=>(c.fits||[0]).flatMap(f=>moves(c,f))));pick({});requestAnimationFrame(loop);
 }
+</script>
+<script>/* the Playground button starts with whichever enemy is on screen (the viewer keeps its pick in localStorage.kcAnim) */
+{const T={hound:'dog',pup:'pup',ghost:'ghost',oni:'brute',warlord:'boss',ronin:'ronin',breaker:'breaker',poodle:'poodle',rage:'poodle',maw:'maw'},b=document.getElementById('pgb'),base=b.getAttribute('href');const set=()=>{let c='';try{c=JSON.parse(localStorage.kcAnim||'{}').c}catch(e){}const t=T[c];b.href=base+(t?'&foe='+t:'')};b.addEventListener('pointerdown',set);b.addEventListener('focus',set);set()}
 </script></body></html>
