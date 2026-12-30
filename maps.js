@@ -52,9 +52,8 @@ var MAPS={
  "timber":{
   "enemies":[
    {"g":"t1","t":"witch","x":882,"y":396,"look":[-1,0.4],"hp":1,"lv":0},
-   {"g":"t2","t":"witch","x":1690,"y":1030,"look":[-1,-0.3],"hp":1,"lv":1},
+   {"g":"t2","t":"witch","x":1767,"y":883,"look":[-1,-0.3],"hp":1,"lv":1},
    {"g":"t3","t":"breaker","x":2270,"y":1080,"look":[-1,0]},
-   {"g":"t4","t":"witch","x":2470,"y":330,"look":[-1,0.3],"lv":1},
    {"g":"t5","t":"witch","x":3390,"y":1130,"look":[0.2,-1],"lv":2},
    {"g":"t6","t":"longshot","x":1930,"y":425,"look":[-1,0.2]},
    {"g":"boss","t":"redhound","x":6090,"y":790,"look":[-1,0.1]}],
@@ -83,7 +82,7 @@ var MAPS={
    {"id":"tf-original-27","k":"tfGiant2","x":2570,"y":300,"feet":[[0,-8,46,18]]},
    {"id":"tf-original-28","k":"tfStump","x":2350,"y":410,"feet":[[0,-8,26,12]]},
    {"id":"tf-original-32","k":"tfLeaves","x":264,"y":552,"feet":[]},
-   {"id":"tf-original-36","k":"tfLeaves","x":2440,"y":390,"feet":[]},
+   {"id":"tf-original-36","k":"tfLeaves","x":2469,"y":434,"feet":[]},
    {"id":"tf-original-38","k":"tfHome5","x":2985,"y":385,"feet":[[0,-10,62,22]]},
    {"id":"tf-original-39","k":"tfHome2","x":3205,"y":318,"feet":[[0,-10,66,22]]},
    {"id":"tf-original-40","k":"tfHome3","x":3452,"y":300,"feet":[[0,-10,215,20]]},
