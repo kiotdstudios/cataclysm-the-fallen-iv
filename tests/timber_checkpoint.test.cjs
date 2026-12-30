@@ -14,7 +14,7 @@ ctx.PACKS.timber.push({id:"new",foes:[{x:824,y:1072,path:[[824,1072],[900,1050]]
 assert.notDeepEqual(plain(run("svBack()")),bowl,"edited enemy placement avoids original spawn");
 story.flags.amb_new=1;assert.deepEqual(plain(run("svBack()")),bowl,"defeated enemies don't affect spawn");
 ctx.stFree=(x,y)=>!(x===924&&y===1272);assert.notDeepEqual(plain(run("svBack()")),bowl,"edited collision avoids blocked spawn");
-ctx.stFree=()=>true;run(c2.slice(c2.indexOf("const C1F="),c2.indexOf("/* through the iron gate")));
+ctx.stFree=()=>true;run(c2.slice(c2.indexOf("const C1F="),c2.indexOf("startStory=(f=>")));
 ctx.SAVE.story={v:1,at:"hound",flags:{ch1:1,timber:1,tfat:"hound",amb_new:1,tflog3:1},mhp:5,hp:1};
 run('chapterTwo("keyboard","on")');assert.deepEqual([k.x,k.y],[924,1272]);assert.equal(k.hp,5);assert.equal(story.flags.tflog3,1);assert.equal(story.flags.tfat,"leaf");
 run('chapterTwo("keyboard","boss")');assert.deepEqual([k.x,k.y],[5492,912]);assert.equal(story.flags.tfat,"leaf");
