@@ -1,10 +1,10 @@
 "use strict";
 {
 const $=i=>document.getElementById(i),ov=$("ov");
-const PLACE={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate"};
-const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178],maw:["Iron Maw (boss)",150,216]};
+const PLACE=MK.rooms;
+const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178],maw:["Iron Maw (boss)",150,216],witch:["Hollow Witch",96,140],longshot:["Longshot",96,150],redhound:["Red Hound (boss)",180,246]};
 /* the ones offered for story levels; the rest belong to Swarm */
-const STORYFOES=["ronin","breaker","poodle","maw"];
+const STORYFOES=["ronin","breaker","poodle","maw"],foeKinds=()=>E.room==="timber"?[...STORYFOES,"witch","longshot"]:STORYFOES;
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
 const TIPS={scenery:"Pick a tree, rock or lantern above, then click the map to put one down.",enemies:"Pick an enemy above, then click the map to put one down.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
@@ -16,7 +16,7 @@ let last=pub;
 const store=()=>{try{const j=str();if(j==pub)localStorage.removeItem("kcMapDraft");else localStorage.kcMapDraft=JSON.stringify({d:MK.data,base:E.base})}catch(e){}};
 
 /* ---------- putting the map on screen ---------- */
-function build(){AWAY.clear();MK.data.away.forEach(a=>AWAY.add(a));for(const k in PACKS)delete PACKS[k];Object.assign(PACKS,MK.packs());
+function build(){AWAY.clear();MK.data.away.forEach(a=>AWAY.add(a));for(const k in PACKS)delete PACKS[k];Object.assign(PACKS,MK.packs());TF.back([150,440]);
   STORY.flags={woke:1,fed:1};stRoom(E.room);STORY.npcs.forEach(n=>{n.t0=0;n.hide=false});HP.food=null;drops=MT.items.slice();MT.items=[];STORY.elder.ghost=0;cats[0].x=-9999;cats[0].y=-9999;dogs=[];
   for(const p of PACKS[E.room])ambPlace(p);callouts=[];banner=null;floaters=[];
   /* packs keep their own order, so match each dog to its entry through the pack */
@@ -33,9 +33,10 @@ const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y
 /* the smallest thing under the pointer wins, so nothing hides behind a tree */
 const hit=(x,y)=>E.items.filter(i=>inside(i,x,y)).sort((a,b)=>box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1])[0]||null;
 const place=(i,x,y)=>{i.o.x=x;i.o.y=y;if(i.d){i.d.x=i.d.hx=SX+x;i.d.y=i.d.hy=SY+y}};
-const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw");
+const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
-const LOOSE=["pass"],tabs=()=>[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild));
+const LOOSE=["pass","timber"],tabs=()=>[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room)&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
+const folksAway=()=>E.room==="timber"?R().away:MK.data.away;
 const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.o.to&&(!stFree(SX+i.o.to[0],SY+i.o.to[1])));
 
 /* ---------- the game's own loop, held still ---------- */
@@ -63,6 +64,7 @@ function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam
   for(const d of Q.doors){const q=px(d.x,d.y);tag("Door: "+PLACE[d.to],q[0],q[1]-6,"#bfe4ff",17)}
   if(E.room=="stair"){for(const[n,x,y]of[["Shadow comes in",470,150],["Purification Bowl",1778,1075],["Way out",2110,300]])tag(n,...px(x,y),"#bfe4ff",17)}
   if(E.room=="pass"){for(const[n,x,y]of[["Shadow comes in",130,430],["Iron gate",3103,262]])tag(n,...px(x,y),"#bfe4ff",17)}
+  if(E.room==="timber"){for(const[n,x,y]of[["Forest entrance",120,440],["Bowl of leaves",700,1010],["Village in the trees",3440,470],["Red Hound’s stump",5960,790],["Last gate",6500,790]])tag(n,...px(x,y),"#ffdb9b",17)}
   for(const i of E.items){if(i.t!="enemies")continue;const e=i.o,on=i===E.sel;
     if(e.to){g.strokeStyle=on?"#ffd98a":"#ffd98a99";g.lineWidth=on?3:2;g.setLineDash([8,7]);line([[e.x,e.y],e.to]);g.stroke();g.setLineDash([]);const q=px(...e.to);g.fillStyle="#140b12";g.beginPath();g.arc(q[0],q[1],10,0,TAU);g.fill();g.fillStyle="#ffd98a";g.beginPath();g.arc(q[0],q[1],7,0,TAU);g.fill()}
     if(bad(i)){const q=px(e.x,e.y-box(i)[1]);tag("Stuck here",q[0],q[1]-4,"#ff8a90",18)}}
@@ -75,7 +77,7 @@ const name=i=>i.t=="enemies"?FOES[i.o.t][0]+(i.o.easy?" (easier)":""):i.t=="thin
 
 /* ---------- little pictures: the game draws each piece on a clean canvas, and it is copied off before the next frame ---------- */
 let want=[];
-function thumbs(){want=[...STORYFOES.map(k=>["enemies",k]),...[...kinds("pickups"),...kinds("scenery")].map(k=>["things",k])]}
+function thumbs(){want=[...[...STORYFOES,"witch","longshot","redhound"].map(k=>["enemies",k]),...[...kinds("pickups"),...Object.keys(KIT).filter(k=>KIT[k].tab==="scenery"&&KIT[k].wild)].map(k=>["things",k])]}
 function thumbDraw(){if(!want.length)return;const[t,k]=want.shift(),b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],w=b[0]+60,h=b[1]+44;const[q,c]=mkc(w,h),[bk,bc]=mkc(W,H);bc.drawImage(g.canvas,0,0);
   g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const X=W/2,Y=H/2+80,keep=dogs,cx=cam.x,cy=cam.y;
   try{if(t=="enemies"){const F=[fxs,parts,rings,callouts].map(a=>a.slice());dogs=[];spawnDog(k,{x:X,y:Y});const d=dogs[0];Object.assign(d,{spawn:0,nap:1,see:0,el:false,fx:-1,fy:.3,x:X,y:Y,gd:0,gm:0,max:1,hp:1});dogs=keep;drawDog(d);[fxs,parts,rings,callouts]=F}
@@ -87,10 +89,10 @@ function tile(el,q){el.width=168;el.height=132;const c=el.getContext("2d"),s=Mat
 /* ---------- panel ---------- */
 const btn=(t,on,at="")=>`<button ${on==null?"":`aria-pressed="${!!on}"`} ${at}>${t}</button>`;
 function ui(){
-  $("rooms").innerHTML=Object.keys(PLACE).map(r=>btn(PLACE[r],r==E.room,`data-r="${r}"`)).join("");
+  $("rooms").innerHTML=Object.keys(PLACE).map(r=>`<option value="${r}"${r===E.room?" selected":""}>${PLACE[r]}</option>`).join("");
   $("tabs").innerHTML=tabs().map(t=>btn(t[1],t[0]==E.tab,`data-t="${t[0]}"`)).join("");
-  const L=E.tab=="enemies"?STORYFOES.map(k=>["enemies",k,FOES[k][0]]):kinds(E.tab).map(k=>["things",k,KIT[k].n]);
-  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${AWAY.has(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
+  const L=E.tab=="enemies"?foeKinds().map(k=>["enemies",k,FOES[k][0]]):kinds(E.tab).map(k=>["things",k,KIT[k].n]);
+  if(E.tab=="people"){const S=[...new Set([...CAST[E.room]().map(n=>n.sh),...(E.room=="village"?["bonfire"]:[])])];$("tiles").className="names";$("tiles").innerHTML=S.map(s=>`<label class="ck"><input type="checkbox" data-w="${s}" ${folksAway().includes(s)?"":"checked"}>${FOLK[s]||s}</label>`).join("")||"<p>Nobody lives here.</p>"}
   else{$("tiles").className="";$("tiles").innerHTML=L.map(([t,k,n])=>`<button data-put="${t}:${k}" aria-pressed="${!!E.put&&E.put[1]==k&&E.put[0]==t}"><canvas></canvas>${n}</button>`).join("");for(const[t,k]of L){const T=E.thumbs[t+k];if(T)tile(document.querySelector(`[data-put="${t}:${k}"] canvas`),T.k)}}
   panel()}
 function panel(){/* the settings of an enemy need the room that the many scenery tiles take up */if(E.sel&&E.sel.t=="enemies"&&E.tab=="scenery"){E.tab="enemies";return ui()}$("un").disabled=!E.undo.length;$("re").disabled=!E.redo.length;ov.classList.toggle("put",!!E.put);
@@ -98,16 +100,16 @@ function panel(){/* the settings of an enemy need the room that the many scenery
   const s=E.sel,el=$("sel");if(E.put){el.innerHTML=`<div class="top"><h2>Placing: ${E.put[0]=="enemies"?FOES[E.put[1]][0]:KIT[E.put[1]].n}</h2>${btn("Stop",null,'data-a="stop"')}</div><p>Click the map to put one down. Each click puts down another.</p>`;return}
   if(!s){el.innerHTML=`<p>${TIPS[E.tab]}</p><p>Click anything on the map to move or change it. Right-click it to delete it.</p>`;return}
   const o=s.o,foe=s.t=="enemies",lk=locked(s),seg=(a,b)=>`<div class="seg">${a}${b}</div>`;
-  let h=`<div class="top">${foe&&!lk?`<select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>STORYFOES.includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select>`:`<h2>${name(s)}</h2>`}${s.t=="people"?"":btn("Copy",null,'data-a="copy"')+(lk?"":btn("Delete",null,'data-a="del"'))}</div>`;
+  let h=`<div class="top">${foe&&!lk?`<select data-a="type" aria-label="Kind of enemy">${Object.keys(FOES).filter(k=>foeKinds().includes(k)||k==o.t).map(k=>`<option value="${k}"${k==o.t?" selected":""}>${FOES[k][0]}</option>`).join("")}</select>`:`<h2>${name(s)}</h2>`}${s.t=="people"?"":(lk?"":btn("Copy",null,'data-a="copy"')+btn("Delete",null,'data-a="del"'))}</div>`;
   if(foe){if(bad(s))h+='<p id="warn">This spot is a wall, a tree or water. Move this one to open ground.</p>';
     h+=seg(btn("Normal",!o.easy,'data-a="hard" title="Full health, full guard, every move"'),btn("Easier",o.easy,`data-a="easy" title="Less health and a weaker guard${o.t=="ronin"?". Blue blindfold, single cuts and one dash":""}"`))+seg(btn("Stands guard",!o.to,'data-a="stand"'),btn("Walks a path",o.to,'data-a="walk"'));
     const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
     h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
-    if(lk)h+=`<p>${E.room=="pass"?"The story ends with him":"Carries a moon shard"}, so he can't be deleted.</p>`}
+    if(lk)h+=`<p>${E.room==="timber"?"Chapter 2 needs Red Hound":E.room=="pass"?"The story ends with him":"Carries a moon shard"}, so he can't be deleted.</p>`}
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
-function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){MK.data.away.push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
-function copy(){const s=E.sel;if(!s||s.t=="people")return;const o=JSON.parse(JSON.stringify(s.o));o.x+=50;o.y+=26;if(o.to)o.to=[o.to[0]+50,o.to[1]+26];if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}
+function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){folksAway().push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
+function copy(){const s=E.sel;if(!s||s.t=="people"||locked(s))return;const o=JSON.parse(JSON.stringify(s.o));o.x+=50;o.y+=26;if(o.to)o.to=[o.to[0]+50,o.to[1]+26];if(s.t=="enemies")o.g="m"+uid();else o.id=uid();R()[s.t].push(o);E.sel={t:s.t,o};done()}
 const stop=()=>{E.put=null;ui()};
 $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset,s=E.sel;
   if(D.t){E.tab=D.t;E.put=null;ui()}
@@ -117,8 +119,8 @@ $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(D.a=="home"){delete R().people[s.key];done()}
   else if(D.a=="hard"){delete s.o.easy;done()}else if(D.a=="easy"){s.o.easy=1;done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
-$("side").addEventListener("change",e=>{const t=e.target;if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=MK.data.away,i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;t.blur();done()}});
-$("rooms").addEventListener("click",e=>{const r=e.target.dataset.r;if(!r)return;E.room=r;E.sel=null;E.put=null;if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
+$("side").addEventListener("change",e=>{const t=e.target;if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
+$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;if(!tabs().some(t=>t[0]==E.tab))E.tab="enemies";build();fit();ui()});
 $("un").onclick=()=>step(E.undo,E.redo);$("re").onclick=()=>step(E.redo,E.undo);
 const zoom=(f,x,y)=>{const C=E.cam;if(x==null){x=C.x;y=C.y}const z=C.z;C.z=clamp(z*f,minZ()*.96,2.4);C.x=x+(C.x-x)*z/C.z;C.y=y+(C.y-y)*z/C.z;clampCam()};
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);$("zf").onclick=fit;
@@ -162,7 +164,7 @@ $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}
   open(`./?try=${E.room}${b?","+b.map(Math.round).join(","):""}`,"kcTry")};
 /* one thing on each line, so the file stays easy to read */
-function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}}`).join(",\n")+"}};\n"}
+function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away):""}}`).join(",\n")+"}};\n"}
 E.file=file;
 const dlg=$("dlg"),show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},shut=btn("Close",null,'data-x="close"');
 
@@ -206,5 +208,5 @@ dlg.addEventListener("click",async e=>{const x=e.target.dataset&&e.target.datase
   else if(x=="reset"){reset();dlg.close()}
   else if(x=="keep"){E.base=pub;store();dlg.close()}else dlg.close()});
 
-const wait=setInterval(()=>{if(OPN.on){OPN.on=false;OPN.set=true;document.body.classList.remove("opening")}if(!STORY.asked){STORY.asked=1;STORY_MORE()}if(!(window.SH&&animAll&&animGot>=animAll&&STORY.ready()&&state=="menu"))return;clearInterval(wait);SV.off=true;startStory("kb0");STORY.mode="play";STORY.fade=0;STORY.look=null;Object.assign(STORY.elder,{go:true,there:true,x:764,y:424});start()},100);
+const wait=setInterval(()=>{if(OPN.on){OPN.on=false;OPN.set=true;document.body.classList.remove("opening")}if(!STORY.asked){STORY.asked=1;STORY_MORE()}c2Load();if(!(window.SH&&animAll&&animGot>=animAll&&STORY.ready()&&state=="menu"))return;clearInterval(wait);SV.off=true;startStory("kb0");STORY.mode="play";STORY.fade=0;STORY.look=null;Object.assign(STORY.elder,{go:true,there:true,x:764,y:424});start()},100);
 }

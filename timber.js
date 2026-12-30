@@ -123,7 +123,7 @@ function paint(){const w=TW/2,h=TH/2,[mk,m]=mkc(w,h),fill=(P,k)=>{m.fillStyle=k;
 /* ---------- drawing the pieces ---------- */
 const seen=(x,y,w,h)=>Math.abs(x-cam.x)<W/2/cam.z+w&&y>cam.y-H/2/cam.z-20&&y-h<cam.y+H/2/cam.z,put=(k,x,y,z=2)=>g.drawImage(k,Math.round(x-k.width*z/2),Math.round(y-k.height*z),k.width*z,k.height*z);
 const behind=(p,x,y,w,h)=>{const k=cats[0],hd=o=>o&&o.y<y&&o.y>y-h&&Math.abs(o.x-x)<w,b=hd(k)||AMBUSH&&dogs.some(d=>!d.nap&&!d.dead&&hd(d));p.a=lerp(p.a==null?1:p.a,b?AMBUSH?.26:.42:1,.12);g.globalAlpha=p.a};
-function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
+function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!p.preview&&!seen(x,y,240,400))return;g.save();g.imageSmoothingEnabled=false;
   if(p.k=="tree"){const T=TREE[p.v%6],wd=TF.wind,s=Math.sin(time*1.1+p.x*.02)*3+wd*16*(1+.3*Math.sin(time*7+p.x));shadow(x,y-2,44,.34);behind(p,x,y,92,330);put(T.tk,x,y+8);/* the crown sways in three slices, more the higher it is */for(let i=0;i<3;i++)g.drawImage(T.ck,0,i*40,120,40,Math.round(x-120+s*(3-i)*.5),y-322+i*80,240,80)}
   else if(p.k=="giant"){shadow(x,y-6,84,.4);behind(p,x,y,70,340);put(GIANT[p.v%3],x,y+8)}
   else if(p.k=="down"){shadow(x,y-4,DOWN[p.v].width*.9,.36);put(DOWN[p.v],x,y+10)}
@@ -134,6 +134,15 @@ function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!
   else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0;shadow(x,y-2,70,.25);g.translate(j,0);put(PILE,x,y+12)}
   g.restore()}
 TF.preview=()=>{for(const p of PR)piece1(p)};TF.previewPiece=piece1;
+/* Reuse Timberfall's original art for editor-placed scenery. */
+for(const [id,n,k,v,w,h,foot] of [
+ ["tfTree","Autumn tree","tree",0,240,350,[15,8]],
+ ["tfTree2","Golden tree","tree",1,240,350,[15,8]],
+ ["tfGiant","Broken giant","giant",0,220,380,[52,18]],
+ ["tfStump","Tree stump","stump",0,128,96,[26,12]],
+ ["tfBush","Autumn bush","bush",0,116,80,null],
+ ["tfLeaves","Leaf pile","pile",0,144,68,null]
+])KIT[id]={n,tab:"scenery",wild:1,room:"timber",w,h,foot,draw:(x,y,t={})=>piece1(Object.assign(t,{k,v,x:x-SX,y:y-SY,preview:!!window.EDITOR}))};
 function leanTree(T){const x=SX+T.x,y=SY+T.y;if(!seen(x+180,y+60,420,480))return;const u=T.fell>=2?1:T.fell==1?clamp(T.t/1.15,0,1):0,a=.16+(Math.PI/2-.16-.02)*u*u*u+(T.fell?0:Math.sin(time*1.3+T.i)*.008+(T.hit>0?Math.sin(T.hit*60)*T.hit*.08:0));
   g.save();g.imageSmoothingEnabled=false;shadow(x+6,y-2,42,.35);g.save();g.translate(x,y+(T.fell>=2?2:0));if(!T.fell||u<1){g.rotate(a);g.drawImage(LEANT,-60,-420,120,428)}g.restore();
   /* the notch, deeper with every cut */if(!T.fell)for(let i=0;i<T.cuts;i++){px(g,x-18+i*2,y-46+i*3,14+i*5,5,WOOD[3]);px(g,x-18+i*2,y-42+i*3,12+i*5,4,WOOD[1])}else{put(STUMP[0],x,y+6)}g.restore()}
@@ -142,9 +151,8 @@ function roof(){const x=SX+(HOLLOW[0]+HOLLOW[2])/2,y=SY+HOLLOW[3]+6,k=cats[0];if
 function bowl(){const x=SX+BOWL[0],y=SY+BOWL[1]+46;if(!seen(x,y,180,200))return;shadow(x,y-8,130,.42);g.save();g.imageSmoothingEnabled=false;put(BOWLP,x,y+14);g.restore()}
 /* ---------- coming in ---------- */
 /* it gets harder as he goes: a witch who dies in one hit and never teases, one who teases, Bone Breaker, one who puts the lights out, and one with four lights in the deep wood */
-const FOES=[{id:"t1",foes:[{t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0}]},{id:"t2",foes:[{t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1}]},{id:"t3",foes:[{t:"breaker",x:2270,y:1080,look:[-1,0]}]},{id:"t4",foes:[{t:"witch",x:2470,y:330,look:[-1,.3],lv:1}]},{id:"t5",foes:[{t:"witch",x:3390,y:1130,look:[.2,-1],lv:2}]},{id:"t6",foes:[{t:"longshot",x:1930,y:425,look:[-1,.2]}]},{id:"boss",foes:[{t:"redhound",x:6090,y:790,look:[-1,.1]}]}];
-PACKS.timber=FOES;const LAST=[5392,712],back=p=>FOES.forEach(f=>f.back=f.id=="boss"&&LT[2].fell?LAST:p);back([150,440]);TF.back=back;
-MK.data.rooms.timber=MK.data.rooms.timber||{enemies:[],things:[],people:{}};
+/* The editor's map data is now the single source of truth for Chapter 2 encounters. */
+const LAST=[5392,712],back=p=>(PACKS.timber||[]).forEach(f=>f.back=f.id==="boss"&&LT[2].fell?LAST:p);back([150,440]);TF.back=back;
 const mkP=(y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
 /* the shut ways come and go with Red Hound */
 function bars(){const o=!!STORY.flags.ch2;for(const p of[EXIT]){const i=R.more.indexOf(p);if(o&&i<0)R.more.push(p);if(!o&&i>=0)R.more.splice(i,1)}TF.open=o;GND.room=null;WAYS.room=null}
@@ -172,7 +180,7 @@ function yardStep(e){const k=cats[0],d=dogs.find(d=>d.type=="redhound"),F=STORY.
 const STR=[[2985,120,3205,60],[3205,60,3452,120],[3452,120,3705,70],[3705,70,3905,140]];
 function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;STR.forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
 function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;STORY.flags.tfat="wood";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
-stRoom=(f=>(r,at)=>{if(r=="timber"){/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* the list of who is away is only about the Shrine of Bastet */STORY.npcs=CAST.timber();Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
+stRoom=(f=>(r,at)=>{if(r=="timber"){/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* map_things has already applied the editor’s NPC positions */Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
   props=props.concat(PR.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
@@ -253,5 +261,5 @@ const CELL=[...[0,1,2,3,4].map(i=>[TREE[i].ck,0,6+i*136,2,120,120,0]),[TREE[5].c
 let artOn=0;TF.art=()=>art();function art(){if(artOn)return;artOn=1;const L=[0,1].map(()=>new Image()),G=new Image();for(const n of[0,1]){L[n].onload=()=>{for(const[k,s,x,y,w,h,f]of CELL)if(s==n){const c=k.getContext("2d");if(k==ROOF)k.height=h;c.clearRect(0,0,k.width,k.height);c.drawImage(L[n],x,y,w,h,0,f,w,h);if(k==ROOF||1)delete k.sil}/* two trees share trunks with the others */if(n==0)for(const i of[4,5]){const c=TREE[i].tk.getContext("2d");c.clearRect(0,0,120,170);c.drawImage(TREE[i-4].tk,0,0)}};L[n].src="assets/story/timber_"+"ab"[n]+".webp"}
   G.onload=()=>{STORY.img.timber=G};G.src="assets/story/timber.webp";const Q=new Image();Q.onload=()=>{let x=0;for(const k of HOMES){k.getContext('2d').drawImage(Q,x,0,k.width,k.height,0,0,k.width,k.height);x+=k.width}};Q.src="assets/story/timber_homes.webp"}
 if(/try=timber/.test(location.search))art();
-if(MK.trying&&/try=timber/.test(location.search))for(const a of document.querySelectorAll("a[href='editor/']")){a.textContent=TOUCH.on?"Exit test":"Test map: back to the game";a.href="./";if(TOUCH.on){a.style.left="10px";a.style.top="12px";a.style.transform="none";a.style.fontSize="17px";a.style.padding="9px 11px"}}
+
 }

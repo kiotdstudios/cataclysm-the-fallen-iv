@@ -154,7 +154,7 @@ function streamNeighbor(r,o){
     if(r==="pass"&&STORY.flags.ch1&&gateCut()){const was=ENDG.open;ENDG.open=1;drawGate();ENDG.open=was}
   }finally{cam.x=ox;cam.y=oy;g.restore()}
 }
-drawStage=(f=>()=>{const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
+drawStage=(f=>()=>{if(window.EDITOR)return f();const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
   // Trails paint under original map rectangles; the mouths line up with the original paths.
   for(const p of STREAM.roads)if(p.gate(STORY.flags))streamRoadDraw(p,o);

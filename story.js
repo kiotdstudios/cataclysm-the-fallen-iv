@@ -135,7 +135,7 @@ function endStory(){STORY.talk=null;STORY.card=null;STORY.fadeTo=null;toMenu();S
 const AWAY=new Set(MK.data.away);
 /* the arena limits in game.js grow to fit the area, and go back when the story ends */
 function stBounds(on){AX1=on?Math.max(WW-70,SX+rw()):WW-70;AY1=on?Math.max(WH-62,SY+rh()):WH-62}
-function stRoom(room,at){STORY.room=room;stBounds(true);const R=ROOMS[room],k=cats[0],p=at||R.spawn;k.x=SX+p[0];k.y=SY+p[1];k.vx=k.vy=0;k.dash=0;k.rush=null;STORY.npcs=CAST[room]().filter(n=>!AWAY.has(n.sh));if(room=="village"&&STORY.elder)STORY.npcs.push(STORY.elder);
+function stRoom(room,at){STORY.room=room;stBounds(true);const R=ROOMS[room],k=cats[0],p=at||R.spawn;k.x=SX+p[0];k.y=SY+p[1];k.vx=k.vy=0;k.dash=0;k.rush=null;STORY.npcs=CAST[room]().filter(n=>room==="timber"?!MK.data.rooms.timber.away.includes(n.sh):!AWAY.has(n.sh));if(room=="village"&&STORY.elder)STORY.npcs.push(STORY.elder);
   debris=[];parts=[];fxs=[];waves=[];ghosts=[];drops=[];dogs=[];spawnQ=0;STORY.prints=[];STORY.px=null;STORY.place=null;STORY.been=STORY.been||new Set();stProps();STORY.cam.x=k.x;STORY.cam.y=k.y-30}
 /* villagers and foreground pieces ride along in the game's own depth sorting */
 function stProps(){const R=ROOMS[STORY.room],q=o=>Object.assign({t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false},o);
