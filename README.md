@@ -29,6 +29,8 @@ The layout follows Black Myth: Wukong.
 
 The right stick aims, or picks another target while locked on. In menus Cross / A confirms and Circle / B goes back. Enter / Options begins a fight. C turns down the shake.
 
+**PS5 browser** (or any browser with `?cursor`): the page never gets the controller there, so `cursor.js` plays the whole game with the cursor and Cross. The cat walks to the cursor, Cross attacks (hold for Heavy), Cross far from the cat dodges.
+
 ## Combat
 - **Tap Attack**: 3-hit combo, each slash lunges forward with aim assist. The 3rd is a spin. Mash to chain.
 - **Heavy Attack**: one slow, wide cut for double damage.
