@@ -133,6 +133,7 @@ function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!
   else if(p.k=="bush"){shadow(x,y-3,46,.3);put(BUSH[p.v],x+Math.round(Math.sin(time*1.4+p.x)*1.2+TF.wind*5),y+6)}
   else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0;shadow(x,y-2,70,.25);g.translate(j,0);put(PILE,x,y+12)}
   g.restore()}
+TF.preview=()=>{for(const p of PR)piece1(p)};TF.previewPiece=piece1;
 function leanTree(T){const x=SX+T.x,y=SY+T.y;if(!seen(x+180,y+60,420,480))return;const u=T.fell>=2?1:T.fell==1?clamp(T.t/1.15,0,1):0,a=.16+(Math.PI/2-.16-.02)*u*u*u+(T.fell?0:Math.sin(time*1.3+T.i)*.008+(T.hit>0?Math.sin(T.hit*60)*T.hit*.08:0));
   g.save();g.imageSmoothingEnabled=false;shadow(x+6,y-2,42,.35);g.save();g.translate(x,y+(T.fell>=2?2:0));if(!T.fell||u<1){g.rotate(a);g.drawImage(LEANT,-60,-420,120,428)}g.restore();
   /* the notch, deeper with every cut */if(!T.fell)for(let i=0;i<T.cuts;i++){px(g,x-18+i*2,y-46+i*3,14+i*5,5,WOOD[3]);px(g,x-18+i*2,y-42+i*3,12+i*5,4,WOOD[1])}else{put(STUMP[0],x,y+6)}g.restore()}

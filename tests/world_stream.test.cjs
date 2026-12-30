@@ -1,0 +1,42 @@
+/* Continuous-world model and floating-origin regression. Run: node tests/world_stream.test.cjs */
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const root=path.join(__dirname,".."),read=n=>fs.readFileSync(path.join(root,n),"utf8"),noop=()=>{};
+const player={x:0,y:0,vx:220,vy:16,lv:3,hp:4,mhp:5,dash:0,rush:null,hitSet:new Set(),dashSet:new Set()};
+const story={on:true,room:"village",flags:{stone:1,road:1,whole:1,ch1:1,woke:1},cam:{x:0,y:0,z:1.08},mode:"play"};
+const ctx=vm.createContext({SX:132,SY:170,TAU:Math.PI*2,W:1280,H:720,STORY:story,cats:[player],cam:{x:0,y:0,z:1.08},paused:false,AX0:70,AY0:274,AX1:1300,AY1:900,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),lerp:(a,b,t)=>a+(b-a)*t,stBounds:noop,stStep:noop,stAim:noop,stArrow:noop,drawStage:noop,startStory:noop,roadReady:()=>true,SPOTS:{village:[{gate:1}],stair:[{back:1}],pass:[{}]},stRoom:(r,at)=>{story.room=r;player.x=132+at[0];player.y=170+at[1];player.vx=player.vy=0;story.cam.x=player.x;story.cam.y=player.y;ctx.ghosts=[];ctx.parts=[];ctx.fxs=[];ctx.stBounds(true)},ghosts:[],parts:[],fxs:[],TF:{back:noop},REST:{timber:{p:[150,440]}},svWrite:noop,window:{},say:noop,c2Load:noop,setTimeout:noop});
+const storySrc=read("story.js");vm.runInContext(storySrc.slice(storySrc.indexOf("const lanternCut"),storySrc.indexOf("function stFree")),ctx);
+const pass=read("pass.js");vm.runInContext(pass.slice(pass.indexOf("ROOMS.pass="),pass.indexOf("CAST.pass=")),ctx);
+const timber=read("timber.js");vm.runInContext("{"+timber.slice(timber.indexOf("const TW="),timber.indexOf("const R=ROOMS.timber"))+"}",ctx);
+vm.runInContext('var stFree=(x,y)=>{const R=ROOMS[STORY.room];return [R.floor,...(R.more||[])].some(p=>inPoly(p,x-SX,y-SY))}',ctx);
+vm.runInContext(read("world_stream.js"),ctx);
+const run=s=>vm.runInContext(s,ctx);
+const roads=run("STREAM.roads"),atlas=run("STREAM.atlas");
+function place(room,world){story.room=room;[player.x,player.y]=run(`streamLocal("${room}",${world})`);story.cam.x=player.x-48;story.cam.y=player.y-120;ctx.cam.x=story.cam.x;ctx.cam.y=story.cam.y;ctx.cam.z=story.cam.z;run("streamBounds()")}
+function at(road,t){const lengths=road.points.slice(1).map((b,i)=>Math.hypot(b[0]-road.points[i][0],b[1]-road.points[i][1]));let n=t*lengths.reduce((a,b)=>a+b,0);for(let i=0;i<lengths.length;i++){if(n<=lengths[i]){const a=road.points[i],b=road.points[i+1];return a.map((v,j)=>v+(b[j]-v)*n/lengths[i])}n-=lengths[i]}return road.points.at(-1)}
+const world=()=>Array.from(run("streamWorld(STORY.room,cats[0].x,cats[0].y)"));
+const camera=()=>Array.from(run("streamWorld(STORY.room,STORY.cam.x,STORY.cam.y)"));
+const close=(a,b)=>a.forEach((v,i)=>assert.ok(Math.abs(v-b[i])<1e-7,`${v} != ${b[i]}`));
+for(const road of roads){
+  // Both mouths overlap the original region's floor and do not require a teleport.
+  for(const [r,t] of [[road.a,0],[road.b,1]]){place(r,at(road,t));assert.equal(run("streamBaseFree(cats[0].x,cats[0].y)"),true,`${road.id}: ${r} mouth`)}
+  place(road.a,at(road,.5));assert.equal(run("stFree(cats[0].x,cats[0].y)"),true);
+  // Follow centreline forward and backward in small steps through the true handoff.
+  for(const [from,to,start,end] of [[road.a,road.b,0,1],[road.b,road.a,1,0]]){
+    place(from,at(road,start));player.vx=220;player.vy=16;
+    for(let i=0;i<=100;i++){const t=start+(end-start)*i/100,pt=at(road,t);
+      [player.x,player.y]=run(`streamLocal(STORY.room,${pt})`);assert.equal(run("stFree(cats[0].x,cats[0].y)"),true,`${road.id}: blocked ${t}`);
+      assert.ok(player.x>=ctx.AX0&&player.x<=ctx.AX1&&player.y>=ctx.AY0&&player.y<=ctx.AY1);
+      story.cam.x=player.x-48;story.cam.y=player.y-120;ctx.cam.x=story.cam.x;ctx.cam.y=story.cam.y;
+      run("streamClamp(STORY.cam,640/STORY.cam.z,360/STORY.cam.z)");const before=world(),camBefore=camera(),old=story.room;run("streamStep()");
+      close(world(),before);close(camera(),camBefore);assert.equal(player.vx,220);assert.equal(player.vy,16);assert.equal(story.cam.z,1.08);
+      if(old!==story.room){const b=camera();run("streamClamp(STORY.cam,640/STORY.cam.z,360/STORY.cam.z)");close(camera(),b)}
+    }
+    assert.equal(story.room,to);
+  }
+}
+// Locked gates provide no connector collision on the gaps.
+for(const [road,flag] of [[roads[0],"road"],[roads[1],"whole"],[roads[2],"ch1"]]){
+  story.flags[flag]=0;place(road.a,at(road,.5));assert.equal(run("stFree(cats[0].x,cats[0].y)"),false);run("streamStep()");assert.equal(story.room,road.a);story.flags[flag]=1;
+}
+place("village",[1106,130]);run("stBounds(false)");assert.equal(ctx.AX0,70);assert.equal(ctx.AY0,274);
+console.log("streaming: all six directions, gate locks, mouths, bounds, momentum and camera continuity pass");

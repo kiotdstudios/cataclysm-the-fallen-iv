@@ -266,7 +266,7 @@ function stTrail(){const k=cats[0],x=k.x-SX,y=k.y-SY,L=ROOMS.stair.lamps,P0=STOR
   if(STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card)return;
   for(const q of PLACES)if(!STORY.been.has(q[3])&&Math.hypot(x-q[0],y-q[1])<q[2]){STORY.been.add(q[3]);STORY.place={n:q[3],t:0};tone(392,.5,"triangle",.03,120);break}
   if(STORY.place&&(STORY.place.t+=STORY.dt||.016)>3.4)STORY.place=null;
-  if(x>2118&&y<372&&!AMBUSH){STORY.near=null;if(STORY.flags.whole)stAuto([[x,y],[2240,300]],psIn);else stAuto([[x,y],[2060,322]],()=>say("notyet"))}}
+  if(x>2118&&y<372&&!AMBUSH&&!STORY.flags.whole&&stIn.x>.3){STORY.near=null;stAuto([[x,y],[2060,322]],()=>say("notyet"))}}
 /* names that come up the first time Shadow walks into a place */
 const PLACES=[[1500,455,150,"The far bank"],[1812,430,130,"The leaning gate"],[1100,1028,110,"The low bridge"],[430,1030,190,"The hideout under the pines"],[1778,1050,210,"The Purification Bowl"]];
 function stCoins(s){SAVE.found=SAVE.found||{};if(SAVE.found[s.key])return;SAVE.found[s.key]=1;bank(s.coins);for(let i=0;i<10;i++)P({x:SX+s.x+rnd(-24,24),y:SY+s.y-10,vx:rnd(-60,60),vy:rnd(-190,-80),grav:380,life:.8,size:4,col:"#ffd24a",glow:true});floatText(cats[0].x,cats[0].y-70,"+"+s.coins,"#ffe27a",true);SFX.coin&&SFX.coin()}
@@ -279,7 +279,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
   const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));/* never so far out that there is something past the edge of the map to see */C.z=Math.max(C.z,W/rw(),H/rh());
-  const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
+  const hw=W/2/C.z,hh=H/2/C.z;if(typeof streamClamp!="function"||!streamClamp(C,hw,hh)){C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);}cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
 /* Living water. stair_flow.png says which pixels are water and which way each one runs (worked out from the banks and rocks); the painted PixelLab water

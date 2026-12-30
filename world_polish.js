@@ -14,13 +14,6 @@ dropCoins=(f=>(d,by)=>{f(d,by);if(!STORY.on||!["maw","redhound"].includes(d.type
 /* Two-way foot travel through the Iron Gate. The map engine keeps regional chunks; no chapter menu is needed. */
 const roadReady=()=>STORY.on&&STORY.mode=="play"&&!STORY.talk&&!STORY.card&&!STORY.fadeTo&&!AMBUSH&&!cats[0].down;
 function roadCross(room,at){STORY.near=null;STORY.title=null;STORY.look=null;stRoom(room,at);STORY.fade=0;STORY.cam.x=cats[0].x;STORY.cam.y=cats[0].y-30;cats[0].inv=Math.max(cats[0].inv,.5);svWrite(true)}
-const worldStGo=stGo;stGo=d=>{if(roadReady()&&["village","stair","pass","timber"].includes(STORY.room)&&["village","stair","pass","timber"].includes(d.to))roadCross(d.to,d.at);else worldStGo(d)};
-SPOTS.pass[0].act=(()=>{const old=SPOTS.pass[0].act;return()=>{if(STORY.flags.ch1&&roadReady())roadCross("timber",[140,440]);else old()}})();
-stStep=(f=>dt=>{f(dt);if(!roadReady())return;const k=cats[0],x=k.x-SX,y=k.y-SY;
-  if(STORY.room=="timber"&&x<70&&Math.abs(y-440)<65&&stIn.x<-.3)roadCross("pass",[3030,350]);
-  else if(STORY.room=="pass"&&STORY.flags.ch1&&x>3090&&y<333&&stIn.y<-.3)roadCross("timber",[140,440]);
-})(stStep);
-
 /* Fishmonger: a stock of healing fish, separate from Swarm's automatic pickups. */
 const PROV={open:null,msg:"",cost:350,cap:9,pads:[false,false],x:3525,y:580};
 const fishCount=()=>clamp(STORY.flags.fishStock|0,0,PROV.cap);
@@ -52,7 +45,7 @@ if(provPad){const b=document.createElement("button");b.textContent="Fish";Object
 /* Map is a clipped, local view of actual walkable polygons (including cut log bridges). */
 function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=TOUCH.on?H-h-200:H-h-48,sc=.14,px=k.x-SX,py=k.y-SY,xx=u=>x+w/2+(u-px)*sc,yy=v=>y+h/2+(v-py)*sc;
   g.save();nine("panel",x-8,y-26,w+16,h+38,1.2);txt(({village:"SHRINE OF BASTET",stair:"FROSTFALL PEAK",pass:"IRON GATE",timber:"TIMBERFALL FOREST"})[STORY.room]||"INTERIOR",x+2,y-7,14,"#ffd99d","left");g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle="#191722";g.fillRect(x,y,w,h);
-  for(const p of[R.floor,...(R.more||[])]){g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(xx(a),yy(b)):g.moveTo(xx(a),yy(b)));g.closePath();g.fillStyle="#77705e";g.fill();g.strokeStyle="#b4a282";g.lineWidth=1;g.stroke()}
+  if(typeof streamMiniPaths!="function"||!streamMiniPaths(STORY.room,px,py,sc,xx,yy))for(const p of[R.floor,...(R.more||[])]){g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(xx(a),yy(b)):g.moveTo(xx(a),yy(b)));g.closePath();g.fillStyle="#77705e";g.fill();g.strokeStyle="#b4a282";g.lineWidth=1;g.stroke()}
   for(const s of R.solid){if(AWAY.has(s[4]))continue;g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(s[0]),yy(s[1]),Math.max(1,s[2]*sc),Math.max(1,s[3]*sc),0,0,TAU);g.fill()}
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
