@@ -7,7 +7,11 @@
 (()=>{if(!/[?&]playground\b/.test(location.search))return;
 if(!MK.trying){location.replace(location.pathname+"?try=timber,5960,820&playground");return}
 const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
-const FN=Object.fromEntries(FOES),TIERS=[["novice","Novice"],["veteran","Veteran"],["champion","Champion"]];
+const FN=Object.fromEntries(FOES),
+/* how big each one stands, for its picture (the same sizes the map editor uses) */
+BOX={ronin:[76,104],breaker:[92,118],poodle:[84,122],dog:[84,84],pup:[62,62],ghost:[84,84],brute:[96,106],boss:[150,178],maw:[150,216],witch:[96,140],longshot:[96,150],redhound:[180,246]},
+TH={},tk=k=>k.split(":")[0],
+TIERS=[["novice","Novice"],["veteran","Veteran"],["champion","Champion"]];
 const ARENAS={timber:["Timberfall Forest",[["Red Hound's yard",5960,820],["First clearing",800,430],["Village in the trees",3440,640]]],stair:["Frostfall Peak",[["Purification Bowl",1778,960],["The clearing",420,640]]],pass:["The Iron Gate",[["The yard",1700,430]]]};
 const q=(location.search.match(/[?&]try=([\w.,-]+)/)||["",""])[1].split(","),room=ARENAS[q[0]]?q[0]:"timber";
 const KEY="kc_playground";let SV0={};try{SV0=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -32,6 +36,20 @@ function home(){const k=cats[0];Object.assign(k,{x:SX+PG.spot[0],y:SY+PG.spot[1]
 function reset(){const k=cats[0];if(PG.fight)end("Reset");ambWipe();callouts=[];drops=[];for(const e of PG.list)delete STORY.flags["amb_"+e.id];arm();
   Object.assign(k,{down:false,hp:k.mhp,inv:1.2,sta:1,tired:false,dnT:0});home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+.6;draw()}
 function clearAll(){for(const e of PG.list.slice())remove(e.id);reset()}
+/* ---------- pictures: drawn once each, the way the map editor does, at the end of a frame and then the frame is put back ---------- */
+function thumbStep(){const t=FOES.map(f=>tk(f[0])).find(t=>!TH[t]||!TH[t].ok&&TH[t].n<40);if(!t)return;const T=TH[t]||(TH[t]={n:0});T.n++;
+  const b=BOX[t]||[90,110],w=b[0]+60,h=b[1]+44,X=W/2,Y=H/2+80,q=document.createElement("canvas");q.width=w;q.height=h;
+  const bk=document.createElement("canvas");bk.width=W;bk.height=H;bk.getContext("2d").drawImage(c,0,0);const keep=dogs,F=[fxs,parts,rings,callouts].map(a=>a.slice());
+  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  try{dogs=[];spawnDog(t,{x:X,y:Y});const d=dogs[0];if(d){Object.assign(d,{spawn:0,nap:1,see:0,el:false,fx:-1,fy:.3,x:X,y:Y,gd:0,gm:0,max:1,hp:1});dogs=keep;drawDog(d)}}catch(e){}
+  dogs=keep;[fxs,parts,rings,callouts]=F;const x=q.getContext("2d");x.drawImage(c,X-w/2,Y-h+20,w,h,0,0,w,h);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation="source-over";g.drawImage(bk,0,0);g.restore();
+  /* a picture with nothing in it means the sheet was still loading; try again on a later frame */
+  const px=x.getImageData(0,0,w,h).data;let n=0;for(let i=3;i<px.length;i+=16)if(px[i]>40)n++;if(n>30){T.k=q;T.ok=true;paintTiles()}}
+function tile(cv,t){const T=TH[t];cv.width=84;cv.height=66;if(!T||!T.ok)return;const z=cv.getContext("2d"),s=Math.min(84/T.k.width,66/T.k.height);z.imageSmoothingEnabled=false;z.drawImage(T.k,42-T.k.width*s/2,66-T.k.height*s,T.k.width*s,T.k.height*s)}
+function paintTiles(){if(PG.ui)for(const cv of PG.ui.querySelectorAll("canvas[data-t]"))if(!cv.dataset.ok&&TH[cv.dataset.t]&&TH[cv.dataset.t].ok){tile(cv,cv.dataset.t);cv.dataset.ok=1}}
+/* for tests and the console */
+PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:id=>remove(id)};
 /* ---------- the fight log ---------- */
 function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
 /* ---------- each frame ---------- */
@@ -52,7 +70,10 @@ addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();PG.mx=(e.clie
 addEventListener("keydown",e=>{if(!PG.on)return;if(e.code=="Backquote"){PG.panel=!PG.panel;store();draw();e.stopImmediatePropagation()}else if(e.code=="Escape"&&PG.placing){PG.placing=false;draw();e.stopImmediatePropagation();e.preventDefault()}},true);
 drawHUD=(f=>()=>{f();if(!PG.on||!STORY.on||STORY.room!=room)return;
   for(const e of PG.list){const d=dogs.find(d=>d.gp==e.id&&!d.dead);if(!d||!d.nap)continue;const s=stScreen(d.x,d.y);txt(e.id.slice(2),s[0],s[1]+26,18,"#ffe6b0")}
-  if(PG.placing&&PG.mx>=0){const x=(PG.mx-W/2)/cam.z+cam.x,y=(PG.my-H/2)/cam.z+cam.y,ok=stFree(x,y),col=ok?"#9cff62":"#ff5a5a";g.save();g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.85;g.beginPath();g.ellipse(PG.mx,PG.my,26*cam.z,12*cam.z,0,0,TAU);g.stroke();g.restore();txt(FN[PG.sel],PG.mx,PG.my-22*cam.z,20,col)}
+  if(PG.placing&&PG.mx>=0){const x=(PG.mx-W/2)/cam.z+cam.x,y=(PG.my-H/2)/cam.z+cam.y,ok=stFree(x,y),col=ok?"#9cff62":"#ff5a5a";g.save();g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.85;g.beginPath();g.ellipse(PG.mx,PG.my,26*cam.z,12*cam.z,0,0,TAU);g.stroke();const T=TH[tk(PG.sel)];
+    if(T&&T.ok){g.globalAlpha=ok?.8:.45;g.imageSmoothingEnabled=false;const s=cam.z;g.drawImage(T.k,PG.mx-T.k.width*s/2,PG.my-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}g.restore();
+    txt(FN[PG.sel],PG.mx,PG.my-((T&&T.ok?T.k.height-20:0)*cam.z+14),20,col)}
+  if(PG.on)thumbStep()
   if(PG.fight)txt((PG.clock-PG.fight.t0).toFixed(1)+" s",W/2,104,26,"#ffe6b0")})(drawHUD);
 /* ---------- the panel ---------- */
 const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(100vh - 20px);overflow:auto;z-index:10;background:#1c1016ee;border:2px solid #a8743a;border-radius:12px;color:#ffe6b0;font:16px/1.25 'Jersey 20',system-ui,sans-serif;padding:10px 12px;scrollbar-width:thin}
@@ -63,6 +84,8 @@ const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(10
 #pg .row{display:flex;gap:5px;margin-top:5px;align-items:center}#pg .row>*{flex:1}#pg ol{margin:4px 0 0;padding:0;list-style:none}
 #pg li{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #3a1f24}#pg li span{flex:1}#pg li button{flex:none;padding:0 7px}
 #pg .dim{color:#a08a70}#pg .live{margin-top:8px;padding:6px 8px;background:#0e080b;border-radius:7px}#pg label{display:flex;gap:6px;align-items:center;margin-top:5px;cursor:pointer}
+#pg .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pg button.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;font-size:14px;line-height:1.05;text-align:center}
+#pg .tile canvas{width:84px;height:66px;image-rendering:pixelated}#pg .tile[aria-pressed=true] span{color:#1c1016}
 #pgo{position:fixed;right:10px;top:10px;z-index:10;font:20px 'Jersey 20',sans-serif;color:#ffe6b0;background:#1c1016e6;border:2px solid #a8743a;border-radius:10px;padding:6px 14px;cursor:pointer}`;
 const el=(t,a={},...k)=>{const n=document.createElement(t);for(const i in a)i=="on"?n.addEventListener("click",e=>{a.on(e);n.blur()}):i=="ch"?n.addEventListener("change",e=>{a.ch(e);n.blur()}):n.setAttribute(i,a[i]);n.append(...k);n.tabIndex=-1;return n};
 const opts=(L,v)=>L.map(([k,n])=>{const o=el("option",{value:k},n);if(k==v)o.selected=true;return o});
@@ -72,7 +95,7 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
   P.append(el("h3",{},"PLAYGROUND",el("button",{on:()=>{PG.panel=false;store();draw()}},"Hide")));
   P.append(el("h4",{},"Arena"),el("select",{ch:e=>{location.href=location.pathname+"?try="+e.target.value+","+ARENAS[e.target.value][1][0].slice(1).join(",")+"&playground"}},...opts(Object.entries(ARENAS).map(([k,v])=>[k,v[0]]),room)),
     el("div",{class:"row"},el("select",{ch:e=>{PG.spot=ARENAS[room][1][+e.target.value].slice(1);arm();home();draw()}},...ARENAS[room][1].map((a,i)=>{const o=el("option",{value:i},a[0]);if(a[1]==PG.spot[0]&&a[2]==PG.spot[1])o.selected=true;return o}))));
-  P.append(el("h4",{},"Enemy"),el("select",{ch:e=>{PG.sel=e.target.value;store();draw()}},...opts(FOES,PG.sel)),seg(TIERS,PG.tier,v=>PG.tier=v));
+  P.append(el("h4",{},"Enemy"),el("div",{class:"tiles"},...FOES.map(([k,n])=>{const cv=el("canvas",{"data-t":tk(k)});tile(cv,tk(k));if(TH[tk(k)]&&TH[tk(k)].ok)cv.dataset.ok=1;return el("button",{class:"tile","aria-pressed":String(k==PG.sel),title:n,on:()=>{PG.sel=k;PG.placing=true;store();draw()}},cv,el("span",{},n))})),seg(TIERS,PG.tier,v=>PG.tier=v));
   if(PG.sel=="witch")P.append(seg([[0,"Level 0"],[1,"Level 1"],[2,"Level 2"]],PG.wlv,v=>PG.wlv=v));
   P.append(seg([[false,"Stands guard"],[true,"Comes at you"]],PG.awake,v=>PG.awake=v));
   P.append(el("button",{class:"big","aria-pressed":String(PG.placing),on:()=>{PG.placing=!PG.placing;draw()}},PG.placing?"Placing: click the map":"Place on the map"));

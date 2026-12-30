@@ -1,7 +1,7 @@
 "use strict";
 /* Cataclysm: The Fallen IV: co-op wave survival (1-4 players). stage.js holds the room, fx.js the camera and effects. */
 const W=1280,H=720,c=document.getElementById("c"),g=c.getContext("2d");
-let AX0=70,AY0=274,AX1=WW-70,AY1=WH-62;/* the far limits move out for the big story areas */
+let AX0=70,AY0=274,AX1=WW-70,AY1=WH-62;const VMAX=1700;/* the far limits move out for the big story areas */
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
 const TAU=Math.PI*2;
@@ -401,6 +401,7 @@ function update(rdt){
       if(k.lv>=3)for(const d of dogs){if(d.spawn>0||k.dashSet.has(d))continue;if(dist(k,d)<d.r+34){k.dashSet.add(d);slashHit(k,d,{type:null,dmg:1,dx:k.dx,dy:k.dy,kb:320})}}
       P({x:k.x+rnd(-12,12),y:k.y-rnd(4,44),vx:-k.dx*260,vy:-k.dy*260,life:.22,size:3,col:col.glow,glow:true})}
     else{const turn=k.atk<=0&&inp.x*k.vx+inp.y*k.vy<0,f=1-Math.exp(-dt*(k.charging?24:k.atk>0?4.5:turn?26:Math.hypot(inp.x,inp.y)>.1?15:11));if(turn&&Math.hypot(k.vx,k.vy)>200&&!k.skid){k.skid=.18;k.sq=.84;fxSpr(13,k.x,k.y,58,.3,{vx:k.vx*.1,grow:.5,fl:k.vx<0?-1:1});burst(k.x,k.y+12,"#e8d6aa",6,110,{life:.35,size:5})}k.skid=Math.max(0,(k.skid||0)-dt);k.vx+=(inp.x*spd-k.vx)*f;k.vy+=(inp.y*spd-k.vy)*f}
+    /* no blow or dodge moves him faster than this; a pile-up of knockbacks once threw him across the map */{const m=Math.hypot(k.vx,k.vy);if(m>VMAX){if(!k.vw){k.vw=1;console.warn("Speed spike on "+k.c+": "+Math.round(m))}k.vx*=VMAX/m;k.vy*=VMAX/m}}
     k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1);
     lockStep(k,inp);if(k.atk<=0){if(Math.hypot(inp.x,inp.y)>.2){k.fx=inp.x;k.fy=inp.y}if(!k.lk&&Math.hypot(inp.ax,inp.ay)>.35){k.fx=inp.ax;k.fy=inp.ay}}lockFace(k);
     k.dA=Math.max(0,(k.dA||0)-dt);k.anim+=dt*(Math.hypot(k.vx,k.vy)/22);k.inv=Math.max(0,k.inv-dt);k.dashCd=Math.max(0,k.dashCd-dt);k.hurt=Math.max(0,k.hurt-dt);

@@ -14,7 +14,7 @@ const C1F=["heart_maw","woke","stone","road","stair","fed","les1","les2","les3",
 /* go: "on" carries on where he was, "new" from the first tree, "boss" straight to Red Hound */
 function chapterTwo(dev,go="on"){const s=svGet(),F=s&&s.flags.ch1?Object.assign({},s.flags):{};if(!startStory(dev))return false;const k=cats[0],e=STORY.elder;if(go!="on")for(const f in F)if(C2F.test(f))delete F[f];
   /* whoever comes straight to this chapter has done the first one */
-  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"leaf",amb_t1:1,amb_t2:1,amb_t3:1,amb_t4:1,amb_t5:1,amb_t6:1});
+  for(const f of C1F)F[f]=1;for(const p of[...PACKS.stair,...PACKS.pass])F["amb_"+p.id]=1;for(const z of ELITES)F["frag_"+z]=1;if(go=="boss")Object.assign(F,{timber:1,nest:1,tfvil:1,tfgone:1,tflog:1,tflog2:1,tflog3:1,tfat:"leaf",amb_t1:1,amb_t2:1,amb_t3:1,amb_t5:1,amb_t6:1});
   STORY.flags=F;STORY.been=new Set(s&&s.been||[]);STORY.seen=new Set(s&&s.seen||[]);STORY.mode="play";STORY.talk=null;STORY.look=null;STORY.fade=1;STORY.fadeTo=null;STORY.hold=true;Object.assign(e,{ghost:0,go:true,there:true,x:764,y:424,sh:"elder",fl:-1});
   const first=go==="new"||go==="on"&&!s,rematch=go==="boss",R=rematch?REST.hound:first?REST.timber:REST.leaf;F.tfat="leaf";stRoom("timber",first?[120,440]:R.p);TF.back();
   if(!first&&!rematch){const p=TF.bowlSpawn();k.x=STORY.px=SX+p[0];k.y=STORY.py=SY+p[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30}

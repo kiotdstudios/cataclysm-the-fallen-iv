@@ -10,6 +10,10 @@ const defaults=plain(run("MK.timberDefaults"));assert.ok(defaults.length>100);as
 assert.equal(defaults.filter(o=>o.k.startsWith("tfHome")).length,8);assert.equal(run("barriers.length"),6);
 assert.equal(run("R.solid.length"),1,"only the fixed campfire retains baked collision");
 assert.equal(run("MK.data.rooms.timber.sceneryVersion"),1);
+/* the shipped map keeps its editor-placed scenery as saved */
+assert.deepEqual(plain(run("MK.data.rooms.timber.things")),plain(run("MAPS.rooms.timber.things")));
+/* a map saved before the scenery became editable gets the original placements; the rest of this test edits that */
+run('MK.data=MK.fix({rooms:{timber:{enemies:[{g:"t1",t:"witch",x:900,y:400}],things:[],people:{},away:[]}}})');assert.equal(run("MK.data.rooms.timber.sceneryVersion"),1);
 assert.deepEqual(plain(run("MK.data.rooms.timber.things")),defaults);
 assert.equal(defaults.filter(o=>o.feet.length>0).length>20,true);
 const target=defaults.find(o=>o.k==="tfTree"),log=defaults.find(o=>o.k==="tfLog2"),house=defaults.find(o=>o.k==="tfHome5"&&o.m);

@@ -4,13 +4,12 @@
    rooms[room]: enemies {g pack name, t type, x, y, look [dx,dy] or to [x,y] for one who walks there and back, tier novice/veteran/champion (legacy easy 1 still supported)}; things {id, k kind in KIT, x, y}; people {villager: [dx,dy]}. away: villagers sent off. */
 const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)"};
 const MK_TIMBER=[
- {g:"t1",t:"witch",x:905,y:380,look:[-1,.4],hp:1,lv:0},
- {g:"t2",t:"witch",x:1690,y:1030,look:[-1,-.3],hp:1,lv:1},
+ {g:"t1",t:"witch",x:882,y:396,look:[-1,.4],hp:1,lv:0},
+ {g:"t2",t:"witch",x:1767,y:883,look:[-1,-.3],hp:1,lv:1},
  {g:"t3",t:"breaker",x:2270,y:1080,look:[-1,0]},
- {g:"t4",t:"witch",x:2470,y:330,look:[-1,.3],lv:1},
- {g:"t5",t:"witch",x:3390,y:1130,look:[.2,-1],lv:2},
- {g:"t6",t:"longshot",x:1930,y:425,look:[-1,.2]},
- {g:"boss",t:"redhound",x:6090,y:790,look:[-1,.1]}
+ {g:"t5",t:"witch",x:3192,y:1193,look:[.2,-1],lv:2,to:[3888,1093]},
+ {g:"t6",t:"longshot",x:1930,y:425,look:[-1,.2],tier:"champion"},
+ {g:"boss",t:"redhound",x:6308,y:785,look:[-1,.1]}
 ];
 const MK={rooms:MK_ROOMS,trying:/[?&]try=/.test(location.search),data:null};
 {let d=window.MAPS;if(MK.trying)try{d=JSON.parse(localStorage.kcMapTry)||d}catch(e){}
