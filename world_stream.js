@@ -11,11 +11,13 @@ const STREAM={
     pass:{x:4096,y:-130,w:3296,h:768},
     timber:{x:3600,y:1560,w:6720,h:1536}
   },
+  /* OPEN WORLD: every road is open from the start. Nothing on the way is locked behind a boss or a chapter; whoever walks into
+     stronger enemies early does so at their own risk. `gate` stays so a road could still be shut for a scene. */
   roads:[
-    {id:"mountain-road",a:"village",b:"stair",width:60,gate:F=>!!(F.road&&F.stone),points:[[1200,130],[1280,60],[1330,-24],[1346,-120],[1440,-212],[1600,-242],[1800,-248],[2000,-236],[2140,-160],[2224,-60],[2238,0],[2216,112]]},
-    {id:"iron-road",a:"stair",b:"pass",width:70,gate:F=>!!F.whole,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
+    {id:"mountain-road",a:"village",b:"stair",width:60,gate:()=>true,points:[[1200,130],[1280,60],[1330,-24],[1346,-120],[1440,-212],[1600,-242],[1800,-248],[2000,-236],[2140,-160],[2224,-60],[2238,0],[2216,112]]},
+    {id:"iron-road",a:"stair",b:"pass",width:70,gate:()=>true,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
     /* over the lower bridge, then down the river's east bank and out of the snow */
-    {id:"river-road",a:"stair",b:"timber",width:60,gate:F=>!!F.ch1,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true}
+    {id:"river-road",a:"stair",b:"timber",width:60,gate:()=>true,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true}
   ],
   /* Pictures built by tools/world_wilds.py (private repo) out of the finished maps' own pixels, 2 world px to 1 art px.
      paint lies under the maps, patch over them: trees that stand across an edge. flow: the part of a picture that is moving water, in its art pixels. */
@@ -120,7 +122,7 @@ function streamRebase(to){
   if(sw){sw.x+=dx;sw.y+=dy;fxs.push(sw)}
   for(const q of [...carryGhosts,...carryParts]){q.x+=dx;q.y+=dy}ghosts.push(...carryGhosts);parts.push(...carryParts);
   STORY.px=nx;STORY.py=ny;STORY.cam.x=cx+dx;STORY.cam.y=cy+dy;STORY.cam.z=cz;cam.x=fx+dx;cam.y=fy+dy;
-  if(to==="timber"){k.lv=Math.max(3,k.lv);STORY.flags.tfat="leaf";TF.back()}
+  if(to==="timber"){if(STORY.flags.whole)k.lv=Math.max(3,k.lv);STORY.flags.tfat="leaf";TF.back()}
   STORY.fade=0;STORY.fadeTo=null;svWrite(true);
 }
 /* how dark it is here: one value for the whole screen, sliding from one region's to the next along the road */
@@ -139,7 +141,7 @@ stStep=(f=>dt=>{f(dt);if(STORY.on&&streamRegion(STORY.room)){streamBounds();stre
 /* Disable old interact-to-teleport shortcuts. Gates still have their story prerequisite. */
 const streamVillageGate=SPOTS.village.find(s=>s.gate);
 delete streamVillageGate.gate;
-streamVillageGate.when=F=>!F.road;
+streamVillageGate.when=F=>!!F.stone&&!F.road;
 streamVillageGate.act=()=>{if(!STORY.flags.stone)return say("gate0");say("end",()=>{STORY.flags.road=1;streamBounds()})};
 SPOTS.stair=SPOTS.stair.filter(s=>!s.back);
 SPOTS.pass[0].when=F=>!F.ch1;
@@ -174,10 +176,10 @@ function streamRoadDraw(p,o){
   const X=A.x-o.x,Y=A.y-o.y;if(!streamVisible(SX+X+Q.x*2,SY+Y+Q.y*2,Q.w*2,Q.h*2))return;
   stWater(Q,X,Y,A.im,Q.im)
 }
-/* Trees that stand across a map's edge. The south gate opens when the way to Timberfall does. */
-function streamEdges(o){for(const id in STREAM.patch)if(id!=="south-gate"||STORY.flags.ch1)streamPiece(id,o)}
-/* the young pine by the lower bridge is gone once the way south is open */
-if(typeof stOver==="function")stOver=(f=>o=>{if(STORY.room==="stair"&&STORY.flags.ch1&&o[4]===1154&&o[5]===1112)return;f(o);
+/* Trees that stand across a map's edge. The south gate is always open: the way to Timberfall is never hidden. */
+function streamEdges(o){for(const id in STREAM.patch)streamPiece(id,o)}
+/* the young pine by the lower bridge is gone: it would hide the way south */
+if(typeof stOver==="function")stOver=(f=>o=>{if(STORY.room==="stair"&&o[4]===1154&&o[5]===1112)return;f(o);
   // the big pine beside it reaches the picture's edge: the young trees at its foot stand in front
   if(STORY.room==="stair"&&o[4]===1268&&o[5]===956&&!window.EDITOR){g.save();g.beginPath();g.rect(SX+1240,SY+1130,240,130);g.clip();streamPiece("edge-stair",streamRegion("stair"));g.restore()}})(stOver);
 function streamNeighbor(r,o){

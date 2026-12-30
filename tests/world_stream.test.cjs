@@ -48,10 +48,8 @@ for(const p of roads){
   for(const r of [p.a,p.b]){place(r,[x,y]);assert.equal(run("stFree(cats[0].x,cats[0].y)"),false,"editor scenery collision persists across handoff");}
   ctx.MK.data.rooms[p.id].things=[];assert.equal(run("stFree(cats[0].x,cats[0].y)"),true);
 }
-// Locked gates provide no connector collision on the gaps.
-for(const [road,flag] of [[roads[0],"road"],[roads[1],"whole"],[roads[2],"ch1"]]){
-  story.flags[flag]=0;place(road.a,at(road,.5));assert.equal(run("stFree(cats[0].x,cats[0].y)"),false);run("streamStep()");assert.equal(story.room,road.a);story.flags[flag]=1;
-}
+// Open world: with no story progress at all, every road is walkable and hands over to the next region.
+{const keep=story.flags;story.flags={};for(const road of roads){place(road.a,at(road,.55));assert.equal(run("stFree(cats[0].x,cats[0].y)"),true,road.id+" is open before any chapter");run("streamStep()");assert.equal(story.room,road.b,road.id+" leads on without the boss")}story.flags=keep}
 // The new Chapter 2 route is downstream of Frostfall, not through Mochi's prison.
 const river=roads[2],iron=roads[1];
 assert.equal(river.id,"river-road");assert.equal(river.a,"stair");assert.equal(river.b,"timber");

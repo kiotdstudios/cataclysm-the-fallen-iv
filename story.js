@@ -266,7 +266,7 @@ function stTrail(){const k=cats[0],x=k.x-SX,y=k.y-SY,L=ROOMS.stair.lamps,P0=STOR
   if(STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card)return;
   for(const q of PLACES)if(!STORY.been.has(q[3])&&Math.hypot(x-q[0],y-q[1])<q[2]){STORY.been.add(q[3]);STORY.place={n:q[3],t:0};tone(392,.5,"triangle",.03,120);break}
   if(STORY.place&&(STORY.place.t+=STORY.dt||.016)>3.4)STORY.place=null;
-  if(x>2118&&y<372&&!AMBUSH&&!STORY.flags.whole&&stIn.x>.3){STORY.near=null;stAuto([[x,y],[2060,322]],()=>say("notyet"))}}
+}
 /* names that come up the first time Shadow walks into a place */
 const PLACES=[[1500,455,150,"The far bank"],[1812,430,130,"The leaning gate"],[1100,1028,110,"The low bridge"],[430,1030,190,"The hideout under the pines"],[1778,1050,210,"The Purification Bowl"]];
 function stCoins(s){SAVE.found=SAVE.found||{};if(SAVE.found[s.key])return;SAVE.found[s.key]=1;bank(s.coins);for(let i=0;i<10;i++)P({x:SX+s.x+rnd(-24,24),y:SY+s.y-10,vx:rnd(-60,60),vy:rnd(-190,-80),grav:380,life:.8,size:4,col:"#ffd24a",glow:true});floatText(cats[0].x,cats[0].y-70,"+"+s.coins,"#ffe27a",true);SFX.coin&&SFX.coin()}
