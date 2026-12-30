@@ -28,19 +28,23 @@ bench:made("Work bench","bench",[30,8]),deck:made("Stack of planks","deck",[56,1
 paper:dojo("Paper lamp","lamp",16,36,68,{light:{r:60,col:"#ffc070",y:-34}}),pot:dojo("Blue pot","pot",16,40,44),post:dojo("Training post","post",16,42,106),bonsai:dojo("Bonsai","bonsai",20,88,84),cushion:dojo("Cushion","cushion",24,72,60),
 fish:{n:"Fish, +1 heart",tab:"pickups",w:52,h:52,item:"fish"},bheart:{n:"Extra heart slot",tab:"pickups",w:56,h:56,item:"bheart"},
 coins:{n:"25 coins",tab:"pickups",w:56,h:44,draw:(x,y)=>{shadow(x,y+4,20,.3);glow(x,y-10,44,"#ffd24a",.35);for(const[a,b]of[[-13,0],[13,1],[0,-11]])icon("coin",x+a,y-8+b,30,0,1)}}};
-const MT={L:[],items:[]};
+const MT={L:[],items:[],blocks:[]};
+/* A piece may have several footprint ellipses, e.g. the original fallen trunks.
+   Empty feet explicitly preserve decorative/non-colliding original forest pieces. */
+const mtFeet=o=>Array.isArray(o.feet)?o.feet:KIT[o.k]?.feet|| (KIT[o.k]?.foot?[[0,0,...KIT[o.k].foot]]:[]);
+const mtBlock=(x,y,px=12,py=5)=>MT.blocks.some(o=>mtFeet(o).some(([dx,dy,rx,ry])=>((x-o.x-dx)/(rx+px))**2+((y-o.y-dy)/(ry+py))**2<1));
 const mtRoom=()=>MK.data.rooms[STORY.room]||{things:[],people:{},enemies:[]};
 const mtGot=o=>o.k=="coins"?(SAVE.found||{})["pk_"+o.id]&&!MK.trying||STORY.flags["pk_"+o.id]:STORY.flags["pk_"+o.id];
 /* every villager is known by his picture's name, and by a number after it when there are two alike */
 MT.key=(L,n)=>{const i=L.filter(q=>q.sh==n.sh).indexOf(n);return n.sh+(i?"#"+i:"")};
 stRoom=(f=>(room,at)=>{f(room,at);const R=mtRoom(),P=STORY.npcs.filter(n=>!n.elder);
   for(const n of P){const m=R.people[MT.key(P,n)];if(!m)continue;n.x+=m[0];n.y+=m[1];if(n.path)n.path=n.path.map(p=>[p[0]+m[0],p[1]+m[1]])}
-  MT.L=R.things.filter(o=>KIT[o.k]&&!(KIT[o.k].tab=="pickups"&&mtGot(o)));
-  props=props.concat(MT.L.filter(o=>KIT[o.k].draw).map(o=>{const t={};const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,o,f:()=>{if(Math.abs(SX+o.x-cam.x)<W/2/cam.z+260&&Math.abs(SY+o.y-cam.y)<H/2/cam.z+420&&!o.got)KIT[o.k].draw(SX+o.x,SY+o.y,t)}};
+  MT.L=R.things.filter(o=>KIT[o.k]&&!(KIT[o.k].tab=="pickups"&&mtGot(o)));MT.blocks=MT.L.filter(o=>mtFeet(o).length);
+  props=props.concat(MT.L.filter(o=>KIT[o.k].draw).map(o=>{const t={};const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,o,f:()=>{if(Math.abs(SX+o.x-cam.x)<W/2/cam.z+Math.max(260,KIT[o.k].w/2)&&Math.abs(SY+o.y-cam.y)<H/2/cam.z+Math.max(420,KIT[o.k].h)&&!o.got)KIT[o.k].draw(SX+o.x,SY+o.y,t,o)}};
     /* the game moves loose props about; these stay where they were put */
-    Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+o.y,set(){}});return p}));
+    Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+o.y+(KIT[o.k].tfKind==="pile"?14:0),set(){}});return p}));
   MT.items=MT.L.filter(o=>KIT[o.k].item).map(o=>Object.assign(mkDrop(SX+o.x,SY+o.y,KIT[o.k].item),{x:SX+o.x,y:SY+o.y,life:1e6,mt:o}));drops.push(...MT.items)})(stRoom);
-stFree=(f=>(x,y)=>{if(!f(x,y))return false;for(const o of MT.L){const s=KIT[o.k].foot;if(!s)continue;const a=(x-SX-o.x)/(s[0]+12),b=(y-SY-o.y)/(s[1]+5);if(a*a+b*b<1)return false}return true})(stFree);
+stFree=(f=>(x,y)=>f(x,y)&&!mtBlock(x-SX,y-SY))(stFree);
 lightPass=(f=>()=>{f();if(STORY.on)for(const o of MT.L){const l=KIT[o.k].light;if(l)glow(SX+o.x,SY+o.y+l.y,l.r+Math.sin(time*5+o.x)*4,l.col,.32+.05*Math.sin(time*9+o.y))}})(lightPass);
 /* each pickup is there once in a story; the game clears loose drops when Shadow falls, so these are put back */
 update=(f=>dt=>{f(dt);if(!STORY.on||state!="play"||STORY.fadeTo)return;const k=cats[0];if(!k)return;

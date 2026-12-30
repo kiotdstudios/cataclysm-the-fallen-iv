@@ -47,6 +47,7 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   g.save();nine("panel",x-8,y-26,w+16,h+38,1.2);txt(({village:"SHRINE OF BASTET",stair:"FROSTFALL PEAK",pass:"IRON GATE",timber:"TIMBERFALL FOREST"})[STORY.room]||"INTERIOR",x+2,y-7,14,"#ffd99d","left");g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle="#191722";g.fillRect(x,y,w,h);
   if(typeof streamMiniPaths!="function"||!streamMiniPaths(STORY.room,px,py,sc,xx,yy))for(const p of[R.floor,...(R.more||[])]){g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(xx(a),yy(b)):g.moveTo(xx(a),yy(b)));g.closePath();g.fillStyle="#77705e";g.fill();g.strokeStyle="#b4a282";g.lineWidth=1;g.stroke()}
   for(const s of R.solid){if(AWAY.has(s[4]))continue;g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(s[0]),yy(s[1]),Math.max(1,s[2]*sc),Math.max(1,s[3]*sc),0,0,TAU);g.fill()}
+  if(typeof MT!=="undefined")for(const o of MT.blocks)for(const [dx,dy,rx,ry] of mtFeet(o)){g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(o.x+dx),yy(o.y+dy),Math.max(1,rx*sc),Math.max(1,ry*sc),0,0,TAU);g.fill()}
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
   if(STORY.room==="timber"){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}

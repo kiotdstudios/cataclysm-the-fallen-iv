@@ -31,7 +31,8 @@ function step(a,b){if(!a.length)return;b.push(last);last=a.pop();MK.data=MK.fix(
 const box=i=>{if(i.t=="enemies")return[FOES[i.o.t][1],FOES[i.o.t][2]];if(i.t=="things")return[KIT[i.o.k].w,KIT[i.o.k].h];return i.o.flat?[110,60]:[64,96]};
 const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+16};
 /* the smallest thing under the pointer wins, so nothing hides behind a tree */
-const hit=(x,y)=>E.items.filter(i=>inside(i,x,y)).sort((a,b)=>box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1])[0]||null;
+const hit=(x,y)=>{const L=E.items.filter(i=>inside(i,x,y)),match=i=>E.tab==="scenery"?i.t==="things"&&KIT[i.o.k].tab==="scenery":E.tab==="pickups"?i.t==="things"&&KIT[i.o.k].tab==="pickups":i.t===E.tab;
+  const F=L.filter(match);return (F.length?F:L).sort((a,b)=>{const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area})[0]||null};
 const place=(i,x,y)=>{i.o.x=x;i.o.y=y;if(i.d){i.d.x=i.d.hx=SX+x;i.d.y=i.d.hy=SY+y}};
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
@@ -60,7 +61,7 @@ const px=(x,y)=>[(x+SX-cam.x)*cam.z+W/2,(y+SY-cam.y)*cam.z+H/2];
 const tag=(s,x,y,col="#fff4e0",sz=20)=>{g.font=sz+"px "+BODY;const w=g.measureText(s).width+14;g.fillStyle="#140b12d8";g.fillRect(x-w/2,y-sz,w,sz+7);g.fillStyle=col;g.textAlign="center";g.fillText(s,x,y);g.textAlign="left"};
 const line=(P,close)=>{g.beginPath();P.forEach((p,i)=>{const q=px(p[0],p[1]);i?g.lineTo(...q):g.moveTo(...q)});if(close)g.closePath()};
 function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam.z;
-  if(E.walk){g.fillStyle="#58e08a38";g.strokeStyle="#58e08a";g.lineWidth=2;for(const p of[Q.floor,...(Q.more||[])]){line(p,1);g.fill();g.stroke()}g.fillStyle="#ff4a5a70";for(const s of Q.solid){if(AWAY.has(s[4]))continue;const q=px(s[0],s[1]);g.beginPath();g.ellipse(q[0],q[1],(s[2]+12)*z,(s[3]+5)*z,0,0,TAU);g.fill()}for(const o of R().things){const f=KIT[o.k]&&KIT[o.k].foot;if(!f)continue;const q=px(o.x,o.y);g.beginPath();g.ellipse(q[0],q[1],(f[0]+12)*z,(f[1]+5)*z,0,0,TAU);g.fill()}}
+  if(E.walk){g.fillStyle="#58e08a38";g.strokeStyle="#58e08a";g.lineWidth=2;for(const p of[Q.floor,...(Q.more||[])]){line(p,1);g.fill();g.stroke()}g.fillStyle="#ff4a5a70";for(const s of Q.solid){if(AWAY.has(s[4]))continue;const q=px(s[0],s[1]);g.beginPath();g.ellipse(q[0],q[1],(s[2]+12)*z,(s[3]+5)*z,0,0,TAU);g.fill()}for(const o of R().things)for(const [dx,dy,rx,ry] of mtFeet(o)){const q=px(o.x+dx,o.y+dy);g.beginPath();g.ellipse(q[0],q[1],(rx+12)*z,(ry+5)*z,0,0,TAU);g.fill()}}
   for(const d of Q.doors){const q=px(d.x,d.y);tag("Door: "+PLACE[d.to],q[0],q[1]-6,"#bfe4ff",17)}
   if(E.room=="stair"){for(const[n,x,y]of[["Shadow comes in",470,150],["Purification Bowl",1778,1075],["Way out",2110,300]])tag(n,...px(x,y),"#bfe4ff",17)}
   if(E.room=="pass"){for(const[n,x,y]of[["Shadow comes in",130,430],["Iron gate",3103,262]])tag(n,...px(x,y),"#bfe4ff",17)}
@@ -106,6 +107,7 @@ function panel(){/* the settings of an enemy need the room that the many scenery
     const a=Math.atan2((o.look||[1,.3])[1],(o.look||[1,.3])[0]),q=((Math.round(a/(Math.PI/4))%8)+8)%8;
     h+=`<div class="face"><div id="pad" aria-label="Which way he looks">${DIRS.map((d,i)=>d?btn(ARW[i],((Math.round(Math.atan2(d[1],d[0])/(Math.PI/4))%8)+8)%8==q&&!o.to,`data-d="${i}"`):"<span></span>").join("")}</div><p>${o.to?"Drag the yellow dot to where his walk ends. An arrow makes him stand guard that way.":"Which way he faces."}</p></div>`;
     if(lk)h+=`<p>${E.room==="timber"?"Chapter 2 needs Red Hound":E.room=="pass"?"The story ends with him":"Carries a moon shard"}, so he can't be deleted.</p>`}
+  if(s.t==="things"&&KIT[o.k].tfKind==="home")h+=btn(o.m?"Unmirror":"Mirror",null,'data-a="mirror"');
   if(s.t=="people")h+=`<p>Drag to move.</p><div class="row">${btn("Usual spot",null,'data-a="home"')}${btn("Send away",null,'data-a="away"')}</div>`;
   el.innerHTML=h}
 function del(){const s=E.sel;if(!s||locked(s))return;if(s.t=="people"){folksAway().push(s.o.sh);E.sel=null;done();ui();return}const L=R()[s.t];L.splice(L.indexOf(s.o),1);E.sel=null;done()}
@@ -117,6 +119,7 @@ $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(D.d&&s){const d=DIRS[D.d];s.o.look=d;delete s.o.to;done()}
   else if(D.a=="stop")stop();else if(D.a=="del"||D.a=="away")del();else if(D.a=="copy")copy();
   else if(D.a=="home"){delete R().people[s.key];done()}
+  else if(D.a==="mirror"&&s?.t==="things"){if(s.o.m)delete s.o.m;else s.o.m=1;done()}
   else if(D.a=="hard"){delete s.o.easy;done()}else if(D.a=="easy"){s.o.easy=1;done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
 $("side").addEventListener("change",e=>{const t=e.target;if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;t.blur();done()}});
@@ -164,7 +167,7 @@ $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}
   open(`./?try=${E.room}${b?","+b.map(Math.round).join(","):""}`,"kcTry")};
 /* one thing on each line, so the file stays easy to read */
-function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away):""}}`).join(",\n")+"}};\n"}
+function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away)+',\n  "sceneryVersion":'+j(d.rooms[r].sceneryVersion):""}}`).join(",\n")+"}};\n"}
 E.file=file;
 const dlg=$("dlg"),show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},shut=btn("Close",null,'data-x="close"');
 
