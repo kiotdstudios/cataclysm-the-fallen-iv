@@ -138,6 +138,23 @@ function streamStep(){
   }
 }
 stStep=(f=>dt=>{f(dt);if(STORY.on&&streamRegion(STORY.room)){streamBounds();streamStep()}})(stStep);
+/* Open world, fair warning: heading down the river road before Chapter 1 is done, Elder Whiskers speaks up once each time the game is
+   started. Nothing stops Shadow; it is the player's call. */
+if(typeof TALK!=="undefined"){Object.assign(TALK,{
+  south0:[[E_,"Shadow. Stop a moment. That road runs down out of the snow, into Timberfall."],
+    [E_,"You've no moon in you yet. The four shards are still out on this mountain, and without them your blade is just a blade."],
+    [E_,"Whatever waits in those trees is stronger than anything up here. Stronger than the Iron Maw, even."],
+    [E_,"Turn around. Win back the shards, deal with the Maw, then go. Or go now, and I'll keep a lantern lit for you."],
+    [S_,"I hear you, Elder."]],
+  south1:[[E_,"Shadow. You've got your moon back, I can feel it from here. But the Iron Maw still holds the gate, and Mochi is still behind it."],
+    [E_,"The foes down in Timberfall are stronger still. Finish what's up here first."],
+    [E_,"Or don't. It's your neck, not mine."],
+    [S_,"I hear you, Elder."]]});
+let streamWarned=false;
+startStory=(f=>w=>{streamWarned=false;return f(w)})(startStory);
+stStep=(f=>dt=>{f(dt);const F=STORY.flags,k=cats[0];if(streamWarned||!STORY.on||F.ch1||STORY.room!=="stair"||STORY.mode!=="play"||STORY.talk||STORY.fadeTo||STORY.card||AMBUSH||!k||k.down||window.PG)return;
+  const p=streamRoad("river-road"),[x,y]=streamWorld("stair",k.x,k.y),q=streamProject(p,x,y);
+  if(q.d<=p.width&&q.t>.12&&q.t<.5){streamWarned=true;k.vx=k.vy=0;say(F.whole?"south1":"south0")}})(stStep);}
 /* Disable old interact-to-teleport shortcuts. Gates still have their story prerequisite. */
 const streamVillageGate=SPOTS.village.find(s=>s.gate);
 delete streamVillageGate.gate;
