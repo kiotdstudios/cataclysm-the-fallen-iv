@@ -1,12 +1,25 @@
 /* Isolated logic regression checks. Run with node tests/world_polish.test.cjs. */
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const noop=()=>{},k={hp:2,mhp:3,inv:0,x:140,y:440,fx:1,fy:0},story={on:true,mode:"play",room:"timber",flags:{woke:1},cam:{}};
-const ctx=vm.createContext({STORY:story,cats:[k],state:"play",paused:false,AMBUSH:false,SAVE:{coins:400},SV:{off:false},MAXHP:8,SX:0,SY:0,TAU:Math.PI*2,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),SPOTS:{pass:[{act:noop}],timber:[]},ROOMS:{timber:{solid:[],floor:[[0,0],[1000,0],[1000,1000]]}},stIn:{x:0,y:0},zones:[],eps:[],shocks:[],threads:[],cages:[],fires:[],props:[],drops:[],dogs:[],SFX:{coin:noop,perfect:noop,pick:noop},N:(sh,x,y,talk,o)=>({sh,x,y,talk,...o}),stRoom:(r,a)=>{story.room=r;k.x=a[0];k.y=a[1]},stGo:noop,stStep:noop,stProps:noop,stFire:noop,stNpc:noop,drawHUD:noop,dropCoins:noop,readDev:()=>({}),startStory:noop,endStory:noop,collect:noop,update:noop,addEventListener:noop,document:{getElementById:()=>null},pads:()=>[],ring:noop,floatText:noop,mwReset:noop,svWrite:noop,keep:noop,c2On:()=>story.room==="timber",AWAY:new Set(),g:new Proxy({},{get:()=>noop}),nine:noop,txt:noop,icon:noop,W:1280,H:720,TOUCH:{on:false},time:0});
+const noop=()=>{},k={hp:2,mhp:3,inv:0,x:140,y:440,fx:1,fy:0},story={on:true,mode:"play",room:"timber",flags:{woke:1},cam:{},npcs:[]};
+const ctx=vm.createContext({CAST:{timber:()=>[],pass:()=>[]},MK:{data:{rooms:{timber:{people:{},away:[]}}}},STORY:story,cats:[k],state:"play",paused:false,AMBUSH:false,SAVE:{coins:400},SV:{off:false},MAXHP:8,SX:0,SY:0,TAU:Math.PI*2,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),SPOTS:{pass:[{act:noop}],timber:[]},ROOMS:{timber:{solid:[],floor:[[0,0],[1000,0],[1000,1000]]}},stIn:{x:0,y:0},zones:[],eps:[],shocks:[],threads:[],cages:[],fires:[],props:[],drops:[],dogs:[],SFX:{coin:noop,perfect:noop,pick:noop},N:(sh,x,y,talk,o)=>({sh,x,y,talk,...o}),stRoom:(r,a)=>{story.room=r;k.x=a[0];k.y=a[1];story.npcs=ctx.CAST[r]().filter(n=>r!=="timber"||!ctx.MK.data.rooms.timber.away.includes(n.sh));ctx.props=[];ctx.stProps();if(r==="timber")for(const n of story.npcs){const m=ctx.MK.data.rooms.timber.people[n.sh]||[0,0];n.x+=m[0];n.y+=m[1]}},stGo:noop,stStep:noop,stProps:noop,stFire:noop,stNpc:noop,drawHUD:noop,dropCoins:noop,readDev:()=>({}),startStory:noop,endStory:noop,collect:noop,update:noop,addEventListener:noop,document:{getElementById:()=>null},pads:()=>[],ring:noop,floatText:noop,mwReset:noop,svWrite:noop,keep:noop,c2On:()=>story.room==="timber",AWAY:new Set(),g:new Proxy({},{get:()=>noop}),nine:noop,txt:noop,icon:noop,W:1280,H:720,TOUCH:{on:false},time:0});
 vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../world_polish.js"),"utf8"),ctx);
 const run=s=>vm.runInContext(s,ctx);
 assert.equal(run('storyMax({flags:{amb_maw:1,amb_boss:1}})'),5);
 run('dropCoins({type:"maw"},cats[0])');assert.equal(k.mhp,4);assert.equal(k.hp,3);run('dropCoins({type:"maw"},cats[0])');assert.equal(k.mhp,4);
 run('dropCoins({type:"redhound"},cats[0])');assert.equal(k.mhp,5);assert.equal(k.hp,4);assert.equal(k.inv,2);
+run('stRoom("timber",[140,440])');
+assert.equal(story.npcs.length,1);assert.equal(story.npcs[0].market,true);
+const spot=ctx.SPOTS.timber[0],foot=ctx.ROOMS.timber.solid[0];
+assert.equal(spot.x,3525);assert.equal(spot.y,620);assert.equal(foot[0],3525);assert.equal(foot[1],590);
+assert.equal(ctx.props[0].y,604);
+story.npcs[0].x+=120;story.npcs[0].y+=80;
+assert.equal(spot.x,3645);assert.equal(spot.y,700);assert.equal(foot[0],3645);assert.equal(foot[1],670);assert.equal(ctx.props[0].y,684);
+run('MK.data.rooms.timber.people.fish=[120,80];stRoom("timber",[140,440])');
+assert.equal(spot.x,3645);assert.equal(spot.y,700);assert.equal(ctx.props[0].y,684);
+run('MK.data.rooms.timber.away.push("fish");stRoom("timber",[140,440])');assert.equal(spot.when(),false);assert.equal(foot[0],-1e7);assert.equal(ctx.props.length,0);
+run('provOpen("market")');assert.equal(run('PROV.open'),null);
+run('MK.data.rooms.timber.away=[]; delete MK.data.rooms.timber.people.fish;stRoom("timber",[140,440])');
+assert.equal(spot.x,3525);assert.equal(spot.when(),true);
 run('provOpen("market")');assert.equal(run('PROV.open'),'market');assert.equal(run('provBuy()'),true);assert.equal(ctx.SAVE.coins,50);assert.equal(run('fishCount()'),1);
 run('provClose(); AMBUSH=true');assert.equal(run('provUse()'),true);assert.equal(k.hp,5);assert.equal(run('fishCount()'),0);
 assert.equal(run('provUse()'),false);assert.equal(k.hp,5);
