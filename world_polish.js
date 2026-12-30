@@ -22,7 +22,7 @@ stStep=(f=>dt=>{f(dt);if(!roadReady())return;const k=cats[0],x=k.x-SX,y=k.y-SY;
 })(stStep);
 
 /* Fishmonger: a stock of healing fish, separate from Swarm's automatic pickups. */
-const PROV={open:null,msg:"",cost:12,cap:9,pads:[false,false],x:3525,y:580};
+const PROV={open:null,msg:"",cost:350,cap:9,pads:[false,false],x:3525,y:580};
 const fishCount=()=>clamp(STORY.flags.fishStock|0,0,PROV.cap);
 const provReady=()=>roadReady()&&!paused;
 function provClose(){PROV.open=null;STORY.mode="play";STORY.hold=true;STORY.near=null}

@@ -57,6 +57,6 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 ### Story provisions and world travel
 - **Satchel:** I (keyboard), D-pad Left (controller), Fish button (touch). Open outside combat; confirm to eat, back to close.
 - **Quick heal:** H (keyboard), D-pad Down (controller), Fish button during combat (touch). Restores one heart from stored fish if Shadow is not mid-attack, dodging, or hurt.
-- Timberfall's fishmonger sells fish for 12 coins; carry up to 9. Timberfall fish pickups fill the satchel, while Chapter One's original tutorial meal still heals on contact.
+- Timberfall's fishmonger sells fish for 350 coins; carry up to 9. Timberfall fish pickups fill the satchel, while Chapter One's original tutorial meal still heals on contact.
 - Boss heart increases persist in Story saves; Chapter cards return to gameplay. The Iron Gate is two-way on foot. Regional map chunks are still separate internally; the road between Iron Gate and Timberfall switches without a fade. The minimap uses the current region's collision ground and tracks nearby threats.
 - Story parry: wait for the white flash, then tap Light Attack once. In Warrior, the sword must have rested for 0.42 seconds and the hit must land within 0.30 seconds of the swing. Story difficulty grants 0.42 seconds, Legend 0.20. Red attacks must be dodged instead.
