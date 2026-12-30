@@ -56,7 +56,7 @@ var MAPS={
    {"g":"t3","t":"breaker","x":2270,"y":1080,"look":[-1,0]},
    {"g":"t5","t":"witch","x":3192,"y":1193,"look":[0.2,-1],"lv":2,"to":[3888,1093]},
    {"g":"t6","t":"longshot","x":1930,"y":425,"look":[-1,0.2],"tier":"champion"},
-   {"g":"boss","t":"redhound","x":5535,"y":805,"look":[-1,0.1],"to":[6444,722]}],
+   {"g":"boss","t":"redhound","x":6308,"y":785,"look":[-1,0.1]}],
   "things":[
    {"id":"tf-original-0","k":"tfGiant","x":330,"y":350,"feet":[[0,-8,52,18]]},
    {"id":"tf-original-1","k":"tfTree","x":150,"y":350,"feet":[[0,0,15,8]]},
