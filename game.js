@@ -5,7 +5,8 @@ const AX0=70,AY0=274;let AX1=WW-70,AY1=WH-62;/* the far limits move out for the 
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
 const TAU=Math.PI*2;
-let AC;let BUS,NB;function actx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const q=AC.createDynamicsCompressor();q.threshold.value=-20;q.ratio.value=5;BUS=AC.createGain();BUS.gain.value=1.25;BUS.connect(q);q.connect(AC.destination)}return AC}
+let AC;let BUS,NB;const MUTE={};let noAC=false;/* a browser without sound gets an empty stand-in, so a press still counts */
+function actx(){if(!AC){if(noAC)return MUTE;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){noAC=true;return MUTE}const q=AC.createDynamicsCompressor();q.threshold.value=-20;q.ratio.value=5;BUS=AC.createGain();BUS.gain.value=1.25;BUS.connect(q);q.connect(AC.destination)}return AC}
 function tone(f,d=.1,type="sine",v=.05,slide=0){try{f*=.97+Math.random()*.06;const a=actx(),o=a.createOscillator(),G=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);G.gain.setValueAtTime(v,a.currentTime);G.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(G);G.connect(BUS);o.start();o.stop(a.currentTime+d)}catch(e){}}
 function noise(d=.15,v=.05,f=1200){try{const a=actx(),t=a.currentTime;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const x=NB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=a.createBufferSource(),fl=a.createBiquadFilter(),G=a.createGain();fl.type="bandpass";fl.frequency.value=f*(.9+Math.random()*.2);G.gain.setValueAtTime(v,t);G.gain.exponentialRampToValueAtTime(.0001,t+d);s.buffer=NB;s.connect(fl);fl.connect(G);G.connect(BUS);s.start(t,Math.random()*.5);s.stop(t+d)}catch(e){}}
 const SFX={throw:()=>{noise(.18,.05,1800);tone(500,.12,"triangle",.03,300)},hit:()=>{noise(.12,.08,500);tone(180,.1,"square",.05,-90)},kill:()=>{tone(300,.18,"sawtooth",.05,-200);noise(.2,.07,300)},hurt:()=>{tone(150,.25,"sawtooth",.07,-80)},
@@ -66,7 +67,7 @@ function padNames(){const id=pads().map(p=>p.id).join(" ");return/dualsense/i.te
 /* PlayStation pads get their own shapes in the hints, others get letters */
 const isPS=()=>pads().some(p=>/054c|dualsense|dualshock|playstation/i.test(p.id));
 const PBN={ok:["Cross","A"],bk:["Circle","B"],t:["Square","X"],h:["Triangle","Y"],a:["Circle","B"],run:["R1","RB"],l:["L2","LT"],k:["R3","RS"],e:["L1","LB"]},pb=n=>"["+PBN[n][isPS()?0:1]+"]";
-function pads(){const a=navigator.getGamepads?navigator.getGamepads():[];return[...a].filter(Boolean)}
+function pads(){let a=[];try{a=navigator.getGamepads?navigator.getGamepads():navigator.webkitGetGamepads?navigator.webkitGetGamepads():[]}catch(e){}return Array.from(a||[]).filter(Boolean)}
 function readDev(dev){
   const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false};
   if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(tapped);for(const n in k.b)for(const q of k.b[n])KQ[q]=0;o.run=k.run.some(q=>keys[q]);

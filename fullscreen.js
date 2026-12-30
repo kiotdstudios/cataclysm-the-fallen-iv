@@ -15,7 +15,7 @@ function fsToggle(){
 {
   const css=document.createElement("style");css.textContent=`:fullscreen canvas#c{width:min(100vw,177.778vh);height:auto}:-webkit-full-screen canvas#c{width:min(100vw,177.778vh);height:auto}
 #fsb{position:fixed;z-index:7;width:46px;height:46px;padding:9px;box-sizing:border-box;border-radius:10px;border:3px solid #ffd98a66;background:#1a0f0ac0;cursor:pointer;color:#ffe6b0}
-#fsb:hover{border-color:#ffd98a}#fsb:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}#fsb svg{display:block;width:100%;height:100%}#fsb[hidden]{display:none}body.opening #fsb{display:block}`;document.head.append(css);
+#fsb:hover{border-color:#ffd98a}#fsb:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}#fsb svg{display:block;width:100%;height:100%}#fsb[hidden]{display:none}body.opening #fsb:not([hidden]){display:block}`;document.head.append(css);
   const b=document.createElement("button");b.id="fsb";b.type="button";b.hidden=true;b.setAttribute("aria-label","Full screen");b.title="Full screen (Z)";
   const IC=["M2 8V2h6M16 2h6v6M22 16v6h-6M8 22H2v-6","M8 2v6H2M22 8h-6V2M16 22v-6h6M2 16h6v6"];b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d=""/></svg>';
   b.addEventListener("pointerdown",e=>e.stopPropagation());b.addEventListener("click",()=>{b.blur();fsToggle()});document.body.append(b);
