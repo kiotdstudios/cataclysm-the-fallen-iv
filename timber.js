@@ -242,8 +242,7 @@ update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];
   /* nobody follows him into the village */
   if(inVil(k.x-SX,k.y-SY,20)){if(!STORY.flags.tfvil){STORY.flags.tfvil=1;STORY.place={n:"The village in the trees",t:0}}if(AMBUSH&&!k.down){for(const d of hunting())ambHome(d);zones=[];eps=[];shocks=[];threads=[];floatText(k.x,k.y-84,"They won't follow him in","#ffd98a",true)}}
   TF.g=Math.max(0,(TF.g||0)-e);TF.wind=lerp(TF.wind,TF.g>0?Math.sin(clamp(TF.g/2.6,0,1)*Math.PI):0,1-Math.exp(-e*5));leaves(e);
-  /* his paws throw leaves up */
-  const v=Math.hypot(k.vx,k.vy);if(v>60&&!k.down&&STORY.mode!="nest"&&Math.random()<e*(hid?34:v>240?20:9)*(k.dash>0?2.5:1))kick(k.x-k.vx*.05,k.y+8,1,hid?170:90);
+  /* Keep ambient leaves and event bursts, but no movement-triggered leaf trail. */
   /* cutting the leaning tree: one bite for each swing */
   for(const T of LT){T.hit=Math.max(0,T.hit-e);if(!T.fell&&k.atk>0&&!(TF.ca>0)&&STORY.mode=="play"&&Math.hypot(k.x-SX-T.x,(k.y-SY-T.y)*1.2)<96){T.cuts++;T.hit=.4;addShake(4);tone(150,.12,"square",.07,-70);noise(.1,.08,1500);burst(SX+T.x-10,SY+T.y-44,"#e8c88a",12,240,{life:.5,size:5});kick(SX+T.x+40,SY+T.y-10,8,60);if(T.cuts>=3)fall(T)}
     if(T.fell==1){T.t+=e;if(T.t>=1.15)landed(T)}else if(T.fell==2&&T.t<1.2){T.t+=e;if(T.t>=1.1)STORY.look=null}}TF.ca=k.atk;yardStep(e)})(update);
