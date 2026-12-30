@@ -14,7 +14,7 @@ function psIn(){SFX.dash&&SFX.dash();noise(.6,.03,400);STORY.near=null;STORY.tit
 function psTrail(){const k=cats[0],x=k.x-SX,y=k.y-SY,L=STORY.prints,l=L[L.length-1];
   if((!l||Math.hypot(l.x-x,l.y-y)>17)&&!psYard(x,y)){const a=l?Math.atan2(y-l.y,x-l.x):0,s=L.length&1?1:-1;if(Math.hypot(k.vx,k.vy)>20)L.push({x,y,px:x-Math.sin(a)*5*s,py:y+4+Math.cos(a)*3*s,t:time});if(L.length>90)L.shift()}
   if(STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card||AMBUSH)return;
-  if(x<46&&stIn.x<-.2)stGo({to:"stair",at:[2060,322]})}
+  /* The world streamer handles the west road on foot. */}
 /* the guide lantern: Iron Maw, and once he is beaten the gate */
 function psLead(){const d=dogs.find(d=>d.gp=="maw"&&!d.dead);return d?[d.x-SX,d.y-SY-250]:STORY.flags.amb_maw?(chKey()||[3103,200]):[2640,300]}
 /* the way there on foot goes in by the mouth of the yard */

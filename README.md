@@ -53,3 +53,16 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 - **Lighting**: a dynamic light map. Lanterns, slashes, waves, fire and lightning light the dojo, the room dims during techniques, and storms flash through the windows.
 - **Pictures are `.webp`**: identical pixels, about a third of the size. Add art as `.png`, then run `python3 tools/webp.py`. `anim.js` decides what loads first (`first`, `story`, `swarm`, then outfits); the opener only waits for `first`.
 - **Crimson Thread's effects**: `assets/thread_fx.webp` (PixelLab, 16 pictures of 64px), moved by `thread_fx.js`. `poodle.js` still decides what hurts and where.
+
+### Story provisions and world travel
+- **Satchel:** I (keyboard), D-pad Left (controller), Fish button (touch). Open outside combat; confirm to eat, back to close.
+- **Quick heal:** H (keyboard), D-pad Down (controller), Fish button during combat (touch). Restores one heart from stored fish if Shadow is not mid-attack, dodging, or hurt.
+- Timberfall's fishmonger (just southeast of the central campfire in the village in the trees, marked with a fish icon on the minimap) sells fish for 350 coins; carry up to 9. Timberfall fish pickups fill the satchel, while Chapter One's original tutorial meal still heals on contact.
+- Boss heart increases persist in Story saves; Chapter cards return to gameplay.
+- **Continuous overworld:** the village, Frostfall stair, Heaven’s Divide/pass and Timberfall share a world atlas (`world_stream.js`). Three physical, two-way trails respect the existing story gates. Crossing the midpoint streams the active region without a fade or a camera cut; world position, camera framing, momentum and zoom are retained. Neighboring paintings are drawn before the handoff, and the minimap shows their connected collision ground. Original indoor rooms still use doors; only the implemented outdoor regions are connected. Region-owned combat and NPC simulation still loads per region. Connector terrain is generated from the trail geometry and dressed with existing scenery.
+- Regression: `node tests/world_stream.test.cjs` checks all six travel directions, original floor overlap, locked gates, bounds and camera/position/momentum invariance at the handoff.
+- Story parry: wait for the white flash, then tap Light Attack once. In Warrior, the sword must have rested for 0.42 seconds and the hit must land within 0.30 seconds of the swing. Story difficulty grants 0.42 seconds, Legend 0.20. Red attacks must be dodged instead.
+
+### Music
+- Original WebAudio score in `score.js`: distinct themes for all seven Story rooms and four named boss types (Iron Maw, Red Hound, Oni Warlord and the Poodle). Local combat adds percussion and bass without replacing the regional melody. Boss activation crossfades to its own theme; each boss death plays a one-shot victory cue, then returns to the current area or combat track. Existing music volume controls still apply.
+- Regression: `node tests/score.test.cjs` validates selection, motif data, scheduling, victory completion and deduplication.

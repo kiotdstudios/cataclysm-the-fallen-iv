@@ -42,7 +42,7 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
     if(hit&&STORY.page=="select"&&!NET.role&&!NET.panel&&!shopOn()&&!slots.some(q=>q.dev)){goHome();tone(300,.08);for(const d of allDevs())readDev(d);return}f()})(menuInput);
   drawMenu=(f=>()=>{if((!homeOn()&&!STORY.on)||shopOn()){f();if(state=="menu"&&STORY.page=="select"&&!TOUCH.on)hintRow(pads().length?pb("bk")+"  Back":"[Esc]  Back to modes",20,28,pads().length?18:14,"left");return}drawHome()})(drawMenu);
   toMenu=(f=>()=>{f();STORY.sub=STORY.dsub=STORY.chap=null;STORY.page=STORY.on?"home":"select";STORY.on=false})(toMenu);
-  addEventListener("keydown",e=>{if(e.code!="Escape"||NET.role||(typeof SHOP!="undefined"&&SHOP.open))return;
+  addEventListener("keydown",e=>{if(e.code=="Escape"&&typeof PROV!="undefined"&&PROV.open){provClose();return}if(e.code!="Escape"||NET.role||(typeof SHOP!="undefined"&&SHOP.open))return;
     if(state=="menu"&&STORY.dsub!=null){STORY.dsub=null;tone(300,.08)}
     else if(state=="menu"&&STORY.sub!=null){STORY.sub=null;tone(300,.08)}
     else if(state=="menu"&&STORY.chap!=null&&!STORY.wait){STORY.chap=null;tone(300,.08)}

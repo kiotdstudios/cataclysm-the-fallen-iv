@@ -236,7 +236,7 @@ function stStep(dt){const k=cats[0],F=STORY.flags;STORY.t+=dt;STORY.dt=dt;breakT
   // dialogue
   const T=STORY.talk;if(T){T.t+=dt;const s=T.L[T.i][1],c0=Math.floor(T.c);T.c=Math.min(s.length,T.c+dt*46);if(Math.floor(T.c)!=c0&&Math.floor(T.c)%3==0&&T.L[T.i][0])tone(T.L[T.i][0]==S_?250:T.L[T.i][0]==E_?190:330,.03,"square",.012);
     if(press&&T.t>.15){if(T.c<s.length)T.c=s.length;else if(++T.i<T.L.length)stLine();else{STORY.talk=null;STORY.look=null;STORY.hold=true;T.then&&T.then()}tone(520,.04,"triangle",.03)}return}
-  if(STORY.card){STORY.card.t+=dt;if(STORY.card.t>3&&press){endStory()}return}
+  if(STORY.card){STORY.card.t+=dt;if(STORY.card.t>3&&press){if(STORY.flags.ch1||STORY.flags.ch2){STORY.card=null;STORY.mode="play";STORY.look=null;STORY.hold=true;ENDG.on=false;C2.sc=null;if(STORY.room=="timber"&&STORY.flags.ch2&&!STORY.npcs.some(n=>n.sh=="biscuit"))STORY.npcs.push(N("biscuit",5960,800,"c2bis"));svWrite(true)}else endStory()}return}
   if(STORY.mode=="intro"){const e=STORY.elder,t=STORY.t;k.x=SX+686;k.y=SY+440;k.inv=0;STORY.look={x:SX+690,y:SY+410,z:1.62};
     if(t>4.6)STORY.fade=1-clamp((t-4.6)/.5,0,1)*.55+(t>5.3?clamp((t-5.3)/.25,0,1)*.55:0)-(t>5.9?clamp((t-5.9)/1.1,0,1):0);
     if(t>4.4&&!e.go){e.go=true;e.x=800;e.y=262;e.sh="elderwalk"}
@@ -266,7 +266,7 @@ function stTrail(){const k=cats[0],x=k.x-SX,y=k.y-SY,L=ROOMS.stair.lamps,P0=STOR
   if(STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card)return;
   for(const q of PLACES)if(!STORY.been.has(q[3])&&Math.hypot(x-q[0],y-q[1])<q[2]){STORY.been.add(q[3]);STORY.place={n:q[3],t:0};tone(392,.5,"triangle",.03,120);break}
   if(STORY.place&&(STORY.place.t+=STORY.dt||.016)>3.4)STORY.place=null;
-  if(x>2118&&y<372&&!AMBUSH){STORY.near=null;if(STORY.flags.whole)stAuto([[x,y],[2240,300]],psIn);else stAuto([[x,y],[2060,322]],()=>say("notyet"))}}
+  if(x>2118&&y<372&&!AMBUSH&&!STORY.flags.whole&&stIn.x>.3){STORY.near=null;stAuto([[x,y],[2060,322]],()=>say("notyet"))}}
 /* names that come up the first time Shadow walks into a place */
 const PLACES=[[1500,455,150,"The far bank"],[1812,430,130,"The leaning gate"],[1100,1028,110,"The low bridge"],[430,1030,190,"The hideout under the pines"],[1778,1050,210,"The Purification Bowl"]];
 function stCoins(s){SAVE.found=SAVE.found||{};if(SAVE.found[s.key])return;SAVE.found[s.key]=1;bank(s.coins);for(let i=0;i<10;i++)P({x:SX+s.x+rnd(-24,24),y:SY+s.y-10,vx:rnd(-60,60),vy:rnd(-190,-80),grav:380,life:.8,size:4,col:"#ffd24a",glow:true});floatText(cats[0].x,cats[0].y-70,"+"+s.coins,"#ffe27a",true);SFX.coin&&SFX.coin()}
@@ -279,7 +279,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
   const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));/* never so far out that there is something past the edge of the map to see */C.z=Math.max(C.z,W/rw(),H/rh());
-  const hw=W/2/C.z,hh=H/2/C.z;C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);cam.x=C.x;cam.y=C.y;cam.z=C.z};
+  const hw=W/2/C.z,hh=H/2/C.z;if(typeof streamClamp!="function"||!streamClamp(C,hw,hh)){C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);}cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
 /* Living water. stair_flow.png says which pixels are water and which way each one runs (worked out from the banks and rocks); the painted PixelLab water
@@ -337,7 +337,7 @@ function stWrap(s,w){const o=[];let l="";for(const q of s.split(" ")){if(g.measu
 function stPortrait(who,n,x,y){if(who==S_)return face(2,0,x,y,112,PC[2].col);if(who=="Mochi")return face(0,0,x,y,112,PC[0].col);if(who=="???")return ringArt(x,y,112);ringArt(x,y,112);const S=STORY_SHEETS[who==E_?"elder":n&&n.sh],im=S&&STORY.img["n_"+(who==E_?"elder":n.sh)];if(!S||!im.complete)return;g.save();g.beginPath();g.arc(x,y,40,0,TAU);g.clip();g.fillStyle="#24304a";g.fillRect(x-50,y-50,100,100);const z=S.s*1.55;g.drawImage(im,Math.floor(time*8)%S.n*S.w,0,S.w,S.h,x-S.cx*z,y-34-(S.ty||0)*z,S.w*z,S.h*z);g.restore()}
 const _hud=drawHUD;drawHUD=()=>{if(!STORY.on)return _hud();const k=cats[0],F=STORY.flags,T=STORY.talk;g.imageSmoothingEnabled=false;
   if(F.woke&&!T&&!STORY.card){drawPlate(k,0);
-    const R=ROOMS[STORY.room],q=STORY.room=="timber"?tfQuest(F):STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):STORY.room=="pass"?(F.amb_maw?(F.ch1?"Complete. Mochi is free":F.ironkey?"Open the iron gate":"Pick up the iron key"):"Defeat Iron Maw"):F.stone?"Take the gate road down Frostfall Peak":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt(R.chap||"Chapter 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
+    const R=ROOMS[STORY.room],q=STORY.room=="timber"?tfQuest(F):STORY.room=="stair"?(!F.fed?"Find something to eat":F.whole?"Take the road past the leaning gate":"Win back the four moon shards"):STORY.room=="pass"?(F.amb_maw?(F.ch1?"Follow the road to Timberfall":F.ironkey?"Open the iron gate":"Pick up the iron key"):"Defeat Iron Maw"):F.stone?"Take the gate road down Frostfall Peak":"See what's left of the shrine";g.save();g.font=19*BZ+"px "+BODY;const w=Math.max(300,g.measureText(q).width+96);const X=TOUCH.on?W/2+w/2+18:W;nine("panel",X-w-18,20,w,84,1.4);txt(R.chap||"Chapter 1",X-w+56,48,16,"#ffd98a","left");txt(q,X-w+56,78,19,"#fff4e0","left");icon("lantern",X-w+26,62,40,Math.sin(UI.rt*2)*.08);g.restore();
     if(STORY.seen.size&&STORY.room!="stair"&&STORY.room!="pass"&&STORY.room!="timber")txt("Villagers met  "+STORY.seen.size,TOUCH.on?W/2:W-34,128,16,"#bcd0ee",TOUCH.on?"center":"right");if(STORY.room=="stair"&&F.fed)txt("Moon shards  "+shards()+" / 4",TOUCH.on?W/2:W-34,128,17,"#bfe4ff",TOUCH.on?"center":"right");if(STORY.room=="pass"&&F.ironkey&&!F.ch1){const x=TOUCH.on?W/2+44:W-34;txt("Iron key",x,128,17,"#ffc98a","right");icon("ikey",x-88,122,30)}stArrow()}
   const nr=STORY.near;if(nr&&STORY.title==null&&!T&&!STORY.card&&!STORY.fadeTo&&STORY.mode=="play"){const p=stScreen(SX+nr.x,SY+nr.y);const y=clamp(p[1]+Math.sin(UI.rt*4)*3,130,H-60);hintRow(stKey()+"  "+nr.name,clamp(p[0],170,W-170),y,22)}
   if(STORY.fade>0){g.fillStyle="rgba(4,4,12,"+clamp(STORY.fade,0,1)+")";g.fillRect(0,0,W,H)}

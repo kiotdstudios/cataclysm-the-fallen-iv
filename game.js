@@ -1,7 +1,7 @@
 "use strict";
 /* Cataclysm: The Fallen IV: co-op wave survival (1-4 players). stage.js holds the room, fx.js the camera and effects. */
 const W=1280,H=720,c=document.getElementById("c"),g=c.getContext("2d");
-const AX0=70,AY0=274;let AX1=WW-70,AY1=WH-62;/* the far limits move out for the big story areas */
+let AX0=70,AY0=274,AX1=WW-70,AY1=WH-62;/* the far limits move out for the big story areas */
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
 const TAU=Math.PI*2;
@@ -499,7 +499,7 @@ function dmgDog(d,n,by,kx,ky,src){
     burst(d.x,d.y-12,"#b04aff",big?60:10,300,{life:.6,size:8,glow:true});burst(d.x,d.y-12,"#ff4a2a",big?40:6,240,{life:.7,size:7,glow:true});
     for(let i=0;i<(big?20:6);i++)P({x:d.x,y:d.y,vx:rnd(-160,160),vy:rnd(-300,-120),grav:900,life:.9,size:rnd(4,7),col:pick(["#ff6a2a","#ffd24a","#c04aff"]),drag:.98,glow:true});
     P({x:d.x,y:d.y-10,vy:-90,life:1.1,size:26,col:"#e0a0ff",glow:true,shape:"star",drag:.97});
-    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
+    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));if(!STORY.on)drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
     else if(d.type=="puppet"){}else if(d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"||d.type=="poodle"||Math.random()<(roomHas("lucky")?.3:.2))drops.push(mkDrop(d.x,d.y));
   }
 }

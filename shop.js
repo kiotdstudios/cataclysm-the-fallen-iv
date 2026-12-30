@@ -33,7 +33,7 @@ const IDS=new Set(Object.values(GOODS).flat().map(z=>z.id));
 
 /* ---------- the purse ---------- */
 const SAVE=(()=>{let s;try{s=JSON.parse(localStorage.getItem("kc_shop"))}catch(e){}s=s&&typeof s=="object"?s:{};
-  return{coins:Math.max(0,Math.floor(+s.coins)||0),own:(Array.isArray(s.own)?s.own:[]).filter(z=>IDS.has(z)),cos:s.cos|0,bl:s.bl|0,found:s.found&&typeof s.found=="object"?s.found:{},story:s.story&&typeof s.story=="object"?s.story:null}})();
+  return{coins:Math.max(0,Math.floor(+s.coins)||0),own:(Array.isArray(s.own)?s.own:[]).filter(z=>IDS.has(z)),cos:s.cos|0,bl:s.bl|0,found:s.found&&typeof s.found=="object"?s.found:{},chap:Math.max(0,s.chap|0),story:s.story&&typeof s.story=="object"?s.story:null}})();
 let saveT=0;
 function keep(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem("kc_shop",JSON.stringify(SAVE))}catch(e){}};if(now)f();else saveT=setTimeout(f,300)}
 addEventListener("pagehide",()=>keep(true));
