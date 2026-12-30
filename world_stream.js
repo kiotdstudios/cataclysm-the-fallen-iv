@@ -149,7 +149,7 @@ function streamNeighbor(r,o){
   // Local terrain details stay visible from the adjoining road, before its simulation activates.
   const dx=n.x-o.x,dy=n.y-o.y,ox=cam.x,oy=cam.y;g.save();g.translate(dx,dy);cam.x-=dx;cam.y-=dy;
   try{
-    for(const s of MK.data.rooms[r]?.things||[]){const K=KIT[s.k];if(K?.tab==="scenery"&&K.draw&&streamVisible(SX+s.x-180,SY+s.y-360,360,420))K.draw(SX+s.x,SY+s.y,{})}
+    for(const s of MK.data.rooms[r]?.things||[]){const K=KIT[s.k];if(K?.tab==="scenery"&&K.draw&&streamVisible(SX+s.x-180,SY+s.y-360,360,420))K.draw(SX+s.x,SY+s.y,{},s)}
     if(r==="timber"&&TF.preview)TF.preview();
     if(r==="pass"&&STORY.flags.ch1&&gateCut()){const was=ENDG.open;ENDG.open=1;drawGate();ENDG.open=was}
   }finally{cam.x=ox;cam.y=oy;g.restore()}

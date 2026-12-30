@@ -81,14 +81,14 @@ const HW=(HOLLOW[2]-HOLLOW[0])/2+20,ROOF=(()=>{const[k,c]=mkc(HW,96);for(let x=0
 /* the leaning tree */
 const LEANT=(()=>{const[k,c]=mkc(60,214);trunk(c,30,6,210,22,{moss:1});for(let i=0;i<22;i++)px(c,19+i,6-Math.abs(Math.sin(i*1.4))*5,1,8,WOOD[i%3]);return k})();
 /* ---------- where it all stands ---------- */
-const PR=TF.PR=[],tree=(x,y,v)=>{PR.push({k:"tree",x,y,v});R.solid.push([x,y,15,8])},giant=(x,y,v)=>{PR.push({k:"giant",x,y,v});R.solid.push([x,y-8,[52,46,58][v],18])},down=(x,y,v)=>{PR.push({k:"down",x,y,v});for(const i of[-.66,-.22,.22,.66])R.solid.push([x+i*DOWN[v].width,y-10,DOWN[v].width*.3,[13,11,17][v]])},stump=(x,y,v)=>{PR.push({k:"stump",x,y,v});R.solid.push([x,y-8,[26,38][v],12])},pile=(x,y)=>PR.push({k:"pile",x,y});
+const PR=[],tree=(x,y,v)=>PR.push({k:"tree",x,y,v,feet:[[0,0,15,8]]}),giant=(x,y,v)=>PR.push({k:"giant",x,y,v,feet:[[0,-8,[52,46,58][v],18]]}),down=(x,y,v)=>PR.push({k:"down",x,y,v,feet:[-.66,-.22,.22,.66].map(i=>[i*DOWN[v].width,-10,DOWN[v].width*.3,[13,11,17][v]])}),stump=(x,y,v)=>PR.push({k:"stump",x,y,v,feet:[[0,-8,[26,38][v],12]]}),pile=(x,y)=>PR.push({k:"pile",x,y});
 const land=(x,y)=>[R.floor,...R.more].some(p=>inPoly(p,x,y)),edge=(x,y,r)=>{for(let a=0;a<12;a++)if(land(x+Math.cos(a/12*TAU)*r,y+Math.sin(a/12*TAU)*r*.7))return true;return false},GX=[1400,4330,5110],gorge=(x,y)=>GX.some(c=>Math.abs(x-(c+Math.sin(y*.006)*34+Math.sin(y*.021)*12))<(108+Math.sin(y*.011+2)*20));
 /* on the open ground, by hand */
 giant(330,350,0);tree(150,350,0);stump(455,520,0);tree(545,352,1);giant(770,312,1);tree(1000,330,2);stump(1010,540,1);down(860,555,1);tree(620,540,4);giant(930,900,0);tree(470,960,1);tree(478,1176,3);down(800,1190,0);tree(955,1170,0);stump(415,1035,0);tree(860,905,5);
 stump(1700,330,1);stump(1810,300,0);down(1905,335,1);stump(2080,330,1);giant(2140,540,2);stump(1720,520,0);stump(2020,566,0);stump(1880,455,1);tree(1962,806,1);tree(1712,850,2);tree(2420,262,3);giant(2570,300,1);stump(2350,410,0);tree(180,1190,5);tree(330,1290,0);
 pile(700,360);pile(960,455);pile(640,760);pile(2030,450);pile(1850,690);pile(2440,390);pile(1090,1010);
 /* the east, by hand: homes cut into the giants round the fire, then the deep wood */
-const home=(x,y,v,m)=>{PR.push({k:"home",x,y,v,m});R.solid.push([x,y-10,[62,66,215,58,62][v],[22,22,20,20,22][v]])};home(2985,385,4);home(3205,318,1);home(3452,300,2);home(3705,328,0);home(3905,402,4,1);home(3085,742,2,1);home(3775,752,3);home(3985,545,3,1);
+const home=(x,y,v,m)=>PR.push({k:"home",x,y,v,m,feet:[[0,-10,[62,66,215,58,62][v],[22,22,20,20,22][v]]]});home(2985,385,4);home(3205,318,1);home(3452,300,2);home(3705,328,0);home(3905,402,4,1);home(3085,742,2,1);home(3775,752,3);home(3985,545,3,1);
 stump(3545,578,0);stump(3345,578,0);R.solid.push([3440,501,46,16]);pile(3640,665);pile(3130,560);stump(3860,600,0);down(3630,735,1);stump(3950,575,0);
 stump(3230,1040,1);down(3330,1275,1);giant(3705,1008,0);stump(3560,1240,0);tree(3130,1230,1);pile(3270,1160);pile(3480,1290);stump(2850,1040,0);
 /* round Red Hound's stump: broken giants on the far side, and leaves heaped where the wind drops them */
@@ -133,16 +133,27 @@ function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!
   else if(p.k=="bush"){shadow(x,y-3,46,.3);put(BUSH[p.v],x+Math.round(Math.sin(time*1.4+p.x)*1.2+TF.wind*5),y+6)}
   else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0;shadow(x,y-2,70,.25);g.translate(j,0);put(PILE,x,y+12)}
   g.restore()}
-TF.preview=()=>{for(const p of PR)piece1(p)};TF.previewPiece=piece1;
-/* Reuse Timberfall's original art for editor-placed scenery. */
-for(const [id,n,k,v,w,h,foot] of [
- ["tfTree","Autumn tree","tree",0,240,350,[15,8]],
- ["tfTree2","Golden tree","tree",1,240,350,[15,8]],
- ["tfGiant","Broken giant","giant",0,220,380,[52,18]],
- ["tfStump","Tree stump","stump",0,128,96,[26,12]],
- ["tfBush","Autumn bush","bush",0,116,80,null],
- ["tfLeaves","Leaf pile","pile",0,144,68,null]
-])KIT[id]={n,tab:"scenery",wild:1,room:"timber",w,h,foot,draw:(x,y,t={})=>piece1(Object.assign(t,{k,v,x:x-SX,y:y-SY,preview:!!window.EDITOR}))};
+/* Every decorative placement, including the original generated forest, now belongs to
+   the editor's map data. Stable IDs ensure old drafts migrate once and deletions stay deleted.
+   Story gate barriers, bridges and checkpoint structures remain scripted. */
+const TF_TYPES={
+ tree:{keys:["tfTree","tfTree2","tfTree3","tfTree4","tfTree5","tfTree6"],names:["Autumn tree","Golden tree","Red tree","Amber tree","Autumn tree (wide)","Golden tree (wide)"],size:v=>[240,350],foot:v=>[[0,0,15,8]]},
+ giant:{keys:["tfGiant","tfGiant2","tfGiant3"],names:["Broken giant","Broken giant II","Broken giant III"],size:v=>[220,380],foot:v=>[[0,-8,[52,46,58][v],18]]},
+ stump:{keys:["tfStump","tfStump2"],names:["Tree stump","Wide stump"],size:v=>[STUMP[v].width*2,STUMP[v].height*2],foot:v=>[[0,-8,[26,38][v],12]]},
+ down:{keys:["tfLog","tfLog2","tfLog3"],names:["Fallen log","Short fallen log","Large fallen log"],size:v=>[DOWN[v].width*2,DOWN[v].height*2],foot:v=>[-.66,-.22,.22,.66].map(i=>[i*DOWN[v].width,-10,DOWN[v].width*.3,[13,11,17][v]])},
+ snag:{keys:["tfSnag","tfSnag2","tfSnag3","tfSnag4"],names:["Snapped trunk","Snapped trunk II","Snapped trunk III","Snapped trunk IV"],size:v=>[SNAG[v].width*2,SNAG[v].height*2],foot:v=>[]},
+ bush:{keys:["tfBush","tfBush2","tfBush3","tfBush4","tfBush5"],names:["Autumn bush","Golden bush","Red bush","Amber bush","Green bush"],size:v=>[116,80],foot:v=>[]},
+ pile:{keys:["tfLeaves"],names:["Leaf pile"],size:v=>[144,68],foot:v=>[]},
+ home:{keys:["tfHome","tfHome2","tfHome3","tfHome4","tfHome5"],names:["Tree house","Tree house II","Hollow log house","Tree house IV","Tall tree house"],size:v=>[HOMES[v].width*2,HOMES[v].height*2],foot:v=>[[0,-10,[62,66,215,58,62][v],[22,22,20,20,22][v]]]}
+};
+for(const [k,D] of Object.entries(TF_TYPES))D.keys.forEach((id,v)=>{const[w,h]=D.size(v);KIT[id]={n:D.names[v],tab:"scenery",wild:1,room:"timber",w,h,feet:D.foot(v),tfKind:k,tfVariant:v,draw:(x,y,t={},o={})=>piece1(Object.assign(t,{k,v,x:x-SX,y:y-SY,m:o.m,preview:!!window.EDITOR}))}});
+const original=PR.filter(p=>!p.bar),barriers=PR.filter(p=>p.bar);
+MK.timberDefaults=original.map((p,i)=>({id:"tf-original-"+i,k:TF_TYPES[p.k].keys[p.v||0],x:p.x,y:p.y,...(p.m?{m:1}:{}),...(p.far?{far:1}:{}),feet:p.feet||[]}));
+MK.data=MK.fix(MK.data);
+let pieceSource=null,pieceLength=-1,pieceCache=[];
+const timberPieces=()=>{const L=MK.data.rooms.timber.things;if(L!==pieceSource||L.length!==pieceLength){pieceSource=L;pieceLength=L.length;pieceCache=L.filter(o=>KIT[o.k]?.tfKind).map(o=>({k:KIT[o.k].tfKind,v:KIT[o.k].tfVariant,get x(){return o.x},get y(){return o.y},get far(){return o.far},get m(){return o.m},id:o.id}))}return pieceCache};
+Object.defineProperty(TF,"PR",{get:()=>[...timberPieces(),...barriers]});
+TF.preview=()=>{for(const p of barriers)piece1(p)};TF.previewPiece=piece1;
 function leanTree(T){const x=SX+T.x,y=SY+T.y;if(!seen(x+180,y+60,420,480))return;const u=T.fell>=2?1:T.fell==1?clamp(T.t/1.15,0,1):0,a=.16+(Math.PI/2-.16-.02)*u*u*u+(T.fell?0:Math.sin(time*1.3+T.i)*.008+(T.hit>0?Math.sin(T.hit*60)*T.hit*.08:0));
   g.save();g.imageSmoothingEnabled=false;shadow(x+6,y-2,42,.35);g.save();g.translate(x,y+(T.fell>=2?2:0));if(!T.fell||u<1){g.rotate(a);g.drawImage(LEANT,-60,-420,120,428)}g.restore();
   /* the notch, deeper with every cut */if(!T.fell)for(let i=0;i<T.cuts;i++){px(g,x-18+i*2,y-46+i*3,14+i*5,5,WOOD[3]);px(g,x-18+i*2,y-42+i*3,12+i*5,4,WOOD[1])}else{put(STUMP[0],x,y+6)}g.restore()}
@@ -178,17 +189,18 @@ function yardStep(e){const k=cats[0],d=dogs.find(d=>d.type=="redhound"),F=STORY.
   if(TF.leaf.length<300&&Math.random()<e*(10+n*9)){const a=time*(.5+n*.25)+pick([0,TAU/3,TAU*2/3])+rnd(-.2,.2);TF.leaf.push({x:SX+YARD[0]+Math.cos(a)*YARD[2]*.97,y:SY+YARD[1]+Math.sin(a)*YARD[3]*.97-rnd(10,120),g:SY+YARD[1]+Math.sin(a)*YARD[3]*.97+rnd(-10,20),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(10,90)})}}
 /* lights strung from home to home */
 const STR=[[2985,120,3205,60],[3205,60,3452,120],[3452,120,3705,70],[3705,70,3905,140]];
-function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;STR.forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
+const stringEnds=()=>{const homes=original.map((p,i)=>({...p,id:"tf-original-"+i})).filter(p=>p.k==="home"),active=MK.data.rooms.timber.things;return STR.flatMap(([a,b,c,d])=>{const A=homes.find(p=>p.x===a),B=homes.find(p=>p.x===c),P=active.find(p=>p.id===A?.id),Q=active.find(p=>p.id===B?.id);return P&&Q?[[P.x,b+P.y-A.y,Q.x,d+Q.y-B.y]]:[]})};
+function strings(){if(!seen(SX+VIL[0],SY+500,VIL[2]+60,700))return;stringEnds().forEach(([a,b,c,d],j)=>{const n=8;for(let i=0;i<=n*6;i++){const u=i/n/6,x=SX+lerp(a,c,u),y=SY+lerp(b,d,u)+Math.sin(u*Math.PI)*(56+Math.sin(time*1.2+j)*3+TF.wind*8);px(g,x,y,5,2,"#1c1216");if(i%6==0&&i&&i<n*6){const s=Math.sin(time*1.7+i+j)*2;px(g,x-5+s,y+3,10,3,"#5e3f2e");px(g,x-6+s,y+6,12,11,(i/6+j)%3==0?"#ff8a3c":"#ffc45a");px(g,x-3+s,y+8,6,6,"#fff0b0");px(g,x-4+s,y+17,8,2,"#5e3f2e");glow(x+s,y+11,44,"#ffb84a",.3+.05*Math.sin(time*5+i*2+j))}}})}
 function vilRest(){const k=cats[0];STORY.fadeTo=()=>{k.hp=k.mhp;k.fx=0;k.fy=-1;back([3440,610]);STORY.flags.tfrest=1;STORY.flags.tfat="wood";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);say([["","He sleeps an hour with his back to the fire. If he falls, he'll wake here."]])}}
-stRoom=(f=>(r,at)=>{if(r=="timber"){/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* map_things has already applied the editor’s NPC positions */Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
-  props=props.concat(PR.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
+stRoom=(f=>(r,at)=>{if(r=="timber"){pieceSource=null;/* trees that are down stay down */for(const T of LT){const o=!!STORY.flags[T.flag],i=R.more.indexOf(T.log);T.fell=o?2:0;T.t=o?2:0;T.cuts=T.hit=0;if(o&&i<0)R.more.push(T.log);if(!o&&i>=0)R.more.splice(i,1)}bars();art();if(!STORY.img.timber)STORY.img.timber=paint()};f(r,at);if(r!="timber")return;/* map_things has already applied the editor’s NPC positions */Object.assign(TF,{nest:null,leaf:[],hide:0,roof:1});
+  props=props.concat(barriers.map(p=>mkP(p.y+(p.k=="pile"?14:0),()=>piece1(p))),[mkP(-901,yardFloor),mkP(VIL[1]+VIL[3]+30,strings),...LT.flatMap(T=>[mkP(T.y+4,()=>leanTree(T)),mkP(-900,()=>fallen(T))]),mkP(HOLLOW[3]+6,roof),mkP(BOWL[1]+30,bowl)]);if(!STORY.flags.timber){STORY.flags.timber=1;STORY.title=0}})(stRoom);
 /* ---------- leaves in the air ---------- */
 /* one leaf, turning over as it falls: four shapes, two or three pixels each */
 function leaf(x,y,a,c){const q=((a*1.6|0)%4+4)%4;g.fillStyle=c;if(q==0)g.fillRect(x-4,y-1,8,3),g.fillRect(x-2,y-3,4,7);else if(q==1)g.fillRect(x-3,y-3,4,4),g.fillRect(x-1,y-1,4,4);else if(q==2)g.fillRect(x-1,y-4,3,8);else g.fillRect(x-1,y-3,4,4),g.fillRect(x-3,y-1,4,4)}
 const LC=AUT.flatMap(p=>[p[2],p[3]]);
 function leaves(dt){const L=TF.leaf,z=cam.z,x0=cam.x-W/2/z-60,x1=cam.x+W/2/z+60,y0=cam.y-H/2/z-60,y1=cam.y+H/2/z+60;
   /* every tree in sight lets go of its own, in its own colour; a gust shakes loose many more */
-  for(const p of PR)if(p.k=="tree"&&SX+p.x>x0&&SX+p.x<x1&&SY+p.y>y0&&SY+p.y-330<y1&&L.length<240&&Math.random()<dt*(p.far?.5:1.9)*(1+TF.wind*9)){const P=TREE[p.v%6].P;L.push({x:SX+p.x+rnd(-84,84),y:SY+p.y-rnd(150,270),g:SY+p.y+rnd(-20,46),a:rnd(0,9),s:rnd(.7,1.3),c:pick([P[2],P[2],P[3]]),l:0})}
+  for(const p of timberPieces())if(p.k=="tree"&&SX+p.x>x0&&SX+p.x<x1&&SY+p.y>y0&&SY+p.y-330<y1&&L.length<240&&Math.random()<dt*(p.far?.5:1.9)*(1+TF.wind*9)){const P=TREE[p.v%6].P;L.push({x:SX+p.x+rnd(-84,84),y:SY+p.y-rnd(150,270),g:SY+p.y+rnd(-20,46),a:rnd(0,9),s:rnd(.7,1.3),c:pick([P[2],P[2],P[3]]),l:0})}
   for(const q of L){if(q.l>0){q.l+=dt;continue}q.a+=dt*(1.6+TF.wind*6)*q.s;q.x+=(Math.sin(q.a*1.25)*46+TF.wind*300+10)*dt;q.y+=(34+Math.cos(q.a*2.5)*20)*q.s*dt+(q.up||0)*dt;if(q.up)q.up*=Math.pow(.05,dt);if(q.y>=q.g)q.l=.01}
   TF.leaf=L.filter(q=>q.l<3.2&&q.x>x0-200&&q.x<x1+200)}
 const kick=TF.kick=(x,y,n,v)=>{for(let i=0;i<n;i++)if(TF.leaf.length<330)TF.leaf.push({x:x+rnd(-16,16),y:y-rnd(0,8),g:y+rnd(-8,14),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(.5,1)*v})};
@@ -220,13 +232,13 @@ function landed(T){T.fell=2;T.t=0;STORY.flags[T.flag]=1;if(!R.more.includes(T.lo
   /* once the way to Red Hound is open, that is where he tries again */if(T.i==2){back(LAST);STORY.flags.tfat="hound"}
   /* whoever stands where it lands wishes he did not */for(const d of dogs)if(!d.dead&&d.x>SX+T.x+254&&d.x<SX+T.x+474&&Math.abs(d.y-SY-T.y)<54){if(d.nap)ambWake(d.gp,d);dmgDog(d,7,cats[0],260,0,"bomb");d.stun=2.4}}
 update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];let hid=false;const prevHide=TF.hide,was=S?dogs.map(d=>[d,d.see||0]):null;
-  if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&PR.some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
+  if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&timberPieces().some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
   if(S)TF.hide=hid;f(dt);if(!S||!STORY.on||STORY.room!="timber")return;const e=Math.min(dt,.05);TF.wd=(TF.wd||0)+TF.wind*e*260;
   /* in a leaf heap nobody on watch sees him, unless he is right on top of him */
   if(hid&&!AMBUSH)for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!prevHide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
   /* the forest breathes: now and then a gust, and somewhere far off another tree goes down */
   TF.creak-=e;if(TF.creak<0){TF.creak=rnd(13,22);TF.g=2.6;if(!AMBUSH&&!STORY.talk){tone(70,1.2,"sawtooth",.014,-26);setTimeout(()=>{if(STORY.on&&STORY.room=="timber"){tone(46,.6,"sine",.05,-10);noise(.5,.018,300)}},1300)}noise(1.6,.02,900)}
-  if(!TF.open!=!STORY.flags.ch2){bars();for(const p of PR)if(p.bar)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
+  if(!TF.open!=!STORY.flags.ch2){bars();for(const p of barriers)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
   /* nobody follows him into the village */
   if(inVil(k.x-SX,k.y-SY,20)){if(!STORY.flags.tfvil){STORY.flags.tfvil=1;STORY.place={n:"The village in the trees",t:0}}if(AMBUSH&&!k.down){for(const d of hunting())ambHome(d);zones=[];eps=[];shocks=[];threads=[];floatText(k.x,k.y-84,"They won't follow him in","#ffd98a",true)}}
   TF.g=Math.max(0,(TF.g||0)-e);TF.wind=lerp(TF.wind,TF.g>0?Math.sin(clamp(TF.g/2.6,0,1)*Math.PI):0,1-Math.exp(-e*5));leaves(e);

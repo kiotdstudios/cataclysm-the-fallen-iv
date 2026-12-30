@@ -14,7 +14,7 @@ const MK_TIMBER=[
 ];
 const MK={rooms:MK_ROOMS,trying:/[?&]try=/.test(location.search),data:null};
 {let d=window.MAPS;if(MK.trying)try{d=JSON.parse(localStorage.kcMapTry)||d}catch(e){}
-MK.fix=d=>{d=d&&typeof d=="object"?d:{};const rooms=d.rooms||{};d={away:Array.isArray(d.away)?d.away:[],rooms:{}};/* always in the same order, so two maps can be compared as text */for(const r of Object.keys(MK_ROOMS)){const q=rooms[r]||{};d.rooms[r]={enemies:(q.enemies||[]).filter(e=>e&&isFinite(e.x)&&isFinite(e.y)&&e.t),things:(q.things||[]).filter(o=>o&&o.k&&isFinite(o.x)&&isFinite(o.y)),people:q.people||{}};if(r==="timber")d.rooms[r].away=Array.isArray(q.away)?q.away:[];
+MK.fix=d=>{d=d&&typeof d=="object"?d:{};const rooms=d.rooms||{};d={away:Array.isArray(d.away)?d.away:[],rooms:{}};/* always in the same order, so two maps can be compared as text */for(const r of Object.keys(MK_ROOMS)){const q=rooms[r]||{};d.rooms[r]={enemies:(q.enemies||[]).filter(e=>e&&isFinite(e.x)&&isFinite(e.y)&&e.t),things:(q.things||[]).filter(o=>o&&o.k&&isFinite(o.x)&&isFinite(o.y)),people:q.people||{}};if(r==="timber"){d.rooms[r].away=Array.isArray(q.away)?q.away:[];d.rooms[r].sceneryVersion=q.sceneryVersion===1?1:0;}
   /* the first Iron Maw only stood there; one placed back then is the real one now */
   for(const o of d.rooms[r].things.filter(o=>o.k=="maw"))d.rooms[r].enemies.push({g:"m"+(o.id||r),t:"maw",x:o.x,y:o.y,look:[-1,.3]});d.rooms[r].things=d.rooms[r].things.filter(o=>o.k!="maw")}
   /* the Iron Gate as it was first laid out, until it is saved from the editor once. It always has its Iron Maw */
@@ -22,6 +22,7 @@ MK.fix=d=>{d=d&&typeof d=="object"?d:{};const rooms=d.rooms||{};d={away:Array.is
   if(!d.rooms.pass.enemies.some(e=>e.g=="maw"))d.rooms.pass.enemies.push({g:"maw",t:"maw",x:2790,y:430,look:[-1,.1]});
   /* Migrate pre-Chapter 2 maps, preserving later edits and Red Hound's story-critical pack. */
   const T=d.rooms.timber;if(!rooms.timber||!Array.isArray(rooms.timber.enemies)||(!rooms.timber.enemies.length&&!Array.isArray(rooms.timber.away)))T.enemies=JSON.parse(JSON.stringify(MK_TIMBER));
+  if(MK.timberDefaults&&T.sceneryVersion!==1){const ids=new Set(T.things.map(o=>o.id));T.things=[...MK.timberDefaults.filter(o=>!ids.has(o.id)).map(o=>JSON.parse(JSON.stringify(o))),...T.things];T.sceneryVersion=1;}
   if(!T.enemies.some(e=>e.g==="boss"&&e.t==="redhound"))T.enemies.push(JSON.parse(JSON.stringify(MK_TIMBER.at(-1))));
   /* the story cannot be finished without its four shard dogs */
   for(const[g,x,y,look]of[["e1",955,480,[-1,.2]],["e2",380,1025,[1,.1]],["e3",1835,625,[-.6,1]],["e4",2000,315,[-1,.3]]])if(!d.rooms.stair.enemies.some(e=>e.g==g))d.rooms.stair.enemies.push({g,t:"poodle",x,y,look});return d};
