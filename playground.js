@@ -35,7 +35,7 @@ function place(x,y){if(!stFree(SX+x,SY+y)){floatText(SX+x,SY+y-30,"Can't stand t
   PG.list.push(e);L().push(packFor(e));delete STORY.flags["amb_"+e.id];put(e);if(e.awake)wake(z=>z===e);tone(520,.1,"triangle",.05,160);store();draw()}
 function remove(id){if(PG.pick==id)PG.pick=null;if(PG.drag&&PG.drag.id==id)PG.drag=null;PG.list=PG.list.filter(e=>e.id!=id);const P=L(),i=P.findIndex(p=>p.id==id);if(i>=0)P.splice(i,1);dogs=dogs.filter(d=>d.gp!=id);AMB.on.delete(id);delete STORY.flags["amb_"+id];if(!hunting().length)AMBUSH=false;store();draw()}
 function home(){const k=cats[0];Object.assign(k,{x:SX+PG.spot[0],y:SY+PG.spot[1],vx:0,vy:0,dash:0,rush:null,atk:0,lk:0});STORY.px=k.x;STORY.py=k.y;STORY.cam.x=k.x;STORY.cam.y=k.y-30}
-function reset(){const k=cats[0];if(typeof FROST!=="undefined")FROST.clear(k);if(PG.fight)end("Reset");ambWipe();callouts=[];drops=[];for(const e of PG.list)delete STORY.flags["amb_"+e.id];arm();
+function reset(){const k=cats[0];if(typeof FROST!=="undefined")FROST.clear(k);if(typeof AILMENTS!=="undefined")AILMENTS.clear(k);if(PG.fight)end("Reset");ambWipe();callouts=[];drops=[];for(const e of PG.list)delete STORY.flags["amb_"+e.id];arm();
   Object.assign(k,{down:false,hp:k.mhp,inv:1.2,sta:1,tired:false,dnT:0});home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+.6;draw()}
 function clearAll(){for(const e of PG.list.slice())remove(e.id);reset()}
 /* ---------- picking enemies up and moving them ---------- */
@@ -146,6 +146,8 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
   P.append(el("div",{class:"row"},el("span",{},"Hearts"),el("button",{on:()=>{PG.hearts=Math.max(1,PG.hearts-1);store();draw()}},"-"),el("span",{style:"text-align:center"},String(PG.hearts)),el("button",{on:()=>{PG.hearts=Math.min(10,PG.hearts+1);k.hp=PG.hearts;store();draw()}},"+")));
   if(typeof FROST!=="undefined"){P.append(el("h4",{},"Frostbite test"),el("div",{class:"dim"}, "Frost: "+Math.ceil(FROST.level(k))+"%"+(FROST.frozen(k)?" · Frozen":"")+" — hide the panel to resume"),
     el("div",{class:"row"},el("button",{on:()=>{FROST.apply(k,25);draw()}},"+25%"),el("button",{on:()=>{FROST.clear(k);FROST.apply(k,100);setPanel(false)}},"Freeze"),el("button",{on:()=>{FROST.clear(k);draw()}},"Clear frost")))}
+  if(typeof AILMENTS!=="undefined")for(const kind of AILMENTS.kinds){const name=kind==="poison"?"Poison":"Burn";P.append(el("h4",{},name+" test"),el("div",{class:"dim"},name+": "+Math.ceil(AILMENTS.level(k,kind))+"%"+(AILMENTS.active(k,kind)?" · "+AILMENTS.tuning[kind].activeLabel:"")+" — hide the panel to resume"),
+    el("div",{class:"row"},el("button",{on:()=>{AILMENTS.apply(k,kind,25);draw()}},"+25% "+name),el("button",{on:()=>{AILMENTS.clear(k,kind);AILMENTS.apply(k,kind,100);setPanel(false)}},kind==="poison"?"Poison now":"Ignite"),el("button",{on:()=>{AILMENTS.clear(k,kind);draw()}},"Clear "+kind)))}
   const box=(n,v,set)=>{const i=el("input",{type:"checkbox"});i.checked=v;i.addEventListener("change",()=>{set(i.checked);store();i.blur()});return el("label",{},i,n)};
   P.append(box("Moon power (Chapter 2 moves)",PG.moon,v=>PG.moon=v),box("Can't die (hearts still counted)",PG.god,v=>PG.god=v));
   P.append(el("div",{class:"row"},el("select",{ch:e=>{PG.dm=DM.i=+e.target.value;store();reset()}},...opts(MODES3.map((m,i)=>[i,m.n]),PG.dm)),el("select",{ch:e=>{PG.speed=+e.target.value}},...opts([[1,"Speed 1x"],[.5,"Speed 0.5x"],[.25,"Speed 0.25x"]],PG.speed))));
@@ -160,4 +162,5 @@ const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.
   for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
   const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
 })();
+
 
