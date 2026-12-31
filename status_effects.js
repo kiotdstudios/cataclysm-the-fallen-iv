@@ -37,7 +37,7 @@ const AILMENTS=(()=>{
   function step(k,dt){
     if(!k?.ailments)return;
     if(!ready(k)){clear(k);return}
-    if(!(dt>0)||typeof STORY!=="undefined"&&STORY.on&&STORY.mode!=="play")return;
+    if(!(dt>0)||typeof STORY!=="undefined"&&STORY.on&&(STORY.mode!=="play"||STORY.talk||STORY.card||STORY.fadeTo))return;
     for(const kind of kinds){const s=get(k,kind),t=tuning[kind];if(!s)continue;
       if(s.remaining>0){
         const elapsed=Math.min(dt,s.remaining);s.remaining=Math.max(0,s.remaining-elapsed);s.tick-=elapsed;
@@ -54,7 +54,7 @@ const AILMENTS=(()=>{
     }
   }
   function overlay(k){if(!ready(k))return;for(const kind of kinds){const n=level(k,kind);if(n<25)continue;const t=tuning[kind];g.save();g.fillStyle=t.color;g.globalAlpha=.75;for(let i=0;i<Math.floor(n/15);i++){const a=i*2.39+time*(kind==="burn"?3:1.3),x=k.x+Math.cos(a)*24,y=k.y-8-(i*17%52);g.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,kind==="burn"?4:3,kind==="burn"?6:3)}g.restore()}}
-  function meter(k,kind,y){const n=level(k,kind);if(!n||k.down)return;const t=tuning[kind],a=active(k,kind),x=68,w=232,h=46;
+  function meter(k,kind,y,x=68){const n=level(k,kind);if(!n||k.down)return;const t=tuning[kind],a=active(k,kind),w=232,h=46;
     let label=a?t.activeLabel:kind==="poison"&&n>=75?"SEVERE POISON":kind==="poison"&&n>=50?"WEAKENED":t.label;
     g.save();nine("panel",x,y,w,h,1.1);
     // Simple pixel sigils: droplet / flame, no new art required.
@@ -74,3 +74,4 @@ drawHUD=(f=>()=>{f();const k=cats[0];if(!STORY.on||state!=="play"||STORY.mode!==
   let y=113+(typeof FROST!=="undefined"&&FROST.level(k)>0?50:0);for(const kind of AILMENTS.kinds)if(AILMENTS.level(k,kind)>0){AILMENTS.meter(k,kind,y);y+=50}})(drawHUD);
 stDrink=(f=>spot=>{AILMENTS.clear(cats[0]);return f(spot)})(stDrink);
 for(const spot of SPOTS.timber)if(spot.name==="Rest in the leaves"||spot.name==="Rest by the fire"){const act=spot.act;spot.act=()=>{AILMENTS.clear(cats[0]);return act()}}
+

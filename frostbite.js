@@ -45,7 +45,7 @@ const FROST=(()=>{
     if(!ready(k)){clear(k);return false}
     const s=k.frost;
     if(!(dt>0))return frozen(k);
-    if(typeof STORY!=="undefined"&&STORY.on&&STORY.mode!=="play")return false;
+    if(typeof STORY!=="undefined"&&STORY.on&&(STORY.mode!=="play"||STORY.talk||STORY.card||STORY.fadeTo))return false;
     if(s.freeze>0){
       stopMoves(k);s.freeze=Math.max(0,s.freeze-dt);
       if(s.freeze<=0){s.level=0;s.grace=tuning.thawGrace;s.delay=0;emit(k,16);ring(k.x,k.y,96,white,.3,4);tone(520,.12,"triangle",.04,450);noise(.1,.035,4200)}
@@ -66,8 +66,8 @@ const FROST=(()=>{
   function backIce(k){if(!frozen(k))return;g.save();g.translate(k.x,k.y+12);g.scale(1,.45);glow(0,0,136,blue,.53);g.restore();crystal(k.x-21,k.y+10,35,83,.42);crystal(k.x+19,k.y+9,40,76,.35)}
   function frontIce(k){if(k.down||level(k)<25)return;const n=level(k);if(frozen(k)){crystal(k.x,k.y+14,62,99,.42);crystal(k.x-22,k.y+14,24,44,.85);crystal(k.x+22,k.y+12,25,51,.8);glow(k.x,k.y-40,79,blue,.19)}
     else{g.save();g.fillStyle=blue;g.globalAlpha=.65;for(let i=0;i<Math.floor(n/14);i++){const a=i*2.39+time*.8, y=k.y-9-(i*19%58);g.fillRect(Math.round((k.x+Math.cos(a)*24)/2)*2,Math.round(y/2)*2,3,3)}g.restore()}}
-  function meter(k){const n=level(k);if(!n||k.down)return;
-    const x=68,y=113,w=232,h=46,q=frozen(k),label=q?"FROZEN":n>=75?"SHORT DODGE":n>=50?"SLOWED":n>=25?"CHILLED":"FROSTBITE";
+  function meter(k,x=68,y=113){const n=level(k);if(!n||k.down)return;
+    const w=232,h=46,q=frozen(k),label=q?"FROZEN":n>=75?"SHORT DODGE":n>=50?"SLOWED":n>=25?"CHILLED":"FROSTBITE";
     g.save();nine("panel",x,y,w,h,1.1);icon("ice",x+19,y+23,27);txt(label,x+38,y+17,14,blue,"left");txt(Math.ceil(n)+"%",x+w-9,y+17,14,white,"right");
     const bx=x+38,by=y+25,bw=w-49,gap=3,sw=(bw-gap*9)/10;
     for(let i=0;i<10;i++){g.fillStyle="#2e4255";g.fillRect(bx+i*(sw+gap),by,sw,10);const part=Math.max(0,Math.min(1,n/10-i));if(part){g.fillStyle=q?white:"#67b8fa";g.fillRect(bx+i*(sw+gap),by,sw*part,10)}}
@@ -84,4 +84,5 @@ drawHUD=(f=>()=>{f();const k=cats[0];if(STORY.on&&state==="play"&&STORY.mode==="
 stDrink=(f=>spot=>{FROST.clear(cats[0]);return f(spot)})(stDrink);
 for(const spot of SPOTS.timber)if(spot.name==="Rest in the leaves"||spot.name==="Rest by the fire"){const act=spot.act;spot.act=()=>{FROST.clear(cats[0]);return act()}}
 provOpen=(f=>kind=>{if(!FROST.frozen(cats[0]))return f(kind)})(provOpen);
-provUse=(f=>()=>FROST.frozen(cats[0])?false:f())(provUse);
+provUse=(f=>(k=cats[0])=>FROST.frozen(k)?false:f(k))(provUse);
+
