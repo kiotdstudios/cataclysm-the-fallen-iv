@@ -85,3 +85,16 @@ def save(im, name):
     bb = im.getbbox(); c = im.crop(bb); c.save(R / f"assets/story/connectors/{name}.webp", lossless=True)
     print(f'"{name}":{{x:{X0 + bb[0] * 2},y:{Y0 + bb[1] * 2},w:{c.width * 2},h:{c.height * 2}}}')
 save(under, "wilds"); save(over, "edge-wilds"); print(len(trees), "trees,", front, "in front")
+# the village's south gap: nothing lies down there, so the fence runs on across it, cut from the fence beside it.
+# Only the fence's own pixels (posts, rails, the snow on the post tops), so the old path still shows through.
+V = Image.open(R / "assets/story/village.webp").convert("RGBA")
+src = np.asarray(V.crop((402, 352, 498, 384))).copy()
+lum = src[..., :3].astype(float) @ [.3, .59, .11]
+keep = lum < 62
+post = keep[6:20].mean(0) > .8                      # columns that are a post all the way down
+for y in range(0, 7): keep[y] |= post & (lum[y] > 62)  # the snow cap on each post top
+keep[:3] &= post                                    # nothing else from the strip above the fence
+src[..., 3] = np.where(keep, 255, 0)
+fence = Image.fromarray(src, "RGBA"); a = S["atlas"]["village"]
+fence.save(R / "assets/story/connectors/village-fence.webp", lossless=True)
+print(f'"village-fence":{{x:{a["x"] + 297 * 2},y:{a["y"] + 352 * 2},w:{fence.width * 2},h:{fence.height * 2}}}')

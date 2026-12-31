@@ -30,6 +30,8 @@ const STREAM={
   },
   patch:{
     "edge-wilds":{x:-98,y:-402,w:4498,h:1940},
+    /* the village's south gap is fenced off: nothing lies that way (tools/wilds.py) */
+    "village-fence":{x:688,y:704,w:192,h:64},
     "south-gate":{x:2782,y:1082,w:140,h:166},
     "edge-village":{x:490,y:-6,w:986,h:516},
     "edge-stair":{x:1626,y:-6,w:2188,h:1260},
