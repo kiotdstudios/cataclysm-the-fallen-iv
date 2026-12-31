@@ -354,7 +354,7 @@ function updateFoes(dt){
       ring(z.x,z.y,z.r*1.1,z.slam?"#ff7a3a":"#c04aff",.4,10);burst(z.x,z.y,z.slam?"#ff7a3a":"#c04aff",z.slam?24:16,z.slam?380:300,{glow:true,life:.5,size:8});
       pulse(z.x,z.y,z.r*3,z.slam?"#ff9a4a":"#c04aff",.3);addShake(z.slam?12:7);SFX.boom();splat(z.x,z.y,"#1a0c10",z.r/40,10);gust(z.x,z.y,z.r*2.4,0,0,560);lampSwing=.2;hitProps(z.x,z.y,z.r,rnd(0,TAU),"#ff9a4a",null);if(z.slam){shocks.push({x:z.x,y:z.y,r:z.r*.9,v:430,max:z.r+(z.o&&z.o.type=="boss"?380:z.o&&z.o.type=="breaker"?80:240),hit:new Set()});for(let i=0;i<10;i++)P({x:z.x+rnd(-z.r,z.r)*.6,y:z.y+rnd(-z.r,z.r)*.4,vx:rnd(-160,160),vy:rnd(-420,-200),grav:1100,life:.8,size:rnd(5,9),col:pick(["#7a5a3a","#a07850","#5a4030"]),drag:.99});stop(.05);fxs.push({k:"screen",a:0,ox:0,oy:0,col:"#ff7a3a",t:.18,m:.18})}
       if(!z.slam)mkBolt({x:z.x+rnd(-30,30),y:z.y-340},{x:z.x,y:z.y},"#e0a0ff",8,.3,3);
-      for(const k of cats){if(k.down||k.inv>0)continue;if(Math.hypot(k.x-z.x,(k.y-z.y)/.8)<z.r){if(k.atk>0&&z.o&&!z.slam&&k.lv>=3){parry(k,z.o)}else{hurtCat(k,{x:z.x,y:z.y,vx:0,vy:0,stun:0});if(z.o&&z.o.type=="breaker")heavy(k)}}}
+      for(const k of cats){if(k.down||k.inv>0)continue;if(Math.hypot(k.x-z.x,(k.y-z.y)/.8)<z.r){if(k.atk>0&&z.o&&!z.slam&&k.lv>=3){parry(k,z.o)}else{hurtCat(k,{x:z.x,y:z.y,vx:0,vy:0,stun:0,o:z.o});if(z.o&&z.o.type=="breaker")heavy(k)}}}
       z.life=.2}}
   zones=zones.filter(z=>!z.done||z.life>0&&(z.life-=dt)>0);
   for(const w of shocks){w.r+=w.v*dt;if(Math.random()<dt*30){const a=rnd(0,TAU);P({x:w.x+Math.cos(a)*w.r,y:w.y+Math.sin(a)*w.r*.8,vy:rnd(-160,-60),grav:500,life:.4,size:rnd(4,7),col:pick(["#ff7a3a","#a07850"])})}
@@ -364,7 +364,7 @@ function updateFoes(dt){
     if(e.t>e.life||e.x<AX0-30||e.x>AX1+30||e.y<AY0-30||e.y>AY1+30)e.dead=true;
     for(const k of cats){if(k.down||e.dead)continue;
       if(k.atk>0&&k.lv>=3&&dist(k,e)<k.atkR+10){e.dead=true;SFX.parry();burst(e.x,e.y,"#fff",8,260,{glow:true,life:.25});ring(e.x,e.y,50,"#fff",.2,4);score+=2;continue}
-      if(dist(k,{x:e.x,y:e.y+14})<e.r+16&&k.inv<=0){e.dead=true;const src={x:e.x,y:e.y,vx:0,vy:0,stun:0};if(typeof FROST!=="undefined"&&e.frost>0){if(e.frostOnly)FROST.contact(k,e.frost);else FROST.damage(k,src,e.frost)}else if(typeof AILMENTS!=="undefined"&&e.ailment){if(e.ailmentOnly)AILMENTS.contact(k,e.ailment,e.ailmentAmount);else AILMENTS.damage(k,src,e.ailment,e.ailmentAmount)}else hurtCat(k,src)}}}
+      if(dist(k,{x:e.x,y:e.y+14})<e.r+16&&k.inv<=0){e.dead=true;const src={x:e.x,y:e.y,vx:0,vy:0,stun:0,o:e.o};if(typeof FROST!=="undefined"&&e.frost>0){if(e.frostOnly)FROST.contact(k,e.frost);else FROST.damage(k,src,e.frost)}else if(typeof AILMENTS!=="undefined"&&e.ailment){if(e.ailmentOnly)AILMENTS.contact(k,e.ailment,e.ailmentAmount);else AILMENTS.damage(k,src,e.ailment,e.ailmentAmount)}else hurtCat(k,src)}}}
   eps=eps.filter(e=>!e.dead)}
 function drawTele(d){
   if(isPd(d))return pdTele(d);

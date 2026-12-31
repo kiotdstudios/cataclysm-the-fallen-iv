@@ -25,9 +25,12 @@ const store=()=>{try{const s=Object.assign({},SV0,{sel:PG.sel,tier:PG.tier,wlv:P
 const label=e=>FN[e.t+(e.mini?":mini":"")]+(e.t=="witch"?", level "+e.lv:"")+" ("+(TIERS.find(t=>t[0]==e.tier)||TIERS[1])[1]+")";
 const beaten=e=>!!STORY.flags["amb_"+e.id];
 /* ---------- enemies ---------- */
-function packFor(e){const dx=PG.spot[0]-e.x,dy=PG.spot[1]-e.y,m=Math.hypot(dx,dy)||1;return{id:e.id,back:PG.spot.slice(),foes:[{t:e.t,x:Math.round(e.x),y:Math.round(e.y),look:[dx/m,dy/m],tier:e.tier,lv:e.t=="witch"?e.lv:undefined,mini:e.mini?1:undefined}]}}
+/* a Novice gets the same lower health and guard (and the easy ronin moves) as one placed on the story map; st carries its own stats */
+function packFor(e){const dx=PG.spot[0]-e.x,dy=PG.spot[1]-e.y,m=Math.hypot(dx,dy)||1;return{id:e.id,back:PG.spot.slice(),foes:[Object.assign({t:e.t,x:Math.round(e.x),y:Math.round(e.y),look:[dx/m,dy/m],tier:e.tier,lv:e.t=="witch"?e.lv:undefined,mini:e.mini?1:undefined},e.tier=="novice"&&e.t!="witch"?MK.novice(e.t):null,e.st?{st:e.st}:null)]}}
 const L=()=>PACKS[room]||(PACKS[room]=[]);
 function arm(){const P=L();P.length=0;for(const e of PG.list)P.push(packFor(e))}
+/* new stats take effect at once: the enemy is stood up again with them, and keeps fighting if it was */
+function respawn(e){const p=L().find(p=>p.id==e.id);if(p)p.foes=packFor(e).foes;const was=dogs.some(d=>d.gp==e.id&&!d.dead&&!d.nap);dogs=dogs.filter(d=>d.gp!=e.id);AMB.on.delete(e.id);delete STORY.flags["amb_"+e.id];if(!hunting().length)AMBUSH=false;put(e);if(was||e.awake)wake(z=>z===e)}
 function put(e){const p=L().find(p=>p.id==e.id);if(p&&!AMB.on.has(p.id)&&!beaten(e))ambPlace(p)}
 function wake(test){const k=cats[0];if(!k||k.down)return;for(const e of PG.list)if(test(e))for(const d of packDogs(e.id))if(d.nap)ambWake(e.id,d)}
 function place(x,y){if(!stFree(SX+x,SY+y)){floatText(SX+x,SY+y-30,"Can't stand there","#ff8a8a",true);return}
@@ -63,7 +66,7 @@ function paintTiles(){if(PG.ui)for(const cv of PG.ui.querySelectorAll("canvas[da
 const HOLD=2;
 function setPanel(v){PG.panel=v;if(!v){PG.placing=false;PG.hold=HOLD}store();draw()}
 /* for tests and the console */
-PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:id=>remove(id),move:(id,x,y)=>{const e=PG.list.find(e=>e.id==id);if(e)moveFoe(e,x,y)},cat:i=>setCat(i)};
+PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:id=>remove(id),move:(id,x,y)=>{const e=PG.list.find(e=>e.id==id);if(e)moveFoe(e,x,y)},cat:i=>setCat(i),stats:(id,st)=>{const e=PG.list.find(e=>e.id==id);if(!e)return;const s=ESTATS.clean(e.t,st);if(s)e.st=s;else delete e.st;store();respawn(e);draw()}};
 /* ---------- the fight log ---------- */
 function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
 /* ---------- drops: a beaten enemy leaves fish, and nothing else turns up ---------- */
@@ -120,9 +123,16 @@ const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(10
 #pg .dim{color:#a08a70}#pg .live{margin-top:8px;padding:6px 8px;background:#0e080b;border-radius:7px}#pg label{display:flex;gap:6px;align-items:center;margin-top:5px;cursor:pointer}
 #pg .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pg button.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;font-size:14px;line-height:1.05;text-align:center}
 #pg .tile canvas{width:84px;height:66px;image-rendering:pixelated}#pg .tiles.cats{grid-template-columns:repeat(4,1fr)}#pg .cats canvas{width:56px;height:44px}#pg li{cursor:pointer}#pg li.on{background:#3a1f24;outline:1px solid #ffc84a}#pg .tile[aria-pressed=true] span{color:#1c1016}
+#pg .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin-top:4px}#pg .stats label{flex-direction:column;align-items:stretch;gap:1px;margin:0;font-size:13px;color:#c9a878;cursor:default}#pg .stats input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:#ffe6b0;background:#3a1f24;border:1px solid #6a4a2a;border-radius:6px;padding:2px 6px}#pg .stats input.set{border-color:#ffc84a;color:#ffc84a}
 #pgo{position:fixed;right:10px;top:10px;z-index:10;font:20px 'Jersey 20',sans-serif;color:#ffe6b0;background:#1c1016e6;border:2px solid #a8743a;border-radius:10px;padding:6px 14px;cursor:pointer}`;
 const el=(t,a={},...k)=>{const n=document.createElement(t);for(const i in a)i=="on"?n.addEventListener("click",e=>{a.on(e);n.blur()}):i=="ch"?n.addEventListener("change",e=>{a.ch(e);n.blur()}):n.setAttribute(i,a[i]);n.append(...k);n.tabIndex=-1;return n};
 const opts=(L,v)=>L.map(([k,n])=>{const o=el("option",{value:k},n);if(k==v)o.selected=true;return o});
+/* the picked enemy's own numbers; a gold box is changed from the usual */
+function statsBox(e){const B=ESTATS.of(e.t),st=e.st||{},g=el("div",{class:"stats"});
+  for(const[k,n,step,lo,hi]of ESTATS.fields){if(ESTATS.noHp(e.t)&&(k=="hp"||k=="gd"))continue;const i=el("input",{type:"number",step,min:lo,max:hi,value:st[k]!=null?st[k]:B[k],"data-st":k});if(st[k]!=null)i.className="set";
+    i.addEventListener("keydown",ev=>ev.stopPropagation());i.addEventListener("change",()=>{const s=ESTATS.clean(e.t,Object.assign({},e.st,{[k]:i.value===""?null:+i.value}));if(s)e.st=s;else delete e.st;store();respawn(e);draw()});g.append(el("label",{},el("span",{},n),i))}
+  const d=live(e),now=d?el("div",{class:"dim"},(ESTATS.noHp(e.t)?"":"Health "+Math.max(0,Math.ceil(d.hp))+"/"+d.max+", guard "+(+(d.gm||0).toFixed(1))+", ")+"hits for "+ESTATS.hearts(d)+" heart"+(ESTATS.hearts(d)==1?"":"s")):"";
+  return[el("h4",{},"Stats"),g,now,el("div",{class:"row"},el("button",{on:()=>{delete e.st;store();respawn(e);draw()}},"Reset stats"))]}
 const seg=(L,v,set)=>el("div",{class:"row"},...L.map(([k,n])=>el("button",{"aria-pressed":String(k==v),on:()=>{set(k);store();draw()}},n)));
 function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.append(el("button",{id:"pgo",on:()=>setPanel(true)},"Playground"));return}
   const k=cats[0],P=el("div",{id:"pg"});U.append(P);
@@ -139,7 +149,7 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
   for(const e of PG.list){const d=dogs.find(d=>d.gp==e.id&&!d.dead),st=beaten(e)?"beaten":d?(d.nap?"on watch":"fighting")+(d.type=="witch"?"":" "+Math.max(0,Math.ceil(d.hp))+"/"+d.max):"";
     const li=el("li",{class:e.id==PG.pick?"on":""},el("span",{},e.id.slice(2)+". "+label(e)+" ",el("span",{class:"dim"},st)),el("button",{title:"Remove",on:ev=>{ev.stopPropagation();remove(e.id)}},"x"));li.addEventListener("click",()=>{PG.pick=PG.pick==e.id?null:e.id;draw()});ol.append(li)}
   {const e=PG.pick&&PG.list.find(e=>e.id==PG.pick);if(e)P.append(el("div",{class:"live"},el("b",{},e.id.slice(2)+". "+label(e)),el("div",{class:"dim"},"Drag it on the map to move it. Delete takes it away."),
-    seg([[false,"Stands guard"],[true,"Comes at you"]],!!e.awake,v=>{e.awake=v;if(v)wake(z=>z===e)}),el("div",{class:"row"},el("button",{on:()=>wake(z=>z===e)},"Wake it"),el("button",{on:()=>remove(e.id)},"Remove"))))}
+    seg([[false,"Stands guard"],[true,"Comes at you"]],!!e.awake,v=>{e.awake=v;if(v)wake(z=>z===e)}),el("div",{class:"row"},el("button",{on:()=>wake(z=>z===e)},"Wake it"),el("button",{on:()=>remove(e.id)},"Remove")),...statsBox(e)))}
   if(!PG.list.length)ol.append(el("li",{class:"dim"},"Nobody yet"));
   P.append(el("div",{class:"row"},el("button",{class:"big",on:()=>wake(()=>true)},"Fight!"),el("button",{class:"big",on:reset},"Reset"),el("button",{class:"big",on:clearAll},"Clear")));
   P.append(el("h4",{},"Player"),el("div",{class:"tiles cats"},...CATS.map(([i,n])=>{const cv=el("canvas");catTile(cv,i);return el("button",{class:"tile","aria-pressed":String(i==PG.cat),title:n,on:()=>setCat(i)},cv,el("span",{},n))})));
@@ -160,7 +170,7 @@ const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.
   for(const n of["hwLoad","lsLoad","rhLoad","bkLoad","c2Load"])if(typeof window[n]=="function")window[n]();
   Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.hold=PG.panel?0:HOLD;PG.on=true;STORY.noGoal=true;if(PG.cat!=2)setCat(PG.cat);
   for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
-  const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
+  const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{const a=document.activeElement;if(a&&a.tagName=="INPUT"&&PG.ui.contains(a))return;if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
 })();
 
 

@@ -21,12 +21,13 @@ const AILMENTS=(()=>{
   }
   const canContact=k=>ready(k)&&!(k.inv>0)&&!(k.dash>0);
   function contact(k,kind,amount){return valid(kind)&&canContact(k)&&!k.shield?apply(k,kind,amount):false}
-  function damage(k,source,kind,amount){if(!valid(kind)||!canContact(k))return false;const hp=k.hp;hurtCat(k,source);if(k.hp<hp&&!k.down)apply(k,kind,amount);return k.hp<hp}
-  function melee(k,source,kind,amount){if(!valid(kind)||!canContact(k))return false;const hp=k.hp,hit=foeHit(k,source,source.x,source.y);if(k.hp<hp&&!k.down)apply(k,kind,amount);return hit}
+  const fxOf=s=>typeof ESTATS!=="undefined"?ESTATS.fx(s):1;/* the enemy's status buildup, enemy_stats.js */
+  function damage(k,source,kind,amount){if(source&&source.type)amount*=fxOf(source);/* a shot was scaled when it was fired */if(!valid(kind)||!canContact(k))return false;const hp=k.hp;hurtCat(k,source);if(k.hp<hp&&!k.down)apply(k,kind,amount);return k.hp<hp}
+  function melee(k,source,kind,amount){amount*=fxOf(source);if(!valid(kind)||!canContact(k))return false;const hp=k.hp,hit=foeHit(k,source,source.x,source.y);if(k.hp<hp&&!k.down)apply(k,kind,amount);return hit}
   function projectile(source,target,kind,{amount=35,speed=380,life=2.4,damage:dealsDamage=true}={}){
     if(!valid(kind)||!Number.isFinite(amount)||amount<=0)return null;
     const a=Math.atan2(target.y-source.y,target.x-source.x),dx=Math.cos(a),dy=Math.sin(a),r=source.r||24;
-    const e={x:source.x+dx*r,y:source.y-14+dy*r,vx:dx*speed,vy:dy*speed,t:0,life,r:12,col:tuning[kind].color,o:source,ailment:kind,ailmentAmount:amount,ailmentOnly:!dealsDamage};
+    const e={x:source.x+dx*r,y:source.y-14+dy*r,vx:dx*speed,vy:dy*speed,t:0,life,r:12,col:tuning[kind].color,o:source,ailment:kind,ailmentAmount:amount*fxOf(source),ailmentOnly:!dealsDamage};
     eps.push(e);return e
   }
   function finish(k,kind,s){s.level=0;s.remaining=0;s.tick=0;s.delay=0;s.grace=tuning[kind].grace;floatText(k.x,k.y-79,kind==="burn"?"EXTINGUISHED":"POISON FADED",tuning[kind].color,true);emit(k,kind,5)}

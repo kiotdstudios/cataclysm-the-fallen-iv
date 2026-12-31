@@ -30,13 +30,14 @@ const FROST=(()=>{
   // Use only for a confirmed, non-damaging ice hit (e.g. breath). Shield/dodge/invulnerability block buildup.
   function contact(k,amount){return canContact(k)&&!k.shield?apply(k,amount):false}
   // Normal enemy damage, then status only if a real heart was lost; shield and parry never add frost.
-  function damage(k,source,amount){if(!canContact(k))return false;const hp=k.hp;hurtCat(k,source);if(k.hp<hp&&!k.down)apply(k,amount);return k.hp<hp}
-  function melee(k,source,amount){if(!canContact(k))return false;const hp=k.hp,hit=foeHit(k,source,source.x,source.y);if(k.hp<hp&&!k.down)apply(k,amount);return hit}
+  const fxOf=s=>typeof ESTATS!=="undefined"?ESTATS.fx(s):1;/* the enemy's status buildup, enemy_stats.js */
+  function damage(k,source,amount){if(source&&source.type)amount*=fxOf(source);/* a shot was scaled when it was fired */if(!canContact(k))return false;const hp=k.hp;hurtCat(k,source);if(k.hp<hp&&!k.down)apply(k,amount);return k.hp<hp}
+  function melee(k,source,amount){amount*=fxOf(source);if(!canContact(k))return false;const hp=k.hp,hit=foeHit(k,source,source.x,source.y);if(k.hp<hp&&!k.down)apply(k,amount);return hit}
   // Native enemy projectile: normal collision, parry, lifetime, and map boundaries.
   // Default is a full-freeze shard. A designer can lower frost or make it status-only.
   function shard(source,target,{frost=100,speed=410,life=2.4,damage:dealsDamage=true}={}){
     const a=Math.atan2(target.y-source.y,target.x-source.x),dx=Math.cos(a),dy=Math.sin(a),r=source.r||24;
-    const e={x:source.x+dx*r,y:source.y-14+dy*r,vx:dx*speed,vy:dy*speed,t:0,life,r:12,col:blue,o:source,frost,frostOnly:!dealsDamage};
+    const e={x:source.x+dx*r,y:source.y-14+dy*r,vx:dx*speed,vy:dy*speed,t:0,life,r:12,col:blue,o:source,frost:frost*fxOf(source),frostOnly:!dealsDamage};
     eps.push(e);return e
   }
   function step(k,dt){

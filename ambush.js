@@ -14,7 +14,7 @@ const packOf=id=>(PACKS[STORY.room]||[]).find(p=>p.id==id),packDogs=id=>dogs.fil
 function wetLine(x1,y1,x2,y2){for(let i=1;i<16;i++)if(isWet(x1+(x2-x1)*i/16-SX,y1+(y2-y1)*i/16-SY))return true;return false}
 function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map(a=>a.slice());roninMet=breakerMet=true;if(p.foes.some(f=>f.t=="poodle")){poodleMet=true;pdMeet()}
   for(const f of p.foes){const a=f.path?f.path[0]:[f.x,f.y];spawnDog(f.t,{x:SX+a[0],y:SY+a[1]});const d=dogs[dogs.length-1];Object.assign(d,{gp:p.id,nap:1,see:0,spawn:0,el:false,hx:d.x,hy:d.y,path:f.path,pi:1,pw:rnd(0,1.5),les:f.les,mini:f.mini,lx:(f.look||[1,.3])[0],ly:(f.look||[1,.3])[1],hold:0});
-    if(f.hp)d.hp=d.max=f.t==="witch"?f.hp:Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc;MK.applyRank(d,f)}
+    if(f.hp)d.hp=d.max=f.t==="witch"?f.hp:Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc;MK.applyRank(d,f);if(typeof ESTATS!="undefined")ESTATS.apply(d,f)}
   [fxs,parts,rings,callouts]=keepF}
 function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
   for(const d of L){d.nap=0;d.see=0;d.spd=d.sp0||d.spd;d.ai.cd=rnd(.18,.45);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:d.type=="maw"?240:d.type=="redhound"?246:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
