@@ -67,3 +67,4 @@ run('MK.data=MK.fix({rooms:{stair:{enemies:[{g:"q",t:"ronin",x:5,y:5,st:{hp:40,d
 const editor=read("editor/editor.js"),ea=editor.indexOf("function file()"),eb=editor.indexOf("E.file=file;",ea);run("const PLACE=MK.rooms;"+editor.slice(ea,eb));assert.match(run("file()"),/"st":\{"hp":40,"dmg":2\}/);
 assert.match(editor,/data-st="\$\{k\}"/);assert.match(read("ambush.js"),/ESTATS\.apply\(d,f\)/);assert.match(read("index.html"),/enemy_stats\.js[^<]*<\/script><script src="playground\.js/);
 console.log("Enemy stats: engine numbers, Playground novice, stacking order, damage, defense, speed, aggression, status buildup and resistance, coins and map saving passed.");
+assert.equal(ES.base.redhound.hp,58);assert.ok(ES.base.redhound.hp>ES.base.maw.hp);
