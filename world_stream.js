@@ -122,7 +122,8 @@ function streamRebase(to){
   const carryParts=parts.filter(q=>Math.hypot(q.x-k.x,q.y-k.y)<240);
   STORY.near=null;STORY.title=null;STORY.look=null;STORY.fade=0;STORY.fadeTo=null;
   if(to==="stair")STORY.flags.stair=1;if(to==="pass")STORY.flags.pass=1;
-  stRoom(to,[nx-SX,ny-SY]);Object.assign(k,motion);k.lk=0;k.hitSet?.clear();k.dashSet?.clear();
+  const mate=typeof COOP!=="undefined"?COOP.guest():null,mp=mate?{x:mate.x+dx,y:mate.y+dy,vx:mate.vx,vy:mate.vy}:null;
+  stRoom(to,[nx-SX,ny-SY]);if(mate&&stFree(mp.x,mp.y))Object.assign(mate,mp);Object.assign(k,motion);k.lk=0;k.hitSet?.clear();k.dashSet?.clear();
   if(k.rush){const r=k.rush;r.x0+=dx;r.y0+=dy;r.px+=dx;r.py+=dy;r.set.clear();if(r.rib){const b=r.rib;b.x1+=dx;b.y1+=dy;b.x2+=dx;b.y2+=dy;fxs.push(b)}}
   if(sw){sw.x+=dx;sw.y+=dy;fxs.push(sw)}
   for(const q of [...carryGhosts,...carryParts]){q.x+=dx;q.y+=dy}ghosts.push(...carryGhosts);parts.push(...carryParts);
@@ -256,4 +257,5 @@ function streamMiniPaths(r,x0,y0,sc,xx,yy){
   for(const p of STREAM.roads)if(p.gate(STORY.flags)){g.beginPath();p.points.forEach(([x,y],i)=>i?g.lineTo(xx(x-o.x),yy(y-o.y)):g.moveTo(xx(x-o.x),yy(y-o.y)));g.lineWidth=p.width*2*sc;g.lineJoin="round";g.lineCap="round";g.strokeStyle="#aaa08a";g.stroke()}
   return true;
 }
+
 

@@ -213,10 +213,10 @@ function stFire(f){const{w,h,n,fps}=FIRE,s=fireSheet(),x=SX+f[0],y=SY+f[1],fl=.5
 
 /* ---------- the running story ---------- */
 let stIn={tp:false,x:0,y:0};
-const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);let o=null,b=-1;
+const _read=readPlayer;readPlayer=i=>{if(!STORY.on)return _read(i);if(i===1&&typeof COOP!=="undefined"&&COOP.active())return COOP.read(i)||readDev(null);let o=null,b=-1;
   // whichever controller is doing the most drives Shadow
-  for(const d of allDevs()){const q=readDev(d),m=Math.hypot(q.x,q.y),any=ACTS.some(n=>q[n+"p"]),s=m+(any?2:0)+(ACTS.some(n=>q[n])?1:0)+(d==STORY.dev?.1:0);if(any||m>.3)STORY.dev=d;if(s>b){b=s;o=q}}
-  if(STORY.tapQ){STORY.tapQ=false;o.tp=o.okp=true}stIn=Object.assign({},o);const lock=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card;if(lock&&o.tp)stIn.okp=true;
+  if(typeof COOP!=="undefined"&&COOP.active()){o=readDev(STORY.dev);slots[0].dev=STORY.dev}else for(const d of allDevs()){const q=readDev(d),m=Math.hypot(q.x,q.y),any=ACTS.some(n=>q[n+"p"]),s=m+(any?2:0)+(ACTS.some(n=>q[n])?1:0)+(d==STORY.dev?.1:0);if(any||m>.3)STORY.dev=d;if(s>b){b=s;o=q}}
+  if(STORY.tapQ){STORY.tapQ=false;o.tp=o.okp=true}stIn=Object.assign({},o);if(cats[0].down)for(const n of ACTS)stIn[n]=stIn[n+"p"]=false;const lock=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.card||cats[0].down;if(lock&&o.tp&&!cats[0].down)stIn.okp=true;
   // the press that talks must not also swing or dodge
   if(stIn.okp&&(lock||STORY.near))STORY.hold=true;if(lock||STORY.hold){for(const n of ACTS)o[n]=o[n+"p"]=false;if(lock){o.x=o.y=o.ax=o.ay=0;o.run=false}}if(!stIn.ok&&!stIn.t)STORY.hold=false;return o};
 /* a quick tap can begin and end between two frames, so taps are remembered; tapping the picture also moves the talk along */
@@ -278,7 +278,7 @@ function stWalk(n,dt){const k=cats[0];if(n.t0>0){n.t0-=dt;n.hide=true;return}if(
   if(Math.abs(dx)>6)n.fl=dx>0?1:-1;if(q<=v){n.x=p[0];n.y=p[1];n.i+=n.d;if(n.i>=n.path.length||n.i<0){if(n.once){n.i=1;n.hide=true;n.wt=n.wait;[n.x,n.y]=n.path[0]}else{n.d*=-1;n.i+=n.d*2;{const e=n.d<0?1:0;n.wt=Array.isArray(n.wait)?n.wait[e]:n.wait;if(n.inn&&n.inn[e])n.hide=true;if(n.job)n.job(e,n)}}}}else{n.x+=dx/q*v;n.y+=dy/q*v}}
 const _update=update;update=dt=>{_update(dt);if(STORY.on&&state=="play")stStep(Math.min(dt,.05))};
 const _cam=updateCam;updateCam=(dt,menu)=>{if(!STORY.on||menu)return _cam(dt,menu);const C=STORY.cam,k=cats[0],L=STORY.look,tk=STORY.talk;_cam(dt,menu);
-  const mb=mwView(k),tx=L?L.x:k.x+k.vx*.16+mb[0],ty=L?L.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));/* never so far out that there is something past the edge of the map to see */C.z=Math.max(C.z,W/rw(),H/rh());
+  const party=typeof COOP!=="undefined"?COOP.camera(k):null,mb=mwView(k),tx=L?L.x:party?party.x:k.x+k.vx*.16+mb[0],ty=L?L.y:party?party.y:k.y-34+(tk?(TOUCH.on?-60:46):mb[1]),tz=L?L.z:party?party.z:tk?1.14:1.003*mb[2],f=1-Math.exp(-dt*(L?2.4:4.6));C.x+=(tx-C.x)*f;C.y+=(ty-C.y)*f;C.z+=(tz-C.z)*(1-Math.exp(-dt*2.4));/* never so far out that there is something past the edge of the map to see */C.z=Math.max(C.z,W/rw(),H/rh());
   const hw=W/2/C.z,hh=H/2/C.z;if(typeof streamClamp!="function"||!streamClamp(C,hw,hh)){C.x=clamp(C.x,SX+hw,SX+rw()-hw);C.y=clamp(C.y,SY+hh,SY+rh()-hh);}cam.x=C.x;cam.y=C.y;cam.z=C.z};
 
 /* ---------- drawing ---------- */
@@ -366,7 +366,7 @@ function quitLabel(){return STORY.on?"Leave the story":quitSure()?"Press again t
 function quitFight(){if(state!="play"||NET.role=="client")return;if(STORY.on){endStory();return}
   if(!quitSure()){QT.at=UI.rt;tone(330,.1,"triangle",.06);return}
   QT.at=-9;tone(300,.12);if(score>best){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}toMenu();if(!NET.role)goHome()}
-let lvSt=true;padPause=(f=>()=>{f();if(!paused)QT.at=-9;const b=pads().some(p=>p.buttons[3]&&p.buttons[3].pressed);if(b&&!lvSt&&state=="play"&&paused&&!NET.panel)quitFight();lvSt=b})(padPause);
+let lvSt=true;padPause=(f=>()=>{f();if(!paused)QT.at=-9;const b=(typeof COOP!=="undefined"&&COOP.active()?COOP.primaryPads():pads()).some(p=>p.buttons[3]&&p.buttons[3].pressed);if(b&&!lvSt&&state=="play"&&paused&&!NET.panel)quitFight();lvSt=b})(padPause);
 addEventListener("pointerdown",e=>{if(!paused||state!="play"||NET.panel||!(e.target===c||e.target.id=="pad"))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(Math.abs(x-W/2)<230&&pauseQ()&&Math.abs(y-pauseLay().quit)<20){e.preventDefault();quitFight()}},true);
 /* the title card, designed for the menu build */
 function drawPlace(T,sub,name="THE KINGDOM OF BASTET",sz=72,dy=0){const a=Math.min(1,T*2,(4.2-T)*1.6);if(a<=0)return;g.save();g.globalAlpha=clamp(a,0,1);
@@ -374,4 +374,5 @@ function drawPlace(T,sub,name="THE KINGDOM OF BASTET",sz=72,dy=0){const a=Math.m
   letters(name,W/2,H/2-126,sz,T-.2,{gap:.06,side:"#2a0a3a",a:"#f4eaff",b:"#c9a0ff",c:"#9a6ae0",e:"#e0ccff"});
   if(T>1)txt(sub,W/2,H/2-82,26,"#e8d6c0");g.restore()}
 if(/[?&]opening\b/.test(location.search)||window.STORY_BOOT){STORY.load();const go=setInterval(()=>{if(window.SH&&animAll&&animGot>=animAll&&STORY.ready()&&state=="menu"){clearInterval(go);startStory();if(/opening=stair/.test(location.search)){Object.assign(STORY.flags,{woke:1,stone:1,road:1});STORY.mode="play";STORY.fade=0;STORY.elder.ghost=0;stDown()}}},120)}
+
 

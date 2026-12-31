@@ -24,18 +24,17 @@ function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!
 function ambWipe(){dogs=[];zones=[];eps=[];shocks=[];threads=[];cages=[];fires=[];mwReset();AMB.on.clear();AMBUSH=false}
 function ambHome(d){const f=packOf(d.gp);d.x=d.hx;d.y=d.hy;d.nap=1;d.see=0;d.hp=d.max;d.gd=d.gm;d.vx=d.vy=0;d.stun=0;d.far=0;d.pi=1;aiReset(d,9);if(d.rage){d.rage=0;if(isMw(d))d.sp0/=1.2;else if(d.type=="poodle")d.sh="poodle";d.spd=d.sp0}}
 function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(0,AMB.go-dt);
-  if(k.down){AMB.down+=dt;if(AMB.down>2.1&&!STORY.fadeTo){AMB.down=-9;STORY.fadeTo=()=>{for(const id of new Set(hunting().map(d=>d.gp)))AMB.tries[id]=(AMB.tries[id]||0)+1;ambWipe();callouts=[];drops=drops.filter(p=>p===HP.food);const B=svBack();Object.assign(k,{down:false,hp:k.mhp,inv:2.5,dnT:0,vx:0,vy:0,dash:0,rush:null,atk:0,lk:0,sta:1,tired:false});k.x=STORY.px=SX+B[0];k.y=STORY.py=SY+B[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30;floatText(k.x,k.y-80,"Again.","#d9b8ff",true)}}return}
+  if(cats.every(q=>q.down)){AMB.down+=dt;if(AMB.down>2.1&&!STORY.fadeTo){AMB.down=-9;STORY.fadeTo=()=>{for(const id of new Set(hunting().map(d=>d.gp)))AMB.tries[id]=(AMB.tries[id]||0)+1;ambWipe();callouts=[];drops=drops.filter(p=>p===HP.food);const B=svBack();Object.assign(k,{down:false,hp:k.mhp,inv:2.5,dnT:0,vx:0,vy:0,dash:0,rush:null,atk:0,lk:0,sta:1,tired:false});k.x=STORY.px=SX+B[0];k.y=STORY.py=SY+B[1];STORY.cam.x=k.x;STORY.cam.y=k.y-30;if(typeof COOP!=="undefined")COOP.rest();floatText(k.x,k.y-80,"Again.","#d9b8ff",true)}}return}
   AMB.down=0;
   for(const p of PACKS[STORY.room]||[])if(!AMB.on.has(p.id)&&!F["amb_"+p.id]&&(!p.when||p.when(F)))ambPlace(p);
   const calm=STORY.mode!="play"||STORY.talk||STORY.fadeTo||STORY.fade>.1||STORY.card;
-  for(const d of dogs){if(d.dead||!d.gp)continue;const q=dist(d,k);
+  for(const d of dogs){if(d.dead||!d.gp)continue;const k=typeof COOP!=="undefined"&&COOP.guest()?COOP.nearest(d):cats[0],q=dist(d,k);
     if(d.nap){/* on watch */
       if(d.path){const t=d.path[d.pi],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y);if(m<6){d.pw-=dt;d.vx=d.vy=0;if(d.pw<=0){d.pi=1-d.pi;d.pw=rnd(1,2.2)}}else{d.lx=x/m;d.ly=y/m;d.vx=d.lx*62;d.vy=d.ly*62}}
       else{d.vx=d.vy=0;if(Math.abs(d.x-d.hx)+Math.abs(d.y-d.hy)>3){d.x+=(d.hx-d.x)*dt*2;d.y+=(d.hy-d.y)*dt*2}}
       d.fx=d.lx;d.fy=d.ly;if(calm)continue;
-      const front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.55,R=(front?385:k.sprint?310:190)*dm().see*(d.rank?.see||1),sees=q<R&&!wetLine(d.x,d.y,k.x,k.y)&&!apart(d,k);
-      const hidden=STORY.room=="timber"&&TF.hide&&q>85;
-      d.see=clamp((d.see||0)+(sees&&!hidden?dt*(q<170?12:5)*(d.rank?.react||1):-dt*2),0,1);if(d.see>=1)ambWake(d.gp,d);continue}
+      const seen=cats.filter(k=>!k.down).some(k=>{const q=dist(d,k),front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.55,R=(front?385:k.sprint?310:190)*dm().see*(d.rank?.see||1),hidden=k.i===0&&STORY.room=="timber"&&TF.hide&&q>85;return q<R&&!hidden&&!wetLine(d.x,d.y,k.x,k.y)&&!apart(d,k)});
+      d.see=clamp((d.see||0)+(seen?dt*(q<170?12:5)*(d.rank?.react||1):-dt*2),0,1);if(d.see>=1)ambWake(d.gp,d);continue}
     /* on the hunt: round by the bridge when the river is in the way */
     if(!(d.stun>0)&&d.ai.st=="chase"&&wetLine(d.x,d.y,k.x,k.y)){let b=null,bs=1e9;const W0=d.x-SX<1130;for(const[a,e]of[[[1012,446],[1290,440]],[[978,1028],[1230,1028]]]){const n=W0?a:e,f=W0?e:a,s=Math.hypot(n[0]+SX-d.x,n[1]+SY-d.y)+Math.hypot(f[0]+SX-k.x,f[1]+SY-k.y);if(s<bs){bs=s;b=[n,f,a[1]]}}
       const on=Math.abs(d.y-SY-b[2])<26&&d.x-SX>980&&d.x-SX<1285,t=on?(W0==(k.x-SX<1130)?b[0]:b[1]):b[0],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y)||1;d.vx=x/m*190;d.vy=y/m*190;d.fx=x/m;d.fy=y/m;d.ai.cd=Math.max(d.ai.cd,.35)}
@@ -43,7 +42,7 @@ function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(
   const H=hunting();
   if(AMBUSH){STORY.near=null;/* no talking in the middle of a fight, so the same button only swings */
     for(const p of PACKS[STORY.room]||[])if(AMB.on.has(p.id)&&!F["amb_"+p.id]&&!packDogs(p.id).length){F["amb_"+p.id]=1;AMB.tries[p.id]=0;AMB.won=1}
-    if(!H.length){AMBUSH=false;if(AMB.won){AMB.won=0;AMB.go=5;zones=[];eps=[];shocks=[];slow=Math.max(slow,.45);k.lk=0;callouts=[{s:"CLEARED!",sub:k.hp<k.mhp?"You catch your breath":"",col:"#ffe27a",t:1.5,m:1.5,o:0}];if(k.hp<k.mhp){k.hp++;floatText(k.x,k.y-66,"+1 HEART","#ff6b81",true)}k.cheer=.5;SFX.perfect();tone(523,.2,"triangle",.05);tone(784,.45,"triangle",.05,60)}}}}
+    if(!H.length){AMBUSH=false;if(AMB.won){AMB.won=0;AMB.go=5;zones=[];eps=[];shocks=[];slow=Math.max(slow,.45);k.lk=0;callouts=[{s:"CLEARED!",sub:k.hp<k.mhp?"You catch your breath":"",col:"#ffe27a",t:1.5,m:1.5,o:0}];for(const p of cats)if(!p.down&&p.hp<p.mhp){p.hp++;floatText(p.x,p.y-66,"+1 HEART","#ff6b81",true)}k.cheer=.5;SFX.perfect();tone(523,.2,"triangle",.05);tone(784,.45,"triangle",.05,60)}}}}
 /* a dog on watch neither chases nor strikes */
 update=(f=>dt=>{const S=STORY.on&&state=="play";if(S)for(const d of dogs)if(d.nap){d.spd=0;d.ai.cd=9;d.hopT=9;d.stun=0}f(dt);if(S&&STORY.on&&state=="play")ambStep(Math.min(dt,.05))})(update);
 readPlayer=(f=>i=>{const o=f(i);if(AMBUSH)stIn.okp=false;return o})(readPlayer);
@@ -64,3 +63,4 @@ drawHUD=(f=>()=>{f();if(!STORY.on||STORY.card)return;if(!STORY.talk)mwBar();
   else if(AMB.go>0&&!STORY.talk&&STORY.room=="stair"){const p=stLead(),s=stScreen(SX+p[0],SY+p[1]),a=Math.atan2(s[1]-H/2,s[0]-W/2),b=Math.abs(Math.sin(UI.rt*5))*16,x=W/2+Math.cos(a)*(330+b),y=H/2+Math.sin(a)*(215+b),e=clamp(AMB.go*2,0,1)*clamp((5-AMB.go-.9)*3,0,1);if(e>0){g.save();g.globalAlpha=e;big("GO",x,y+16,54);g.translate(x+Math.cos(a)*78,y+Math.sin(a)*58);g.rotate(a);
     for(const[c,z]of[["#14080f",1.28],["#ffc84a",1]]){g.fillStyle=c;g.beginPath();g.moveTo(26*z,0);g.lineTo(-10*z,-25*z);g.lineTo(-10*z,-10*z);g.lineTo(-28*z,-10*z);g.lineTo(-28*z,10*z);g.lineTo(-10*z,10*z);g.lineTo(-10*z,25*z);g.fill()}g.restore()}}})(drawHUD);
 const H0=()=>H;
+

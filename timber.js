@@ -249,7 +249,7 @@ update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];
   if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&timberPieces().some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
   if(S)TF.hide=hid;f(dt);if(!S||!STORY.on||STORY.room!="timber")return;const e=Math.min(dt,.05);TF.wd=(TF.wd||0)+TF.wind*e*260;
   /* in a leaf heap nobody on watch sees him, unless he is right on top of him */
-  if(hid&&!AMBUSH)for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!prevHide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
+  if(hid&&!AMBUSH&&!(typeof COOP!=="undefined"&&COOP.guest()))for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!prevHide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
   /* the forest breathes: now and then a gust, and somewhere far off another tree goes down */
   TF.creak-=e;if(TF.creak<0){TF.creak=rnd(13,22);TF.g=2.6;if(!AMBUSH&&!STORY.talk){tone(70,1.2,"sawtooth",.014,-26);setTimeout(()=>{if(STORY.on&&STORY.room=="timber"){tone(46,.6,"sine",.05,-10);noise(.5,.018,300)}},1300)}noise(1.6,.02,900)}
   if(!TF.open!=!STORY.flags.ch2){bars();for(const p of barriers)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
@@ -288,3 +288,4 @@ let artOn=0;TF.art=()=>art();function art(){if(artOn)return;artOn=1;const L=[0,1
 if(/try=timber/.test(location.search))art();
 
 }
+

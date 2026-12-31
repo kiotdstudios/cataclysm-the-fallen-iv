@@ -59,9 +59,9 @@ const slots=[0,1,2,3].map(i=>({dev:null,ch:i,cos:0,ready:false})),dst={};let pad
 function togglePause(){if(NET.role!="client")paused=!paused}
 /* the controller's Options (Start) button pauses and resumes a fight. It is read every frame, because the cats stop reading buttons while paused. */
 let padSt=false,padBk=false;
-function padPause(){const b=pads().some(p=>p.buttons[9]&&p.buttons[9].pressed);if(b&&!padSt&&state=="play")togglePause();padSt=b;
+function padPause(){const ps=pads(),coop=typeof COOP!=="undefined"&&COOP.active();const b=ps.some(p=>p.buttons[9]&&p.buttons[9].pressed);if(coop)COOP.poll(ps,UI.dt);else if(b&&!padSt&&state=="play")togglePause();padSt=b;
   /* Circle (B) backs out of the pause menu. It is also the dodge button, so the press is marked as already used */
-  const o=pads().filter(p=>p.buttons[1]&&p.buttons[1].pressed);if(o.length&&!padBk&&state=="play"&&paused&&!NET.panel){togglePause();for(const p of o){const v=dst["pad"+p.index]||(dst["pad"+p.index]={});v.a=v.bk=true}}padBk=o.length>0}
+  const o=(coop?COOP.primaryPads():ps).filter(p=>p.buttons[1]&&p.buttons[1].pressed);if(o.length&&!padBk&&state=="play"&&paused&&!NET.panel){togglePause();for(const p of o){const v=dst["pad"+p.index]||(dst["pad"+p.index]={});v.a=v.bk=true}}padBk=o.length>0}
 /* what those two buttons are called on the controller in use */
 function padNames(){const id=pads().map(p=>p.id).join(" ");return/dualsense/i.test(id)?["Options","Create"]:/054c|dualshock|playstation/i.test(id)?["Options","Share"]:["Start","Select"]}
 /* PlayStation pads get their own shapes in the hints, others get letters */
@@ -387,18 +387,18 @@ function drawZone(z){if(z.done||z.cancel)return;const p=1-z.t/z.m,col=z.slam?"25
 function drawEp(e){if(e.col==THR)return drawNeedle(e);glow(e.x,e.y-12,52,e.col,.7);vfx(15,e.x,e.y-14,54+Math.sin(time*20)*4,Math.atan2(e.vy||0,e.vx||1)-Math.PI/2+Math.PI)}
 function update(rdt){
   tscale+=((slow>0?.35:1)-tscale)*(1-Math.exp(-rdt*(slow>0?22:6)));const dt=rdt*(hitstop>0?.04:1)*tscale;updateStage(dt);updateFx(dt,rdt);hitstop-=rdt;slow-=rdt;time+=dt;
-  for(const k of cats){const inp=readPlayer(k.i);k.inp=inp;
+  for(const k of cats){const inp=readPlayer(k.i),ox=k.x,oy=k.y;k.inp=inp;
     // Status timers use simulation delta, not wall-clock time; pause/hitstop cannot skip a freeze.
     if(typeof AILMENTS!=="undefined")AILMENTS.step(k,dt);
     if(typeof FROST!=="undefined"&&FROST.step(k,dt)){
-      FROST.lockInput(inp);if(STORY.on&&typeof stIn!=="undefined")FROST.lockInput(stIn);
+      FROST.lockInput(inp);if(STORY.on&&k.i===0&&typeof stIn!=="undefined")FROST.lockInput(stIn);
       k.inv=Math.max(0,k.inv-dt);k.hurt=Math.max(0,k.hurt-dt);k.dashCd=Math.max(0,k.dashCd-dt);continue
     }
-    if(k.down){const t0=k.dnT||0;k.dnT=t0+dt;if(t0<FALL&&k.dnT>=FALL){burst(k.x-24,k.y+10,"#e8d6aa",14,190,{life:.45,size:6});addShake(6);tone(90,.14,"sine",.07,-40)}const mates=cats.filter(m=>!m.down&&dist(m,k)<70);if(mates.length){k.rev+=dt*mates.length;if(k.rev>=2){k.down=false;k.hp=2;k.inv=2;k.rev=0;SFX.revive();burst(k.x,k.y,"#ffd1dc",24,260,{glow:true});ring(k.x,k.y,120,"#ffd1dc");floatText(k.x,k.y-60,"BACK IN THE FIGHT!","#ffd1dc",true)}}else k.rev=Math.max(0,k.rev-dt);continue}
+    if(k.down){const t0=k.dnT||0;k.dnT=t0+dt;if(t0<FALL&&k.dnT>=FALL){burst(k.x-24,k.y+10,"#e8d6aa",14,190,{life:.45,size:6});addShake(6);tone(90,.14,"sine",.07,-40)}const mates=cats.filter(m=>!m.down&&dist(m,k)<70);if(mates.length){k.rev+=dt*mates.length;if(k.rev>=2){k.down=false;k.hp=Math.min(k.mhp,2);k.inv=2;k.rev=0;SFX.revive();burst(k.x,k.y,"#ffd1dc",24,260,{glow:true});ring(k.x,k.y,120,"#ffd1dc");floatText(k.x,k.y-60,"BACK IN THE FIGHT!","#ffd1dc",true)}}else k.rev=Math.max(0,k.rev-dt);continue}
     const mv2=Math.hypot(inp.x,inp.y)>.2||inp.tp||inp.ap||inp.hp||inp.lp||k.hv>0||k.atk>0||k.rush||k.charging||k.dash>0||k.hurt>0;k.still=mv2?0:(k.still||0)+dt;if(mv2)k.emo=null;else if(k.emo){k.emo.t+=dt;if(k.emo.t>1.9){k.emo=null;k.still=1.2}}
     if(inp.ep&&!mv2&&poseRow(k,1)){k.emN=(k.emN||0)+1;k.emo={row:1+k.emN%2,t:0};burst(k.x,k.y-60,PC[k.c].glow,10,160,{glow:true,life:.5,shape:"star"});tone(700+k.c*90,.1,"triangle",.05,300)}
     k.atk=Math.max(0,k.atk-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;k.atkBuf=Math.max(0,k.atkBuf-dt);
-    if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);continue}
+    if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);if(typeof COOP!=="undefined")COOP.constrain(k,ox,oy);continue}
     if(k.sta==null)k.sta=1;const want=inp.run&&Math.hypot(inp.x,inp.y)>.3&&!k.charging&&k.atk<=0;
     if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35)*(1+.4*bo(k,"breath"))*(typeof AILMENTS==="undefined"?1:AILMENTS.stamina(k)));if(k.sta>.35)k.tired=false}
     const spd=(k.charging?0:k.hv>0?90:k.atk>0?200:k.sprint?420:260)*(1+.09*bo(k,"quick"))*(typeof FROST==="undefined"?1:FROST.speed(k)),col=PC[k.c];
@@ -408,7 +408,7 @@ function update(rdt){
       P({x:k.x+rnd(-12,12),y:k.y-rnd(4,44),vx:-k.dx*260,vy:-k.dy*260,life:.22,size:3,col:col.glow,glow:true})}
     else{const turn=k.atk<=0&&inp.x*k.vx+inp.y*k.vy<0,f=1-Math.exp(-dt*(k.charging?24:k.atk>0?4.5:turn?26:Math.hypot(inp.x,inp.y)>.1?15:11));if(turn&&Math.hypot(k.vx,k.vy)>200&&!k.skid){k.skid=.18;k.sq=.84;fxSpr(13,k.x,k.y,58,.3,{vx:k.vx*.1,grow:.5,fl:k.vx<0?-1:1});burst(k.x,k.y+12,"#e8d6aa",6,110,{life:.35,size:5})}k.skid=Math.max(0,(k.skid||0)-dt);k.vx+=(inp.x*spd-k.vx)*f;k.vy+=(inp.y*spd-k.vy)*f}
     /* no blow or dodge moves him faster than this; a pile-up of knockbacks once threw him across the map */{const m=Math.hypot(k.vx,k.vy);if(m>VMAX){if(!k.vw){k.vw=1;console.warn("Speed spike on "+k.c+": "+Math.round(m))}k.vx*=VMAX/m;k.vy*=VMAX/m}}
-    k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1);
+    k.x=clamp(k.x+k.vx*dt,AX0,AX1);k.y=clamp(k.y+k.vy*dt,AY0,AY1);if(typeof COOP!=="undefined")COOP.constrain(k,ox,oy);
     lockStep(k,inp);if(k.atk<=0){if(Math.hypot(inp.x,inp.y)>.2){k.fx=inp.x;k.fy=inp.y}if(!k.lk&&Math.hypot(inp.ax,inp.ay)>.35){k.fx=inp.ax;k.fy=inp.ay}}lockFace(k);
     k.dA=Math.max(0,(k.dA||0)-dt);k.anim+=dt*(Math.hypot(k.vx,k.vy)/22);k.inv=Math.max(0,k.inv-dt);k.dashCd=Math.max(0,k.dashCd-dt);k.hurt=Math.max(0,k.hurt-dt);
     k.sqv=(k.sqv||0)+((1-k.sq)*420-(k.sqv||0)*22)*dt;k.sq=clamp(k.sq+k.sqv*dt,.55,1.3);{const v=clamp(k.vx/420,-1.6,1.6)*.13;k.lean=(k.lean||0)+(v-(k.lean||0))*(1-Math.exp(-dt*13))}
@@ -695,7 +695,7 @@ function frame(n){
   if(NET.role=="client"){clientFrame(dt);drawCut();requestAnimationFrame(frame);return}
   if(state=="menu"){time+=dt;updateStage(dt);updateCam(dt,true);menuInput();drawMenu()}
   else{
-    if(!paused&&state=="play")update(dt);else time+=dt;if(!paused)updateCam(dt);
+    if(!paused&&state=="play"){if(typeof COOP==="undefined"||!COOP.selecting())update(dt)}else time+=dt;if(!paused)updateCam(dt);
     overTick(dt);if(state=="menu"){drawMenu();requestAnimationFrame(frame);return}
     draw();
     if(paused)drawPause();
@@ -716,5 +716,6 @@ const scriptsIn=new Promise(r=>document.readyState=="loading"?addEventListener("
 Promise.all([scriptsIn,loadSet("first"),...BASE.map(([n,f])=>load(n,"assets/"+f+".webp").then(()=>{LD.base.got++}))]).then(()=>{buildSheets();loadSet("story").then(()=>loadSet("swarm")).then(loadWear).then(()=>loadSet("fits"))});
 requestAnimationFrame(frame);
 window.__bcw={get combo(){return combo},set combo(v){combo=v;comboT=2.2},set wave(v){wave=v},get state(){return state},get cats(){return cats},get dogs(){return dogs},get wave(){return wave},get waves(){return waves},get drops(){return drops},get coins(){return SAVE.coins},newGame,joined,slots,spawnDog,mkDrop,get paused(){return paused}};
+
 
 

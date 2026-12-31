@@ -31,7 +31,7 @@ function provClose(){PROV.open=null;STORY.mode="play";STORY.hold=true;STORY.near
 function provOpen(kind){if(!provReady()||kind=="market"&&(STORY.room!="timber"||!marketVisible()))return;PROV.open=kind;PROV.msg="";STORY.mode="provisions";STORY.near=null}
 function provBuy(){if(fishCount()>=PROV.cap){PROV.msg="Your satchel is full.";return false}if(SAVE.coins<PROV.cost){PROV.msg="Not enough coins.";return false}
   SAVE.coins-=PROV.cost;STORY.flags.fishStock=fishCount()+1;PROV.msg="Fish added to satchel.";SFX.coin();svWrite(true);if(!SV.off)keep(true);return true}
-function provUse(){const k=cats[0];if(!k||k.down||paused||STORY.talk||STORY.card||(!PROV.open&&(STORY.mode!="play"||STORY.fadeTo||STORY.fade>.1)))return false;
+function provUse(k=cats[0]){if(!k||k.down||paused||STORY.talk||STORY.card||(!PROV.open&&(STORY.mode!="play"||STORY.fadeTo||STORY.fade>.1)))return false;
   if(k.hp>=k.mhp){PROV.msg="Health is already full.";return false}
   if(!fishCount()){PROV.msg="No fish left.";return false}
   if(k.atk>0||k.dash>0||k.rush||k.hurt>0||k.charging){PROV.msg="Finish your move first.";return false}
@@ -49,7 +49,7 @@ startStory=(f=>w=>{PROV.open=null;PROV.msg="";return f(w)})(startStory);
 endStory=(f=>()=>{PROV.open=null;return f()})(endStory);
 stStep=(f=>dt=>{if(!PROV.open)return f(dt);if(stIn.bkp){provClose();return}if(stIn.okp||stIn.tp){if(PROV.open=="market")provBuy();else provUse()} })(stStep);
 addEventListener("keydown",e=>{if(e.repeat||!STORY.on||paused)return;if(e.code=="KeyI"){if(PROV.open)provClose();else provOpen("satchel")}if(e.code=="KeyH"&&!PROV.open)provUse();});
-update=(f=>dt=>{if(STORY.on&&state=="play"&&!paused){const ps=pads(),b=[14,13].map(i=>ps.some(p=>p.buttons[i]&&p.buttons[i].pressed));if(b[0]&&!PROV.pads[0]){if(PROV.open)provClose();else provOpen("satchel")}if(b[1]&&!PROV.pads[1]&&!PROV.open)provUse();PROV.pads=b}f(dt)})(update);
+update=(f=>dt=>{if(STORY.on&&state=="play"&&!paused){const ps=typeof COOP!=="undefined"&&COOP.active()?COOP.primaryPads():pads(),b=[14,13].map(i=>ps.some(p=>p.buttons[i]&&p.buttons[i].pressed));if(b[0]&&!PROV.pads[0]){if(PROV.open)provClose();else provOpen("satchel")}if(b[1]&&!PROV.pads[1]&&!PROV.open)provUse();PROV.pads=b;const guest=typeof COOP!=="undefined"?COOP.guest():null;if(guest){const p=pads().find(p=>"pad"+p.index===slots[1].dev),b=!!p?.buttons[13]?.pressed;if(b&&!guest.fishPad&&!PROV.open)provUse(guest);guest.fishPad=b}}f(dt)})(update);
 // In story mode the two D-pad shortcuts are reserved; the left stick still moves freely.
 readDev=(f=>dev=>{const o=f(dev);if(STORY.on&&dev&&dev.startsWith("pad")){const p=pads().find(p=>"pad"+p.index==dev);if(p){if(p.buttons[14]?.pressed)o.x=dz(p.axes[0]||0);if(p.buttons[13]?.pressed)o.y=dz(p.axes[1]||0)}}return o})(readDev);
 const provPad=document.getElementById("pad");
@@ -63,7 +63,7 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
   if(STORY.room==="timber"&&marketVisible()){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}
-  for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);
+  for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);const mate=typeof COOP!=="undefined"?COOP.guest():null;if(mate)dot(mate.x-SX,mate.y-SY,PC[mate.c].glow,5);
   g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.atan2(k.fy,k.fx));g.fillStyle="#fcf2d5";g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-3,0);g.lineTo(-5,5);g.closePath();g.fill();g.restore();g.restore()}
 drawHUD=(f=>()=>{f();if(!STORY.on||!STORY.flags.woke||STORY.talk||STORY.card||STORY.fade>.15||!cats[0]||paused)return;
   if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&marketVisible()&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
@@ -87,3 +87,4 @@ stFire=f=>{if(f[4]!=="campfire")return oldStoryFire(f);const x=SX+f[0],y=SY+f[1]
   for(let i=0;i<20;i++){const u=(time*(.37+i%5*.09)+i*.31)%1;g.globalAlpha=(1-u)*.88;block(Math.sin(i*17+u*7)*34+u*u*28,-18-u*(108+i%4*24),i%3?2:4,4,i%3?"#ffb143":"#fff0a1")}g.restore();
   for(let i=0;i<6;i++){const u=(time*.19+i/6)%1;vfx(6,x+u*u*62+Math.sin(i+time)*8,y-78-u*140,32+u*54,i+u,.22*Math.sin(u*Math.PI))}glow(x,y-35,135,"#ff8d28",.25*fl)
 };
+
