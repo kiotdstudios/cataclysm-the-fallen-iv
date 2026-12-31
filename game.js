@@ -142,7 +142,7 @@ function spawnDog(type,at){
 }
 function dashCat(k,inp){
   if(k.dashCd>0||k.down){k.dashBuf=.16;return}k.dashBuf=0;let dx=inp.x,dy=inp.y;if(!dx&&!dy){dx=k.fx;dy=k.fy}const m=Math.hypot(dx,dy)||1;k.dx=dx/m;k.dy=dy/m;k.dash=.2;k.dA=.34;k.dashCd=.6;k.dashSet=new Set();k.charging=false;k.chg=0;k.hv=0;pulse(k.x,k.y,240,PC[k.c].glow,.2);k.inv=Math.max(k.inv,.22);SFX.dash();k.sq=.7;fxSpr(13,k.x-k.dx*26,k.y-6,92,.34,{vx:-k.dx*46,vy:-10,fl:k.dx<0?-1:1,grow:.55});endSwing(k);gust(k.x,k.y-20,170,k.dx*420,k.dy*420);kick(k.dx,k.dy,.9);
-  burst(k.x,k.y+8,"#f3e2b8",10,120,{life:.4,size:6});
+  burst(k.x,k.y+8,"#f3e2b8",10,120,{life:.4,size:6});if(typeof AILMENTS!=="undefined")AILMENTS.onDodge(k);
 }
 const STY=[{n:"FLAME STYLE",f:["Ember Swipe","Tiger Blaze","Wildfire Pounce"]},{n:"WATER STYLE",f:["River Cut","Whirling Tide","Endless Rain"]},{n:"MOON STYLE",f:["New Moon","Midnight Prowl","Moonlit Fang"]},{n:"STORM STYLE",f:["Spark Step","Static Cage","Nine-Tail Thunder"]}];
 let waves=[],fxs=[],pulses=[],callouts=[],dim=0,storm=0,stormT=3;
@@ -364,7 +364,7 @@ function updateFoes(dt){
     if(e.t>e.life||e.x<AX0-30||e.x>AX1+30||e.y<AY0-30||e.y>AY1+30)e.dead=true;
     for(const k of cats){if(k.down||e.dead)continue;
       if(k.atk>0&&k.lv>=3&&dist(k,e)<k.atkR+10){e.dead=true;SFX.parry();burst(e.x,e.y,"#fff",8,260,{glow:true,life:.25});ring(e.x,e.y,50,"#fff",.2,4);score+=2;continue}
-      if(dist(k,{x:e.x,y:e.y+14})<e.r+16&&k.inv<=0){e.dead=true;const src={x:e.x,y:e.y,vx:0,vy:0,stun:0};if(typeof FROST!=="undefined"&&e.frost>0){if(e.frostOnly)FROST.contact(k,e.frost);else FROST.damage(k,src,e.frost)}else hurtCat(k,src)}}}
+      if(dist(k,{x:e.x,y:e.y+14})<e.r+16&&k.inv<=0){e.dead=true;const src={x:e.x,y:e.y,vx:0,vy:0,stun:0};if(typeof FROST!=="undefined"&&e.frost>0){if(e.frostOnly)FROST.contact(k,e.frost);else FROST.damage(k,src,e.frost)}else if(typeof AILMENTS!=="undefined"&&e.ailment){if(e.ailmentOnly)AILMENTS.contact(k,e.ailment,e.ailmentAmount);else AILMENTS.damage(k,src,e.ailment,e.ailmentAmount)}else hurtCat(k,src)}}}
   eps=eps.filter(e=>!e.dead)}
 function drawTele(d){
   if(isPd(d))return pdTele(d);
@@ -389,6 +389,7 @@ function update(rdt){
   tscale+=((slow>0?.35:1)-tscale)*(1-Math.exp(-rdt*(slow>0?22:6)));const dt=rdt*(hitstop>0?.04:1)*tscale;updateStage(dt);updateFx(dt,rdt);hitstop-=rdt;slow-=rdt;time+=dt;
   for(const k of cats){const inp=readPlayer(k.i);k.inp=inp;
     // Status timers use simulation delta, not wall-clock time; pause/hitstop cannot skip a freeze.
+    if(typeof AILMENTS!=="undefined")AILMENTS.step(k,dt);
     if(typeof FROST!=="undefined"&&FROST.step(k,dt)){
       FROST.lockInput(inp);if(STORY.on&&typeof stIn!=="undefined")FROST.lockInput(stIn);
       k.inv=Math.max(0,k.inv-dt);k.hurt=Math.max(0,k.hurt-dt);k.dashCd=Math.max(0,k.dashCd-dt);continue
@@ -399,7 +400,7 @@ function update(rdt){
     k.atk=Math.max(0,k.atk-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;k.atkBuf=Math.max(0,k.atkBuf-dt);
     if(k.atk<=0&&k.sw)endSwing(k);if(k.rush){rushStep(k,dt);continue}
     if(k.sta==null)k.sta=1;const want=inp.run&&Math.hypot(inp.x,inp.y)>.3&&!k.charging&&k.atk<=0;
-    if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35)*(1+.4*bo(k,"breath")));if(k.sta>.35)k.tired=false}
+    if(want&&k.sta>0&&!k.tired){k.sprint=true;k.sta=Math.max(0,k.sta-dt*.4);if(k.sta<=0){k.tired=true;floatText(k.x,k.y-60,"winded","#ffd1dc")}}else{k.sprint=false;k.sta=Math.min(1,k.sta+dt*(want?.12:.35)*(1+.4*bo(k,"breath"))*(typeof AILMENTS==="undefined"?1:AILMENTS.stamina(k)));if(k.sta>.35)k.tired=false}
     const spd=(k.charging?0:k.hv>0?90:k.atk>0?200:k.sprint?420:260)*(1+.09*bo(k,"quick"))*(typeof FROST==="undefined"?1:FROST.speed(k)),col=PC[k.c];
     if(k.sprint&&Math.hypot(k.vx,k.vy)>300){k.runT=(k.runT||0)-dt;if(k.runT<=0){k.runT=.06;ghost(k,.28,.2);P({x:k.x+rnd(-8,8),y:k.y+16,vx:-k.vx*.15,vy:rnd(-60,-20),life:.4,size:rnd(4,7),col:"#e8d6aa"})}}
     if(k.dash>0){k.dash-=dt;const ds=820*(typeof FROST==="undefined"?1:FROST.dodge(k));k.vx=k.dx*ds;k.vy=k.dy*ds;k.afterT-=dt;if(k.afterT<=0){k.afterT=.028;ghost(k,.7,.26)}
@@ -516,7 +517,11 @@ function hurtCat(k,d){
   if(k.shield){k.shield=false;k.inv=1;ring(k.x,k.y,90,"#7fb7ff",.4,8);burst(k.x,k.y,"#7fb7ff",22,260,{glow:true});SFX.hit();addShake(5);const q=dist(k,d)||1;d.vx+=(d.x-k.x)/q*500;d.vy+=(d.y-k.y)/q*500;d.stun=.5;return}
   k.hp--;k.inv=1.3;k.hurt=.35;SFX.hurt();addShake(12);stop(.06);flashA=.1;hudKick=1;k.hudK=1;endSwing(k);zoom=Math.max(zoom,.02);
   const q=dist(k,d)||1;k.vx=(k.x-d.x)/q*520;k.vy=(k.y-d.y)/q*520;k.sq=.6;burst(k.x,k.y,"#ff6b81",16,260,{glow:true});floatText(k.x,k.y-60,"-1","#ff6b81");ring(k.x,k.y,80,"#ff6b81",.3,5);
-  if(k.hp<=0){if(typeof FROST!=="undefined")FROST.clear(k);k.down=true;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;floatText(k.x,k.y-70,cats.length>1?"DOWN! stand close to revive":"DOWN!","#fff",true);addShake(16)}
+  if(k.hp<=0)downCat(k)
+}
+function downCat(k){if(typeof FROST!=="undefined")FROST.clear(k);k.down=true;k.hp=0;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;if(typeof AILMENTS!=="undefined")AILMENTS.clear(k);floatText(k.x,k.y-70,cats.length>1?"DOWN! stand close to revive":"DOWN!","#fff",true);addShake(16)}
+// A confirmed ailment deals periodic heart damage without knockback, hitstop, or stun.
+function ailmentHeart(k,kind,col){if(k.down||k.hp<=0)return false;k.hp--;k.hudK=1;hudKick=1;floatText(k.x,k.y-60,"-1 "+kind.toUpperCase(),col);ring(k.x,k.y,65,col,.25,3);tone(180,.09,"triangle",.035,-70);if(k.hp<=0){endSwing(k);downCat(k)}return true
 }
 function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"#fff6a0",14,200,{glow:true});
   if(p.t=="scroll"){if(k.lv<5){k.lv++;SFX.perfect();callouts.push({s:LVN[k.lv],sub:PC[k.c].n+" learned a NEW TECHNIQUE",col:PC[k.c].col,t:2.2,m:2.2,o:callouts.length});floatText(k.x,k.y-60,LVD[k.lv],"#fff2b0");ring(k.x,k.y,180,PC[k.c].glow,.5,8);pulse(k.x,k.y,400,PC[k.c].glow,.4)}else{score+=50;floatText(k.x,k.y-60,"+50","#fff6a0")}}
@@ -711,4 +716,5 @@ const scriptsIn=new Promise(r=>document.readyState=="loading"?addEventListener("
 Promise.all([scriptsIn,loadSet("first"),...BASE.map(([n,f])=>load(n,"assets/"+f+".webp").then(()=>{LD.base.got++}))]).then(()=>{buildSheets();loadSet("story").then(()=>loadSet("swarm")).then(loadWear).then(()=>loadSet("fits"))});
 requestAnimationFrame(frame);
 window.__bcw={get combo(){return combo},set combo(v){combo=v;comboT=2.2},set wave(v){wave=v},get state(){return state},get cats(){return cats},get dogs(){return dogs},get wave(){return wave},get waves(){return waves},get drops(){return drops},get coins(){return SAVE.coins},newGame,joined,slots,spawnDog,mkDrop,get paused(){return paused}};
+
 
