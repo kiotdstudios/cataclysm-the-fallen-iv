@@ -57,7 +57,7 @@ chooseAtk=(f=>(d,q)=>isHw(d)?null:f(d,q))(chooseAtk);
 enemyAct=(f=>(d,t,dt)=>isHw(d)?hwAct(d,t,dt):f(d,t,dt))(enemyAct);
 drawTele=(f=>d=>{if(!isHw(d))f(d)})(drawTele);
 /* ---------- lights out ---------- */
-function hwDark(d,t){if(HW.on){hwTo(d,"roam",{cd:2});return}HW.who=d;HW.n=hwLv(d)>1?4:3;HW.on=1;HW.t=0;HW.next=2.3;HW.c={x:t.x,y:t.y};HW.o=Math.atan2(d.y-t.y,d.x-t.x);hwTo(d,"dark");d.vx=d.vy=0;for(const k of cats)k.lk=0;TG.cur=null;hwDeal();hwLaugh();tone(60,1.4,"sine",.1,-18);if(!STORY.flags.met_dark){STORY.flags.met_dark=1;callouts.push({s:"LIGHTS OUT",sub:"Only one of them has eyes.",col:HWC,t:2.6,m:2.6,o:0})}}
+function hwDark(d,t){if(HW.on){hwTo(d,"roam",{cd:2});return}HW.who=d;HW.n=hwLv(d)>1?4:3;HW.on=1;HW.t=0;HW.next=2.3;HW.c={x:t.x,y:t.y};HW.o=Math.atan2(d.y-t.y,d.x-t.x);hwTo(d,"dark");d.vx=d.vy=0;for(const k of cats)k.lk=0;TG.cur=null;hwDeal();hwLaugh();tone(60,1.4,"sine",.1,-18);if(STORY.on?!STORY.flags.met_dark:SWARM.first("dark")){if(STORY.on)STORY.flags.met_dark=1;callouts.push({s:"LIGHTS OUT",sub:"Only one of them has eyes.",col:HWC,t:2.6,m:2.6,o:0})}}
 function hwDeal(){const r=Math.floor(rnd(0,HW.n));HW.L=[0,1,2,3].slice(0,HW.n).map(i=>({i,real:i==r,sp:1,x:HW.c.x,y:HW.c.y,st:"ring",t:0,b:rnd(0,1)}))}
 function hwPop(L,k,hurt=1){L.pop=.01;L.k=hurt&&k;SFX.boom();noise(.3,.12,900);tone(700,.5,"sawtooth",.06,-520);addShake(8);hwFx("face",L.x,L.y,.55,1,1.5);ring(L.x,L.y-40,120,HWC,.35,7);for(const z of HW.L)if(z!==L)z.sp=.9;if(hurt)hwLaugh();HW.next=Math.max(HW.next,1.5)}
 function hwLights(d,dt){HW.t+=dt;if(HW.t>.5)HW.on=2;const k0=cats.find(k=>!k.down);if(!k0)return;HW.c.x=lerp(HW.c.x,k0.x,1-Math.exp(-dt*3));HW.c.y=lerp(HW.c.y,k0.y,1-Math.exp(-dt*3));const fast=HW.L.some(l=>l.sp>0);HW.o+=dt*(fast?7:.5);HW.next-=dt;
