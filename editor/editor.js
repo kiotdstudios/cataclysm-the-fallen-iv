@@ -49,7 +49,7 @@ function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.s
   $("selectFilter").value=E.filter;$("gridSize").value=String(E.gridSize);$("frame").disabled=!E.sel;
   $("assetBox").hidden=E.library!=="assets";$("sceneBox").hidden=E.library!=="scene";
   ov.classList.toggle("hand",E.tool==="hand"||E.space);ov.classList.toggle("erase",E.tool==="erase"&&!E.space);ov.classList.toggle("put",!E.space&&E.tool==="place"&&!!E.put);ov.classList.toggle("on",false);
-  $("modeHelp").textContent=({select:"Click to select · drag to move · Alt-click cycles",hand:"Drag to pan · wheel or pinch to zoom",place:E.put?"Click to place · V returns to selection":"Choose an asset from the library",erase:"Click an object to erase · V returns to selection"})[E.tool]}
+  $("modeHelp").textContent=({select:"Drag object to move · drag empty ground to pan · Alt-click cycles",hand:"Drag to pan · wheel or pinch to zoom",place:E.put?"Click to place · V returns to selection":"Choose an asset from the library",erase:"Click an object to erase · V returns to selection"})[E.tool]}
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
 const connector=()=>typeof streamRoad!=="undefined"&&streamRoad(E.room);
@@ -60,7 +60,7 @@ const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.
 /* ---------- the game's own loop, held still ---------- */
 const minZ=()=>Math.min(W/rw(),H/rh());
 function clampCam(){const C=E.cam,m=minZ();C.z=clamp(C.z,m*.96,2.4);const hw=W/2/C.z,hh=H/2/C.z;C.x=rw()<=hw*2?rw()/2:clamp(C.x,hw,rw()-hw);C.y=rh()<=hh*2?rh()/2:clamp(C.y,hh,rh()-hh)}
-const fit=()=>{E.cam={x:rw()/2,y:rh()/2,z:minZ()*.96}};
+const fit=()=>{E.cam={x:rw()/2,y:rh()/2,z:minZ()*.96};drawNavigator()};
 function start(){
   update=dt=>{time+=dt;for(const k of cats)k.hp=k.mhp;for(const d of dogs){const e=d.e||{};d.fx=d.lx;d.fy=d.ly;d.see=0}for(const a of[parts,fxs,rings])a.length=0};
   updateCam=()=>{clampCam();cam.x=SX+E.cam.x;cam.y=SY+E.cam.y;cam.z=E.cam.z};
@@ -155,7 +155,8 @@ $("side").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(D.a==="nostats"&&s?.t==="enemies"){delete s.o.st;done()}
   else if(D.a=="stand"){delete s.o.to;done()}else if(D.a=="walk"&&!s.o.to){let to=[s.o.x+120,s.o.y];for(const v of[[120,0],[-120,0],[0,90],[0,-90],[70,50],[-70,-50]])if(stFree(SX+s.o.x+v[0],SY+s.o.y+v[1])){to=[s.o.x+v[0],s.o.y+v[1]];break}s.o.to=to;done()}});
 $("side").addEventListener("change",e=>{const t=e.target;if(t.dataset.axis&&E.sel){const i=E.sel,v=t.value.trim()===""?NaN:Number(t.value);commitPosition(i,t.dataset.axis==="x"?v:i.o.x,t.dataset.axis==="y"?v:i.o.y);panel()}else if(t.id=="walk")E.walk=t.checked;else if(t.dataset.w){const A=folksAway(),i=A.indexOf(t.dataset.w);if(t.checked){if(i>=0)A.splice(i,1)}else if(i<0)A.push(t.dataset.w);done()}else if(t.dataset.st&&E.sel?.t==="enemies"){const o=E.sel.o,s=ESTATS.clean(o.t,Object.assign({},o.st,{[t.dataset.st]:t.value===""?null:+t.value}));if(s)o.st=s;else delete o.st;done()}else if(t.dataset.a=="type"&&E.sel){E.sel.o.t=t.value;delete E.sel.o.hp;delete E.sel.o.lv;delete E.sel.o.st;t.blur();done()}});
-$("rooms").addEventListener("change",e=>{const r=e.target.value;if(!PLACE[r])return;E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab=tabs()[0][0];build();fit();ui()});
+function chooseRoom(r,point){if(!PLACE[r])return;if(E.dr){restoreDrag(E.dr);E.dr=null;ov.classList.remove("drag")}E.room=r;location.hash=r;E.sel=null;E.put=null;E.brush=null;E.tool="select";E.filter="all";E.sceneLimit=80;$("sceneSearch").value="";$("assetSearch").value="";if(!tabs().some(t=>t[0]==E.tab))E.tab=tabs()[0][0];build();fit();ui();if(point){E.cam.z=Math.max(E.cam.z,.8);E.cam.x=point[0];E.cam.y=point[1];clampCam();drawNavigator()}}
+$("rooms").addEventListener("change",e=>chooseRoom(e.target.value));
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tool)setTool(b.dataset.tool);else if(b.id==="grid"){E.grid=!E.grid;toolState()}else if(b.id==="snap"){E.snap=!E.snap;if(E.snap)E.grid=true;toolState()}else if(b.id==="frame"){frameSelection();sceneList()}});
 $("selectFilter").onchange=()=>{E.filter=$("selectFilter").value;if(E.sel&&!eligible(E.sel))E.sel=null;E.sceneLimit=80;panel()};
 $("gridSize").onchange=()=>{E.gridSize=Number($("gridSize").value)||16;toolState()};
@@ -181,13 +182,13 @@ ov.addEventListener("pointerdown",e=>{if(!E.ready)return;ov.setPointerCapture(e.
   if(w){E.sel=w;E.dr={k:"to",i:w,to:w.o.to.slice(),...D};panel();return}
   E.pickAt=[x,y];const i=selectAt(x,y,e.altKey);
   if(i){E.sel=i;E.dr={k:"move",i,dx:i.o.x-x,dy:i.o.y-y,ox:i.o.x,oy:i.o.y,to:i.o.to&&i.o.to.slice(),...D};panel()}
-  else{E.sel=null;E.dr={k:"blank",...D};panel()}
+  else{E.dr={k:"blank",...D}}
 });
 ov.addEventListener("pointermove",e=>{if(!E.ready)return;const old=PT.get(e.pointerId);if(old&&PT.size===2){const o=[...PT].find(p=>p[0]!==e.pointerId)[1],a=Math.hypot(old[0]-o[0],old[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);PT.set(e.pointerId,[e.clientX,e.clientY]);const m=at({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});if(a>10)zoom(b/a,m[0],m[1]);return}
   if(old)PT.set(e.pointerId,[e.clientX,e.clientY]);const[x,y,s]=at(e);E.mx=x;E.my=y;E.over=true;const D=E.dr;
   if(!D){ov.classList.toggle("on",E.tool==="select"&&!E.space&&!!hit(x,y));return}
   if(D.cx!=null&&!D.mv){if(Math.hypot(e.clientX-D.cx,e.clientY-D.cy)<5)return;D.mv=1}
-  if(D.k==="pan"){dragCamera(e,x,y,s);return}
+  if(D.k==="pan"||D.k==="blank"){dragCamera(e,x,y,s);return}
   if(D.k==="to"){D.i.o.to=[coord(x,rw()),coord(y,rh())];return}
   if(D.k==="move"){let X=coord(x+D.dx,rw()),Y=coord(y+D.dy,rh());if(e.shiftKey){if(Math.abs(X-D.ox)>=Math.abs(Y-D.oy))Y=D.oy;else X=D.ox}place(D.i,X,Y);if(D.to)D.i.o.to=shiftedPath(D.to,X-D.ox,Y-D.oy);
     const m=MT.items.find(p=>p.mt===D.i.o)||drops.find(p=>p.mt===D.i.o);if(m){m.x=SX+X;m.y=SY+Y}for(const input of $("sel").querySelectorAll("[data-axis]"))input.value=Math.round(D.i.o[input.dataset.axis]);}
@@ -198,13 +199,14 @@ const up=e=>{PT.delete(e.pointerId);ov.classList.remove("drag");const D=E.dr;if(
   else if(D.k==="erase"&&!D.mv&&D.i){E.sel=D.i;del();panel()}
   else if(D.k==="to"&&D.mv)done();
   else if(D.k==="move"&&D.mv){if(D.i.t==="people"){const p=R().people,m=p[D.i.key]||[0,0];p[D.i.key]=[m[0]+D.i.o.x-D.ox,m[1]+D.i.o.y-D.oy]}E.pickAt=[D.i.o.x,D.i.o.y-8];done()}
-  else if(D.k==="pan")sceneList();
+  else if(D.k==="blank"&&!D.mv){E.sel=null;panel()}
+  else if(D.k==="pan"||D.k==="blank")sceneList();
 };
 ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);ov.addEventListener("pointerleave",()=>{if(!E.dr){E.over=false;ov.classList.remove("on")}});ov.addEventListener("contextmenu",e=>e.preventDefault());
 ov.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=at(e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y)},{passive:false});
 window.EDKEY=e=>{if(!E.ready)return;const k=e.key,m=e.ctrlKey||e.metaKey,low=k.toLowerCase();
   if(e.type==="keyup"){if(k===" "&&E.space){E.space=false;toolState()}return}
-  if($("dlg").open)return;
+  if($("dlg").open||$("worldDlg").open)return;
   if(k===" "&&!m){e.preventDefault();E.space=true;toolState();return}
   if(m&&low==="z"){e.preventDefault();e.shiftKey?step(E.redo,E.undo):step(E.undo,E.redo)}
   else if(m&&low==="y"){e.preventDefault();step(E.redo,E.undo)}
@@ -212,9 +214,50 @@ window.EDKEY=e=>{if(!E.ready)return;const k=e.key,m=e.ctrlKey||e.metaKey,low=k.t
   else if(k==="Escape"){if(E.dr){restoreDrag(E.dr);E.dr=null;build()}E.sel=null;setTool("select")}
   else if((k==="Delete"||k==="Backspace")&&!m){e.preventDefault();del()}
   else if(!m&&!e.altKey&&["v","h","b","x","g","s","f"].includes(low)){e.preventDefault();const tool={v:"select",h:"hand",b:"place",x:"erase"}[low];if(tool)setTool(tool);else if(low==="g"){E.grid=!E.grid;toolState()}else if(low==="s"){E.snap=!E.snap;if(E.snap)E.grid=true;toolState()}else{frameSelection();sceneList()}}
+  else if(k.startsWith("Arrow")&&(!E.sel||E.tool==="hand"||E.space)){e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(v){const n=(e.shiftKey?240:80)/E.cam.z;E.cam.x+=v[0]*n;E.cam.y+=v[1]*n;clampCam();drawNavigator()}}
   else if(k.startsWith("Arrow")&&E.sel){e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],n=(E.snap?E.gridSize:1)*(e.shiftKey?10:1),s=E.sel;commitPosition(s,s.o.x+v[0]*n,s.o.y+v[1]*n)}
 };
 window.addEventListener("blur",()=>{if(E.space){E.space=false;toolState()}});
+/* ---------- world and area navigation (view only: never touches MK.data) ---------- */
+const nav=$("navCanvas"),worldCanvas=$("worldCanvas"),worldDlg=$("worldDlg");
+function navTransform(c,x,y,w,h){const z=Math.min((c.width-12)/w,(c.height-12)/h);return {x,y,z,ox:(c.width-w*z)/2,oy:(c.height-h*z)/2}}
+const navXY=(T,x,y)=>[T.ox+(x-T.x)*T.z,T.oy+(y-T.y)*T.z];
+function navPoint(c,T,e){const r=c.getBoundingClientRect();return [T.x+((e.clientX-r.left)*c.width/r.width-T.ox)/T.z,T.y+((e.clientY-r.top)*c.height/r.height-T.oy)/T.z]}
+function navImage(g,T,A,im){if(!A||!im?.complete||!im.naturalWidth)return;const [x,y]=navXY(T,A.x,A.y);g.drawImage(im,x,y,A.w*T.z,A.h*T.z)}
+function navBox(g,T,A,col){const [x,y]=navXY(T,A.x,A.y);g.strokeStyle=col;g.lineWidth=1.5;g.strokeRect(x,y,A.w*T.z,A.h*T.z)}
+function navBase(c){const g=c.getContext?.("2d");if(!g)return null;g.fillStyle="#0b1022";g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;return g}
+function navAtlas(){return typeof STREAM==="undefined"?null:STREAM}
+function drawNavigator(){if(!E.ready&&typeof ROOMS==="undefined")return;const g=navBase(nav);if(!g)return;const w=rw(),h=rh(),T=navTransform(nav,0,0,w,h),A={x:0,y:0,w,h},S=navAtlas(),road=S?.roads.find(p=>p.id===E.room),src=S?.paint[E.room];
+  if(road&&src){navImage(g,T,A,src.im);for(const r of [road.a,road.b]){const a=S.atlas[r];navImage(g,T,{...a,x:a.x-src.x,y:a.y-src.y},STORY.img?.[r])}}
+  else navImage(g,T,A,STORY.img?.[E.room]);
+  navBox(g,T,A,"#746454");const C=E.cam,hw=W/2/C.z,hh=H/2/C.z,l=Math.max(0,C.x-hw),t=Math.max(0,C.y-hh),r=Math.min(w,C.x+hw),b=Math.min(h,C.y+hh);
+  const [x,y]=navXY(T,l,t);g.fillStyle="#ffd98a20";g.fillRect(x,y,(r-l)*T.z,(b-t)*T.z);navBox(g,T,{x:l,y:t,w:r-l,h:b-t},"#ffd98a");
+  $("navArea").textContent=PLACE[E.room];$("zoomLevel").textContent=Math.round(C.z*100)+"%";
+}
+function navMove(e){const T=navTransform(nav,0,0,rw(),rh()),[x,y]=navPoint(nav,T,e);E.cam.x=x;E.cam.y=y;clampCam();drawNavigator()}
+nav.addEventListener("pointerdown",e=>{if(!E.ready||e.button!==0)return;if(E.dr)return;nav.setPointerCapture(e.pointerId);E.navPointer=e.pointerId;navMove(e)});
+nav.addEventListener("pointermove",e=>{if(E.navPointer===e.pointerId)navMove(e)});
+for(const k of ["pointerup","pointercancel","lostpointercapture"])nav.addEventListener(k,e=>{if(E.navPointer===e.pointerId)E.navPointer=null});
+nav.addEventListener("wheel",e=>{if(!E.ready)return;e.preventDefault();const T=navTransform(nav,0,0,rw(),rh()),[x,y]=navPoint(nav,T,e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y);drawNavigator()},{passive:false});
+$("navFit").onclick=fit;
+function worldTransform(){const S=navAtlas();if(!S)return null;const A=Object.values(S.atlas),P=S.roads.flatMap(r=>r.points);const x=Math.min(...A.map(a=>a.x),...P.map(p=>p[0]))-100,y=Math.min(...A.map(a=>a.y),...P.map(p=>p[1]))-100,r=Math.max(...A.map(a=>a.x+a.w),...P.map(p=>p[0]))+100,b=Math.max(...A.map(a=>a.y+a.h),...P.map(p=>p[1]))+100;return navTransform(worldCanvas,x,y,r-x,b-y)}
+function drawWorld(){const S=navAtlas(),T=worldTransform(),g=navBase(worldCanvas);if(!S||!T||!g)return;
+  for(const A of Object.values(S.paint))navImage(g,T,A,A.im);
+  for(const [r,A] of Object.entries(S.atlas))navImage(g,T,A,STORY.img?.[r]);
+  for(const A of Object.values(S.patch||{}))navImage(g,T,A,A.im);
+  for(const p of S.roads){g.beginPath();p.points.forEach(([x,y],i)=>i?g.lineTo(...navXY(T,x,y)):g.moveTo(...navXY(T,x,y)));g.strokeStyle=E.room===p.id?"#ffd98a":"#d8c6a5";g.lineWidth=E.room===p.id?5:2.5;g.lineCap="round";g.stroke()}
+  for(const [r,A] of Object.entries(S.atlas)){navBox(g,T,A,E.room===r?"#ffd98a":"#d8c6a5");const [x,y]=navXY(T,A.x+A.w/2,A.y+A.h/2);g.font="bold 12px sans-serif";g.textAlign="center";const n=PLACE[r].replace(" (Ch. 2)","");const w=g.measureText(n).width+10;g.fillStyle="#100b13dd";g.fillRect(x-w/2,y-10,w,20);g.fillStyle="#fff4e0";g.fillText(n,x,y+4)}
+}
+function worldPick(x,y){const S=navAtlas();if(!S)return null;
+  for(const [r,A] of Object.entries(S.atlas))if(x>=A.x&&x<=A.x+A.w&&y>=A.y&&y<=A.y+A.h)return [r,[x-A.x,y-A.y]];
+  let best=null,d=Infinity;for(const p of S.roads){const q=streamProject(p,x,y);if(q.d<d&&q.d<=Math.max(p.width,150)){d=q.d;best=[p.id,[q.x-S.paint[p.id].x,q.y-S.paint[p.id].y]]}}return best;
+}
+function worldChoose(r,point){worldDlg.close();chooseRoom(r,point)}
+function openWorld(){if(!E.ready)return;const root=$("worldAreas");root.replaceChildren();for(const r of Object.keys(PLACE)){const b=document.createElement("button");b.textContent=PLACE[r];b.setAttribute("aria-pressed",String(r===E.room));b.onclick=()=>worldChoose(r);root.append(b)}worldDlg.showModal();drawWorld()}
+$("worldOpen").onclick=openWorld;$("worldClose").onclick=()=>worldDlg.close();
+worldCanvas.addEventListener("click",e=>{const T=worldTransform();if(!T)return;const q=worldPick(...navPoint(worldCanvas,T,e));if(q)worldChoose(...q)});
+setInterval(()=>{if(E.ready){drawNavigator();if(worldDlg.open)drawWorld()}},140);
+
 /* ---------- trying it, and putting it in the game ---------- */
 $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];let p=[E.cam.x,E.cam.y];if(s)p=[s.o.x-150,s.o.y+40];/* the nearest open ground to what is being looked at */
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}
