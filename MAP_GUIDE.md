@@ -137,3 +137,6 @@ Timberfall, the falls and the divide road lie 640 world px further south than be
 - `kittens.js`: places are in **world** coordinates (`at`). Flags `kt0..kt4` (1 following, 2 home) and `kthome` (houses mended, in the order of `KT_HOUSES`). `houseA2..houseD2, houseS2` are the mended pictures; moving a burnt house in the editor moves its mended one too.
 - `falls.js`: fish sheets `fish2`, `splash2`, `fishcat`. `kick(dx,dy,v)` is the camera kick, not dust.
 - `leaves.js`: only the look of hiding; the rule (`TF.hide`) is in `timber.js`.
+
+## The long trail to the falls
+The falls lie at y 3808. `falls-road` may have `wide` ellipses (clearings) beside its points. Sign, pot, shrine, chest and benches are pieces in `falls-road`; `trail.js` gives them their use wherever they are moved. `camp.webp` also holds the Iron Gate outpost's tent, stall, banners, flag, wall and the four Forge icons.

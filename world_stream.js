@@ -10,7 +10,7 @@ const STREAM={
     stair:{x:1632,y:0,w:2176,h:1248},
     pass:{x:4096,y:-130,w:3296,h:768},
     timber:{x:3600,y:2200,w:6720,h:1536},
-    falls:{x:2032,y:2408,w:1376,h:768}
+    falls:{x:2032,y:3808,w:1376,h:768}
   },
   /* OPEN WORLD: every road is open from the start. Nothing on the way is locked behind a boss or a chapter; whoever walks into
      stronger enemies early does so at their own risk. `gate` stays so a road could still be shut for a scene. */
@@ -19,8 +19,8 @@ const STREAM={
     {id:"iron-road",a:"stair",b:"pass",width:70,gate:()=>true,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
     /* over the lower bridge, then down the river's east bank and out of the snow */
     {id:"river-road",a:"stair",b:"timber",width:60,gate:()=>true,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1380],[2880,1560],[2836,1720],[2810,1880],[2852,2040],[2940,2200],[3080,2340],[3220,2450],[3360,2560],[3500,2626],[3600,2640],[3740,2640]],warm:true},
-    /* off the river road just before Timberfall, down beside the cliff to the pool. It shares the river road's last stretch, so it hands over well down the trail */
-    {id:"falls-road",a:"timber",b:"falls",width:42,gate:()=>true,points:[[3740,2640],[3600,2640],[3500,2626],[3360,2560],[3330,2640],[3270,2732],[3170,2832],[3070,2908],[2992,2924],[2960,2970],[2810,3076],[2680,3108]]},
+    /* off the river road just before Timberfall, a long way down through the forest beside the river, past two clearings, to the pool. It shares the river road's last stretch, so it hands over well down the trail */
+    {id:"falls-road",a:"timber",b:"falls",width:44,gate:()=>true,wide:[[2996,2836,170,96],[3264,3400,160,100],[3410,3480,110,50]],points:[[3740,2640],[3600,2640],[3500,2626],[3360,2560],[3220,2460],[3144,2568],[3036,2660],[2996,2836],[3156,2976],[3310,3060],[3350,3200],[3296,3400],[3200,3580],[3000,3650],[2950,3680],[3120,3792],[3256,3940],[3240,4120],[3120,4240],[2992,4324],[2960,4370],[2810,4476],[2680,4508]]},
     /* HEAVEN'S DIVIDE, section 1 of 3: out of Timberfall's east exit behind Red Hound, then bending north. It ends in the forest for now (a==b: no handover);
        sections 2 and 3 carry it on up to the marble floor. Shut until Chapter 2 is won, like the exit it leaves by. */
     {id:"divide-road",a:"timber",b:"timber",width:52,gate:F=>!!F.ch2,points:[[10160,2982],[10320,2976],[10500,2962],[10640,2930],[10750,2876],[10812,2810],[10846,2756]]}
@@ -30,11 +30,11 @@ const STREAM={
      piece in maps.js. village.webp, stair.webp and pass.webp are cut from this same picture, so there is no join to see.
      The three roads have no picture of their own (`of`): they are the parts of the ground that the editor opens under their names. flow: the river. */
   paint:{
-    ground:{x:-760,y:-800,w:8560,h:4040,flow:[1420,70,530,1922]},
+    ground:{x:-760,y:-800,w:8560,h:5440,flow:[1420,70,530,2622]},
     "mountain-road":{x:-760,y:-800,w:4160,h:3800,of:"ground"},
     "iron-road":{x:3200,y:-800,w:4600,h:2940,of:"ground"},
     "river-road":{x:1600,y:1000,w:2760,h:2000,of:"ground"},
-    "falls-road":{x:2600,y:2440,w:1200,h:800,of:"ground"},
+    "falls-road":{x:2600,y:2440,w:1200,h:2200,of:"ground"},
     /* PixelLab Edit (Pro), two 512 x 512 pieces continued from Timberfall's real east edge; masters in the private repo */
     "divide-road":{x:10320,y:2320,w:1344,h:1024}
   },
@@ -50,7 +50,7 @@ if(typeof Image!=="undefined")for(const [id,A] of [...Object.entries(STREAM.pain
   if(A.of)continue; // part of a bigger picture
   A.im=new Image();A.im.src="assets/story/connectors/"+id+".webp";
   /* the river in three lengths: above Frostfall, through it (Frostfall runs that part itself while he is there) and below */
-  if(A.flow){const[x,y,w]=A.flow,im=new Image();im.src="assets/story/connectors/"+id+"_flow.webp";A.wet=[[0,330],[330,624,"stair"],[954,580],[1534,388,"falls"]].map(([sy,h,here])=>({x,y:y+sy,w,h,sy,at:-1,L:null,im,here}))}
+  if(A.flow){const[x,y,w]=A.flow,im=new Image();im.src="assets/story/connectors/"+id+"_flow.webp";A.wet=[[0,330],[330,624,"stair"],[954,640],[1594,640],[2234,388,"falls"]].map(([sy,h,here])=>({x,y:y+sy,w,h,sy,at:-1,L:null,im,here}))}
 }
 /* The connectors are independent scenery layers in the editor, not loading zones.
    Their local origin is the painted rectangle in world space. */
@@ -77,7 +77,8 @@ function streamProject(road,x,y){
   }
   best.t=best.s/total;return best;
 }
-const streamOnRoad=(r,x,y)=>streamOpen(r).some(p=>streamProject(p,x,y).d<=p.width);
+/* wide: clearings along a road, each an ellipse [x, y, half width, half height] */
+const streamOnRoad=(r,x,y)=>streamOpen(r).some(p=>streamProject(p,x,y).d<=p.width||p.wide?.some(([a,b,c,d])=>((x-a)/c)**2+((y-b)/d)**2<=1));
 const streamInMap=(r,x,y)=>{const o=streamRegion(r);return x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h};
 /* World-space bounds include adjacent corridors, but collision still limits movement to
    the original polygons and road ribbons. Story-only lower bounds also permit north exits. */
@@ -211,7 +212,7 @@ function streamPiece(id,o){const A=streamPainting({id});if(A)streamShow(A.im,SX+
 function streamBase(o){const k=(t,x0,y0,x1,y1)=>{const T=STREAM.tile[t];if(!T?.im?.complete||!T.im.naturalWidth)return;T.p=T.p||g.createPattern(T.im,"repeat");
     const u=(cam.x-W/2/cam.z-SX+o.x)/2-4,v=(cam.y-H/2/cam.z-SY+o.y)/2-4,a=Math.max(x0/2,u),b=Math.max(y0/2,v),c=Math.min(x1/2,u+W/cam.z/2+8),d=Math.min(y1/2,v+H/cam.z/2+8);if(c<=a||d<=b)return;
     g.save();g.translate(SX-o.x,SY-o.y);g.scale(2,2);g.fillStyle=T.p;g.fillRect(a,b,c-a,d-b);g.restore()};
-  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,2040,1e5,1e5);k("woods",1570,3220,1e5,1e5)}
+  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,2040,1e5,1e5);k("woods",1570,4620,1e5,1e5)}
 function streamRoadDraw(p,o){
   const A=streamPiece(p.id,o);if(!A||!A.wet)return;
   // the river runs here just as it does in Frostfall

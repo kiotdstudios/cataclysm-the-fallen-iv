@@ -3,7 +3,7 @@
    after Chapter 1  a tent with a cat warming up beside it, a watch fire by the gate, and a lookout with a lantern up on the cliff
    after Chapter 2  banners on the arch, a half-built wall with a carpenter, and Tora's trading post, Maw's Forge, on the yard floor
    after Chapter 3  the wall finished and a flag on the cliff
-   The tent, banners, flag and stall are drawn here in code until their pictures come (docs/CLAUDE_ORDER_OUTPOST_ART.md).
+   Their pictures are in camp.webp (trail.js loads it).
    Maw's Forge sells four things made from what Iron Maw left behind. They are kept with the rest of the shop (SAVE.own) and work in the story. */
 const OP={tent:[2380,240],warm:[2462,252],fire:[2930,262],look:[2962,66],wall:[2712,238],carp:[2636,248],trader:[2330,604],stall:[2414,610],banners:[[3028,112],[3192,112]],flag:[3238,40]};
 const opStage=()=>{const F=STORY.flags;return !F.ch1?0:F.ch3?3:F.ch2?2:1};
@@ -20,27 +20,17 @@ stRoom=(f=>(r,at)=>{f(r,at);if(r!="pass"||!STORY.npcs)return;const L=opCast();ST
   for(const n of L){const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,n,f:()=>stNpc(n)};Object.defineProperty(p,"x",{get:()=>SX+n.x,set(){}});Object.defineProperty(p,"y",{get:()=>SY+n.y,set(){}});props.push(p)}})(stRoom);
 /* what the cat bumps into; each foot is out of the way until its stage comes */
 const opFoot=(at,rx,ry,s,dy=0)=>{const o=[0,0,rx,ry];Object.defineProperties(o,{0:{get:()=>opHere(s)?at[0]:-1e7},1:{get:()=>opHere(s)?at[1]+dy:-1e7}});return o};
-ROOMS.pass.solid.push(opFoot(OP.tent,92,22,1),opFoot(OP.fire,24,9,1),opFoot(OP.wall,44,9,2),opFoot(OP.stall,40,12,2));
-/* ---------- the camp, drawn in code for now ---------- */
-function opTent(x,y){shadow(x,y+4,96,.4);g.save();g.translate(x,y);g.scale(1.6,1.6);g.translate(-x,-y);
-  g.fillStyle="#5c4532";g.beginPath();g.moveTo(x-60,y);g.lineTo(x,y-74);g.lineTo(x+60,y);g.closePath();g.fill();
-  g.fillStyle="#8a6a48";g.beginPath();g.moveTo(x-60,y);g.lineTo(x,y-74);g.lineTo(x+14,y);g.closePath();g.fill();
-  g.fillStyle="#1c1216";g.beginPath();g.moveTo(x-6,y);g.lineTo(x+4,y-44);g.lineTo(x+26,y);g.closePath();g.fill();
-  g.fillStyle="#e8eef8";g.beginPath();g.moveTo(x-26,y-42);g.lineTo(x,y-74);g.lineTo(x+26,y-42);g.lineTo(x+14,y-46);g.lineTo(x,y-62);g.lineTo(x-14,y-46);g.closePath();g.fill();
-  g.fillStyle="#3a2a20";g.fillRect(x-2,y-86,4,14);g.fillStyle="#a3262a";g.fillRect(x+2,y-86,14,8);g.restore()}
-function opBanner(x,y){const s=Math.sin(time*1.7+x)*3;g.save();g.fillStyle="#2a1d18";g.fillRect(x-16,y-4,32,5);
-  g.fillStyle="#8e1f24";g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x+13+s,y+70);g.lineTo(x+s,y+58);g.lineTo(x-13+s,y+70);g.closePath();g.fill();
-  g.fillStyle="#e0b24a";const px=x+s*.5,py=y+30;g.beginPath();g.arc(px,py+3,5,0,TAU);g.fill();for(const[a,b]of[[-6,-5],[-2,-8],[2,-8],[6,-5]]){g.beginPath();g.arc(px+a,py+b,2.2,0,TAU);g.fill()}g.restore()}
-function opFlag(x,y){g.save();g.fillStyle="#2a1d18";g.fillRect(x-2,y-96,4,98);g.fillStyle="#8e1f24";g.beginPath();g.moveTo(x+2,y-94);
-  for(let i=0;i<=8;i++)g.lineTo(x+2+i*7,y-94+Math.sin(time*4+i*.8)*3*i/8);for(let i=8;i>=0;i--)g.lineTo(x+2+i*7,y-66+Math.sin(time*4+i*.8)*3*i/8);g.closePath();g.fill();
-  g.fillStyle="#e0b24a";g.beginPath();g.arc(x+30,y-80+Math.sin(time*4+3)*1.5,5,0,TAU);g.fill();g.restore()}
-function opStall(x,y){g.save();shadow(x,y+4,44,.4);g.fillStyle="#3a2a20";g.fillRect(x-40,y-70,5,70);g.fillRect(x+35,y-70,5,70);
-  for(let i=0;i<6;i++){g.fillStyle=i%2?"#201417":"#d8762a";g.fillRect(x-46+i*16,y-80,16,14)}
-  g.fillStyle="#211416";g.fillRect(x-38,y-28,76,30);g.fillStyle="#6b4a34";g.fillRect(x-36,y-28,72,10);g.fillStyle="#a8764a";g.fillRect(x-35,y-28,70,3);
-  FORGE.forEach((z,i)=>icon(z.ic,x-27+i*18,y-34,20));g.restore()}
+ROOMS.pass.solid.push(opFoot(OP.tent,92,22,1),opFoot(OP.fire,24,9,1),opFoot(OP.wall,44,9,2),opFoot(OP.stall,64,14,2,-10));
+/* ---------- the camp ---------- */
+/* pieces of camp.webp (PixelLab): x, y, w, h on the sheet, drawn with the middle of its foot at x, y */
+function opCut(r,x,y,al=1,z=2){const im=STORY.img.camp;if(!im||!im.complete||!im.naturalWidth)return;g.save();g.globalAlpha*=al;g.imageSmoothingEnabled=false;g.drawImage(im,...r,Math.round(x-r[2]*z/2),Math.round(y-r[3]*z),r[2]*z,r[3]*z);g.restore()}
+function opTent(x,y){KIT.tentCat.draw(x,y+2)}
+function opBanner(x,y){const f=(time*3.2+x*.01|0)%4;opCut([352+f*40,20,39,57],x,y+92,1,1.6)}
+function opFlag(x,y){const f=(time*8|0)%6;opCut([[17,128,44,70],[80,130,46,68],[145,130,45,68],[209,130,45,68],[272,130,46,68],[337,128,45,70]][f],x+36,y+2)}
+function opStall(x,y){KIT.stallCat.draw(x,y+2)}
 stProps=(f=>()=>{f();if(STORY.room!="pass")return;const q=(y,fn)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:fn};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+y,set(){}});return p};
   props.push(q(OP.tent[1],()=>opHere(1)&&opTent(SX+OP.tent[0],SY+OP.tent[1])),q(OP.fire[1],()=>opHere(1)&&stFire(OP.fire)),
-    q(OP.wall[1],()=>{if(!opHere(2))return;KIT.wall.draw(SX+OP.wall[0],SY+OP.wall[1]);if(opStage()>=3)KIT.wall.draw(SX+OP.wall[0]+84,SY+OP.wall[1])}),
+    q(OP.wall[1],()=>{if(!opHere(2))return;if(opStage()>=3)KIT.wallCat.draw(SX+OP.wall[0]+42,SY+OP.wall[1]);else KIT.wall.draw(SX+OP.wall[0],SY+OP.wall[1])}),
     q(OP.stall[1],()=>opHere(2)&&opStall(SX+OP.stall[0],SY+OP.stall[1])),q(200,()=>{if(!opHere(2))return;for(const[x,y]of OP.banners)opBanner(SX+x,SY+y)}),q(OP.flag[1],()=>opHere(3)&&opFlag(SX+OP.flag[0],SY+OP.flag[1])))})(stProps);
 lightPass=(f=>()=>{f();if(!opHere(1))return;const[x,y]=OP.fire;glow(SX+x,SY+y-14,150+Math.sin(time*7)*8,"#ff6a1f",.34);glow(SX+OP.warm[0],SY+OP.warm[1]-10,70,"#ff8a3a",.25);glow(SX+OP.look[0]+18,SY+OP.look[1]-70,60+Math.sin(time*5)*4,"#ffc070",.3)})(lightPass);
 /* ---------- Maw's Forge ---------- */
@@ -48,6 +38,9 @@ const FORGE=[{id:"f_coat",cost:2400,n:"Ember Coat",d:"Burning ground can't hurt 
   {id:"f_bomb",cost:2700,n:"Ember Bombs",d:"Every fourth demon you defeat bursts into fire and burns the ones near it.",ic:"bomb"},
   {id:"f_trail",cost:3000,n:"Burnt Iron Charm",d:"Your dodge leaves a trail of fire that burns demons.",ic:"fire"},
   {id:"f_key",cost:3600,n:"Iron Key Edge",d:"Heavy slashes send a line of fire along the ground, like Iron Maw's cleaver.",ic:"ikey"}];
+/* their own pictures, once the sheet and the shop's icons are both there */
+(function art(){const im=STORY.img.camp;if(!im||!im.complete||!im.naturalWidth||ICN.ikey==null||!IMG.icons)return setTimeout(art,120);const S=IMG.icons,k=document.createElement("canvas"),n=S.width/48;k.width=S.width+192;k.height=48;const x=k.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(S,0,0);
+  [["ecoat",420,139,48,44],["ebomb",491,133,37,50],["etrail",560,139,24,42],["ekey",614,139,40,47]].forEach(([id,a,b,w,h],i)=>{const q=Math.min(1,46/Math.max(w,h));x.drawImage(im,a,b,w,h,(n+i)*48+24-w*q/2,24-h*q/2,w*q,h*q);ICN[id]=n+i;FORGE[i].ic=id});IMG.icons=k})();
 const FG={open:false,i:0,msg:"",ny:0,kills:0,lines:[]};
 const fgOwn=id=>SAVE.own.includes(id),forgeOn=id=>STORY.on&&fgOwn(id);
 const fgTrader=()=>STORY.room=="pass"&&STORY.npcs?.find(n=>n.forge);

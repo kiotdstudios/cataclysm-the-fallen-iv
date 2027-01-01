@@ -6,7 +6,7 @@ const KITTENS=[
   {n:"Yuki",at:[2106,1126],say:[["Yuki","I followed the lanterns. Then there weren't any more lanterns."],["Shadow","There's one more. Me. Stay close."]],home:"I can see our roof! We HAVE a roof!"},
   {n:"Taro",at:[7230,420],say:[["Taro","I'm not crying. The wind is very sharp here."],["Shadow","It is. Let's get you out of it."]],home:"I was brave the whole way. You saw it."},
   {n:"Kabo",at:[2896,1800],say:[["Kabo","I hid so well that nobody found me. For two days."],["Shadow","You win. Come home."]],home:"Is there food? I smelled food."},
-  {n:"Suzu",at:[2450,3120],say:[["Suzu","The water is so loud. I couldn't hear if the dogs were coming."],["Shadow","They won't. Not while I'm here."]],home:"It's quiet here. Good quiet."},
+  {n:"Suzu",at:[2450,4520],say:[["Suzu","The water is so loud. I couldn't hear if the dogs were coming."],["Shadow","They won't. Not while I'm here."]],home:"It's quiet here. Good quiet."},
   {n:"Mei",at:[7080,3506],say:[["Mei","The leaves kept me warm. Are the bad dogs gone?"],["Shadow","The ones that were in my way are."]],home:"Everybody's here. Everybody!"}];
 const KT_HOUSES=["houseD","houseC","houseB","houseA","houseS"],KT={img:new Image(),him:new Image(),L:[],trail:[],sc:null,mew:3,bar:0,puff:[]};KT.img.src="assets/story/kittens5.webp";KT.him.src="assets/story/houses2.webp";
 const ktF=i=>STORY.flags["kt"+i]||0,ktHome=()=>KITTENS.filter((_,i)=>ktF(i)==2).length,ktGuest=()=>typeof COOP!=="undefined"&&COOP.guest();

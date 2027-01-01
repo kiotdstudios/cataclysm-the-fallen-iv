@@ -41,14 +41,14 @@ for k in [*P, *O]:
         say(not cut, f"cuts        {k}: " + (f"hard line at art {name} = {cut}" if cut else f"none across {name}"))
 # the whole world, flat: roads first, regions over them, as the game does
 x0, y0 = min(b["x"] for b in box.values()), min(b["y"] for b in box.values())
-x1, y1 = max(b["x"] + b["w"] for b in box.values()), max(b["y"] + b["h"] for b in box.values())
+x1, y1 = max(b["x"] + b["w"] for b in box.values()), max(b["y"] + b["h"] for b in box.values())  + 800   # the tiles go on below the last picture
 W = Image.new("RGBA", ((x1 - x0) // 2 + 1, (y1 - y0) // 2 + 1))
 # past the pictures the snow or the forest floor goes on as a tile (streamBase in world_stream.js)
 _t = lambda n: Image.open(R / f"assets/story/connectors/tile_{n}.webp").convert("RGBA")
 def _fill(n, a, b, c, d):
     t = _t(n); m = np.asarray(t); ys = (np.arange(max(0, (b - y0) // 2), min(W.height, (d - y0) // 2)) + y0 // 2) % t.height; xs = (np.arange(max(0, (a - x0) // 2), min(W.width, (c - x0) // 2)) + x0 // 2) % t.width
     if len(xs) and len(ys): W.paste(Image.fromarray(m[ys][:, xs]), (max(0, (a - x0) // 2), max(0, (b - y0) // 2)))
-_fill("snow", x0, y0, x1, y1); _fill("woods", 7780, 2040, x1, y1); _fill("woods", 1570, 2980, x1, y1)
+_fill("snow", x0, y0, x1, y1); _fill("woods", 7780, 2040, x1, y1); _fill("woods", 1570, 4380, x1, y1)
 for k in [*P, *A, *O]:
     b = box[k]; i = art[k].resize((round(b["w"] / 2), round(b["h"] / 2)), Image.NEAREST); W.alpha_composite(i, (int((b["x"] - x0) / 2), int((b["y"] - y0) / 2)))
 w = np.asarray(W).astype(float)
@@ -94,7 +94,7 @@ for reg, polys in F.items():
         if e > worst: worst, at = e, (int(X), int(Y))
     say(worst <= VOID, f"empty       {reg} floor: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
 # 4c. everything that stands is a piece the editor knows, and no list has two pieces with one id
-kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8")
+kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8") + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "trail.js").read_text(encoding="utf-8"))
 M = json.loads(subprocess.check_output(["node", "-e", 'global.window=global;require("vm").runInThisContext(require("fs").readFileSync("maps.js","utf8"));console.log(JSON.stringify(MAPS.rooms))'], cwd=R))
 for r, q in M.items():
     un = sorted({o["k"] for o in q["things"] if not re.search(r'(?<![\w])"?%s"?(?![\w])' % re.escape(o["k"]), kit)}); ids = [o["id"] for o in q["things"]]
