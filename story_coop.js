@@ -2,7 +2,9 @@
 /* Local, same-screen two-player Story. Only Shadow owns quests, dialogue and saves.
    Guest is session-only; joining never writes a second character into the story save. */
 const COOP=(()=>{
-  const roster=[0,1,3],tuning=Object.freeze({hpScale:1.5,leash:490,reviveRange:70});
+  const roster=[0,1,3],tuning=Object.freeze({hpScale:1.5,leash:490,fightLeash:900,reviveRange:70});
+  /* Diel 12-31: in a fight (ambush or any awake enemy) the cats may spread much further before Player 2 is pulled back */
+  const fighting=()=>!!(typeof AMBUSH!=="undefined"&&AMBUSH)||dogs.some(d=>d&&!d.dead&&!d.nap&&d.hp>0);
   let pending=null,guestMemory=null,previous=new Map(),missing=0,primaryLost=null,primaryMissing=0;
   const active=()=>!!(STORY.on&&state==="play"&&!NET.role&&!window.PG);
   const guest=()=>active()?(cats.find(k=>k.i===1)||null):null;
@@ -78,8 +80,10 @@ const COOP=(()=>{
   function follow(){
     const k=guest(),s=leader();if(!k||!s)return;
     k.lv=s.lv; if(k.mhp!==s.mhp){const diff=s.mhp-k.mhp;k.mhp=s.mhp;if(!k.down)k.hp=Math.max(1,Math.min(k.mhp,k.hp+Math.max(0,diff)))}
+    /* Diel 12-31: a downed cat stays where it fell (the partner walks over to revive it), and nobody is pulled while Shadow is down */
+    if(k.down||s.down)return;
     if(!calm()){if(dist(k,s)>180)place(k);return}
-    if(!stFree(k.x,k.y)||dist(k,s)>tuning.leash){place(k);if(!k.down)floatText(k.x,k.y-68,"Stay together",PC[k.c].glow)}
+    if(!stFree(k.x,k.y)||dist(k,s)>(fighting()?tuning.fightLeash:tuning.leash)){place(k);floatText(k.x,k.y-68,"Stay together",PC[k.c].glow)}
   }
   function rest(){const k=guest();if(k){stop(k);Object.assign(k,{hp:k.mhp,down:false,rev:0,dnT:0,sta:1,tired:false,inv:2});FROST.clear(k);AILMENTS.clear(k);place(k)}
     guestMemory=null}
