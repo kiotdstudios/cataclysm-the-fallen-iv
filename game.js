@@ -101,7 +101,7 @@ function menuInput(){
   for(let i=0;i<4;i++)joined[i]=!!(slots[i].dev&&slots[i].ready)}
 const PC=[{n:"Mochi",col:"#ff8a3c",glow:"#ffb070"},{n:"Biscuit",col:"#5fb3d6",glow:"#a5dcf5"},{n:"Shadow",col:"#b57cff",glow:"#d9b8ff"},{n:"Cloud",col:"#ffd24a",glow:"#fff0a0"}];
 const LVN=["BASIC SLASH","COMBO SLASH","CHARGED TECHNIQUE","FLASH STEP + PARRY","BLADE WAVES","FINAL FORM UNLOCKED"],LVD=["","Tap attack to chain 3 slashes","Hold heavy attack to charge, release to rush","Dash cuts through demons, slash to parry","Combo finisher fires a wave, stronger rush","Full charge unleashes your Final Form"];
-const PW={scroll:{col:"#fff2b0",n:"TECHNIQUE SCROLL",ch:0},triple:{col:"#ffd24a",n:"TRIPLE WAVE",ch:10},fire:{col:"#ff6a1f",n:"FLAME BLADE",ch:10},giant:{col:"#c9a0ff",n:"GIANT BLADE",ch:8},bomb:{col:"#ff4a4a",n:"BLAST SLASH",ch:8},shock:{col:"#7fe6ff",n:"THUNDER BLADE",ch:10},bounce:{col:"#6dff9a",n:"RICOCHET WAVE",ch:10},shield:{col:"#7fb7ff",n:"SHIELD",ch:1},ice:{col:"#8fe6ff",n:"FROST WAVE",ch:10},vamp:{col:"#ff7fa8",n:"HEART BLADE",ch:12},time:{col:"#8fb4ff",n:"SLOW CLOCK",ch:0},coin:{col:"#ffd24a",n:"COIN",ch:0},bheart:{col:"#ff4a5e",n:"WARLORD'S HEART",ch:0}};
+const PW={scroll:{col:"#fff2b0",n:"TECHNIQUE SCROLL",ch:0},triple:{col:"#ffd24a",n:"TRIPLE WAVE",ch:10},fire:{col:"#ff6a1f",n:"FLAME BLADE",ch:10},giant:{col:"#c9a0ff",n:"GIANT BLADE",ch:8},bomb:{col:"#ff4a4a",n:"BLAST SLASH",ch:8},shock:{col:"#7fe6ff",n:"THUNDER BLADE",ch:10},bounce:{col:"#6dff9a",n:"RICOCHET WAVE",ch:10},shield:{col:"#7fb7ff",n:"SHIELD",ch:1},ice:{col:"#8fe6ff",n:"FROST WAVE",ch:10},vamp:{col:"#ff7fa8",n:"HEART BLADE",ch:12},time:{col:"#8fb4ff",n:"SLOW CLOCK",ch:0},coin:{col:"#ffd24a",n:"COIN",ch:0},bheart:{col:"#ff4a5e",n:"BOSS HEART",ch:0}};
 const MAXHP=8;/* most hearts one cat can hold */
 let chrono=0;/* seconds of slow motion left for the demons */
 let state="menu",paused=false,joined=[false,false,false,false],cats=[],dogs=[],parts=[],drops=[],floaters=[],rings=[],bolts=[],fires=[];
@@ -120,8 +120,8 @@ function burst(x,y,col,n=10,sp=200,o={}){for(let i=0;i<n;i++){const a=rnd(0,TAU)
 function ring(x,y,r,col,t=.35,w=6){rings.push({x,y,r:6,max:r,col,t,m:t,w})}
 function floatText(x,y,s,col="#fff",big=false){floaters.push({x,y,s,col,t:big?1.1:.8,m:big?1.1:.8,big})}
 function addShake(v){shake=Math.min(26,Math.max(shake,v))}
-function waveSize(){const np=Math.max(1,cats.length);return Math.round((6+wave*3.2)*(.55+.3*np))}
-function nextWave(){wave++;regrow();if(wave>1&&wave%2==0)for(const k of cats)if(k.lv<Math.min(5,wave/2))drops.push(mkDrop(WW/2+rnd(-150,150),(AY0+AY1)/2+rnd(-80,80),"scroll"));spawnQ=waveSize();spawnT=.6;banner={t:2.4,m:2.4,s:"WAVE "+wave,sub:wave%5==0?"ONI WARLORD INCOMING":["Deep breath. Claws out.","Hellhounds smell fear. Show none.","Stay cozy, stay deadly.","Tails up, blades higher!"][wave%4]};SFX.wave();if(wave%5==0)spawnDog("boss")}
+function waveSize(){return SWARM.bossFor(wave)?1:SWARM.countFor(wave,cats.length)}
+function nextWave(){wave++;regrow();if(wave>1&&wave%2==0)for(const k of cats)if(k.lv<Math.min(5,wave/2))drops.push(mkDrop(WW/2+rnd(-150,150),(AY0+AY1)/2+rnd(-80,80),"scroll"));SWARM.begin(wave)}
 /* the blind ronin: one at a time from wave 4, up to two from wave 9 */
 function roninDue(){const n=dogs.filter(d=>d.type=="ronin"&&!d.dead).length;if(wave<4||n>=(wave>=9?2:1))return false;if(roninW!=wave&&wave==4)return roninW=wave,true;return Math.random()<(wave>=9?.13:.09)}
 let roninW=0,roninMet=false;
@@ -474,8 +474,8 @@ function update(rdt){
   const clear=!spawnQ&&!dogs.length;for(const p of drops){p.life-=dt;p.bob+=dt*4;if(p.t=="coin"){coinStep(p,dt,alive,clear);continue}if(p.hold>0){dropFly(p,dt);continue}for(const k of alive){if(p.life>0&&dist(k,p)<34){collect(k,p);p.life=0}}}
   drops=drops.filter(p=>p.life>0);
   if(state=="play"){
-    if(spawnQ>0){spawnT-=dt;if(spawnT<=0){spawnDog();spawnQ--;spawnT=Math.max(.2,1.0-wave*.05)*(Math.random()<.2?.3:1)}}
-    else if(!dogs.length&&!(window.STORY&&STORY.on)){if(wave>0&&UI.cheer!=wave){UI.cheer=wave;for(const k of cats)if(!k.down){k.cheer=.5}}for(const k of cats)if(k.cheer>0){k.cheer-=dt;if(k.cheer<=0&&(k.still||0)>.2&&poseRow(k,2))k.emo={row:1+wave%2,t:0}}if(!pickHold(dt))breakT-=dt;if(breakT<=0){breakT=3;nextWave();if(wave>1)for(const k of cats){if(k.down){k.down=false;k.hp=1;k.inv=2}else if(k.hp<k.mhp)k.hp++}}}
+    if(spawnQ>0){spawnT-=dt;if(spawnT<=0){if(SWARM.spawnNext()){spawnQ--;spawnT=SWARM.interval(wave)}else spawnT=.18}}
+    else if(!dogs.length&&!(window.STORY&&STORY.on)){if(wave>0&&UI.cheer!=wave){UI.cheer=wave;for(const k of cats)if(!k.down){k.cheer=.5}}for(const k of cats)if(k.cheer>0){k.cheer-=dt;if(k.cheer<=0&&(k.still||0)>.2&&poseRow(k,2))k.emo={row:1+wave%2,t:0}}if(!pickHold(dt))breakT-=dt;if(breakT<=0){breakT=3;nextWave();if(wave>1)for(const k of cats){if(k.down){k.down=false;k.hp=1;k.inv=2}else if(k.hp<k.mhp&&(SWARM.bossFor(wave-1)||wave%3===1))k.hp++}}}
     if(spawnQ==0&&dogs.length==1&&wave>0&&slow<=0&&dogs[0].spawn<=0&&!dogs[0].announced){dogs[0].announced=true;slow=.7}
     if(cats.length&&cats.every(k=>k.down)&&!(window.STORY&&STORY.on)){/* the story picks Shadow up again, see ambush.js */state="over";SFX.hurt()}
   }
@@ -500,14 +500,14 @@ function dmgDog(d,n,by,kx,ky,src){
   if(d.dead)return;if(d.ai&&d.ai.st=="act"&&d.ai.type=="phase"&&src!="wave"){burst(d.x,d.y,"#b04aff",6,200,{glow:true,life:.3});return}d.hp-=n;d.flash=.12;d.sq=.4;const kr=d.type=="brute"?.4:d.type=="breaker"?.3:d.type=="poodle"?.45:d.type=="boss"||d.type=="maw"?.12:1;d.vx+=kx*kr;d.vy+=ky*kr;
   burst(d.x,d.y-8,"#ff4a6a",7,180,{life:.35,size:5,glow:true});
   if(src=="sword"||src=="wave"||src=="bomb"){stop(d.hp<=0?.07:.03);addShake(d.hp<=0?7:3.5);SFX.hit();zoom=Math.max(zoom,d.hp<=0?.018:.008)}
-  if(d.hp<=0){const big=d.type=="boss"||d.type=="maw";d.dead=true;SFX.kill();tone(420+Math.min(combo,14)*48,.09,"triangle",.045);slice(d,kx,ky);comboPop=1;gust(d.x,d.y-20,150,kx*.4,ky*.4,220);cutFx(d.x,d.y,Math.atan2(ky,kx),big?3:1.5);kills++;dropCoins(d,by);if(by)by.kills++;combo++;comboT=2.2;const pts=Math.round((big?500:d.type=="poodle"?150:d.sh=="breaker"?120:d.sh=="ronin"?80:d.sh=="brute"?60:d.sh=="ghost"?40:10)*(1+Math.min(combo,10)*.1));score+=pts;
+  if(d.hp<=0){const big=d.type=="boss"||d.type=="maw"||d.swarmBoss;d.dead=true;SFX.kill();tone(420+Math.min(combo,14)*48,.09,"triangle",.045);slice(d,kx,ky);comboPop=1;gust(d.x,d.y-20,150,kx*.4,ky*.4,220);cutFx(d.x,d.y,Math.atan2(ky,kx),big?3:1.5);kills++;dropCoins(d,by);if(by)by.kills++;combo++;comboT=2.2;const pts=Math.round((big?500:d.type=="poodle"?150:d.sh=="breaker"?120:d.sh=="ronin"?80:d.sh=="brute"?60:d.sh=="ghost"?40:10)*(1+Math.min(combo,10)*.1));score+=pts;
     floatText(d.x,d.y-34,"+"+pts,"#fff6a0",big);
     ring(d.x,d.y,big?260:d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"?110:70,"#ffb0c8",.35,5);
     burst(d.x,d.y-12,"#b04aff",big?60:10,300,{life:.6,size:8,glow:true});burst(d.x,d.y-12,"#ff4a2a",big?40:6,240,{life:.7,size:7,glow:true});
     for(let i=0;i<(big?20:6);i++)P({x:d.x,y:d.y,vx:rnd(-160,160),vy:rnd(-300,-120),grav:900,life:.9,size:rnd(4,7),col:pick(["#ff6a2a","#ffd24a","#c04aff"]),drag:.98,glow:true});
     P({x:d.x,y:d.y-10,vy:-90,life:1.1,size:26,col:"#e0a0ff",glow:true,shape:"star",drag:.97});
-    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<5;i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),big&&d.type=="maw"?"fish":i<cats.length?"scroll":null));if(!STORY.on)drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
-    else if(d.type=="puppet"){}else if(d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"||d.type=="poodle"||Math.random()<(roomHas("lucky")?.3:.2))drops.push(mkDrop(d.x,d.y));
+    if(big){addShake(24);stopBank=.2;stop(.2);impactCd=0;impactFrame();flashA=.4;slow=1.2;for(let i=0;i<(d.swarmBoss?Math.max(1,cats.length):5);i++)drops.push(mkDrop(d.x+rnd(-60,60),d.y+rnd(-40,40),d.swarmBoss||d.type=="maw"?"fish":i<cats.length?"scroll":null));if(!STORY.on)drops.push(Object.assign(mkDrop(d.x,d.y+26,"bheart"),{life:60}))}
+    else if(d.type=="puppet"){}else if(d.swarm?Math.random()<(roomHas("lucky")?.38:.25):d.sh=="brute"||d.sh=="ronin"||d.sh=="breaker"||d.type=="poodle"||Math.random()<(roomHas("lucky")?.3:.2))drops.push(mkDrop(d.x,d.y));
   }
 }
 function mkDrop(x,y,f){const lo=Math.min(...cats.map(k=>k.lv)),r=Math.random(),own=["triple","triple","fire","fire","giant","bomb","bomb","shock","shock","bounce","shield","ice","vamp","time"].filter(roomHas),t=f||(r<(lo<5?.16:0)?"scroll":r<.3?"fish":own.length?pick(own):"coin");
@@ -527,7 +527,7 @@ function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"
   if(p.t=="scroll"){if(k.lv<5){k.lv++;SFX.perfect();callouts.push({s:LVN[k.lv],sub:PC[k.c].n+" learned a NEW TECHNIQUE",col:PC[k.c].col,t:2.2,m:2.2,o:callouts.length});floatText(k.x,k.y-60,LVD[k.lv],"#fff2b0");ring(k.x,k.y,180,PC[k.c].glow,.5,8);pulse(k.x,k.y,400,PC[k.c].glow,.4)}else{score+=50;floatText(k.x,k.y-60,"+50","#fff6a0")}}
   else if(p.t=="fish"){if(k.hp<k.mhp){k.hp++;floatText(k.x,k.y-60,"+1 HEART","#ff6b81",true)}else{score+=20;floatText(k.x,k.y-60,"+20","#fff6a0")}}
   /* the warlord's heart: one more heart for the rest of the fight, already full */
-  else if(p.t=="bheart"){if(k.mhp<MAXHP){k.mhp++;k.hp++;callouts.push({s:STORY.on?"IRON HEART":"WARLORD'S HEART",sub:PC[k.c].n+" now has "+k.mhp+" hearts",col:"#ff5a6e",t:2.2,m:2.2,o:Math.min(2,callouts.length)})}else{k.hp=k.mhp;score+=250;floatText(k.x,k.y-60,"ALL HEARTS FULL","#ff6b81",true)}SFX.perfect();ring(k.x,k.y,170,"#ff4a5e",.5,8);pulse(k.x,k.y,380,"#ff4a5e",.4);burst(k.x,k.y-20,"#ff6b81",22,240,{glow:true,life:.7})}
+  else if(p.t=="bheart"){if(k.mhp<MAXHP){k.mhp++;k.hp++;callouts.push({s:STORY.on?"IRON HEART":"BOSS HEART",sub:PC[k.c].n+" now has "+k.mhp+" hearts",col:"#ff5a6e",t:2.2,m:2.2,o:Math.min(2,callouts.length)})}else{k.hp=k.mhp;score+=250;floatText(k.x,k.y-60,"ALL HEARTS FULL","#ff6b81",true)}SFX.perfect();ring(k.x,k.y,170,"#ff4a5e",.5,8);pulse(k.x,k.y,380,"#ff4a5e",.4);burst(k.x,k.y-20,"#ff6b81",22,240,{glow:true,life:.7})}
   else if(p.t=="shield"){k.shield=true;floatText(k.x,k.y-60,"SHIELD!","#7fb7ff",true)}
   else if(p.t=="time"){chrono=5;pulse(k.x,k.y,700,"#8fb4ff",.6);ring(k.x,k.y,420,"#8fb4ff",.7,8);floatText(k.x,k.y-60,"SLOW CLOCK!","#8fb4ff",true);tone(700,.5,"sine",.05,-520)}
   else{k.pw=p.t;k.sip=0;k.pwc=PW[p.t].ch;floatText(k.x,k.y-60,PW[p.t].n+"!",PW[p.t].col,true)}}
