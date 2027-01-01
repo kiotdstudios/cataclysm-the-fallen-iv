@@ -27,4 +27,9 @@ for(const m of html.matchAll(/standby\/(\w+)\.webp/g))assert.ok(fs.existsSync(pa
 assert.deepEqual(miss,[],"not shown in animations/index.html");
 /* the colour variants the game paints on the fly */
 for(const id of["pup","ghost","warlord","rage","puppet","ronin2"])assert.ok(html.includes("id:'"+id+"'"),"cast has "+id);
+/* the special attacks play their effects on the character during the move (an o:[...] track), not only in the Effects list */
+const fn=n=>{const i=html.indexOf('function '+n+'(');assert.ok(i>=0,'viewer has '+n+'()');return html.slice(i,html.indexOf('\nfunction ',i+1))};
+const SP={maw:['Wide cut','Ground smash','Fire roar','Furnace'],breaker:['Cleave','Bone Quake','Bone Boomerang','Bone Rain','Marrow Rage','Pound'],redhound:['Saw combo','Sky fall','Leash','Cut a gate','Gate hunt','Hellgate','Roar'],witch:['Vanish','Behind you','Lights out'],longshot:['Dead eye','Trick arrows','Bow swipe'],poodle:['Stab flurry','Blood Stitch','Thread yank','Thread powers']};
+for(const c in SP){const b=fn(c);for(const n of SP[c]){const i=b.indexOf("'"+n+"'");assert.ok(i>=0,c+' has '+n);const e=b.indexOf('\n',i)<0?b.length:b.indexOf('\n',i);assert.match(b.slice(i,e),/,o:\[/,c+' '+n+' plays its effects on the move')}}
+assert.match(fn('maw'),/fxm\('fflame'/,'Iron Maw has an Effects group');assert.match(html,/function fireSheet\(/,'the game fire is worked out in the viewer');
 console.log("anim viewer complete ok");

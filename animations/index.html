@@ -161,16 +161,16 @@ function ronin(w='ronin'){a=AN[w].slash1.imp,b=AN[w].slash2.imp,n=AN[w].dash.n;r
  mvv('flash','Triple dash','Attacks',[...part(w,'dash',.46,0,3),...part(w,'dash',.2,3,n-2),...part(w,'dash',.3,n-2)],'One of three dashes in a row through the cats.',{go:190,rest:.3}),
  ...dogEnd(w,.6,'Faces the camera and falls.')]}
 function breaker(){const w='breaker',a=AN[w].slash1,b=AN[w].slash2,n=AN[w].dash.n;return[...dogBase(w,66,'Stomp',.9),
- mvv('main','Cleave','Attacks',[...part(w,'slash1',.82,0,a.imp),...part(w,'slash1',.16,a.imp,a.imp+6),...part(w,'slash1',.7,a.imp+6)],'A wide, heavy swing.',{go:40,rest:.3}),
+ mvv('main','Cleave','Attacks',[...part(w,'slash1',.82,0,a.imp),...part(w,'slash1',.16,a.imp,a.imp+6),...part(w,'slash1',.7,a.imp+6)],'A wide, heavy swing.',{go:40,rest:.3,o:[{at:.82,d:.36,f:swing(4,300,.36,16,20)}]}),
  mvv('smash','Ground smash','Attacks',[...part(w,'slash2',.95,0,b.imp),...part(w,'slash2',.1,b.imp,b.imp+3),...part(w,'slash2',1.4,b.imp+3)],'Brings the sword down and sends out a shockwave.',{rest:.3}),
  mvv('charge','Charge','Attacks',lng(w,'dash',.5,3,n-2),'Runs in a straight line. Hitting a wall stuns him.',{v:300}),
- mvv('quake','Bone Quake','Attacks',[...lng(w,'plant',.85),...lng(w,'plant',1,AN[w].plant.n-1)],'Drives his sword into the ground and rows of bone spikes burst up towards the cat. They stay up as walls, and his sword is stuck for a moment.',{rest:.4,hold:1}),
- mvv('boom','Bone Boomerang','Attacks',[...lng(w,'grab',.75),...lng(w,'throw',.24),...lng(w,'throw',1.2,AN[w].throw.n-1),...lng(w,'catch',.22),...lng(w,'catch',.34,AN[w].catch.n-1)],'Rips a bone off his back and throws it. It flies a wide curve and comes back; slash it on the way back and it hits him.',{rest:.4}),
- mvv('rain','Bone Rain','Attacks',[...lng(w,'slam',.7),...lng(w,'slam',1.6,AN[w].slam.n-1)],'Slams the ground and bones fall where the cat stands, one after the other. Each one stays stuck as another spike.',{rest:.4,hold:1}),
- mvv('rage','Marrow Rage','Attacks',lng(w,'rage',1.1),'Once, at half health: every spike bursts, he grows bone armour and throws his sword away.',{rest:.5,hold:1}),
+ mvv('quake','Bone Quake','Attacks',[...lng(w,'plant',.85),...lng(w,'plant',1,AN[w].plant.n-1)],'Drives his sword into the ground and rows of bone spikes burst up towards the cat. They stay up as walls, and his sword is stuck for a moment.',{rest:.4,hold:1,o:[{at:.85,d:1.4,f:spikes(5,80,62)}]}),
+ mvv('boom','Bone Boomerang','Attacks',[...lng(w,'grab',.75),...lng(w,'throw',.24),...lng(w,'throw',1.2,AN[w].throw.n-1),...lng(w,'catch',.22),...lng(w,'catch',.34,AN[w].catch.n-1)],'Rips a bone off his back and throws it. It flies a wide curve and comes back; slash it on the way back and it hits him.',{rest:.4,o:[{at:.99,d:1.2,f:boomFx}]}),
+ mvv('rain','Bone Rain','Attacks',[...lng(w,'slam',.7),...lng(w,'slam',1.6,AN[w].slam.n-1)],'Slams the ground and bones fall where the cat stands, one after the other. Each one stays stuck as another spike.',{rest:.4,hold:1,o:[{at:.55,d:2,f:rainFx}]}),
+ mvv('rage','Marrow Rage','Attacks',lng(w,'rage',1.1),'Once, at half health: every spike bursts, he grows bone armour and throws his sword away.',{rest:.5,hold:1,o:[{at:.45,d:1.1,f:breakFx}]}),
  mvv('aidle','Idle in armour','Bone armour',lng(w,'aidle',.8),'Until three hits break the armour off, he fights on all fours without his sword.'),
  mvv('arun','Gallop','Bone armour',lng(w,'arun',.5),'Charges on all fours while in armour.',{v:300}),
- mvv('apound','Pound','Bone armour',[...lng(w,'apound',.36),...lng(w,'apound',.36),...lng(w,'apound',.5)],'Pounds the ground with both fists, three quick quakes in a row.',{rest:.5}),
+ mvv('apound','Pound','Bone armour',[...lng(w,'apound',.36),...lng(w,'apound',.36),...lng(w,'apound',.5)],'Pounds the ground with both fists, three quick quakes in a row.',{rest:.5,o:[{at:.3,d:.6,f:spikes(1,70,0)},{at:.66,d:.6,f:spikes(1,110,0)},{at:1.02,d:.6,f:spikes(1,150,0)}]}),
  ...dogEnd(w,.8,'Faces the camera and drops.'),
  fxm('fgrow','Spike grows',fxs('bone_grow',7,.5),'A bone spike bursts out of the ground. Two versions, so a row of them does not look copied.',{hold:1}),
  fxm('fgrow2','Spike grows, other one',fxs('bone_grow2',7,.5),'The second spike, mixed in with the first.',{hold:1}),
@@ -182,10 +182,10 @@ function breaker(){const w='breaker',a=AN[w].slash1,b=AN[w].slash2,n=AN[w].dash.
  fxm('fring','Spike ring',[{s:'bone_fx',A:[516,0,172,192],t:.6}],'Where a spike has come up.'),
  fxm('fsword','Sword in the ground',[{s:'bone_sword',A:[0,0,48,25],t:.6}],'Where his sword lands when he throws it away. He takes it back once the armour breaks.')]}
 function poodle(red,pup){if(pup)return puppet();const w=red?'poodleR':'poodle',z=red?.85:1,a=AN[w].slash1,b=AN[w].slash2;return[...dogBase(w,red?172:150,'Run',.5),
- mvv('main','Stab flurry','Attacks',[...part(w,'slash1',.58*z,0,a.imp),...part(w,'slash1',.44,a.imp,a.imp+7),...part(w,'slash1',.7,a.imp+7)],'Three quick stabs up close.',{go:40,rest:.3}),
- mvv('stitch','Blood Stitch','Attacks',[...part(w,'dash',.5*z,0,5),...part(w,'dash',.24,5,10),...part(w,'dash',.3,10)],`Dashes ${red?'four':'three'} times, leaving a red thread behind each time. The threads are drawn by the game.`,{go:190,rest:.3}),
- mvv('yank','Thread yank','Attacks',[...part(w,'slash2',.85*z,0,b.imp),...part(w,'slash2',.24,b.imp,b.imp+7),...part(w,'slash2',1.15,b.imp+7)],'Pulls every thread tight so they slice. Cut a glowing one first and he gets tangled.',{rest:.3}),
- mvv('cast','Thread powers','Attacks',[...part(w,'cast',.7*z,0,12),...part(w,'cast',.4,12,14),...part(w,'cast',.7,14)],'Used for Thread Cage, Wool Burst, Puppet Strings and going into his rage.',{rest:.3}),
+ mvv('main','Stab flurry','Attacks',[...part(w,'slash1',.58*z,0,a.imp),...part(w,'slash1',.44,a.imp,a.imp+7),...part(w,'slash1',.7,a.imp+7)],'Three quick stabs up close.',{go:40,rest:.3,o:[{at:.58*z,d:.44,f:thr(2,1.6,70,60,1)}]}),
+ mvv('stitch','Blood Stitch','Attacks',[...part(w,'dash',.5*z,0,5),...part(w,'dash',.24,5,10),...part(w,'dash',.3,10)],`Dashes ${red?'four':'three'} times, leaving a red thread behind each time. The thread stays behind him.`,{go:190,rest:.3,o:[{at:.5*z,d:.6,f:thr(0,1.8,-90,30,1)}]}),
+ mvv('yank','Thread yank','Attacks',[...part(w,'slash2',.85*z,0,b.imp),...part(w,'slash2',.24,b.imp,b.imp+7),...part(w,'slash2',1.15,b.imp+7)],'Pulls every thread tight so they slice. Cut a glowing one first and he gets tangled.',{rest:.3,o:[{at:.85*z,d:.3,f:thr(1,2.2,80,40,1)},{at:.85*z+.1,d:.3,f:thr(2,2,70,60,1)}]}),
+ mvv('cast','Thread powers','Attacks',[...part(w,'cast',.7*z,0,12),...part(w,'cast',.4,12,14),...part(w,'cast',.7,14)],'Used for Thread Cage, Wool Burst, Puppet Strings and going into his rage.',{rest:.3,o:[{at:.7*z,d:.6,f:(g,e,a)=>pc(g,'thread_fx',[[4,5,6][Math.min(2,Math.floor(e/.2))]*64,0,64,64],0,-70,3)}]}),
  ...dogEnd(w,.6,'Faces the camera and falls.'),...threadFx()]}
 /* assets/thread_fx.webp: 0 rope, 1 hot thread, 2 crescent, 3 crescent coming apart, 4 5 6 burst, 7 needle, 8 thrust, 9 yarn ball, 10 vortex, 11 loop, 12 needle in the floor, 13 wool, 14 frayed end, 15 cross cut */
 function threadFx(){const T='thread_fx';return[fxm('fthr','Threads',at8(T,[0,1],.5),'A thread left behind by Blood Stitch, then glowing hot just before he pulls it.'),
@@ -199,11 +199,15 @@ function puppet(){const w='poodleT',a=AN[w].slash1;return[...dogBase(w,150,'Run'
  mvv('main','Stab flurry','Attacks',[...part(w,'slash1',.58,0,a.imp),...part(w,'slash1',.44,a.imp,a.imp+7),...part(w,'slash1',.7,a.imp+7)],'The only move a puppet has, and only up close. Strings hold it up; cutting Crimson Thread down cuts them too.',{go:40,rest:.3}),
  ...dogEnd(w,.6,'Drops when its strings go.')]}
 function maw(){const w='maw',a=AN[w].slash1,b=AN[w].slash2,c=AN[w].cast;return[...dogBase(w,62,'Stomp',1.1),
- mvv('main','Wide cut','Attacks',[...part(w,'slash1',.95,0,a.imp),...part(w,'slash1',.2,a.imp,a.imp+4),...part(w,'slash1',.8,a.imp+4)],'A slow, very wide swing. Dodge through it or parry it. Once he is angry a second one follows.',{go:40,rest:.3}),
- mvv('smash','Ground smash','Attacks',[...part(w,'slash2',1.05,0,b.imp),...part(w,'slash2',.12,b.imp,b.imp+2),...part(w,'slash2',1.9,b.imp+2)],'Sends a line of fire along the ground. His cleaver stays stuck, so that is the time to hit him.',{rest:.3}),
+ mvv('main','Wide cut','Attacks',[...part(w,'slash1',.95,0,a.imp),...part(w,'slash1',.2,a.imp,a.imp+4),...part(w,'slash1',.8,a.imp+4)],'A slow, very wide swing. Dodge through it or parry it. Once he is angry a second one follows.',{go:40,rest:.3,o:[{at:.95,d:.4,f:swing(4,440,.4,22,26)}]}),
+ mvv('smash','Ground smash','Attacks',[...part(w,'slash2',1.05,0,b.imp),...part(w,'slash2',.12,b.imp,b.imp+2),...part(w,'slash2',1.9,b.imp+2)],'Sends a line of fire along the ground. His cleaver stays stuck, so that is the time to hit him.',{rest:1.3,o:[{at:1.05,d:3.3,f:lineFx}]}),
  mvv('charge','Bull charge','Attacks',[...part(w,'dash',.6,0,4),...part(w,'dash',.53,4,13)],'Runs straight at the cat. If he hits a wall he is stunned.',{go:190,rest:.3}),
- mvv('cast','Fire roar','Attacks',[...part(w,'cast',1.05,0,c.imp),...part(w,'cast',1.1,c.imp,c.tail),...part(w,'cast',.8,c.tail)],'Breathes a cone of fire, drawn by the game. He also roars when he gets angry at half health.',{rest:.3}),
- ...dogEnd(w,2.7,'Drops to his knees, then falls.')]}
+ mvv('cast','Fire roar','Attacks',[...part(w,'cast',1.05,0,c.imp),...part(w,'cast',1.1,c.imp,c.tail),...part(w,'cast',.8,c.tail)],'Breathes a cone of fire that sets the ground alight. Turn him round to see it from every side.',{rest:.3,o:[{at:1.05,d:1.35,f:roarFx,u:away}]}),
+ mvv('rage','Furnace','Attacks',[...part(w,'cast',1.05,0,c.imp),...part(w,'cast',1.1,c.imp,c.tail),...part(w,'cast',.8,c.tail)],'Once, at half health: the fire in him gets out, straight up from his jaws and high over his head. After that embers burn on his back and he is faster.',{rest:.3,o:[{at:1.05,d:1.4,f:fountFx},{at:0,d:9,f:emberFx,u:a=>!(Math.sin(a)<-.3)}]}),
+ ...dogEnd(w,2.7,'Drops to his knees, then falls.'),
+ fxm('fflame','Flame',Array.from({length:30},(_,i)=>({s:'fire',A:[i*92,0,46,60],t:2/22})),'One flame of the fire the village burns with. His roar, the fire line and the burning patches are all made of it.'),
+ fxm('fline','Fire line',[{s:'fire',A:[0,0,46,60],t:3.3}],'The Ground smash fire on its own: it runs along the ground and leaves patches that burn for a while.',{o:[{at:0,d:3.3,f:lineFx}]}),
+ fxm('ftrail','Wide cut trail',row('slash_anim',4,17,.45),'The wind trail of his wide cut. The game rotates it the way he swings.')]}
 AN.poodleR=AN.poodleT=AN.poodle;AN.roninE=AN.ronin;
 /* the Chapter 2 enemies are one-row strips, as witch.js, longshot.js and redhound.js draw them: cell size, feet line, body centre and the game's scale. "_b" is the same move from behind */
 const STRIP={hw:{w:172,h:192,cx:86,fy:178,z:1.36},ls:{w:172,h:192,cx:86,fy:178,z:1.3},rh:{w:256,h:160,cx:128,fy:154,z:2.2,up:[4]},fx:{w:172,h:192,cx:86,fy:178,z:1.36},gate:{w:172,h:192,cx:86,fy:184,z:1.36}};
@@ -217,11 +221,75 @@ const at8=(s,cells,t,sz=64)=>cells.map(c=>({s,A:[c*sz,0,sz,sz],t:t/cells.length}
 const row=(s,r,N,t,sz=64)=>Array.from({length:N},(_,i)=>({s,A:[i*sz,r*sz,sz,sz],t:t/N}));
 const spin=(s,A,t,n=8)=>Array.from({length:n},(_,i)=>({s,A,ang:i*Math.PI*2/n,t:t/n}));
 const FXN='Effects',fxm=(id,n,q,note,x={})=>mvv(id,n,FXN,q,note,{rest:.35,...x});
+/* effects drawn on top of a move, the way the game draws them. m.o=[{at,d,f,u}]: from "at" seconds into the move for "d" seconds, f(g,e,a,tm) draws in the game's own pixels with his feet at 0,0 and "a" the way he faces; u(a) says when it goes behind him */
+const TAU=Math.PI*2,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),out3=t=>1-(1-t)**3,angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
+const mkc=(w,h)=>{const k=document.createElement('canvas');k.width=Math.ceil(w);k.height=Math.ceil(h);const x=k.getContext('2d');x.imageSmoothingEnabled=false;return[k,x]};
+const GS=new Map();function glow(g,x,y,r,col,a=.5){if(r<=0||a<=0)return;let s=GS.get(col);if(!s){const[k,x]=mkc(128,128),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,col);q.addColorStop(.45,col+'60');q.addColorStop(1,col+'00');x.fillStyle=q;x.fillRect(0,0,128,128);GS.set(col,s=k)}const p=g.globalCompositeOperation,o=g.globalAlpha;if(p=='source-over')g.globalCompositeOperation='lighter';g.globalAlpha=o*clamp(a,0,1);g.imageSmoothingEnabled=true;g.drawImage(s,x-r,y-r,r*2,r*2);g.globalCompositeOperation=p;g.globalAlpha=o;g.imageSmoothingEnabled=false}
+/* the fire Iron Maw breathes: fireSheet() from story.js, worked out once */
+const FIRE={w:46,h:60,n:60,sheet:null};
+function fireSheet(){if(FIRE.sheet)return FIRE.sheet;const{w,h,n}=FIRE,[k,x]=mkc(w*n,h),im=x.createImageData(w*n,h),R=[];let sd=7;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;R.push(sd/2147483647)}
+  const at=(X,Y,o)=>R[((X&15)+(Y&15)*16+o*256)&4095],sm=t=>t*t*(3-2*t),nz=(X,Y,o)=>{const a=Math.floor(X),b=Math.floor(Y),u=sm(X-a),v=sm(Y-b);return lerp(lerp(at(a,b,o),at(a+1,b,o),u),lerp(at(a,b+1,o),at(a+1,b+1,o),u),v)};
+  const T=[[-.02,.27,1,0],[-.46,.17,.6,2.1],[.42,.18,.7,4.2]],C=[[.05,96,20,22,150],[.13,168,34,20,225],[.25,222,70,20,250],[.4,245,122,28,255],[.58,255,178,48,255],[.78,255,224,110,255],[1.02,255,248,206,255]];
+  for(let f=0;f<n;f++){const p=f/n;for(let j=0;j<h;j++){for(let i=0;i<w;i++){const X=(i+.5)/w*2-1,up=(h-1-j)/(h-1)-.05*X*X-.035*nz(X*6+30,p*8,5);if(up<0)continue;
+    const sway=(nz(3+X*.8,up*2.6-p*16,1)-.5)*.62*up+(nz(9+X*2.4,up*6-p*32,2)-.5)*.26*Math.min(1,up*2);let b=0;
+    for(const[c,r,t,a]of T){const top=t*(.84+.12*Math.sin(p*TAU*3+a)+.07*Math.sin(p*TAU*7+a*2)),q=up/top;if(q>=1.15)continue;const wd=r*(up<.1?.72+up*2.8:1)*Math.pow(Math.max(0,1.15-q),.72),d=Math.abs(X+sway-c*(1-up*.75))/Math.max(.02,wd);b=Math.max(b,(1-d*d)*(1.18-q*.72))}
+    if(up<.2&&Math.abs(X)<.74)b=Math.max(b,(1-(X/.74)**2)*(1.12-up*5.2));
+    const tear=nz(X*4.2+20,up*5.5-p*32,3)*.62+nz(X*8+5,up*11-p*48,4)*.38;let v=b-tear*(.22+up*1.02)+.1;if(up<.05)v-=(.05-up)*9;
+    let c=null;for(const q of C)if(v>q[0])c=q;if(!c)continue;const o=(j*w*n+f*w+i)*4;im.data[o]=c[1];im.data[o+1]=c[2];im.data[o+2]=c[3];im.data[o+3]=c[4]}}}
+  x.putImageData(im,0,0);k.ok=true;return FIRE.sheet=k}
+function flame(g,x,y,z,n,al,rot=0,f=1){const{w,h}=FIRE,s=fireSheet();if(al<=0)return;g.save();g.globalAlpha*=clamp(al,0,1);g.translate(x,y);if(rot)g.rotate(rot);g.scale(f,1);g.drawImage(s,(Math.floor(n)%FIRE.n)*w,0,w,h,-w*z/2,-h*z,w*z,h*z);g.restore()}
+/* a 172 by 192 strip from assets/anim, anchored at ax,ay; e/t picks the frame, the last one holds */
+function strp(g,n,e,t,x,y,z,ax=86,ay=178,al=1,fl=1,loop=0){const I=im('anim/'+n);if(!I.ok||al<=0)return;const N=Math.max(1,Math.round(I.naturalWidth/172)),f=loop?Math.floor(e/t*N)%N:Math.min(N-1,Math.floor(e/t*N));g.save();g.globalAlpha*=al;g.translate(x,y);g.scale(fl,1);g.drawImage(I,f*172,0,172,192,-ax*z,-ay*z,172*z,192*z);g.restore()}
+/* a piece of an atlas in assets/, centred */
+function pc(g,s,A,x,y,z,rot=0,al=1,sx=1,sy=1){const I=im(s);if(!I.ok||al<=0)return;const[ax,ay,aw,ah]=A;g.save();g.globalAlpha*=al;g.translate(x,y);if(rot)g.rotate(rot);g.scale(sx,sy);g.drawImage(I,ax,ay,aw,ah,-aw*z/2,-ah*z/2,aw*z,ah*z);g.restore()}
+/* slashSpr from shop.js: a frame of assets/slash_anim.webp; "red" is Red Hound's dyed copy */
+let RED=null;function slashImg(red){const A=im('slash_anim');if(!red||!A.ok)return A;if(!RED){const[k,x]=mkc(A.naturalWidth,A.naturalHeight);x.drawImage(A,0,0);x.globalCompositeOperation='multiply';x.fillStyle='#ff2840';x.fillRect(0,0,k.width,k.height);x.globalCompositeOperation='destination-in';x.drawImage(A,0,0);k.ok=true;RED=k}return RED}
+function slash(g,st,sz,rot,al,sx,sy,fr,red){const I=slashImg(red);if(!I.ok||al<=0)return;g.save();g.globalAlpha*=clamp(al,0,1);g.rotate(rot);g.scale(sx,sy);g.drawImage(I,fr*64,st*64,64,64,-sz/2,-sz/2,sz,sz);g.restore()}
+/* a swing trail as the dogs draw it: starts "e" seconds in, lasts "t" */
+const swing=(st,sz,t,dx,dy,sy=1,red)=>(g,e,a)=>{g.save();g.translate(Math.cos(a)*dx,-dy+Math.sin(a)*16);g.scale(1,.8);slash(g,st,sz,a,1,1,sy,Math.min(16,3+Math.floor(e/t*14)),red);g.restore()};
+/* rhArc from redhound.js: his saw crescents out of assets/rh_fx.webp */
+function rhArc(g,k,sz,rot,u,dir=1){const I=im('rh_fx');if(!I.ok||u<0||u>=1)return;const cx=[60,290,520][k],x0=[48,268,498][k],w=[150,168,166][k],z=sz/260,A=1.75,h=out3(clamp(u/.3,0,1)),t=clamp((u-.45)/.55,0,1),a=-A+2*A*t*t,b=-A+2*A*h;g.save();g.rotate(rot);g.scale(z,z*dir);g.beginPath();g.moveTo(-60,0);for(let i=0;i<=12;i++){const q=a+(b-a)*i/12;g.lineTo(-60+Math.cos(q)*330,Math.sin(q)*330)}g.closePath();g.clip();g.globalAlpha*=1-t*t*.7;g.drawImage(I,x0,4,w,232,x0-cx,-116,w,232);g.restore()}
+const saw=(k,sz,dir)=>(g,e,a)=>{g.save();g.translate(Math.cos(a)*24,-26+Math.sin(a)*16);g.scale(1,.82);rhArc(g,k,sz,a,e/.34,dir);g.restore()};
+/* rhChain from redhound.js: the chain runs out "q" pixels from his hand */
+function chain(g,a,q){const I=im('rh_fx');if(!I.ok||q<4)return;const x1=0,y1=-84,x2=Math.cos(a)*q,y2=lerp(y1,-24,Math.min(1,q/200))+Math.sin(a)*q,L=Math.hypot(x2-x1,y2-y1),b=Math.atan2(y2-y1,x2-x1),z=1.5;g.save();g.translate(x1,y1);g.rotate(b);for(let s=L;s>0;s-=34*6*z){const w=Math.min(34*6*z,s);g.drawImage(I,30+34*6-w/z,270,w/z,26,s-w,-13*z,w,26*z)}g.drawImage(I,470,250,90,68,L-14*z,-33*z,90*z,68*z);g.restore();glow(g,x2,y2,46,'#ff2a3c',.45)}
+const away=a=>Math.sin(a)<-.5,fwd=(a,r,h=0)=>[Math.cos(a)*r,Math.sin(a)*r*.85-h],flip=a=>Math.cos(a)<-.1?-1:1;
+/* Iron Maw, maw.js: mwFlames, the Furnace fountain, the fire line from the smash */
+const mouth=a=>[Math.cos(a)*92,-134+Math.sin(a)*(a>0?12:14)];
+function roarFx(g,e,a,tm){const act=e<1.1,on=act?Math.min(1,e/.22):1-(e-1.1)/.25;if(on<=0)return;const[mx,my]=mouth(a),L=320*(act?on:1);glow(g,mx,my,80*on,'#ffb04a',.8*on);
+  const N=44,V=[],aw=clamp((-Math.sin(a)-.35)*2,0,1);for(let i=0;i<N;i++){const u=(tm*1.9+i/N)%1,j=((i*17)%N)/N*2-1,q=a+j*.42*(.35+.65*u),r=30+u*L,k=Math.pow(u,.8),gx=Math.cos(q)*r,gy=Math.sin(q)*r*.85-14,x=lerp(mx,gx,k),y=lerp(my,gy,k)-aw*(100*Math.sin(Math.min(1,u*1.2)*Math.PI*.8)+16);V.push([x+aw*j*34*u,y,(.5+u*1.25)*(1+aw*.3),i,u,Math.atan2(gy-my,gx-mx)])}
+  V.sort((p,q)=>p[4]-q[4]);for(const[x,y,z,i,u,w]of V){const up=angDiff(w,-Math.PI/2);flame(g,x-Math.cos(w)*22*z,y-Math.sin(w)*22*z*(1-u)+20*z*u,z,tm*26+i*13,on*Math.min(1,u*8)*(u>.82?(1-u)*5.5:1),up*(1-u*u*.75),i%2?1:-1)}
+  for(const[x,y,z,i]of V)if(i%2)glow(g,x,y,40*z,'#ff7a1f',.2*on)}
+function fountFx(g,e,a,tm){const on=e<1.1?Math.min(1,e/.12):1-(e-1.1)/.3;if(on<=0)return;const[mx,my]=mouth(a),N=40;glow(g,mx,my,150*on,'#ffb04a',.9*on);
+  const V=[];for(let i=0;i<N;i++){const u=(tm*1.7+i/N)%1,j=((i*17)%N)/N*2-1;V.push([mx+j*(14+105*u*u)*on+Math.sin(tm*9+i)*6*u,my+26-215*Math.pow(u,.85)*on,(.7+1.35*Math.sin(Math.min(1,u*1.35)*Math.PI*.75)),i,u,j])}
+  V.sort((p,q)=>q[4]-p[4]);for(const[x,y,z,i,u,j]of V)flame(g,x,y,z,tm*26+i*13,on*Math.min(1,u*7)*(u>.75?(1-u)*4:1),j*.5*u,i%2?1:-1)}
+function emberFx(g,e,a,tm){const fx=Math.cos(a);for(let i=0;i<5;i++){const j=(i-2)/2,b=Math.sin(tm*7+i*2);flame(g,j*46-fx*14,-138+Math.abs(j)*24+b*3,.62+.16*b,tm*20+i*7,.9,j*.3,i%2?1:-1)}}
+/* the smash: fire runs 560 px a second along the ground and leaves a burning patch every 27 px; each burns 2.2 s */
+function lineFx(g,e,a,tm){const x0=Math.cos(a)*96,y0=Math.sin(a)*76,run=Math.min(600,e*560);if(e<.4){g.save();g.translate(x0,y0);g.scale(1,.8);g.strokeStyle='rgba(255,176,74,'+(1-e/.4)+')';g.lineWidth=6;g.beginPath();g.arc(0,0,92*(.4+e*1.5),0,TAU);g.stroke();g.restore()}
+  const P=[];for(let s=27;s<=run;s+=27){const t=e-s/560,m=2.2;if(t>m)continue;P.push([x0+Math.cos(a)*s,y0+Math.sin(a)*s*.9,t,m,s])}
+  P.sort((p,q)=>p[1]-q[1]);for(const[x,y,t,m,s]of P){const l=m-t,o=clamp(l/.5,0,1);g.save();g.translate(x,y+4);g.scale(1,.5);g.globalAlpha=.4*o;g.fillStyle='#160a08';g.beginPath();g.arc(0,0,24*1.15,0,TAU);g.fill();g.restore();glow(g,x,y+4,24*2.2,'#ff7a1f',.42*o)}
+  for(const[x,y,t,m,s]of P){const l=m-t,u=clamp(t/.12,0,1),o=clamp(l/.5,0,1),z=24/22*1.25*(.35+.65*Math.min(u,o));flame(g,x,y+8,z,tm*22+s,1,0,(s/27)%2?1:-1)}}
+/* Breaker, bone.js: spikes grow out of bone_grow(2), break with bone_break, bone_crown where a falling bone lands; bone_fx holds the bone, tusk, splinters and ring */
+const spikes=(n,r0,gap)=>(g,e,a)=>{const P=[];for(let i=0;i<n;i++){const[x,y]=fwd(a,r0+i*gap);P.push([x,y,i])}P.sort((p,q)=>p[1]-q[1]);for(const[x,y,i]of P){const t=e-i*.07;if(t>=0)strp(g,i%2?'bone_grow2':'bone_grow',t,.5,x,y,.56,86,168,1,i%2?-1:1)}};
+function boomFx(g,e,a){const u=clamp(e/1.2,0,1),r=210*Math.sin(Math.PI*u),s=Math.sin(TAU*u)*90,[x,y]=fwd(a,r,90);pc(g,'bone_fx',[0,0,172,192],x-Math.sin(a)*s,y+Math.cos(a)*s*.85,.55,e*18)}
+function rainFx(g,e,a){const[x,y]=fwd(a,130);if(e<.3)pc(g,'bone_fx',[172,0,172,192],x,y-55-(1-e/.3)*260,.6);else{strp(g,'bone_crown',e-.3,.4,x,y,.7,86,168);pc(g,'bone_fx',[172,0,172,192],x,y-55,.6)}}
+function breakFx(g,e,a){for(let i=0;i<6;i++){const q=i/6*TAU+.4;strp(g,'bone_break',e-i*.05,.5,Math.cos(q)*150,Math.sin(q)*110,.56,86,168,1,i%2?-1:1)}strp(g,'bone_crown',e,.4,0,0,.9,86,168)}
+/* Red Hound, redhound.js: the gates (rhv_g_*), the Hellgate (rhv_h_*) */
+const gateFx=r=>(g,e,a,tm)=>{const[x,y]=fwd(a,r);glow(g,x,y-90*.82,150,'#ff2a3c',.18);if(e<.42)strp(g,'rhv_g_open',e,.42,x,y,1.36,86,184);else strp(g,'rhv_g_loop',tm,.7,x,y,1.36,86,184,1,1,1)};
+function hellFx(g,e,a,tm){const[x,y]=fwd(a,190),z=1.5;glow(g,x,y-40,160,'#ff2a3c',.35);if(e<.45)strp(g,'rhv_h_open',e,.45,x,y,z,86,138);else if(e<.85)strp(g,'rhv_h_burst',e-.45,.4,x,y,z*1.22,86,138);else strp(g,'rhv_h_storm',tm,.6,x,y,z*1.22,86,138,1,1,1)}
+/* Lantern Witch and Longshot: their own strips, drawn at his feet */
+const own=(n,t,z=1.36,r=0,h=0,loop)=>(g,e,a,tm)=>{const[x,y]=fwd(a,r,h);strp(g,n,loop?tm:e,t,x,y,z,86,178,1,flip(a),loop)};
+function arrowFx(g,e,a){const[x,y]=fwd(a,60+e*900,60);g.save();g.translate(x,y);g.rotate(Math.atan2(Math.sin(a)*.85,Math.cos(a)));strp(g,'ls_arrow',e,.3,0,0,1.3,86,96,1,1,1);g.restore()}
+/* lsTurn and the draw glint from longshot.js, the lantern arc from witch.js */
+function turn(g,n,i,x,y,z,a,al=1){const I=im('anim/'+n);if(!I.ok||al<=0)return;const N=Math.max(1,Math.round(I.naturalWidth/172));i=((Math.floor(i)%N)+N)%N;g.save();g.globalAlpha*=al;g.translate(x,y);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.scale(z,z);g.drawImage(I,i*172,0,172,192,-86,-96,172,192);g.restore()}
+function glintFx(g,e,a,tm){const p=clamp(e/.5,0,1),f=flip(a),x=f*44+Math.cos(a)*28,y=-84+Math.sin(a)*20;glow(g,x,y,40+90*p,'#8fd8ff',.3+.5*p);turn(g,'ls_chg',p>.9?1:0,x,y,.22+.42*p,tm*2.2,.45+.55*p)}
+function lampArc(g,e,a){const I=im('anim/hw_arc');if(!I.ok)return;const u=e/.3;g.save();g.translate(Math.cos(a)*40,-34+Math.sin(a)*30);g.rotate(a);g.scale(1,.86);g.globalAlpha=1-clamp((u-.55)/.45,0,1);const z=1.35*(.8+.35*u),w=out3(clamp(u/.4,0,1));g.beginPath();g.rect(-120*z,-100*z,240*z,200*z*w);g.clip();g.drawImage(I,-70*z,-96*z,172*z,192*z);g.restore()}
+/* Blood Stitch, thread_fx.webp cells of 64 */
+const thr=(c,z,r,h,rot)=>(g,e,a)=>{const[x,y]=fwd(a,r,h);pc(g,'thread_fx',[c*64,0,64,64],x,y,z,rot?a:0,1,1,1)};
 function witch(){return[mvv('idle','Idle','Movement',sq('hw','idle',6,6/7),'Floating beside his lantern.'),
  mvv('walk','Drift','Movement',sq('hw','walk',8,.8),'His steps keep pace with the ground he covers.',{v:70}),
- mvv('melt','Vanish','Movement',sq('hw','melt',4,.36),'Goes up in smoke. A sword passes straight through him.',{rest:.3,hold:1}),
- mvv('main','Behind you','Attacks',[...sq('hw','form',7,.6),...sq('hw','strike',4,.2)],"Forms again at the cat's back and swings the lantern. The white flash is the moment to turn and parry.",{rest:.42,hold:1}),
- mvv('blow','Lights out','Attacks',sq('hw','blow',6,.6),'The first real hit makes him blow out his lantern, and the forest goes black.',{rest:.4,hold:1}),
+ mvv('melt','Vanish','Movement',sq('hw','melt',4,.36),'Goes up in smoke. A sword passes straight through him.',{rest:.3,hold:1,o:[{at:0,d:.5,f:own('hw_swirl',.36,.9)}]}),
+ mvv('main','Behind you','Attacks',[...sq('hw','form',7,.6),...sq('hw','strike',4,.2)],"Forms again at the cat's back and swings the lantern. The white flash is the moment to turn and parry.",{rest:.42,hold:1,o:[{at:0,d:.6,f:own('hw_swirl',.6,.9)},{at:.6,d:.3,f:lampArc}]}),
+ mvv('blow','Lights out','Attacks',sq('hw','blow',6,.6),'The first real hit makes him blow out his lantern, and the forest goes black.',{rest:.4,hold:1,o:[{at:.35,d:.65,f:own('hw_face',.7,1.36,150,40,1)}]}),
  mvv('hurt','Stunned','Reactions',sq('hw','scream',3,.25),'Opened up by a parry or a perfect dodge.',{rest:.4,hold:1}),
  mvv('dead','Defeated','Reactions',sq('hw','die',9,1.05),'Gone for good once the real light is cut.',{rest:.8,hold:1}),
  fxm('fswirl','Smoke swirl',fxs('hw_swirl',3,.3),'The smoke he goes up in, and comes back out of.'),
@@ -231,9 +299,9 @@ function witch(){return[mvv('idle','Idle','Movement',sq('hw','idle',6,6/7),'Floa
  fxm('fburst','False light bursts',fxs('hw_burst',6,.5),'A false light bursts in the face of whoever cuts it.',{hold:1})]}
 function longshot(){return[mvv('idle','Idle','Movement',sq('ls','idle',6,6/7),'Bow down, watching from far off.'),
  mvv('walk','Walk','Movement',sq('ls','walk',8,.8),'Keeps his distance.',{v:80}),
- mvv('main','Dead eye','Attacks',sq('ls','aim',6,.28),'Draws and holds. A thin line of light shows where the arrow goes; a cut at the right moment sends it back.',{rest:.7,hold:1}),
- mvv('sky','Trick arrows','Attacks',sq('ls','sky',6,.6),'Shoots into the sky. Three shadows gather round the cat and only one arrow is real.',{rest:.5,hold:1}),
- mvv('swipe','Bow swipe','Attacks',[...sq('ls','swipe',6,.52,0,5),...sq('ls','swipe',6,.2,5,6)],'Whoever stands next to him gets the bow and is thrown back. White flash: it can be parried.',{rest:.9,hold:1}),
+ mvv('main','Dead eye','Attacks',sq('ls','aim',6,.28),'Draws and holds. A thin line of light shows where the arrow goes; a cut at the right moment sends it back.',{rest:.7,hold:1,o:[{at:0,d:.6,f:glintFx},{at:.6,d:.38,f:arrowFx}]}),
+ mvv('sky','Trick arrows','Attacks',sq('ls','sky',6,.6),'Shoots into the sky. Three shadows gather round the cat and only one arrow is real.',{rest:.5,hold:1,o:[{at:.4,d:.7,f:own('ls_vol',.45,1.3)}]}),
+ mvv('swipe','Bow swipe','Attacks',[...sq('ls','swipe',6,.52,0,5),...sq('ls','swipe',6,.2,5,6)],'Whoever stands next to him gets the bow and is thrown back. White flash: it can be parried.',{rest:.9,hold:1,o:[{at:.52,d:.3,f:own('ls_arc',.3,1.3)}]}),
  mvv('hurt','Stunned','Reactions',sq('ls','die',5,.3,1,4),'Caught by a parry or a returned arrow.',{rest:.2}),
  mvv('dead','Defeated','Reactions',sq('ls','die',5,1),'Falls with his bow.',{rest:.8,hold:1}),
  fxm('fchg','Draw glint',fxs('ls_chg',2,.25),'The glint while he holds the draw in Dead eye.'),
@@ -245,13 +313,13 @@ function longshot(){return[mvv('idle','Idle','Movement',sq('ls','idle',6,6/7),'B
  fxm('fleaf','Leaf step',fxs('ls_leaf',6,.6),'He goes up in leaves and comes out by another tree. The leaves shake there first.')]}
 function redhound(){const cut=()=>sq('rh','slash',9,.3,3,9);return[mvv('idle','Idle','Movement',sq('rh','idle',4,.67),'Saw-toothed greatsword resting on his shoulder.'),
  mvv('walk','Run','Movement',sq('rh','run',8,.41),'Hunting the cat between gates.',{v:96}),
- mvv('main','Saw combo','Attacks',[...sq('rh','windup',7,.5),...cut(),...sq('rh','back',7,.45),...cut()],'Cuts with the saw blade. The last cut waits, to catch whoever dodges early.',{rest:.4,hold:1}),
- mvv('fall','Sky fall','Attacks',[...sq('rh','plunge',9,.6),...sq('rh','land',7,.45),...sq('rh','stuck',4,.6)],'In at one gate and out of the sky, sword first. His sword is stuck after that.',{rest:.4,hold:1}),
- mvv('leash','Leash','Attacks',[...sq('rh','throw',9,.6),...sq('rh','yank',9,.6)],'Throws his own chain and drags the cat in. Slash to cut free.',{rest:.4,hold:1}),
- mvv('cut','Cut a gate','Attacks',[...sq('rh','windup',7,.5),...cut()],'Opens two gates, one near the cat and one near himself. No gates, no teleporting.',{rest:.4,hold:1}),
- mvv('hunt','Gate hunt','Attacks',[...sq('rh','run',8,.3),...cut()],'Into the nearest gate and out of another one swinging. The gate he will come out of glows.',{rest:.4,hold:1}),
- mvv('gate','Hellgate','Attacks',[...sq('rh','windup',7,.5),...sq('rh','plunge',9,.4,1,9),...sq('rh','stuck',4,.6)],'Drives his sword into the ground, which opens under the cat, and a storm of red blades comes up.',{rest:.4,hold:1}),
- mvv('roar','Roar','Attacks',sq('rh','roar',9,.9),'Once, at half health: gates open all round him and the hunt gets faster.',{rest:.4,hold:1}),
+ mvv('main','Saw combo','Attacks',[...sq('rh','windup',7,.5),...cut(),...sq('rh','back',7,.45),...cut()],'Cuts with the saw blade. The last cut waits, to catch whoever dodges early.',{rest:.4,hold:1,o:[{at:.5,d:.34,f:saw(0,370,1)},{at:1.25,d:.34,f:saw(2,370,-1)}]}),
+ mvv('fall','Sky fall','Attacks',[...sq('rh','plunge',9,.6),...sq('rh','land',7,.45),...sq('rh','stuck',4,.6)],'In at one gate and out of the sky, sword first. His sword is stuck after that.',{rest:.4,hold:1,o:[{at:0,d:.6,f:gateFx(0),u:()=>1}]}),
+ mvv('leash','Leash','Attacks',[...sq('rh','throw',9,.6),...sq('rh','yank',9,.6)],'Throws his own chain and drags the cat in. Slash to cut free.',{rest:.4,hold:1,o:[{at:.25,d:.95,f:(g,e,a)=>chain(g,a,e<.35?e/.35*320:320*(1-(e-.35)/.6))}]}),
+ mvv('cut','Cut a gate','Attacks',[...sq('rh','windup',7,.5),...cut()],'Opens two gates, one near the cat and one near himself. No gates, no teleporting.',{rest:1,hold:1,o:[{at:.5,d:.34,f:saw(0,370,1)},{at:.7,d:1.1,f:gateFx(170)}]}),
+ mvv('hunt','Gate hunt','Attacks',[...sq('rh','run',8,.3),...cut()],'Into the nearest gate and out of another one swinging. The gate he will come out of glows.',{rest:.4,hold:1,o:[{at:0,d:.3,f:gateFx(0),u:()=>1},{at:.3,d:.34,f:saw(1,430,1)}]}),
+ mvv('gate','Hellgate','Attacks',[...sq('rh','windup',7,.5),...sq('rh','plunge',9,.4,1,9),...sq('rh','stuck',4,.6)],'Drives his sword into the ground, which opens under the cat, and a storm of red blades comes up.',{rest:1.3,hold:1,o:[{at:.9,d:1.8,f:hellFx}]}),
+ mvv('roar','Roar','Attacks',sq('rh','roar',9,.9),'Once, at half health: gates open all round him and the hunt gets faster.',{rest:.4,hold:1,o:[{at:.3,d:1,f:(g,e,a,tm)=>[1,3,5,7].forEach(i=>gateFx(210)(g,e,i*Math.PI/4,tm))}]}),
  mvv('hurt','Hurt','Reactions',sq('rh','hurt',5,.28),'Falls out of a gate that was cut while he was inside.',{rest:.3,hold:1}),
  mvv('stun','Stunned','Reactions',sq('rh','stun',6,.67),'Staggers when the last gate is shut.',{rest:0}),
  fxm('gopen','Gate opens',fxs('rhv_g_open',7,.42,'gate'),'A gate cut into the air.',{hold:1}),
@@ -280,7 +348,7 @@ const IM={};/* his rage colours are painted over the same sheets, as the game do
 function red(i,h,deep){const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');if(deep)x.filter='grayscale(1) contrast(1.25) brightness(1.15)';x.drawImage(i,0,0);x.filter='none';x.globalCompositeOperation='multiply';for(let r=0;r<5;r++){const q=x.createLinearGradient(0,r*h,0,(r+1)*h);q.addColorStop(.05,deep?'#ff8090':'#ffc4b4');q.addColorStop(.45,deep?'#ff4a62':'#ff6a68');q.addColorStop(1,deep?'#e02848':'#e8304a');x.fillStyle=q;x.fillRect(0,r*h,k.width,h)}x.globalCompositeOperation='destination-in';x.drawImage(i,0,0);k.ok=true;return k}
 /* the easier Blind Ronin wears blue where the other one wears red, as easyCloth in anim.js paints it */
 function easy(i){const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');x.drawImage(i,0,0);const m=x.getImageData(0,0,k.width,k.height),p=m.data;for(let j=0;j<p.length;j+=4){const r=p[j],q=p[j+1],b=p[j+2];if(p[j+3]&&r>60&&r-q>40&&r-b>22){p[j]=q*1.1;p[j+1]=q+(r-q)*.62;p[j+2]=Math.min(255,r*1.38+14)}}x.putImageData(m,0,0);k.ok=true;return k}
-function im(s){const T=s.match(/^anim\/(poodleR|poodleT|roninE)_(.+)$/);if(T){if(!IM[s]){const b=im('anim/'+(T[1]=='roninE'?'ronin':'poodle')+'_'+T[2]);if(!b.ok)return b;IM[s]=T[1]=='roninE'?easy(b):red(b,AN.poodle[T[2]].h,T[1]=='poodleT')}return IM[s]}if(!IM[s]){const i=IM[s]=new Image();i.onload=()=>{i.ok=true;stale=true};i.onerror=()=>i.bad=true;i.src=A+s+'.webp'}return IM[s]}
+function im(s){if(s=='fire')return fireSheet();const T=s.match(/^anim\/(poodleR|poodleT|roninE)_(.+)$/);if(T){if(!IM[s]){const b=im('anim/'+(T[1]=='roninE'?'ronin':'poodle')+'_'+T[2]);if(!b.ok)return b;IM[s]=T[1]=='roninE'?easy(b):red(b,AN.poodle[T[2]].h,T[1]=='poodleT')}return IM[s]}if(!IM[s]){const i=IM[s]=new Image();i.onload=()=>{i.ok=true;stale=true};i.onerror=()=>i.bad=true;i.src=A+s+'.webp'}return IM[s]}
 let stale=true,redo=false;
 const moves=(c,fit)=>{const M=c.m?c.m():[...catMoves(c.k,fit),...catFx()];M.forEach(m=>{if(m.id=='idle')m.st='art';if(c.c&&m.st=='art')m.st='shared'});return M};
 const len=m=>m.q.reduce((a,q)=>a+q.t,0);
@@ -297,17 +365,21 @@ let ZS=[];
 const BB=new Map();function bbox(I,X){if(BB.has(I))return BB.get(I);let t=X.fy-60,l=X.cx-40,rr=X.cx+40;try{const c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;const g=c.getContext('2d');g.drawImage(I,0,0);const D=g.getImageData(0,0,c.width,c.height).data;t=X.h;l=X.cx;rr=X.cx;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>40){const cx=x%X.w;if(y<t)t=y;if(cx<l)l=cx;if(cx>rr)rr=cx}}catch(e){}const b={t,l,r:rr};BB.set(I,b);return b}
 function paint(cv,q,d,c,o={}){
   const r=Math.min(3,devicePixelRatio||1),w=cv.clientWidth*r|0,H=cv.clientHeight*r|0;if(!w)return;if(cv.width!=w||cv.height!=H){cv.width=w;cv.height=H}
-  const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,H);g.imageSmoothingEnabled=false;cv.style.filter=c.c||'';
+  const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,H);cv.G=0;const mark=G=>{if(o.mk){const T=g.getTransform();cv.ax=T.e;cv.ay=T.f;cv.G=G}};g.imageSmoothingEnabled=false;cv.style.filter=c.c||'';
   const put=(q,al,x=0,y=0)=>{const i=im(q.s);if(!i.ok)return;
-    if(q.A){const[ax,ay,aw,ah]=q.A,Z=o.whole?Math.min((w/r)*.9/aw,(H/r)*.9/ah):Math.min(3,(w/r)*.7/aw,(H/r)*.6/ah),k=Z*r;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.whole?.5:(o.y||.8)*.62)+y*r));if(d>=1&&d<=3)g.scale(-1,1);if(q.ang)g.rotate(q.ang);g.drawImage(i,ax,ay,aw,ah,-aw*k/2,-ah*k/2,aw*k,ah*k);g.restore();return}
+    if(q.A){const[ax,ay,aw,ah]=q.A,Z=o.whole?Math.min((w/r)*.9/aw,(H/r)*.9/ah):Math.min(3,(w/r)*.7/aw,(H/r)*.6/ah),k=Z*r;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.whole?.5:(o.y||.8)*.62)+y*r));mark(k);if(d>=1&&d<=3)g.scale(-1,1);if(q.ang)g.rotate(q.ang);g.drawImage(i,ax,ay,aw,ah,-aw*k/2,-ah*k/2,aw*k,ah*k);g.restore();return}
     if(q.X){const X=q.X,ib=q.bk&&(X.up||[3,4,5]).includes(d)?im(q.s+'_b'):q.fr&&[0,1,7].includes(d)?im(q.s+'_f'):null,I=ib&&ib.ok?ib:i,nb=Math.max(1,Math.round(I.naturalWidth/X.w)),f=nb==q.n?q.f:Math.min(nb-1,Math.floor(q.f*nb/q.n));
       if(I===i&&q.w&&nb!=q.n&&NF[q.s]!=nb){NF[q.s]=nb;redo=true}
       /* one zoom with the other dogs on the big stage; thumbnails fit the body to the box */
       let Z;if(o.whole){const b=bbox(I,X),bh=Math.max(8,X.fy-b.t),bw=Math.max(8,2*Math.max(X.cx-b.l,b.r-X.cx));Z=Math.min((H/r)*(o.y||.8)*.92/(bh*X.z),(w/r)*.92/(bw*X.z))}else{Z=o.zs&&o.zs.length?fitL(o.zs[0],o,w/r,H/r):(o.k||2);Z=Math.min(Z,(H/r)*(o.y||.8)*1.05/(X.fy*X.z),(w/r)*.98/(X.w*X.z))}
-      const k=Z*X.z*r;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.y||.8)+y*r));if(d>=1&&d<=3)g.scale(-1,1);g.drawImage(I,f*X.w,0,X.w,X.h,-X.cx*k,-X.fy*k,X.w*k,X.h*k);g.restore();return}
-    if(q.L){const e=q.L,[row,mi]=q.S?[0,0]:L5[d],k=fitL(e,o,w/r,H/r)*r*e.k,bx=Math.round(w/2+x*r),by=Math.round(H*(o.y||.8)+y*r);g.save();g.globalAlpha=al;g.translate(bx,by);if(o.rot){g.translate(0,-14*k);g.rotate(Math.PI/2*o.rot);if(o.rot<0)g.translate(16*k,0);g.translate(0,30*k)}if(mi)g.scale(-1,1);g.drawImage(i,q.f*e.w,row*e.h,e.w,e.h,e.ox*k,e.oy*k,e.w*k,e.h*k);g.restore();return}
-    const z=q.r!=null?96:i.naturalHeight/8,Y=sizeOf(q.s),k=(o.k||2)*r*(o.fitk?1:96/z)*Y[0],row=q.r!=null?q.r:d;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.y||.8)+y*r-(o.rot?z*k*.3:0)));if(o.rot)g.rotate(Math.PI/2);g.drawImage(i,q.f*z,row*z,z,z,-z*k/2,-z*k*(o.rot?.55:.8),z*k,z*k);g.restore()};
-  if(o.back)put(o.back,.32,o.bx||0,o.by||0);put(q,1,o.x||0,o.yy||0)}
+      const k=Z*X.z*r;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.y||.8)+y*r));mark(Z*r);if(d>=1&&d<=3)g.scale(-1,1);g.drawImage(I,f*X.w,0,X.w,X.h,-X.cx*k,-X.fy*k,X.w*k,X.h*k);g.restore();return}
+    if(q.L){const e=q.L,[row,mi]=q.S?[0,0]:L5[d],k=fitL(e,o,w/r,H/r)*r*e.k,bx=Math.round(w/2+x*r),by=Math.round(H*(o.y||.8)+y*r);g.save();g.globalAlpha=al;g.translate(bx,by);mark(k/e.k/(SC[(q.s.match(/anim\/([a-zA-Z]+)_/)||[])[1]]||1));if(o.rot){g.translate(0,-14*k);g.rotate(Math.PI/2*o.rot);if(o.rot<0)g.translate(16*k,0);g.translate(0,30*k)}if(mi)g.scale(-1,1);g.drawImage(i,q.f*e.w,row*e.h,e.w,e.h,e.ox*k,e.oy*k,e.w*k,e.h*k);g.restore();return}
+    const z=q.r!=null?96:i.naturalHeight/8,Y=sizeOf(q.s),k=(o.k||2)*r*(o.fitk?1:96/z)*Y[0],row=q.r!=null?q.r:d;g.save();g.globalAlpha=al;g.translate(Math.round(w/2+x*r),Math.round(H*(o.y||.8)+y*r-(o.rot?z*k*.3:0)));mark((o.k||2)*r*Y[0]);if(o.rot)g.rotate(Math.PI/2);g.drawImage(i,q.f*z,row*z,z,z,-z*k/2,-z*k*(o.rot?.55:.8),z*k,z*k);g.restore()};
+  if(o.back)put(o.back,.32,o.bx||0,o.by||0);o.mk=1;put(q,1,o.x||0,o.yy||0)}
+/* the move's effects over (or under) the body, at the body's own scale */
+/* the game draws these sheets d.sc times bigger (game.js, enemy types), so one game pixel is that much smaller here */
+const SC={maw:2.2,breaker:1.95,poodle:1.8,poodleR:1.8,poodleT:1.55,ronin:1.72,roninE:1.72};
+function over(cv,m,tm,d){if(!m.o||!cv.G)return;const L=len(m),T=L+(m.rest||0),u=(tm%T+T)%T,g=cv.getContext('2d'),v=VEC[d],a=Math.atan2(v[1],v[0]);g.save();g.setTransform(cv.G,0,0,cv.G,cv.ax,cv.ay);g.imageSmoothingEnabled=false;for(const o of m.o){const e=u-o.at;if(e<0||e>o.d)continue;g.save();if(o.u&&o.u(a))g.globalCompositeOperation='destination-over';try{o.f(g,e,a,gt)}catch(x){}g.restore()}g.restore()}
 function save(){try{localStorage.kcAnim=JSON.stringify(S)}catch(e){}}
 function pick(o){Object.assign(S,o);ch=C.find(c=>c.id==S.c)||C[0];if(!ch.fits||!ch.fits.includes(S.fit))S.fit=0;const M=moves(ch,S.fit);mv=M.find(m=>m.id==S.m)||M.find(m=>m.g=='Attacks')||M[1];if('c'in o||'m'in o||'fit'in o)t=0;build(M);save();stale=true}
 const btn=(on,txt,ex='')=>`<button aria-pressed="${!!on}" ${ex}>${txt}</button>`,ST={art:'',shared:'Shared art',missing:'Needs art'};
@@ -345,11 +417,11 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000
   let x=0,y=0,z=0;if(S.travel&&mv.go){const D=Math.min(mv.go,room(q,{k,y:.78,zs:ZS},st.clientWidth,st.clientHeight));x=v[0]*D*(ea-.5);y=v[1]*D*.5*(ea-.5);z=mv.hop?Math.sin(Math.PI*Math.max(0,(a.p-.65)/.35))*mv.hop:0;if(mv.hop){const e2=Math.max(0,(a.p-.62)/.38);x=v[0]*D*(e2-.5);y=v[1]*D*.5*(e2-.5)}}
   if(S.travel&&mv.v&&playing){fx=(fx-v[0]*mv.v*S.sp*dt*1.6)%120;fy=(fy-v[1]*mv.v*S.sp*dt*1.3)%120;st.style.backgroundPosition=`${fx}px ${fy}px`}
   const s2=[q.s,q.f,q.r,S.d,x|0,y|0,z|0].join();
-  if(stale||s2!=sig){sig=s2;const b=S.ghost&&mv.q.length>1?mv.q[((a.i<0?0:a.i)-1+mv.q.length)%mv.q.length]:null;
-    paint($('big'),q,S.d,ch,{k,y:.78,zs:ZS,x,yy:y-z,back:b,bx:x,by:y-z,rot:mv.rot});$('shade').style.transform=`translate(${x}px,${y+8}px) scale(${1-z/160})`;
+  if(stale||s2!=sig||mv.o){sig=s2;const b=S.ghost&&mv.q.length>1?mv.q[((a.i<0?0:a.i)-1+mv.q.length)%mv.q.length]:null;
+    paint($('big'),q,S.d,ch,{k,y:.78,zs:ZS,x,yy:y-z,back:b,bx:x,by:y-z,rot:mv.rot});over($('big'),mv,t,S.d);$('shade').style.transform=`translate(${x}px,${y+8}px) scale(${1-z/160})`;
     $('read').textContent=(a.i<0?'Recovering':`Frame ${a.i+1} of ${mv.q.length}`)+(mv.q.length>1?`, ${len(mv).toFixed(2)} s`:'');
     [...$('strip').children].forEach((b,i)=>{b.setAttribute('aria-current',i==a.i);const key=S.d+ch.id;if(stale||b.k!=key){b.k=key;paint(b.firstChild,mv.q[i],S.d,ch,{k:54/64,y:.98,whole:1})}})}
-  cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,w:.49,zs:ZS,rot:c.m.rot})}});
+  cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k||c.m.o){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,w:.49,zs:ZS,rot:c.m.rot});over(c.cv,c.m,gt,S.d)}});
   if(stale)[...$('cast').children].forEach((b,i)=>{const c=C[i];paint(b.firstChild,moves(c,0)[0].q[0],0,c,{k:1,y:.98,whole:1})});
   stale=false;if(redo){redo=false;pick({})}}
 ZS=sheets(C.flatMap(c=>(c.fits||[0]).flatMap(f=>moves(c,f))));pick({});requestAnimationFrame(loop);
