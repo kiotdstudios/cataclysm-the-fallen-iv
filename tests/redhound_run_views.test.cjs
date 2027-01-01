@@ -7,6 +7,6 @@ for(const s of["","_b","_f"]){const[w,h]=webpSize("rh_run"+s+".webp");assert.equ
 assert.match(rh,/n=="run"\?\["","_b","_f"\]/,"the front run strip is loaded");
 const ctx=vm.createContext({});vm.runInContext(rh.match(/function rhView[^\n]+/)[0],ctx);const V=(d,fy)=>{d.fy=fy;return vm.runInContext("rhView(d)",Object.assign(ctx,{d}))};
 const d={};assert.equal(V(d,1),1,"straight down shows the front");assert.equal(V(d,.5),1,"stays front through a gentle curve");assert.equal(V(d,.3),0,"then turns side-on");
-assert.equal(V(d,-.7),-1,"up diagonal shows his back");assert.equal(V(d,-.5),-1,"no flicker on a curve");assert.equal(V(d,0),0);assert.equal(V(d,.6),0,"needs a clear turn to show the front");
+assert.equal(V(d,-.7),0,"up diagonal keeps his face, side-on");assert.equal(V(d,-.95),-1,"straight up shows his back");assert.equal(V(d,-.78),-1,"no flicker on a curve");assert.equal(V(d,-.6),0);assert.equal(V(d,0),0);assert.equal(V(d,.6),0,"needs a clear turn to show the front");
 assert.match(rh,/front=vw>0&&V\[0\]=="run"&&RHA\.run_f,S=front\|\|back\|\|/,"the front strip is only used for running");
 console.log("Red Hound run strips (side, back, front) and view choice passed");

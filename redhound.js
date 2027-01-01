@@ -29,8 +29,8 @@ function rhStride(d,dt){
   if(d.rhMoving)d.rhPhase=((d.rhPhase||0)+dist/92)%1;
 }
 /* which way he is seen: -1 from behind, 1 from the front (running at the camera, rh_run_f), 0 from the side. Diel 12-31: he used to run side-on even when coming straight down,
-   so the picture only changed on the up diagonals. The gap between the switch-on and switch-off lines keeps him from flickering between two views on a curve. */
-function rhView(d){const y=d.fy||0,v=d.rhV||0;return d.rhV=y<(v<0?-.45:-.62)?-1:y>(v>0?.45:.62)?1:0}
+   so the picture only changed on the up diagonals. Diel 12-31 ("got no face"): the back only shows running almost straight up, so the up diagonals keep his face side-on. The gap between the switch-on and switch-off lines keeps him from flickering between two views on a curve. */
+function rhView(d){const y=d.fy||0,v=d.rhV||0;return d.rhV=y<(v<0?-.72:-.86)?-1:y>(v>0?.45:.62)?1:0}
 function rhGait(d,mv){const moving=d.rhMoving??(mv>8),n=RHA.run?.n||RHA.run_b?.n||1;return moving?["run",Math.min(n-1,Math.floor((d.rhPhase||0)*n))]:null}
 /* which move, and how far into it: [name, picture] */
 function rhPose(d,ai,p,mv){const N=k=>RHA[k]?RHA[k].n:1,L=(k,f)=>[k,Math.floor(time*f)%Math.max(1,N(k)-1)],U=(k,u)=>[k,clamp(Math.floor(u*N(k)),0,N(k)-1)],ty=ai.type,t=ai.t;
