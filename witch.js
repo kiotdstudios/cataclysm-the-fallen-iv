@@ -7,7 +7,7 @@
                 A false one bursts in the face of whoever cuts it. The lights rush in one at a time. Cut or parry the real one and he is gone for good.
    Place him with spawnDog("witch",{x,y}). Art: assets/anim/hw_*.webp, cells of 172 by 192, feet on line 178, body centre 86; "_b" is from behind. */
 const isHw=d=>d.type=="witch",HWC="#9cff62",HWD="#1d3a1c",HWZ=1.36,HWA={},HW={L:[],fx:[],dk:0,on:0,die:null,d:null};let hwAsk=0;
-function hwLoad(){if(hwAsk)return;hwAsk=1;for(const n of["idle","idle_b","walk","walk_b","form","form_b","strike","strike_b","melt","melt_b","blow","scream","scream_b","die","lamp","face","burst","swirl","arc"]){const i=new Image();i.onload=()=>{HWA[n]={img:i,n:Math.max(1,Math.round(i.naturalWidth/172))}};i.src="assets/anim/hw_"+n+".webp"}}
+function hwLoad(){if(hwAsk)return;hwAsk=1;for(const n of["idle","idle_b","walk","walk_b","form","form_b","strike","strike_b","melt","melt_b","blow","blow_b","scream","scream_b","die","die_b","lamp","face","burst","swirl","arc"]){const i=new Image();i.onload=()=>{HWA[n]={img:i,n:Math.max(1,Math.round(i.naturalWidth/172))}};i.src="assets/anim/hw_"+n+".webp?v=2"}}
 function hwReset(){HW.L=[];HW.fx=[];HW.dk=HW.on=0;HW.die=null}
 mwReset=(f=>()=>{f();hwReset()})(mwReset);
 spawnDog=(f=>(t,at)=>{if(t!="witch")return f(t,at);hwLoad();const m=roninMet;roninMet=true;f("ronin",at);roninMet=m;Object.assign(dogs[dogs.length-1],{type:"witch",hp:2,max:2,gd:0,gm:1,r:24,sc:HWZ,lo:0,ms:0})})(spawnDog);
@@ -89,7 +89,7 @@ function hwCell(n,i,x,y,z,fl=1,al=1,tint){const S=HWA[n];if(!S||al<=0)return fal
 function hwDraw(d){if(d.hid)return;const ai=d.ai,st=ai.st;if(st=="dark")return;if(Math.abs(d.fx)>.12)d.fl=d.fx<0?-1:1;const fl=d.fl||1,b=(d.fy||0)<-.35?"_b":"",N=n=>(HWA[n]||{n:1}).n,L=(n,f)=>[n,Math.floor(time*f)%N(n)];let q=L("idle"+b,7),al=1,z=0,p;
   if(d.stun>0)q=["scream"+b,Math.min(N("scream")-1,d.stT*14)-(Math.sin(time*18)>.4?1:0)];
   else if(st=="melt"){p=ai.t/.36;q=["melt"+b,p*N("melt")]}else if(st=="wind"){p=ai.t/ai.w;q=["form"+b,clamp(p/.55,0,1)*(N("form")-.01)]}else if(st=="act"||st=="rec")q=["strike"+b,st=="act"?1+ai.t/.12*(N("strike")-1):N("strike")-1];
-  else if(st=="scream")q=["scream"+b,ai.t<.25?ai.t/.25*N("scream"):N("scream")-1-(Math.sin(time*30)>.3?1:0)];else if(st=="blow")q=["blow",clamp(ai.t/.6,0,1)*(N("blow")-.01)];
+  else if(st=="scream")q=["scream"+b,ai.t<.25?ai.t/.25*N("scream"):N("scream")-1-(Math.sin(time*30)>.3?1:0)];else if(st=="blow")q=[HWA["blow"+b]?"blow"+b:"blow",clamp(ai.t/.6,0,1)*(N("blow")-.01)];
   else{/* on foot: the steps keep pace with the ground he covers, and run backwards when he backs away */const v=Math.hypot(d.vx,d.vy);if(d.wkX!=null){const X=d.x-d.wkX,Y=d.y-d.wkY,m=Math.hypot(X,Y);if(m<30)d.wk=(d.wk||0)+m*(X*fl<0&&Math.abs(X)>Math.abs(Y)?-1:1)}d.wkX=d.x;d.wkY=d.y;d.wv=lerp(d.wv||0,v,.2);if(d.wv>16&&HWA["walk"+b])q=["walk"+b,((Math.floor(d.wk/11)%8)+8)%8]}
   shadow(d.x,d.y+8,d.r*1.25,.38);const X=d.x+(st=="scream"?rnd(-3,3):0),Y=d.y+10-z,wn=st=="wind"&&ai.t>ai.w*.8&&Math.floor(time*16)%2==0;
   if(!hwCell(q[0],q[1],X,Y,HWZ,fl,al,d.flash>0||wn?"#f4ffe8":null))glow(X,Y-60,60,HWC,.6);
@@ -100,8 +100,8 @@ drawDog=(f=>d=>{if(!isHw(d))return f(d);hwDraw(d);if(d.nap&&d.see>.05)txt("?",d.
 mwFloor=(f=>()=>{f();const d=dogs.find(z=>isHw(z)&&!z.dead&&z.ai.st=="wind");if(!d)return;const p=clamp(d.ai.t/d.ai.w,0,1);glow(d.x,d.y,150+60*p,HWC,.25+.35*p);for(const k of cats){if(k.down||dist(k,d)>190)continue;const a=Math.atan2(k.y-d.y,k.x-d.x),l=60+190*p;g.save();g.translate(k.x,k.y+14);g.rotate(a);g.globalAlpha=.62;g.fillStyle="#04100a";g.beginPath();g.moveTo(0,-13);g.lineTo(l*.72,-20);/* his ears */g.lineTo(l*.98,-22);g.lineTo(l*.86,-6);g.lineTo(l*.86,6);g.lineTo(l*.98,22);g.lineTo(l*.72,20);g.lineTo(0,13);g.closePath();g.fill();g.restore()}})(mwFloor);
 function hwFxDraw(q){const u=q.t/q.T,S=HWA[q.n];if(!S)return;if(q.n=="arc"){g.save();g.imageSmoothingEnabled=false;g.translate(q.x,q.y);g.rotate(q.z);g.scale(1,.86);g.globalAlpha=1-clamp((u-.55)/.45,0,1);const z=1.35*(.8+.35*u);g.beginPath();const w=out3(clamp(u/.4,0,1));g.rect(-120*z,-100*z,240*z,200*z*w);g.clip();g.drawImage(S.img,-70*z,-96*z,172*z,192*z);g.restore();return}
   hwCell(q.n,u*S.n,q.x,q.y+(q.n=="swirl"?10:q.n=="face"?60:10),q.z,q.fl,1-clamp((u-.7)/.3,0,1));if(q.n=="face")glow(q.x,q.y-40,170,HWC,.7*(1-u))}
-function hwDie(){const D=HW.die,S=HWA.die;if(!S)return;shadow(D.x,D.y+8,34,.35);hwCell("die",clamp(D.t/1.15,0,1)*(S.n-.01),D.x+(D.t<.5?rnd(-3,3):0),D.y+10,HWZ,D.fl,clamp((7-D.t)*1.5,0,1));if(D.t>1)glow(D.x+D.fl*40,D.y,40,HWC,.4*clamp((5-D.t)/3,0,1)*(.6+.4*Math.sin(time*13)))}
-slice=(f=>(d,x,y)=>{if(!isHw(d))return f(d,x,y);HW.die={x:d.x,y:d.y,t:0,fl:d.fl||1};hwPuff(d.x,d.y,30);tone(1100,1.2,"sawtooth",.05,-980);noise(1,.07,700)})(slice);
+function hwDie(){const D=HW.die,S=HWA.die;if(!S)return;shadow(D.x,D.y+8,34,.35);hwCell(D.b&&HWA.die_b?"die_b":"die",clamp(D.t/1.15,0,1)*(S.n-.01),D.x+(D.t<.5?rnd(-3,3):0),D.y+10,HWZ,D.fl,clamp((7-D.t)*1.5,0,1));if(D.t>1)glow(D.x+D.fl*40,D.y,40,HWC,.4*clamp((5-D.t)/3,0,1)*(.6+.4*Math.sin(time*13)))}
+slice=(f=>(d,x,y)=>{if(!isHw(d))return f(d,x,y);HW.die={x:d.x,y:d.y,t:0,fl:d.fl||1,b:(d.fy||0)<-.35};hwPuff(d.x,d.y,30);tone(1100,1.2,"sawtooth",.05,-980);noise(1,.07,700)})(slice);
 drawnBurns=(f=>()=>f().concat(HW.fx.map(q=>({y:q.n=="swirl"?q.y-60:q.y+20,f:()=>hwFxDraw(q)})),HW.die?[{y:HW.die.y,f:hwDie}]:[]))(drawnBurns);
 let hwC,hwG,hwS;
 /* his shape in the dark: the same for all three, with black holes where the eyes should be */
