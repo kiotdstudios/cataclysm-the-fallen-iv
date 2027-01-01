@@ -48,7 +48,7 @@ function unseat(pid){slots.forEach((q,i)=>{if(isNet(q.dev)&&devPid(q.dev)==pid){
 
 /* ---------- host: pack the world ---------- */
 const CF="i c cos lv x y vx vy fx fy hp inv chg charging dA dx dy anim pw pwc shield down rev sq lean hurt kills atk atkM atkN atkS atkA atkR swA sta tired sprint still dnT cm cmT dash dashCd bl mhp lk bo z ctr".split(" "),
- DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold tang rage air jg".split(" "),AF="st type t w a r a0".split(" "),
+ DF="id type el x y z vx vy fx fy max hp sc sh r flash anim stun fire spawn ghostA frenzy hop sq cold tang rage air jg swarm swarmBoss tier mini hid fl lift arm stT witchLv".split(" "),AF="st type t w a r a0".split(" "),
  WF="id x y vx vy type sz t life".split(" "),ZF="x y r t m slam rain done cancel".split(" "),EF="id x y vx vy col r".split(" ");
 const pk=(o,F)=>F.map(f=>{const v=o[f];return typeof v=="number"?n2(v):v===undefined?null:v===true?1:v===false?0:v}),un=(a,F,o={})=>{for(let i=0;i<F.length;i++)o[F[i]]=a[i];return o};
 let nid=1;

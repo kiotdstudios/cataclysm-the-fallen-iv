@@ -13,7 +13,7 @@
    Stacking: base -> rank (novice / veteran / champion, mapkit.js) -> story difficulty (mode.js) -> Chapter 2 (chapter2.js) -> this enemy's own st.
    hp and gd overrides scale whatever the layers before made of the base, so a Novice with hp 30 still has half of 30.
    Big hitters: Iron Maw, Oni Warlord and Red Hound take 2 hearts a hit on Warrior and Legend; Story keeps every hit at 1 (MODES3 dmg).
-   Hollow Witch keeps her own one- or two-life mechanic, so hp and guard do not apply to her. Swarm Mode never uses any of this. */
+   Hollow Witch keeps her own one- or two-life mechanic, so hp and guard do not apply to her. Swarm uses these base values and Story ranks through swarm.js, with independent wave scaling. */
 const ESTATS=(()=>{
   const F=[["hp","Health",1,1,999],["dmg","Damage (hearts)",1,1,9],["def","Defense %",1,0,90],["gd","Guard",.1,0,20],["spd","Move speed %",5,10,300],["atk","Attack speed %",5,25,300],["see","Detection %",5,0,300],["aggr","Aggression %",5,10,400],["fx","Status buildup %",5,0,400],["res","Status resist %",5,0,100],["coins","Coins",1,0,99]];
   const D={def:0,spd:100,atk:100,see:100,aggr:100,fx:100,res:0};
@@ -44,7 +44,7 @@ const ESTATS=(()=>{
   return{fields:F,base,of,clean,value,apply,hearts,fx,src,coinList,noHp:t=>NOHP.has(t),get cur(){return cur},set cur(d){cur=d}}
 })();
 window.ESTATS=ESTATS;
-/* the hooks. Each one only acts on enemies ESTATS.apply has seen, so Swarm Mode plays as it always has */
+/* the hooks. Each one only acts on enemies ESTATS.apply has seen, including ranked Swarm foes */
 if(typeof hurtCat=="function")hurtCat=(f=>(k,d)=>{const h=k.hp;f(k,d);const n=ESTATS.hearts(d);
   if(n>1&&k.hp<h&&!k.down&&k.hp>0&&typeof STORY!="undefined"&&STORY.on&&!(typeof DU!="undefined"&&DU.step)){k.hp=Math.max(0,k.hp-(n-1));floatText(k.x,k.y-84,"-"+n,"#ff3b5c",true);if(k.hp<=0)downCat(k)}})(hurtCat);
 if(typeof dmgDog=="function")dmgDog=(f=>(d,n,...a)=>{if(d&&d.def>0&&n>0)n*=1-d.def;return f(d,n,...a)})(dmgDog);

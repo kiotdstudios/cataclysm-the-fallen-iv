@@ -14,18 +14,18 @@ DUEL.longshot={hp:20,gd:2};
 NAMES.longshot=["LONGSHOT","Get behind a tree. Then get to him.",LSC];
 if(/try=timber/.test(location.search))lsLoad();
 const lsFx=(n,x,y,T,o={})=>LS.fx.push(Object.assign({n,x,y,t:0,T,fl:1,z:LSZ,rot:0,up:0},o));
-const lsLeaves=(x,y,n,v=300)=>{const K=TF.kick;if(K)K(x,y,n,v);for(let i=0;i<n*.6;i++)P({x:x+rnd(-24,24),y:y-rnd(0,90),vx:rnd(-170,170),vy:rnd(-190,-20),grav:120,life:rnd(.4,.9),size:rnd(3,6),col:pick(["#c8402a","#e07a2c","#f0b040","#8a2a20"]),drag:.95})};
+const lsLeaves=(x,y,n,v=300)=>{const K=STORY.on&&TF.kick;if(K)K(x,y,n,v);for(let i=0;i<n*.6;i++)P({x:x+rnd(-24,24),y:y-rnd(0,90),vx:rnd(-170,170),vy:rnd(-190,-20),grav:120,life:rnd(.4,.9),size:rnd(3,6),col:pick(["#c8402a","#e07a2c","#f0b040","#8a2a20"]),drag:.95})};
 const lsSpark=(x,y,n,v=300)=>{for(let i=0;i<n;i++){const a=rnd(0,TAU),s=rnd(.3,1)*v;P({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.8-40,life:rnd(.25,.65),size:rnd(2,5),col:pick(["#fff","#dff6ff",LSC,"#3a8fe0"]),glow:true,drag:.92})}};
 const lsTo=(d,st,o)=>{d.ai=Object.assign({st,t:0,cd:9,w:1,a:1,r:1,a0:(d.ai&&d.ai.a0)||0},o)};
 const lsFace=(d,t)=>{const a=Math.atan2(t.y-d.y,t.x-d.x);d.ai.a0=a;d.fx=Math.cos(a);d.fy=Math.sin(a)};
 const lsMad=d=>d.hp<=d.max/2;
 /* what an arrow runs into at foot height: a trunk, a stump, a log. ig: what he himself is leaning on */
-function lsWall(x,y,ig){x-=SX;y-=SY;for(const s of ROOMS[STORY.room].solid){if(ig&&ig.includes(s)||typeof AWAY!="undefined"&&AWAY.has(s[4]))continue;const a=(x-s[0])/(s[2]+7),b=(y-s[1])/(s[3]+7);if(a*a+b*b<1)return s}return null}
-const lsLean=d=>ROOMS[STORY.room].solid.filter(s=>{const a=(d.x-SX-s[0])/(s[2]+16),b=(d.y-SY-s[1])/(s[3]+10);return a*a+b*b<1});
+function lsWall(x,y,ig){if(!STORY.on)return null;x-=SX;y-=SY;for(const s of ROOMS[STORY.room].solid){if(ig&&ig.includes(s)||typeof AWAY!="undefined"&&AWAY.has(s[4]))continue;const a=(x-s[0])/(s[2]+7),b=(y-s[1])/(s[3]+7);if(a*a+b*b<1)return s}return null}
+const lsLean=d=>!STORY.on?[]:ROOMS[STORY.room].solid.filter(s=>{const a=(d.x-SX-s[0])/(s[2]+16),b=(d.y-SY-s[1])/(s[3]+10);return a*a+b*b<1});
 function lsRay(x,y,a,q,ig){const c=Math.cos(a),s=Math.sin(a);for(let i=20;i<q;i+=6)if(lsWall(x+c*i,y+s*i,ig))return[x+c*i,y+s*i,1];return[x+c*q,y+s*q,0]}
 /* a place beside a tree or a stump, well away from the cat; otherwise any free ground */
 function lsSpot(d,k){const o=[],hx=d.hx==null?d.x:d.hx,hy=d.hy==null?d.y:d.hy,ok=(x,y,far)=>{const q=Math.hypot(x-k.x,y-k.y);return q>230&&q<far&&Math.hypot(x-hx,y-hy)<520&&Math.hypot(x-d.x,y-d.y)>130&&stFree(x,y)&&!apart({x,y},k)};
-  if(STORY.room=="timber")for(const p of TF.PR){if(!["tree","giant","stump","down"].includes(p.k))continue;for(const s of[-1,1]){const w=p.k=="giant"?86:p.k=="down"?120:p.k=="stump"?62:44,x=SX+p.x+s*w,y=SY+p.y+6;if(ok(x,y,470))o.push([x,y])}}
+  if(STORY.on&&STORY.room=="timber")for(const p of TF.PR){if(!["tree","giant","stump","down"].includes(p.k))continue;for(const s of[-1,1]){const w=p.k=="giant"?86:p.k=="down"?120:p.k=="stump"?62:44,x=SX+p.x+s*w,y=SY+p.y+6;if(ok(x,y,470))o.push([x,y])}}
   if(o.length)return pick(o);for(let i=0;i<40;i++){const a=rnd(0,TAU),q=rnd(240,400),x=k.x+Math.cos(a)*q,y=k.y+Math.sin(a)*q*.8;if(ok(x,y,430))return[x,y]}return[d.x,d.y]}
 /* the arrowhead at full draw */
 const lsTip=(d,a)=>{const f=d.fl||1;return[d.x+f*44+Math.cos(a)*28,d.y-84+Math.sin(a)*20]};
@@ -43,7 +43,7 @@ function lsAct(d,t,dt){const ai=d.ai;ai.t+=dt;const q=dist(d,t);d.vx*=Math.pow(.
     if(ai.t<ai.cd)return;const wall=lsRay(d.x,d.y,a,q-20,lsLean(d))[2];d.k=(d.k||0)+1;
     if(wall&&time>d.stp&&d.k%2)lsStep(d,t);else if(wall||d.k%3==2)lsSky(d);else lsAim(d);return}
   if(ai.st=="gone"){d.hid=1;const s=ai.to;/* the leaves shake where he is about to be */if(ai.t>ai.w*.3){if(!ai.s1){ai.s1=1;noise(.3,.05,3600)}if(Math.random()<dt*46)lsLeaves(s[0]+rnd(-26,26),s[1]-rnd(0,30),1,240);if(Math.random()<dt*30)P({x:s[0]+rnd(-30,30),y:s[1]-rnd(60,170),vx:rnd(-20,20),vy:rnd(50,130),life:.7,size:rnd(3,6),col:pick(["#c8402a","#e07a2c","#f0b040"]),drag:.99})}
-    if(ai.t<ai.w)return;d.x=s[0];d.y=s[1];STORY.on&&(d.hid=0);lsFx("leaf",d.x,d.y,.45);lsLeaves(d.x,d.y,16,420);noise(.2,.08,2200);lsTo(d,"land",{w:.34});lsFace(d,t);return}
+    if(ai.t<ai.w)return;d.x=s[0];d.y=s[1];d.hid=0;lsFx("leaf",d.x,d.y,.45);lsLeaves(d.x,d.y,16,420);noise(.2,.08,2200);lsTo(d,"land",{w:.34});lsFace(d,t);return}
   if(ai.st=="land"){lsFace(d,t);if(ai.t>ai.w){d.k=(d.k||0)+1;d.k%2?lsAim(d):lsSky(d)}return}
   if(ai.st=="aim"){const lock=ai.w-.28;if(ai.t<lock){lsFace(d,t);ai.D=q-44;if(q<92&&ai.t>.2){lsSwipe(d,.42);return}}if(!ai.s1){ai.s1=1;tone(140,ai.w,"sawtooth",.02,240);noise(.1,.05,900)}
     /* light and leaves are drawn in to the tip */const[tx,ty]=lsTip(d,ai.a0);if(Math.random()<dt*70){const b=rnd(0,TAU),r=rnd(50,120);P({x:tx+Math.cos(b)*r,y:ty+Math.sin(b)*r,vx:-Math.cos(b)*r*3.4,vy:-Math.sin(b)*r*3.4,life:.28,size:rnd(2,5),col:pick(["#fff",LSC,"#3a8fe0"]),glow:true,drag:1})}
