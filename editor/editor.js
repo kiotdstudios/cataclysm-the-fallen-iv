@@ -240,23 +240,48 @@ nav.addEventListener("pointermove",e=>{if(E.navPointer===e.pointerId)navMove(e)}
 for(const k of ["pointerup","pointercancel","lostpointercapture"])nav.addEventListener(k,e=>{if(E.navPointer===e.pointerId)E.navPointer=null});
 nav.addEventListener("wheel",e=>{if(!E.ready)return;e.preventDefault();const T=navTransform(nav,0,0,rw(),rh()),[x,y]=navPoint(nav,T,e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y);drawNavigator()},{passive:false});
 $("navFit").onclick=fit;
-function worldTransform(){const S=navAtlas();if(!S)return null;const A=Object.values(S.atlas),P=S.roads.flatMap(r=>r.points);const x=Math.min(...A.map(a=>a.x),...P.map(p=>p[0]))-100,y=Math.min(...A.map(a=>a.y),...P.map(p=>p[1]))-100,r=Math.max(...A.map(a=>a.x+a.w),...P.map(p=>p[0]))+100,b=Math.max(...A.map(a=>a.y+a.h),...P.map(p=>p[1]))+100;return navTransform(worldCanvas,x,y,r-x,b-y)}
-function drawWorld(){const S=navAtlas(),T=worldTransform(),g=navBase(worldCanvas);if(!S||!T||!g)return;
-  for(const A of Object.values(S.paint))navImage(g,T,A,A.im);
-  for(const [r,A] of Object.entries(S.atlas))navImage(g,T,A,STORY.img?.[r]);
-  for(const A of Object.values(S.patch||{}))navImage(g,T,A,A.im);
-  for(const p of S.roads){g.beginPath();p.points.forEach(([x,y],i)=>i?g.lineTo(...navXY(T,x,y)):g.moveTo(...navXY(T,x,y)));g.strokeStyle=E.room===p.id?"#ffd98a":"#d8c6a5";g.lineWidth=E.room===p.id?5:2.5;g.lineCap="round";g.stroke()}
-  for(const [r,A] of Object.entries(S.atlas)){navBox(g,T,A,E.room===r?"#ffd98a":"#d8c6a5");const [x,y]=navXY(T,A.x+A.w/2,A.y+A.h/2);g.font="bold 12px sans-serif";g.textAlign="center";const n=PLACE[r].replace(" (Ch. 2)","");const w=g.measureText(n).width+10;g.fillStyle="#100b13dd";g.fillRect(x-w/2,y-10,w,20);g.fillStyle="#fff4e0";g.fillText(n,x,y+4)}
+/* THE WORLD MAP: the whole joined-up world at the editor's own scale, with the trees and pieces standing on it, moved around like any one map.
+   Drag to move, wheel to zoom, a click (no drag) opens that region or trail. Drawn with the game's own drawing code on the main canvas, a screen at a time, then copied. */
+const WV={x:0,y:0,z:1,down:null,dirty:true};
+function worldExtent(){const S=navAtlas();if(!S)return null;const A=[...Object.values(S.atlas),...Object.values(S.paint)],P=S.roads.flatMap(r=>r.points);
+  return [Math.min(...A.map(a=>a.x),...P.map(p=>p[0])),Math.min(...A.map(a=>a.y),...P.map(p=>p[1])),Math.max(...A.map(a=>a.x+a.w),...P.map(p=>p[0])),Math.max(...A.map(a=>a.y+a.h),...P.map(p=>p[1]))]}
+function DPR(){return typeof devicePixelRatio!=="undefined"&&devicePixelRatio||1}
+function worldSize(){const k=DPR(),w=Math.round((worldCanvas.clientWidth||920)*k),h=Math.round((worldCanvas.clientHeight||350)*k);if(worldCanvas.width!==w||worldCanvas.height!==h){worldCanvas.width=w;worldCanvas.height=h;WV.dirty=true}return k}
+function worldTransform(){const k=worldSize(),z=WV.z*k;return {x:WV.x-worldCanvas.width/2/z,y:WV.y-worldCanvas.height/2/z,z,ox:0,oy:0}}
+function worldClamp(){const X=worldExtent();if(!X)return;const k=DPR(),fit=Math.min(worldCanvas.width/k/(X[2]-X[0]),worldCanvas.height/k/(X[3]-X[1]))*.9;WV.z=clamp(WV.z,Math.min(fit,1),2.4);WV.x=clamp(WV.x,X[0],X[2]);WV.y=clamp(WV.y,X[1],X[3])}
+function worldFit(){const X=worldExtent();if(!X)return;worldSize();WV.x=(X[0]+X[2])/2;WV.y=(X[1]+X[3])/2;WV.z=0;worldClamp();WV.dirty=true}
+function worldHere(){const S=navAtlas(),A=S&&(S.atlas[E.room]||S.paint[E.room]);if(A){WV.x=A.x+E.cam.x;WV.y=A.y+E.cam.y}WV.z=E.cam.z||1;worldClamp();WV.dirty=true}
+/* one screen of the world on the game's canvas, as the game itself would draw it: ground, trails, the pieces on them */
+function worldScreen(cx,cy,z,w,h){const S=navAtlas(),o={x:0,y:0},kc=c.width/W,keep={x:cam.x,y:cam.y,z:cam.z};
+  g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle="#0b1022";g.fillRect(0,0,c.width,c.height);
+  cam.x=SX+cx;cam.y=SY+cy;cam.z=z;g.setTransform(kc*z,0,0,kc*z,c.width/2-cam.x*kc*z,c.height/2-cam.y*kc*z);g.imageSmoothingEnabled=false;
+  try{streamPiece("wilds",o);for(const p of S.roads)streamPiece(p.id,o);for(const n in S.atlas)streamNeighbor(n,o);streamEdges(o);
+    for(const p of S.roads)for(const it of streamLoose(p)){const K=KIT[it.k],A=S.paint[p.id];if(K?.draw)K.draw(SX+A.x+it.x,SY+A.y+it.y,{},it)}
+  }catch(e){console.warn("world map",e)}finally{cam.x=keep.x;cam.y=keep.y;cam.z=keep.z;g.restore()}}
+function drawWorld(){const S=navAtlas(),T=worldTransform(),wg=navBase(worldCanvas);if(!S||!T||!wg)return;WV.dirty=false;
+  const cw=c.width,ch=c.height,k=cw/W;
+  if(typeof streamNeighbor==="function"&&c.getContext)for(let ty=0;ty<worldCanvas.height;ty+=ch)for(let tx=0;tx<worldCanvas.width;tx+=cw){
+    worldScreen(T.x+(tx+cw/2)/T.z,T.y+(ty+ch/2)/T.z,T.z/k,cw,ch);wg.drawImage(c,0,0,cw,ch,tx,ty,cw,ch)}
+  else{for(const A of Object.values(S.paint))navImage(wg,T,A,A.im);for(const [r,A] of Object.entries(S.atlas))navImage(wg,T,A,STORY.img?.[r])}
+  for(const [r,A] of Object.entries(S.atlas)){if(E.room===r)navBox(wg,T,A,"#ffd98a");const [x,y]=navXY(T,A.x+A.w/2,A.y+A.h/2);wg.font="bold "+Math.round(13*(DPR()))+"px sans-serif";wg.textAlign="center";const n=PLACE[r].replace(" (Ch. 2)","");const w=wg.measureText(n).width+12;wg.fillStyle="#100b13cc";wg.fillRect(x-w/2,y-12,w,24);wg.fillStyle="#fff4e0";wg.fillText(n,x,y+5)}
+  $("worldZoom").textContent=Math.round(WV.z*100)+"%";
 }
 function worldPick(x,y){const S=navAtlas();if(!S)return null;
   for(const [r,A] of Object.entries(S.atlas))if(x>=A.x&&x<=A.x+A.w&&y>=A.y&&y<=A.y+A.h)return [r,[x-A.x,y-A.y]];
   let best=null,d=Infinity;for(const p of S.roads){const q=streamProject(p,x,y);if(q.d<d&&q.d<=Math.max(p.width,150)){d=q.d;best=[p.id,[q.x-S.paint[p.id].x,q.y-S.paint[p.id].y]]}}return best;
 }
 function worldChoose(r,point){worldDlg.close();chooseRoom(r,point)}
-function openWorld(){if(!E.ready)return;const root=$("worldAreas");root.replaceChildren();for(const r of Object.keys(PLACE)){const b=document.createElement("button");b.textContent=PLACE[r];b.setAttribute("aria-pressed",String(r===E.room));b.onclick=()=>worldChoose(r);root.append(b)}worldDlg.showModal();drawWorld()}
-$("worldOpen").onclick=openWorld;$("worldClose").onclick=()=>worldDlg.close();
-worldCanvas.addEventListener("click",e=>{const T=worldTransform();if(!T)return;const q=worldPick(...navPoint(worldCanvas,T,e));if(q)worldChoose(...q)});
-setInterval(()=>{if(E.ready){drawNavigator();if(worldDlg.open)drawWorld()}},140);
+function openWorld(){if(!E.ready)return;const root=$("worldAreas");root.replaceChildren();for(const r of Object.keys(PLACE)){const b=document.createElement("button");b.textContent=PLACE[r];b.setAttribute("aria-pressed",String(r===E.room));b.onclick=()=>worldChoose(r);root.append(b)}worldDlg.showModal();worldSize();worldHere();drawWorld()}
+$("worldOpen").onclick=openWorld;$("worldClose").onclick=()=>worldDlg.close();$("worldFit").onclick=()=>{worldFit();drawWorld()};$("worldHere").onclick=()=>{worldHere();drawWorld()};
+worldCanvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;worldCanvas.setPointerCapture?.(e.pointerId);WV.down={id:e.pointerId,x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y,moved:false}});
+worldCanvas.addEventListener("pointermove",e=>{const D=WV.down;if(!D||D.id!==e.pointerId)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(Math.hypot(dx,dy)>5)D.moved=true;if(!D.moved)return;WV.x=D.wx-dx/WV.z;WV.y=D.wy-dy/WV.z;worldClamp();WV.dirty=true});
+worldCanvas.addEventListener("pointerup",e=>{const D=WV.down;WV.down=null;if(!D||D.moved)return;const T=worldTransform();if(!T)return;const q=worldPick(...navPoint(worldCanvas,T,e));if(q)worldChoose(...q)});
+worldCanvas.addEventListener("wheel",e=>{e.preventDefault();const T=worldTransform(),[x,y]=navPoint(worldCanvas,T,e),f=Math.exp(-clamp(e.deltaY,-120,120)*.0022),z0=WV.z;WV.z*=f;worldClamp();const s=z0/WV.z;WV.x=x-(x-WV.x)*s;WV.y=y-(y-WV.y)*s;worldClamp();WV.dirty=true},{passive:false});
+window.addEventListener?.("keydown",e=>{if(!worldDlg.open)return;const s=240/WV.z,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s],KeyA:[-s,0],KeyD:[s,0],KeyW:[0,-s],KeyS:[0,s]}[e.code];if(m){e.preventDefault();WV.x+=m[0];WV.y+=m[1];worldClamp();WV.dirty=true}});
+window.addEventListener?.("resize",()=>{WV.dirty=true});
+(function worldLoop(){if(typeof requestAnimationFrame==="undefined")return;requestAnimationFrame(worldLoop);if(worldDlg.open&&WV.dirty)drawWorld()})();
+setInterval(()=>{if(E.ready){drawNavigator();if(worldDlg.open)WV.dirty=true}},1000);
+setInterval(()=>{if(E.ready)drawNavigator()},140);
 
 /* ---------- trying it, and putting it in the game ---------- */
 $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];let p=[E.cam.x,E.cam.y];if(s)p=[s.o.x-150,s.o.y+40];/* the nearest open ground to what is being looked at */
