@@ -48,8 +48,8 @@ collect=(f=>(k,p)=>{if(!c2On()||p.t!="fish")return f(k,p);if(fishCount()>=PROV.c
 startStory=(f=>w=>{PROV.open=null;PROV.msg="";return f(w)})(startStory);
 endStory=(f=>()=>{PROV.open=null;return f()})(endStory);
 stStep=(f=>dt=>{if(!PROV.open)return f(dt);if(stIn.bkp){provClose();return}if(stIn.okp||stIn.tp){if(PROV.open=="market")provBuy();else provUse()} })(stStep);
-addEventListener("keydown",e=>{if(e.repeat||!STORY.on||paused)return;if(e.code=="KeyI"){if(PROV.open)provClose();else provOpen("satchel")}if(e.code=="KeyH"&&!PROV.open)provUse();});
-update=(f=>dt=>{if(STORY.on&&state=="play"&&!paused){const ps=typeof COOP!=="undefined"&&COOP.active()?COOP.primaryPads():pads(),b=[14,13].map(i=>ps.some(p=>p.buttons[i]&&p.buttons[i].pressed));if(b[0]&&!PROV.pads[0]){if(PROV.open)provClose();else provOpen("satchel")}if(b[1]&&!PROV.pads[1]&&!PROV.open)provUse();PROV.pads=b;const guest=typeof COOP!=="undefined"?COOP.guest():null;if(guest){const p=pads().find(p=>"pad"+p.index===slots[1].dev),b=!!p?.buttons[13]?.pressed;if(b&&!guest.fishPad&&!PROV.open)provUse(guest);guest.fishPad=b}}f(dt)})(update);
+addEventListener("keydown",e=>{if(e.repeat||!STORY.on||paused)return;if(e.code=="KeyI"){if(PROV.open)provClose();else provOpen("satchel")}});
+update=(f=>dt=>{if(STORY.on&&state=="play"&&!paused){/* D-pad item bar and R2+down satchel moved to dpad_hud.js */}f(dt)})(update);
 // In story mode the two D-pad shortcuts are reserved; the left stick still moves freely.
 readDev=(f=>dev=>{const o=f(dev);if(STORY.on&&dev&&dev.startsWith("pad")){const p=pads().find(p=>"pad"+p.index==dev);if(p){if(p.buttons[14]?.pressed)o.x=dz(p.axes[0]||0);if(p.buttons[13]?.pressed)o.y=dz(p.axes[1]||0)}}return o})(readDev);
 const provPad=document.getElementById("pad");
@@ -66,7 +66,7 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);const mate=typeof COOP!=="undefined"?COOP.guest():null;if(mate)dot(mate.x-SX,mate.y-SY,PC[mate.c].glow,5);
   g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.atan2(k.fy,k.fx));g.fillStyle="#fcf2d5";g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-3,0);g.lineTo(-5,5);g.closePath();g.fill();g.restore();g.restore()}
 drawHUD=(f=>()=>{f();if(!STORY.on||!STORY.flags.woke||STORY.talk||STORY.card||STORY.fade>.15||!cats[0]||paused)return;
-  if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&marketVisible()&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}const x=36,y=TOUCH.on?H-245:H-65;nine("panel",x-12,y-33,180,59,1.1);icon("fish",x+12,y-4,36);txt("× "+fishCount(),x+38,y+1,23,"#fff4df","left");txt(pads().length?"D-pad ↓ Use":"H Use  /  I Bag",x+38,y+20,13,"#bcb1a0","left")}
+  if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&marketVisible()&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}/* the fish count now lives in the D-pad item bar (dpad_hud.js) */}
   if(!PROV.open)return;g.fillStyle="#100b17bd";g.fillRect(0,0,W,H);nine("panel",W/2-240,H/2-184,480,368,2.3);
   txt(PROV.open=="market"?"TIMBERFALL MARKET":"PROVISION SATCHEL",W/2,H/2-128,32,"#ffd98a");icon("fish",W/2,H/2-53,90);
   txt("Fresh fish",W/2,H/2+10,27,"#fff1d3");txt("Restores 1 heart  •  "+fishCount()+" / "+PROV.cap+" carried",W/2,H/2+44,21,"#e0cbb2");
