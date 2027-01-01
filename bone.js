@@ -6,7 +6,7 @@
    bkrage   once, at half health: every spike bursts, and he grows bone armour. He throws his sword away: until three hits break it off he gallops on all fours and pounds the ground with both fists, so quakes and bones come fast, one behind the other (bkpound, and bkrain as a flurry). Then he takes his sword up again and his quake goes three ways.
    Running or swinging through a spike never stuns him: the splinters fly at the cat. A cat breaks one with two hits.
    Art: assets/anim/bone_*.webp, assets/bone_fx.webp and the extra moves of "breaker" in anims.js. */
-const BK={sp:[],boom:[],fall:[],sh:[]},BKC="#f0dfb8",isBk=d=>d.type=="breaker",bkOn=()=>STORY.on,BKA={};let bkAsk=0;
+const BK={sp:[],boom:[],fall:[],sh:[]},BKC="#f0dfb8",isBk=d=>d.type=="breaker",bkOn=()=>STORY.on||(typeof SWARM!=="undefined"&&SWARM.active()),BKA={};let bkAsk=0;
 function bkLoad(){if(bkAsk)return;bkAsk=1;for(const n of["grow","grow2","break","crown"]){const i=new Image();i.onload=()=>{BKA[n]={img:i,n:Math.round(i.naturalWidth/172)}};i.src="assets/anim/bone_"+n+".webp"}const f=new Image();f.onload=()=>{BKA.fx=f};f.src="assets/bone_fx.webp";const w=new Image();w.onload=()=>{BKA.sword=w};w.src="assets/bone_sword.webp"}
 Object.assign(AT,{bkquake:{w:.85,a:.35,r:1.35},bkboom:{w:.75,a:9,r:.5},bkrain:{w:.7,a:2,r:.7},bkrage:{w:1,a:.7,r:.4},bkpound:{w:.5,a:.16,r:.85}});
 for(const m of["bkquake","bkboom","bkrain","bkpound"])REDM.add(m);SOFTM.add("bkrage");
