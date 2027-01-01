@@ -9,10 +9,10 @@ F.apply(k,24);assert.equal(calls.length,0);F.apply(k,1);assert.equal(F.level(k),
 F.apply(k,25);assert.equal(F.speed(k),.65);assert.equal(F.dodge(k),1);
 F.apply(k,25);assert.equal(F.dodge(k),.55);
 Object.assign(k,{atk:.2,atkBuf:.2,sw:{},dash:.2,dashBuf:.1,charging:true,chg:1,hv:.2,rush:{rib:{t:.4}},sprint:true});
-F.apply(k,25);assert.ok(F.frozen(k));assert.equal(F.level(k),100);for(const n of ["vx","vy","atk","atkBuf","dash","dashBuf","chg","hv"])assert.equal(k[n],0,n);assert.equal(k.rush,null);assert.equal(k.sw,null);assert.equal(k.charging,false);
+const hp0=k.hp;assert.equal((F.tuning||{}).freezeSeconds,1.5,"the freeze lasts 1.5 seconds");F.apply(k,25);assert.ok(F.frozen(k));assert.equal(F.level(k),100);for(const n of ["vx","vy","atk","atkBuf","dash","dashBuf","chg","hv"])assert.equal(k[n],0,n);assert.equal(k.rush,null);assert.equal(k.sw,null);assert.equal(k.charging,false);
 const inp={x:1,y:1,ax:.5,t:true,tp:true,ap:true,run:true};F.lockInput(inp);assert.equal(inp.x,0);assert.equal(inp.ap,false);
 assert.equal(F.step(k,.5),true);assert.equal(F.step(k,0),true);assert.equal(F.apply(k,50),false);
-assert.equal(F.step(k,1),false);assert.equal(F.level(k),0);assert.equal(F.apply(k,100),false,"thaw grace blocks repeat freeze");F.step(k,1.75);assert.equal(F.apply(k,50),true);
+assert.equal(F.step(k,1),false);assert.equal(F.level(k),0);assert.equal(k.hp,hp0,"being frozen only freezes: the freeze itself never takes hearts (Diel 01-01)");assert.equal(F.apply(k,100),false,"thaw grace blocks repeat freeze");F.step(k,1.75);assert.equal(F.apply(k,50),true);
 F.step(k,3);assert.equal(F.level(k),50);F.step(k,1);assert.equal(F.level(k),40);assert.equal(F.speed(k),1);
 F.clear(k);k.inv=1;assert.equal(F.contact(k,100),false);assert.equal(F.damage(k,source,100),false);k.inv=0;k.dash=.1;assert.equal(F.contact(k,100),false);k.dash=0;k.shield=true;assert.equal(F.contact(k,100),false);assert.equal(F.damage(k,source,100),false);assert.equal(F.level(k),0);
 k.parry=true;F.melee(k,source,100);assert.equal(F.level(k),0);k.parry=false;F.melee(k,source,25);assert.equal(F.level(k),25);
