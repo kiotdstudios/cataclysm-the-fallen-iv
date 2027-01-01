@@ -221,8 +221,22 @@ function leaves(dt){const L=TF.leaf,z=cam.z,x0=cam.x-W/2/z-60,x1=cam.x+W/2/z+60,
 const kick=TF.kick=(x,y,n,v)=>{for(let i=0;i<n;i++)if(TF.leaf.length<330)TF.leaf.push({x:x+rnd(-16,16),y:y-rnd(0,8),g:y+rnd(-8,14),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(.5,1)*v})};
 drawPetals=(f=>()=>{if(!STORY.on||STORY.room!="timber")return f();for(const q of TF.leaf){g.globalAlpha=q.l>0?clamp(3.2-q.l,0,1):1;leaf(Math.round(q.x),Math.round(q.y),q.l>0?q.a|0:q.a,q.c)}g.globalAlpha=1;
   /* a few big ones close to the eye */for(let i=0;i<9;i++){const w=W/cam.z+200,h=H/cam.z+200,x=cam.x-w/2+wrap(i*397+time*(60+i*9)+TF.wd-cam.x*.35,w),y=cam.y-h/2+wrap(i*211+time*(70+i*7)-cam.y*.35,h);g.save();g.globalAlpha=.5;g.translate(x+Math.sin(time+i)*30,y);g.scale(2.3,2.3);leaf(0,0,time*1.3+i,LC[i%8]);g.restore()}})(drawPetals);
-/* slanting evening light between the trunks, the glow of the bowl, mushrooms in the hollow trunk */
-lightPass=(f=>()=>{f();if(!STORY.on||STORY.room!="timber")return;g.save();g.globalCompositeOperation="lighter";for(const[x,y,w]of[[420,300,90],[860,300,120],[690,840,130],[1880,300,150],[2270,850,190],[2480,220,100]]){const a=(.075+.02*Math.sin(time*.5+x))*(1-TF.wind*.3),X=SX+x,Y=SY+y;if(!seen(X-60,Y+300,360,700))continue;const G=g.createLinearGradient(0,Y-260,0,Y+330);G.addColorStop(0,"rgba(255,190,96,0)");G.addColorStop(.3,"rgba(255,190,96,"+a*2+")");G.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=G;g.beginPath();g.moveTo(X+130,Y-260);g.lineTo(X+130+w,Y-260);g.lineTo(X-90+w*1.5,Y+330);g.lineTo(X-90,Y+330);g.fill()}g.restore();
+/* slanting evening light between the trunks (volumetric shafts), the glow of the bowl, mushrooms in the hollow trunk.
+   Each shaft is a faint wide haze plus five soft streaks with feathered edges; the streaks sway and breathe on their own
+   slow clocks, and dust drifts down through the light. TRAY is the one soft streak texture, drawn sheared along the slant */
+const TRAY=(()=>{let c=null;return()=>{if(c)return c;c=document.createElement("canvas");c.width=64;c.height=256;const x=c.getContext("2d"),Hg=x.createLinearGradient(0,0,64,0);
+  for(const[u,v]of[[0,0],[.18,.12],[.34,.5],[.5,1],[.66,.5],[.82,.12],[1,0]])Hg.addColorStop(u,"rgba(255,196,110,"+v+")");x.fillStyle=Hg;x.fillRect(0,0,64,256);
+  x.globalCompositeOperation="destination-in";const V=x.createLinearGradient(0,0,0,256);for(const[u,v]of[[0,0],[.22,.9],[.4,1],[.7,.5],[1,0]])V.addColorStop(u,"rgba(0,0,0,"+v+")");x.fillStyle=V;x.fillRect(0,0,64,256);return c}})();
+const RAYS=[[420,300,90],[860,300,120],[690,840,130],[1880,300,150],[2270,850,190],[2480,220,100]];
+function sunRays(){const T=TRAY(),H0=590;g.save();g.globalCompositeOperation="lighter";
+  for(const[x,y,w]of RAYS){const a=(.075+.02*Math.sin(time*.5+x))*(1-TF.wind*.3),X=SX+x,Y=SY+y,top=Y-260,sh=-220+w*.25,mid=X+130+w*.5;if(!seen(X-60,Y+300,360,700))continue;
+    const streak=(cx,ww,al)=>{if(al<=0)return;g.save();g.globalAlpha=Math.min(1,al);g.transform(ww/64,0,sh/256,H0/256,cx-ww/2,top);g.drawImage(T,0,0);g.restore()};
+    streak(mid+Math.sin(time*.13+x)*w*.08,w*1.9,a*1.15);
+    for(let i=0;i<5;i++){const s=x*.013+i*1.7,ww=w*(.3+.07*((i*3)%5))*(1+.18*Math.sin(time*.31+s*2));streak(mid+(i-2)*w*.24+Math.sin(time*.19+s)*w*.16,ww,a*(.8+.55*Math.sin(time*.47+s*3))*(1+.25*Math.sin(time*1.3+s*5)*Math.sin(time*.23+s)))}
+    for(let j=0;j<8;j++){const v=(j/8+time*.014+x*.0007)%1,f=Math.sin(v*Math.PI),tw=.6+.4*Math.sin(time*2.1+j*1.9+x);if(f<.15)continue;
+      const mx=mid+sh*v+Math.sin(time*.5+j*2.3+x)*w*.38,my=top+H0*v+Math.sin(time*.7+j)*6;g.fillStyle="rgba(255,226,170,"+(f*tw*.55*(1-TF.wind*.3))+")";g.fillRect(Math.round(mx),Math.round(my),2,2)}}
+  g.restore()}
+lightPass=(f=>()=>{f();if(!STORY.on||STORY.room!="timber")return;sunRays();
   const bx=SX+BOWL[0],by=SY+BOWL[1]-34,o=TF.nest?1.2:1;glow(bx,by,170*o,"#ffb84a",(.3+.07*Math.sin(time*2))*o);if(!paused&&Math.random()<UI.dt*(TF.nest?40:9))P({x:bx+rnd(-84,84),y:by+rnd(-10,14),vx:rnd(-10,10),vy:rnd(-60,-22),life:rnd(1,2.1),size:rnd(2,4),col:pick(["#ffd98a","#ffb84a","#fff0b0"]),glow:true,drag:.99});
   /* mushrooms light the way in at both ends */for(const[x,y,z]of[[1128,404,1],[1112,396,.7],[1146,412,.8],[1634,404,1],[1652,396,.75],[1618,412,.8]]){const X=SX+x,Y=SY+y;glow(X,Y-8,46*z,"#7affc0",.42+.1*Math.sin(time*2+x));px(g,X-3*z,Y-8*z,6*z,10*z,"#d8f8e8");px(g,X-10*z,Y-16*z,20*z,9*z,"#58d8a0");px(g,X-6*z,Y-19*z,12*z,4*z,"#a8f8d0")}
   for(const x of[HOLLOW[0]+32,HOLLOW[2]-32])glow(SX+x,SY+348,60,"#7affc0",.22*(TF.roof==null?1:TF.roof));
