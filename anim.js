@@ -8,12 +8,15 @@ const lazy=(o,k,f)=>Object.defineProperty(o,k,{configurable:true,enumerable:true
 const wearAn=(c,cos)=>{const A=AN[CATK[c]+(cos||"")];return A&&A.slash1&&A.run&&A.idle?A:null};
 /* WHAT LOADS WHEN. "first" is what the opener and the home menu show, and nothing waits for more than that. Then "story" (Shadow and the new dogs) and "swarm"
    (everyone else) come in quietly, then the outfits. Picking a mode before its set is in shows the loading bar for the rest of it. */
+/* Diel 12-31 ("they should be the same size"): Biscuit's PixelLab sheets came out chunkier than Shadow's (~6% more body pixels, ~4% wider, about as tall; measured in
+   idle/walk/run/hurt/dash). .97 matches his width without making him shorter than Shadow by much. Mochi and Cloud are within 1-2%. Drawing only; hitboxes do not change. Outfits (gray6, gray7) too. */
+const SIZEFIT={gray:.97};
 const LD={},animSet=(who,nm)=>/\d$/.test(who)?"fits":who=="black"?(/^(idle|charge|slash1)$/.test(nm)?"first":"story"):/^(ronin|poodle|breaker|maw)$/.test(who)?"story":"swarm";
 for(const who in ANIMS)for(const nm in ANIMS[who])if(animSet(who,nm)!="fits")animAll++;
 const setIn=s=>!!LD[s]&&LD[s].got>=LD[s].all;
 function loadSet(s){if(LD[s])return LD[s].p;const D=LD[s]={got:0,all:0},L=[];
   for(const who in ANIMS)for(const nm in ANIMS[who])if(animSet(who,nm)==s){D.all++;L.push(new Promise(r=>{const i=new Image(),fin=()=>{D.got++;if(s!="fits")animGot++;r()};
-    i.onload=()=>{const o=Object.assign({an:1,img:i,cell:96},ANIMS[who][nm]);lazy(o,"flash",()=>flashed(i));(AN[who]||(AN[who]={}))[nm]=o;s=="first"&&i.decode?i.decode().then(fin,fin):fin()};
+    i.onload=()=>{const o=Object.assign({an:1,img:i,cell:96},ANIMS[who][nm]);o.k*=SIZEFIT[who.replace(/\d+$/,"")]||1;lazy(o,"flash",()=>flashed(i));(AN[who]||(AN[who]={}))[nm]=o;s=="first"&&i.decode?i.decode().then(fin,fin):fin()};
     const u="assets/anim/"+who+"_"+nm+".webp";let tries=0;/* a dropped picture is asked for again before the move falls back */i.onerror=()=>{if(++tries<4)setTimeout(()=>i.src=u+"?r="+tries,300*tries);else fin()};i.src=u}))}
   if(s=="story"&&window.STORY_MORE)STORY_MORE();
   return D.p=Promise.all(L)}
