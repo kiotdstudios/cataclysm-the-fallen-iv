@@ -108,12 +108,15 @@ whole:[["","The four shards turn in the air, slow, and find each other."],[S_,"T
 
 /* ---------- who stands where (map pixels) ---------- */
 const N=(sh,x,y,talk,o={})=>Object.assign({sh,x,y,talk,fl:1,ph:Math.random()*9},o);
+/* The wounded traveller pair used the old village exit. Keep their art, dialogue and route on the bench until a new path is authored. */
+const VILLAGE_LIMP_ENABLED=false;
 const CAST={
 stair:()=>[],
 village:()=>[N("sweep",765,500,"sweep"),N("carp",955,268,"carp",{fl:1}),N("boss",884,350,"boss",{fl:1}),N("sad",440,384,"sad"),N("fish",1060,440,"fish",{fl:1}),
   N("plank",1035,400,"plank",{path:[[704,800],[712,640],[640,540],[622,420],[590,306],[548,262]],sp:50,wait:[2.5,1.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){const J=STORY.job;J.wood=Math.min(9,J.wood+2);stPuff(496,232);stTap(496,232,150)}}}),
   N("bucket",386,566,"bucket",{path:[[386,566],[404,470],[368,404],[352,326],[312,296],[302,280]],sp:52,wait:[2.2,6],inn:[0,1],job:(e,n)=>{n.empty=e;if(!e){stTap(330,548,520);for(let i=0;i<8;i++)P({x:SX+346+rnd(-8,8),y:SY+548,vx:rnd(-50,50),vy:rnd(-110,-40),grav:380,life:.5,size:3,col:"#9fd0ff",shape:"q"})}}}),
-  ...(STORY_SHEETS.cart?[N("cart",1376,590,"leave",{path:[[1376,590],[900,560],[700,610],[694,790]],sp:34,once:1,wait:5,back:-1}),N("limp",1376,606,"leave2",{path:[[1376,606],[930,585],[712,630],[700,800]],sp:27,once:1,wait:7,t0:3,back:-1})]:[]),
+  ...(STORY_SHEETS.cart?[N("cart",1376,590,"leave",{path:[[1376,590],[900,560],[700,610],[694,790]],sp:34,once:1,wait:5,back:-1})]:[]),
+  ...(VILLAGE_LIMP_ENABLED&&STORY_SHEETS.limp?[N("limp",1376,606,"leave2",{path:[[1376,606],[930,585],[712,630],[700,800]],sp:27,once:1,wait:7,t0:3,back:-1})]:[]),
   ...(STORY_SHEETS.hug?[N("hug",874,536,"hug"),N("warm",470,560,"warm"),N("saw",572,240,"saw"),...(STORY_SHEETS.wave?[N("wave",900,640,"wave",{fl:-1})]:[]),N("stone",930,482,"stone1",{path:[[930,482],[930,400],[990,306]],sp:30,wait:[1.6,1.6],job:(e,n)=>{n.empty=e;if(e){STORY.job.stones=Math.min(8,STORY.job.stones+1);stPuff(1015,276);stTap(1015,276,90)}}})]:[])],
 shrine:()=>[N("monk",860,470,"monk",{fl:-1}),...(STORY_SHEETS.lamp?[N("lamp",1010,560,"lamp",{fl:-1}),N("rock",355,520,"rock")]:[])],
 shelter:()=>[N("bucket",687,512,"bucket",{t0:1.5,path:[[687,512],[690,420],[716,384]],sp:46,wait:[8,2.4],inn:[1,0],job:(e,n)=>{n.empty=e;if(e){stTap(652,370,520);for(let i=0;i<14;i++)P({x:SX+660+rnd(-12,12),y:SY+346,vx:rnd(-60,60),vy:rnd(-150,-50),grav:420,life:.55,size:3,col:"#9fd0ff",shape:"q"})}}}),N("nurse",560,400,"nurse"),N("helper",830,420,"helper",{fl:1}),N("crutch",900,520,"crutch",{fl:-1}),N("cry",545,560,"cry"),
