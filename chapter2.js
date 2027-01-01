@@ -51,7 +51,9 @@ collect=(f=>(k,p)=>{if(p.t!="wstone")return f(k,p);STORY.flags.wstone=1;SFX.pick
   callouts.push({s:"WATER STONE",sub:"It belongs to Biscuit",col:"#7fdcff",t:2.6,m:2.6,o:Math.min(2,callouts.length)});svWrite()})(collect);
 /* the stone itself: a drop of deep water, cut like a gem */
 {const wsArt=(()=>{const[k,c]=mkc(17,21),R=["#0b2440","#155a8c","#2f9bd6","#8fe4ff","#f2fdff"];for(let y=0;y<21;y++)for(let x=0;x<17;x++){const w=y<9?y*.86+.6:Math.sqrt(Math.max(0,64-(y-12)**2)),d=Math.abs(x-8);if(d>w)continue;const e=d>w-1.3||y>18,v=e?0:x<8&&y<13?(x+y<13&&x>4?4:3):x+y>21?1:2;c.fillStyle=R[v];c.fillRect(x,y,1,1)}return k})();
-icon=(f=>(n,x,y,s,...a)=>{if(n!="wstone")return f(n,x,y,s,...a);g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(a[0])g.rotate(a[0]);const z=s/24;g.drawImage(wsArt,-8.5*z,-10.5*z,17*z,21*z);g.restore()})(icon);C2.art=wsArt}
+/* the PixelLab water stone (Diel 01-01) takes over once it loads, cropped to the stone */
+const wsNew=()=>{const[k,c]=mkc(48,61);c.drawImage(STONE.water,8,1,48,61,0,0,48,61);C2.art=k};if(STONE.water.complete&&STONE.water.naturalWidth)setTimeout(wsNew);else STONE.water.addEventListener("load",wsNew);
+icon=(f=>(n,x,y,s,...a)=>{if(n!="wstone")return f(n,x,y,s,...a);g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(a[0])g.rotate(a[0]);const z=s/24,A=C2.art,h=21*z,w=h*A.width/A.height;g.drawImage(A,-w/2,-h/2,w,h);g.restore()})(icon);C2.art=C2.art||wsArt}
 /* ---------- the last gate ---------- */
 function c2Gate(){const G=C2.gate;if(!G||!RHA.g_loop)return;const x=SX+GAT[0],y=SY+GAT[1],z=1.62;if(G.br!=null){if(G.br<1)rhFx("g_break",G.br*RHA.g_break.n,x,y,z*(1+G.br*.3),86,184,1-clamp((G.br-.6)/.4,0,1));return}
   const j=G.j>0?rnd(-4,4):0;glow(x,y-90*z*.6,150,"#5fd0ff",(.12+.06*Math.sin(time*2.2))*(G.t>.42?1:0));if(G.t<.42)rhFx("g_open",G.t/.42*RHA.g_open.n,x,y,z,86,184);else rhFx("g_loop",time*7%RHA.g_loop.n,x+j,y,z*(1+.015*Math.sin(time*1.6)),86,184,1,G.w>0);
@@ -79,7 +81,7 @@ function c2Step(dt){const S=C2.sc,k=cats[0],b=S.b;S.t+=dt;const t=S.t,to=s=>{S.s
 function c2Save(){STORY.flags.ch2=1;STORY.flags.tfat="leaf";SAVE.chap=Math.max(2,SAVE.chap||0);ENDG.fresh=1;keep(true);svWrite(true)}
 stStep=(f=>dt=>{const S=STORY.mode=="scene2"&&C2.sc;if(S&&!STORY.talk&&!STORY.card)stIn.okp=false;f(dt);if(S&&STORY.on&&STORY.mode=="scene2")c2Step(dt);STORY.seen.delete("c2bis")})(stStep);
 stRoom=(f=>(r,at)=>{C2.gate=C2.sc=null;f(r,at)})(stRoom);
-drawGhosts=(f=>()=>{f();const S=C2.sc;if(!S||!S.s||!c2On())return;const[x,y,u]=S.s,z=2+Math.sin(u*Math.PI)*.8;glow(x,y,60*z*.5,"#5fd0ff",.6);g.save();g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(Math.sin(time*3)*.15);g.drawImage(C2.art,-8.5*z,-10.5*z,17*z,21*z);g.restore()})(drawGhosts);
+drawGhosts=(f=>()=>{f();const S=C2.sc;if(!S||!S.s||!c2On())return;const[x,y,u]=S.s,z=2+Math.sin(u*Math.PI)*.8;glow(x,y,60*z*.5,"#5fd0ff",.6);g.save();g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(Math.sin(time*3)*.15);{const A=C2.art,h=21*z,w=h*A.width/A.height;g.drawImage(A,-w/2,-h/2,w,h)}g.restore()})(drawGhosts);
 drawHUD=(f=>()=>{if(!STORY.on||STORY.mode!="scene2"||STORY.talk||STORY.card)return f();const S=C2.sc,h=46*clamp(S&&S.st==0?S.t*3:1,0,1);g.fillStyle="#05060f";g.fillRect(0,0,W,h);g.fillRect(0,H-h,W,h)})(drawHUD);
 /* the faces beside their words */
 stPortrait=(f=>(who,n,x,y)=>{if(who=="Biscuit")return face(1,0,x,y,112,PC[1].col);f(who,n,x,y)})(stPortrait);

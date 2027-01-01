@@ -29,11 +29,12 @@ startSlash=owned(startSlash);dashCat=owned(dashCat);
 
 /* ---------- controls ---------- */
 /* what a friend sends for each device: move, aim, held buttons, then a running count of each press */
-const TAPS=["tp","ap","ep","sp","hp","lp","kp","okp","bkp","swp"],NOIN=Array(5+TAPS.length).fill(0);
+/* jp, slp, srp came with the Wukong layout (01-01); a friend on the old build sends none, and counts it never sent read as no press */
+const TAPS=["tp","ap","ep","sp","hp","lp","kp","okp","bkp","swp","jp","slp","srp"],NOIN=Array(5+TAPS.length).fill(0);
 const readLocal=readDev,localDevs=allDevs;
 readDev=dev=>{if(!isNet(dev))return readLocal(dev);
-  const r=NET.inp.get(dev)||NOIN,o={x:r[0],y:r[1],ax:r[2],ay:r[3],t:!!(r[4]&1),a:!!(r[4]&2),run:!!(r[4]&4),h:!!(r[4]&8),st:false,e:false},pv=dst[dev]||(dst[dev]={c:NOIN.slice(5)});
-  TAPS.forEach((n,i)=>{o[n]=r[5+i]!=pv.c[i];pv.c[i]=r[5+i]});
+  const r=NET.inp.get(dev)||NOIN,o={x:r[0],y:r[1],ax:r[2],ay:r[3],t:!!(r[4]&1),a:!!(r[4]&2),run:!!(r[4]&4),h:!!(r[4]&8),m:r[4]&32?!!(r[4]&16):undefined,st:false,e:false},pv=dst[dev]||(dst[dev]={c:NOIN.slice(5)});
+  TAPS.forEach((n,i)=>{const v=r[5+i]??0;o[n]=v!=pv.c[i];pv.c[i]=v});
   o.nx=o.x>.6?1:o.x<-.6?-1:0;o.nxp=o.nx&&o.nx!=pv.nx?o.nx:0;o.ny=o.y>.6?1:o.y<-.6?-1:0;o.nyp=o.ny&&o.ny!=pv.ny?o.ny:0;pv.nx=o.nx;pv.ny=o.ny;return o};
 allDevs=()=>NET.role=="host"?localDevs().concat([...NET.inp.keys()]):localDevs();
 startGame=(f=>()=>{if(NET.role=="client"){if(state=="over")overEnter();else NET.startN=(NET.startN||0)+1;return}if(NET.panel)return;f()})(startGame);
@@ -144,7 +145,7 @@ function myCat(k,c,rdt){
   for(const f of MINE)k[f]=h[f]}
 function swingRemote(k,c){const l=k._local;k._local=true;swing(k,c,c,0);k._local=l}
 function sendInput(){// every device on this machine, 40 times a second, or at once when something changes
-  const L=NET.loc={},d={};for(const v of localDevs()){const o=readLocal(v),c=NET.cnt[v]||(NET.cnt[v]=NOIN.slice(5));const shop=SHOP.open;if(!NET.panel&&!shop)TAPS.forEach((n,i)=>{if(o[n])c[i]++});else if(!shop)o.x=o.y=0;L[v]=o;const st=v==firstDev()?NET.startN||0:0;d[v]=[...(shop?[0,0,0,0,0]:[n2(o.x),n2(o.y),n2(o.ax),n2(o.ay),(o.t?1:0)|(o.a?2:0)|(o.run?4:0)|(o.h?8:0)]),...c.map((z,i)=>i==3?z+st:z)]}
+  const L=NET.loc={},d={};for(const v of localDevs()){const o=readLocal(v),c=NET.cnt[v]||(NET.cnt[v]=NOIN.slice(5));const shop=SHOP.open;if(!NET.panel&&!shop)TAPS.forEach((n,i)=>{if(o[n])c[i]++});else if(!shop)o.x=o.y=0;L[v]=o;const st=v==firstDev()?NET.startN||0:0;d[v]=[...(shop?[0,0,0,0,0]:[n2(o.x),n2(o.y),n2(o.ax),n2(o.ay),(o.t?1:0)|(o.a?2:0)|(o.run?4:0)|(o.h?8:0)|(o.m?16:0)|(o.m===undefined?0:32)]),...c.map((z,i)=>i==3?z+st:z)]}
   const m=JSON.stringify(d),now=performance.now();if(!NET.conn||!NET.conn.open||(m==NET.lastIn?now-NET.inT<60:now-NET.inT<14))return;NET.lastIn=m;NET.inT=now;NET.seq++;
   const p={};for(const k of cats)if(k._me)p[k.i]=[k.x,k.y];NET.hist.set(NET.seq,{t:now,p});if(NET.hist.size>400)NET.hist.delete(NET.hist.keys().next().value);
   try{NET.conn.send('{"s":'+NET.seq+',"d":'+m+"}")}catch(e){}}

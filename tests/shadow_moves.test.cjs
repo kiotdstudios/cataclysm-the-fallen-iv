@@ -6,8 +6,8 @@ const calls=[];
 const ctx=vm.createContext({STORY:story,ELITES:["e1","e2","e3","e4"],cats:[k],dogs:[],fires:[],rings:[],callouts:[],state:"play",paused:false,AMBUSH:null,NET:{role:"solo"},time:0,TAU:Math.PI*2,W:1280,H:720,TOUCH:{on:false},PC:[{},{},{col:"#b57cff",glow:"#d9b8ff"},{}],
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),rnd:(a,b)=>(a+b)/2,pick:a=>a[0],Math,
   heavyStep:()=>calls.push("legacy"),swingAsk:(k,kind)=>{calls.push("swing"+kind);return true},startRush:(k,ch)=>{calls.push("rush");k.rush={rib:{w:10},ch}},startSlash:noop,hurtCat:(k,d)=>calls.push("hurt"),slashHit:noop,dashCat:noop,catAnim:()=>null,update:noop,drawLocks:noop,drawHUD:noop,startStory:noop,stanceLive:()=>false,
-  SFX:{charge:noop,perfect:noop,rush:noop},ring:noop,floatText:noop,tone:noop,burst:noop,gust:noop,P:noop,pulse:noop,addShake:noop,stop:noop,svWrite:noop,pads:()=>[],pb:n=>n,isPS:()=>true});
-vm.runInContext(fs.readFileSync(__dirname+"/../shadow_moves.js","utf8")+";this.SM=SM;this.rushKnown=rushKnown;this.stOpen=stOpen;this.heavyStep=heavyStep;this.hurtCat=hurtCat;this.startRush=startRush;this.jump=jump;this.update=update;this.stanceLive=stanceLive",ctx);
+  SFX:{charge:noop,perfect:noop,rush:noop},ring:noop,floatText:noop,tone:noop,burst:noop,gust:noop,P:noop,pulse:noop,addShake:noop,stop:noop,svWrite:noop,pads:()=>[],pb:n=>n,isPS:()=>true,apart:()=>false,dmgDog:(d,n)=>{d.hp-=n},cutFx:noop,tinted:x=>x,glow:noop,sprite:noop,txt:noop,AN:{},STONE:{},at01:()=>0});
+vm.runInContext(fs.readFileSync(__dirname+"/../shadow_moves.js","utf8")+";this.SM=SM;this.rushKnown=rushKnown;this.stOpen=stOpen;this.heavyStep=heavyStep;this.hurtCat=hurtCat;this.startRush=startRush;this.jump=jump;this.update=update;this.stanceLive=stanceLive;this.swingAsk=swingAsk;this.tigerKnown=tigerKnown",ctx);
 const S=ctx;
 /* the rush is the first thing he learns: no shard, no rush */
 assert.equal(S.rushKnown(k),false);story.flags.frag_e3=1;assert.equal(S.rushKnown(k),true);
@@ -29,4 +29,11 @@ k.jz=60;k.jv=0;calls.length=0;S.hurtCat(k,{x:0,y:0});assert.deepEqual(calls,[]);
 /* the Flame stance comes from Iron Maw */
 assert.deepEqual([...S.stOpen()],["moon"]);story.flags.amb_maw=1;S.callouts.length=0;S.update(.016);assert.equal(story.flags.st_flame,1);assert.deepEqual([...S.stOpen()],["moon","flame"]);assert.equal(k.stn,"flame");
 k.rcd=0;S.startRush(k,.3);assert.ok(k.rcd>9.7,"flame rests longer");
+/* Tiger Blaze: beating Iron Maw gives Shadow Mochi's spirit too, on R2 + Square. Square alone stays a cut. */
+S.callouts.length=0;S.update(.016);assert.equal(story.flags.tiger,1);assert.ok(S.tigerKnown(k));
+const dog={x:k.x+200,y:k.y,r:20,hp:40};S.dogs.push(dog);k.inp={m:true,tp:true};calls.length=0;k.tcd=0;k.rush=null;k.charging=false;assert.equal(S.swingAsk(k,""),false);assert.deepEqual(calls,[]);assert.equal(S.SM.sp.length,1);assert.equal(k.tcd,12);
+for(let i=0;i<40;i++)S.update(.025);assert.equal(S.SM.sp.length,0);assert.equal(dog.hp,37,"pounce 2 + burst 1");assert.ok(dog.fire>0,"set alight");
+k.inp={m:true,tp:true};S.swingAsk(k,"");assert.equal(S.SM.sp.length,0,"resting");k.inp={tp:true};S.swingAsk(k,"");assert.deepEqual(calls,["swing"]);
+/* co-op: R2 and the new taps travel; an old build sends no R2 and keeps hold-to-charge */
+{const n=fs.readFileSync(__dirname+"/../net.js","utf8");assert.match(n,/"jp","slp","srp"\]/);assert.match(n,/m:r\[4\]&32\?!!\(r\[4\]&16\):undefined/);assert.match(n,/\(o\.m\?16:0\)\|\(o\.m===undefined\?0:32\)/)}
 console.log("shadow_moves ok");

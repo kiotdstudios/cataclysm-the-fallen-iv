@@ -109,6 +109,7 @@ function longCat(k){const o=(id,n,g,q,note,x={})=>({id,n,g,q,st:'art',note,...x}
   o('walk','Walk','Movement',lng(k,'walk',.95),'Used while charging or with a light push on the stick.',{v:105}),
   o('run','Run','Movement',lng(k,'run',.44),'Leaning run with pumping arms. Sprinting plays it faster.',{v:260}),
   o('dash','Flash step','Movement',lng(k,'dash',.34),'Ducks, bursts forward and skids to a stop.',{go:150,rest:.35}),
+  ...(AN[k].jump?[o('jump','Jump','Movement',lng(k,'jump',.75),'Cross on a controller, Space on the keyboard. Gathers, leaps, lands. In the game the height comes from the jump itself, so the art stays in place.',{rest:.4})]:[]),
   o('s1','Slash 1','Attacks',[...lng(k,'slash1',.24,0,AN[k].slash1.tail),...lng(k,'slash1',.2,AN[k].slash1.tail)],'Draws back at the hip, then cuts across. The last frames play if you stop attacking.',{go:50,rest:.3}),
   o('s2','Slash 2','Attacks',[...lng(k,'slash2',.24,0,AN[k].slash2.tail),...lng(k,'slash2',.2,AN[k].slash2.tail)],'Drops low, then cuts upward.',{go:50,rest:.3}),
   o('s3','Spin finisher','Attacks',[...lng(k,'spin',.36,0,AN[k].spin.tail),...lng(k,'spin',.2,AN[k].spin.tail)],'A full turn with the blade held out.',{go:70,rest:.3}),

@@ -21,15 +21,23 @@ startStory=(f=>w=>{ES.at={};ES.sh={};return f(w)})(startStory);
 /* the moon stone, drawn here pixel by pixel and broken in four: MOONP[0..3] are its quarters, each cut along the same two cracks so they fit back together */
 const MOONP=(()=>{const N=44,C=22,R=17,Z=[0,-3,3,-1,2,-3,0],zg=(v,o)=>{const t=clamp((v+o+21)/7,0,5.99),i=Math.floor(t);return Math.round(lerp(Z[i],Z[i+1],t-i)+v*.14)}/* long clean breaks */,PAL=["#3a4f9c","#5c7fce","#83aaf0","#aed0ff","#d8ecff","#ffffff"],CR=[[-7,-6,4],[6,-9,2.6],[8,3,4.4],[-3,7,3.2],[-11,3,2.2],[3,12,2.4],[1,-2,1.8]];
   const quad=(x,y)=>x*x+y*y>R*R+4?-1:(x>zg(y,3)?1:0)+(y>zg(x,8)?2:0);
-  return[0,1,2,3].map(q=>{const[k,c]=mkc(N,N),px=(x,y,col)=>{c.fillStyle=col;c.fillRect(C+x,C+y,1,1)},on=(x,y)=>quad(x,y)==q;let sx=0,sy=0,n=0;
+  return Object.assign([0,1,2,3].map(q=>{const[k,c]=mkc(N,N),px=(x,y,col)=>{c.fillStyle=col;c.fillRect(C+x,C+y,1,1)},on=(x,y)=>quad(x,y)==q;let sx=0,sy=0,n=0;
     for(let y=-C;y<C;y++)for(let x=-C;x<C;x++){if(on(x,y)){sx+=x;sy+=y;n++;continue}
       if(on(x,y-1)||on(x,y-2))px(x,y,on(x,y-1)?"#5a78c4":"#2c3a78");/* the thick lower side of the stone */
       else if(on(x+1,y)||on(x-1,y)||on(x,y+1)||on(x,y-3)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y-2)||on(x+1,y-2))px(x,y,"#10142e")}
     for(let y=-C;y<C;y++)for(let x=-C;x<C;x++){if(!on(x,y))continue;let v=3.1-((x-sx/n)*.13+(y-sy/n)*.17)-(Math.hypot(x,y)>R-1.6&&x+y>0?.8:0);for(const[a,b,r]of CR){const d=Math.hypot(x-a,y-b);if(d<r)v-=1.25-(x-a+y-b)/r*.55;else if(d<r+1.2&&x-a+y-b>0)v+=.8}
       const rim=Math.hypot(x,y)<R-1&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!on(x+a,y+b));px(x,y,rim?(x-sx/n+y-sy/n<2?"#ffffff":"#9cc2fb"):PAL[clamp(Math.round(v),0,5)])}
-    return{k,x:sx/n,y:sy/n}})})();
+    return{k,x:sx/n,y:sy/n}}),{cut:(x,y)=>(x>zg(y,3)?1:0)+(y>zg(x,8)?2:0)})})();
+/* Diel 01-01: the four stones are PixelLab art now (moon, Mochi's fire, Biscuit's water, Cloud's sky). The moon one replaces the drawn stone as soon as it loads,
+   cut into the same four quarters along the same two cracks (its 27px radius read as the old 17), with a dark line where each break runs. */
+const STONE={};for(const n of["moon","fire","water","sky"]){const i=new Image();if(n=="moon")i.onload=()=>moonArt(i);i.src="assets/story/stone_"+n+".webp";STONE[n]=i}
+function moonArt(im){const N=64,C=32,f=17/27,[k0,c0]=mkc(N,N);c0.drawImage(im,0,0);const D=c0.getImageData(0,0,N,N).data,A=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&D[(y*N+x)*4+3]>40,Q=(x,y)=>MOONP.cut((x-C)*f,(y-C+.5)*f);
+  for(let q=0;q<4;q++){const[k,c]=mkc(N,N),o=c.createImageData(N,N);let sx=0,sy=0,n=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!A(x,y)||Q(x,y)!=q)continue;const j=(y*N+x)*4,edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>A(x+a,y+b)&&Q(x+a,y+b)!=q);
+      if(edge){o.data.set([16,20,46,255],j)}else o.data.set(D.subarray(j,j+4),j);sx+=x-C;sy+=y-C;n++}
+    c.putImageData(o,0,0);Object.assign(MOONP[q],{k,x:sx/n*f,y:sy/n*f,n:N,f})}}
 /* one quarter by itself, centred on x,y; or in its own place in the whole stone when `whole` is set */
-function drawPiece(i,x,y,z=2,rot=0,whole=false){const p=MOONP[i],s=22*z;g.save();g.translate(x,y);g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(p.k,-s-(whole?0:p.x*z),-s-(whole?0:p.y*z),44*z,44*z);g.restore()}
+function drawPiece(i,x,y,z=2,rot=0,whole=false){const p=MOONP[i],n=(p.n||44)*(p.f||1)*z,s=n/2;g.save();g.translate(x,y);g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(p.k,-s-(whole?0:p.x*z),-s-(whole?0:p.y*z),n,n);g.restore()}
 /* lying in the snow: a thin beam to find it by, soft light, and a glint now and then */
 function drawShard(i,x,y,u){const a=clamp(u,0,1),v=.5+.5*Math.sin(time*2.2+i),b=g.createLinearGradient(0,y-190,0,y+10);b.addColorStop(0,"rgba(168,216,255,0)");b.addColorStop(1,"rgba(200,232,255,"+(.3+.12*v)*a+")");g.save();g.globalCompositeOperation="lighter";g.fillStyle=b;g.fillRect(x-7,y-190,14,200);g.fillRect(x-2,y-190,4,200);g.restore();
   glow(x,y,58+6*v,"#5f9cff",(.3+.1*v)*a);drawPiece(i,x,y,2,Math.sin(time*1.7+i)*.1);const t=(time*.7+i*.3)%1;if(t<.22){const s=Math.sin(t/.22*Math.PI)*9;g.fillStyle="#fff";g.fillRect(x+7-s,y-9,s*2,2);g.fillRect(x+6,y-8-s,2,s*2)}
