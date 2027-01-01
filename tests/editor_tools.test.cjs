@@ -3,6 +3,7 @@ const src=fs.readFileSync(path.join(__dirname,"../editor/editor.js"),"utf8");
 const nodes=new Map();
 function node(){return {value:"",dataset:{},children:[],events:{},classList:{toggle(){},add(){},remove(){}},setAttribute(k,v){this[k]=v},addEventListener(k,f){this.events[k]=f},querySelectorAll(){return []},replaceChildren(){this.children=[]},append(...a){this.children.push(...a)},getBoundingClientRect(){return {left:0,top:0,width:1280,height:720}},setPointerCapture(){},blur(){},closest(){return this}}}
 const $=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
+Object.assign($("navCanvas"),{width:320,height:100});Object.assign($("worldCanvas"),{width:920,height:350});
 const room={enemies:[],things:[{id:"tree",k:"tree",x:500,y:310},{id:"fish",k:"fish",x:500,y:310},{id:"rock",k:"tree",x:850,y:420}],people:{},away:[]};
 const MK={tiers:["novice","veteran","champion"],tier:e=>e.tier||"veteran",setTier:(e,t)=>{e.tier=t},rooms:{stair:"Peak",timber:"Timberfall"},data:{rooms:{stair:{enemies:[],things:[],people:{}},timber:room},away:[]},packs:()=>({stair:[],timber:[]}),fix:d=>d};
 const ctx={MK,KIT:{tree:{n:"Oak tree",w:100,h:160,tab:"scenery",wild:true},fish:{n:"Fish",w:24,h:24,tab:"pickups"}},window:{addEventListener(){}},document:{getElementById:$,querySelectorAll:()=>[],querySelector:()=>null,createElement:node,activeElement:node()},AWAY:new Set(),PACKS:{},TF:{back(){}},STORY:{npcs:[],elder:{}},stRoom(){},HP:{},MT:{items:[],key(){}},cats:[{}],dogs:[],drops:[],callouts:[],floaters:[],banner:null,CAST:{stair:()=>[],timber:()=>[]},W:1280,H:720,SX:0,SY:0,rw:()=>1280,rh:()=>720,clamp:(v,l,h)=>Math.max(l,Math.min(h,v)),localStorage:{removeItem(){}},location:{hash:""},setInterval(){},setTimeout(){},stFree:()=>true,isWet:()=>false};
@@ -48,4 +49,18 @@ $("side").events.change({target:{dataset:{axis:"x"},value:"970"}});assert.equal(
 $("un").onclick();assert.equal(current().people.fish[0],40);
 $("showScene").onclick();$("sceneSearch").value="fishmonger";$("sceneSearch").oninput();assert.equal($("sceneList").children.length,1);
 button("side",{scene:$("sceneList").children[0].dataset.scene});button("side",{a:"home"});assert.equal(E.sel.o.x,900);assert.equal(current().people.fish,undefined);
+// Navigation does not alter a single placement or create an undo step.
+E.cam={x:640,y:360,z:2};const saved=JSON.stringify(MK.data),undo=E.undo.length;
+key("v");const here=E.cam.x;drag(100,100,260,100);assert.ok(E.cam.x<here,"empty-ground drag pans in Select");assert.equal(JSON.stringify(MK.data),saved);assert.equal(E.undo.length,undo);
+key("h");const before=E.cam.x;key("ArrowRight");assert.ok(E.cam.x>before,"Hand mode arrow keys pan");assert.equal(JSON.stringify(MK.data),saved);
+$("navCanvas").events.pointerdown({button:0,pointerId:7,clientX:1000,clientY:360});$("navCanvas").events.pointerup({pointerId:7});assert.ok(E.cam.x>640,"navigator click recenters camera");assert.equal(JSON.stringify(MK.data),saved);
+$("navFit").onclick();assert.equal(E.cam.x,640);assert.equal(E.cam.y,360);
+// The overview routes a region and connector into the same editing room selector.
+MK.rooms["river-road"]="River Road";MK.data.rooms["river-road"]={enemies:[],things:[],people:{}};ctx.CAST["river-road"]=()=>[];
+ctx.STREAM={atlas:{stair:{x:0,y:0,w:1280,h:720},timber:{x:3000,y:0,w:1280,h:720}},roads:[{id:"river-road",width:80,points:[[1280,360],[3000,360]]}],paint:{"river-road":{x:1280,y:0,w:1720,h:720}}};ctx.streamProject=(p,x,y)=>({d:Math.abs(y-360),x,y:360});ctx.streamRoad=r=>ctx.STREAM.roads.find(p=>p.id===r);
+MK.packs=()=>({stair:[],timber:[],"river-road":[]});ctx.stRoom=r=>{ctx.STORY.npcs=[]};
+$("worldDlg").showModal=function(){this.open=true};$("worldDlg").close=function(){this.open=false};
+$("worldOpen").onclick();assert.equal($("worldDlg").open,true);assert.equal($("worldAreas").children.length,3);
+$("worldAreas").children[0].onclick();assert.equal(E.room,"stair");assert.equal($("worldDlg").open,false);
+$("worldOpen").onclick();$("worldAreas").children[2].onclick();assert.equal(E.room,"river-road");assert.equal($("worldDlg").open,false);
 console.log("Editor tool modes, selection cycling and filtering, movement, cancellation, precise inspector, snapping, erase/undo/redo and outliner passed.");
