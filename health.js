@@ -5,7 +5,7 @@ const HP={tip:null,t:0,beat:0,food:null};
 const hpTip=(a,b,ic)=>{HP.tip={a,b,ic};HP.t=0};
 /* the village title card has that corner of the screen first */
 const hpWait=()=>STORY.talk||(STORY.title!=null&&STORY.room=="village");
-const hpLow=()=>{if(state!="play"||NET.role)return null;const k=cats.length==1?cats[0]:null;return k&&!k.down&&k.hp==1&&k.mhp>1?k:null};
+const hpLow=()=>{if(state!="play"||NET.role)return null;const k=cats.length==1?cats[0]:null;return k&&!k.down&&k.hp<=1&&k.mhp>1?k:null};
 startStory=(f=>w=>{const r=f(w);if(r){cats[0].hp=1;HP.tip=null;HP.food=null}return r})(startStory);
 /* the meal on the stairs: waits as long as it has to, and slides to him when he comes near, so nobody can walk past it */
 stRoom=(f=>(r,at)=>{f(r,at);HP.food=null;if(r=="stair"&&!STORY.flags.fed){HP.food=Object.assign(mkDrop(SX+272,SY+296,"fish"),{x:SX+272,y:SY+296,life:1e6});drops.push(HP.food)}})(stRoom);
@@ -22,4 +22,4 @@ drawHUD=(f=>()=>{const k=hpLow();if(k&&!(STORY.on&&(STORY.card||STORY.mode=="int
   const z=1+Math.max(0,Math.sin(UI.rt*9))*.2;icon(T.ic,56,161,42*z);txt(T.a,86,154,21,"#ffd98a","left");txt(T.b,86,180,17,"#fff4e0","left");
   g.fillStyle="#ffd98a";const y=112+Math.sin(UI.rt*6)*4;g.beginPath();g.moveTo(136,y-12);g.lineTo(124,y+4);g.lineTo(148,y+4);g.fill();g.restore()})(drawHUD);
 /* food wears a heart, so it reads as health at a glance */
-drawDrop=(f=>p=>{f(p);if(p.t!="fish"||(p.life<3&&Math.floor(time*10)%2))return;const need=cats.some(k=>!k.down&&k.hp<k.mhp),low=cats.some(k=>!k.down&&k.hp==1),y=p.y-14+Math.sin(p.bob)*4;if(low)glow(p.x,y,86,"#ff5a7a",.35+.25*Math.sin(time*6));if(need)icon("heart",p.x+20,y-24,low?26+Math.max(0,Math.sin(time*9))*6:22)})(drawDrop);
+drawDrop=(f=>p=>{f(p);if(p.t!="fish"||(p.life<3&&Math.floor(time*10)%2))return;const need=cats.some(k=>!k.down&&k.hp<k.mhp),low=cats.some(k=>!k.down&&k.hp<=1),y=p.y-14+Math.sin(p.bob)*4;if(low)glow(p.x,y,86,"#ff5a7a",.35+.25*Math.sin(time*6));if(need)icon("heart",p.x+20,y-24,low?26+Math.max(0,Math.sin(time*9))*6:22)})(drawDrop);

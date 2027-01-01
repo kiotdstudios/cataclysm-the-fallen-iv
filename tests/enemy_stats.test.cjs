@@ -11,7 +11,7 @@ run(read("mapkit.js"));run(read("enemy_stats.js"));const ES=run("ESTATS");
 const duel=read("duel.js").match(/const DUEL=(\{.*?\}\});/)[1],DUEL=vm.runInNewContext("("+duel+")");DUEL.longshot={hp:20,gd:2};
 for(const t in DUEL)assert.deepEqual([ES.base[t].hp,ES.base[t].gd],[DUEL[t].hp,DUEL[t].gd],t);
 assert.match(read("longshot.js"),/DUEL\.longshot=\{hp:20,gd:2\}/);
-assert.deepEqual(["maw","boss","redhound"].map(t=>ES.base[t].dmg),[2,2,1]);/* Diel 12-31: Red Hound hits for 1 heart */assert.equal(ES.base.ronin.dmg,1);
+assert.deepEqual(["maw","boss","redhound","witch"].map(t=>ES.base[t].dmg),[1,1,1,1]);/* Diel 12-31: bosses hit for 1 heart, regular dogs half */for(const t of["pup","dog","ghost","brute","ronin","breaker","longshot","poodle","puppet"])assert.equal(ES.base[t].dmg,.5,t);
 
 /* only changed, in-range numbers are kept */
 assert.equal(ES.clean("ronin",{hp:18,spd:100}),null);
@@ -36,13 +36,18 @@ assert.equal(run("c.def"),.25);assert.equal(run("c.atkSp"),2);assert.equal(run("
 /* a Story-difficulty Novice with hp 30 keeps both reductions: 9 * 0.75 = 7 on the field, then 30/18 of that */
 run('var s={type:"ronin",max:7,hp:7,gd:2,gm:2,sp0:175,spd:175};MK.applyRank(s,{t:"ronin",tier:"novice",hp:9});ESTATS.apply(s,{t:"ronin",st:{hp:30}})');assert.equal(run("s.max"),12);
 run('var w={type:"witch",max:2,hp:2,gd:0,gm:1,spd:175};ESTATS.apply(w,{t:"witch",st:{hp:40,gd:9}})');assert.equal(run("w.max"),2);assert.equal(run("w.gm"),1);
-run('var v={type:"maw",max:52,hp:52,gd:5,gm:5,sp0:62,spd:62};MK.applyRank(v,{t:"maw"});ESTATS.apply(v,{t:"maw"})');assert.equal(run("v.max"),52);assert.equal(run("v.coins"),undefined);
+run('var v={type:"maw",max:52,hp:52,gd:5,gm:5,sp0:62,spd:62};MK.applyRank(v,{t:"maw"});ESTATS.apply(v,{t:"maw",st:{dmg:2}})');assert.equal(run("v.max"),52);assert.equal(run("v.coins"),undefined);
 
-/* damage: a big hitter takes two hearts on Warrior, one on Story; zones and acting enemies count as his */
-assert.equal(run("ESTATS.hearts(v)"),2);assert.equal(run("ESTATS.hearts({x:0,y:0,o:v})"),2);assert.equal(run("ESTATS.hearts({x:0,y:0})"),1);
-const k={hp:4,down:false,x:0,y:0};ctx.k=k;run("hurtCat(k,v)");assert.equal(k.hp,2);assert.ok(shown.includes("-2"));
+/* damage: a map-made big hitter (dmg 2) takes two hearts on Warrior, one on Story; zones and acting enemies count as his */
+assert.equal(run("ESTATS.hearts(v)"),2);assert.equal(run("ESTATS.hearts({x:0,y:0,o:v})"),2);assert.equal(run("ESTATS.hearts({x:0,y:0})"),.5);
+const k={hp:4,down:false,x:0,y:0};ctx.k=k;run("hurtCat(k,v)");assert.equal(k.hp,2);
 run("enemyAct(v,k,.016)");assert.equal(k.hp,0);assert.equal(k.down,true);assert.equal(run("ESTATS.cur"),null);
 MODE.dmg=.5;k.hp=4;k.down=false;run("hurtCat(k,v)");assert.equal(k.hp,3);MODE.dmg=1;
+/* half-heart hits: a regular dog takes half, the last half downs, a shield costs nothing, a boss takes one */
+run('var r={type:"ronin",max:18,hp:18,gd:3,gm:3};ESTATS.apply(r,{t:"ronin"});var b={type:"boss",max:60,hp:60,gd:6,gm:6};ESTATS.apply(b,{t:"boss"})');assert.equal(run("ESTATS.hearts(r)"),.5);assert.equal(run("ESTATS.hearts(b)"),1);
+k.hp=3;k.down=false;run("hurtCat(k,r)");assert.equal(k.hp,2.5);assert.equal(k.hitN,undefined);run("hurtCat(k,b)");assert.equal(k.hp,1.5);
+k.hp=1;run("hurtCat(k,r)");assert.equal(k.hp,.5);assert.equal(k.down,false);run("hurtCat(k,r)");assert.equal(k.hp,0);assert.equal(k.down,true);
+assert.match(read("game.js"),/"-"\+\(k\.hitN==\.5\?"½":k\.hitN\|\|1\)/);assert.match(read("ui.js"),/half=k\.hp-i<1/);assert.match(read("story_coop.js"),/k\.hp-i>=1/);
 assert.match(read("mode.js"),/red:1,dmg:\.5\}/);assert.match(read("game.js"),/stun:0,o:z\.o\}/);
 
 /* defense, attack speed, aggression and resistance */

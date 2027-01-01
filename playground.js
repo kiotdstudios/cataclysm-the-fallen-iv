@@ -131,7 +131,7 @@ const opts=(L,v)=>L.map(([k,n])=>{const o=el("option",{value:k},n);if(k==v)o.sel
 function statsBox(e){const B=ESTATS.of(e.t),st=e.st||{},g=el("div",{class:"stats"});
   for(const[k,n,step,lo,hi]of ESTATS.fields){if(ESTATS.noHp(e.t)&&(k=="hp"||k=="gd"))continue;const i=el("input",{type:"number",step,min:lo,max:hi,value:st[k]!=null?st[k]:B[k],"data-st":k});if(st[k]!=null)i.className="set";
     i.addEventListener("keydown",ev=>ev.stopPropagation());i.addEventListener("change",()=>{const s=ESTATS.clean(e.t,Object.assign({},e.st,{[k]:i.value===""?null:+i.value}));if(s)e.st=s;else delete e.st;store();respawn(e);draw()});g.append(el("label",{},el("span",{},n),i))}
-  const d=live(e),now=d?el("div",{class:"dim"},(ESTATS.noHp(e.t)?"":"Health "+Math.max(0,Math.ceil(d.hp))+"/"+d.max+", guard "+(+(d.gm||0).toFixed(1))+", ")+"hits for "+ESTATS.hearts(d)+" heart"+(ESTATS.hearts(d)==1?"":"s")):"";
+  const d=live(e),now=d?el("div",{class:"dim"},(ESTATS.noHp(e.t)?"":"Health "+Math.max(0,Math.ceil(d.hp))+"/"+d.max+", guard "+(+(d.gm||0).toFixed(1))+", ")+"hits for "+(ESTATS.hearts(d)==.5?"half a heart":ESTATS.hearts(d)+" heart"+(ESTATS.hearts(d)==1?"":"s"))):"";
   return[el("h4",{},"Stats"),g,now,el("div",{class:"row"},el("button",{on:()=>{delete e.st;store();respawn(e);draw()}},"Reset stats"))]}
 const seg=(L,v,set)=>el("div",{class:"row"},...L.map(([k,n])=>el("button",{"aria-pressed":String(k==v),on:()=>{set(k);store();draw()}},n)));
 function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.append(el("button",{id:"pgo",on:()=>setPanel(true)},"Playground"));return}

@@ -126,7 +126,7 @@ function hudPlateLayout(k){
 }
 function drawPlate(k,idx){
   const n=cats.length,col=PC[k.c],R=idx%2,B=idx>1,m=R?-1:1,h=UI.hud[idx]||(UI.hud[idx]={hp:k.hp,brk:Array(8).fill(9),gain:Array(8).fill(9),lv:k.lv,lvT:9,kills:0,pw:null,pwT:9}),en=back((UI.playT-.35-idx*.1)/.6,1.3);if(UI.playT<.35+idx*.1)return;
-  if(k.hp<h.hp)for(let i=Math.max(0,k.hp);i<h.hp;i++)h.brk[i]=0;if(k.hp>h.hp)for(let i=h.hp;i<k.hp;i++)h.gain[i]=0;h.hp=k.hp;if(k.lv!=h.lv){h.lvT=0;h.lv=k.lv}if(k.kills!=h.kills){h.kills=k.kills;nudge("kl"+idx,5)}const pw=k.shield?"shield":k.pw;if(pw!=h.pw){h.pw=pw;h.pwT=0}
+  if(k.hp<h.hp)for(let i=Math.floor(Math.max(0,k.hp));i<Math.ceil(h.hp);i++)h.brk[i]=0;if(k.hp>h.hp)for(let i=Math.floor(h.hp);i<Math.ceil(k.hp);i++)h.gain[i]=0;h.hp=k.hp;if(k.lv!=h.lv){h.lvT=0;h.lv=k.lv}if(k.kills!=h.kills){h.kills=k.kills;nudge("kl"+idx,5)}const pw=k.shield?"shield":k.pw;if(pw!=h.pw){h.pw=pw;h.pwT=0}
   for(let i=0;i<8;i++){h.brk[i]+=UI.dt;h.gain[i]+=UI.dt}h.lvT+=UI.dt;h.pwT+=UI.dt;k.hudK=(k.hudK||0)*Math.exp(-UI.dt*8);
   const x=(R?W-66:66)+m*(en-1)*360+Math.sin(UI.rt*70)*k.hudK*8,y=(B?H-70:62)+Math.cos(UI.rt*61)*k.hudK*5;
   g.save();if(k.down)g.globalAlpha=.75;const L=hudPlateLayout(k),pwid=L.width,px=R?x-pwid:x,own=cats.findIndex(q=>!NET.role||mineCat(q))==idx;nine("panel",px,y-43,pwid,86,1.4);
@@ -137,7 +137,7 @@ function drawPlate(k,idx){
   const tally=(ic,n,yy,key,c,sx)=>{const s=1+Math.abs(spr(key,0))*.22;g.save();g.translate(T(242+L.extra),yy);g.scale(s,s);icon(ic,0,0,26,0,sx);g.restore();const w=short(n);txt(w,T(258+L.extra),yy+7,w.length>4?16:19,c,al)};
   tally("katanas",k.kills||0,own?y-15:y,"kl"+idx,"#fff4e0",1);
   if(own){if(h.cn!=null&&SAVE.coins>h.cn)nudge("pc"+idx,5);h.cn=SAVE.coins;tally("coin",SAVE.coins,y+16,"pc"+idx,"#ffe27a",Math.cos(UI.rt*2.2)||.1)}
-  for(let i=0;i<L.hearts;i++){const hs=30,hx=T(74+i*32),hy=y+3,low=k.hp==1&&i==0&&!k.down?1+Math.max(0,Math.sin(UI.rt*9))*.22:1;icon("hollow",hx,hy,hs);if(i<k.hp){const a=clamp(h.gain[i]/.3,0,1);icon("heart",hx,hy,hs*low*(h.gain[i]<.3?back(a,3):1))}
+  for(let i=0;i<L.hearts;i++){const hs=30,hx=T(74+i*32),hy=y+3,low=k.hp<=1&&i==0&&!k.down?1+Math.max(0,Math.sin(UI.rt*9))*.22:1;icon("hollow",hx,hy,hs);if(i<k.hp){const a=clamp(h.gain[i]/.3,0,1),half=k.hp-i<1;if(half){g.save();g.beginPath();g.rect(hx-hs,hy-hs,hs,hs*2);g.clip()}icon("heart",hx,hy,hs*low*(h.gain[i]<.3?back(a,3):1));if(half)g.restore()}
     const b=h.brk[i];if(b<.7){g.save();g.globalAlpha*=1-b/.7;for(const s of[-1,1]){g.save();g.beginPath();g.rect(hx+(s<0?-60:0)+s*b*40,hy-60+b*b*160,60,120);g.clip();icon("heart",hx+s*b*40,hy+b*b*160-b*40,30+b*14,s*b*1.4);g.restore()}g.restore()}}
   const st=k.sta==null?1:k.sta;h.st=h.st==null||st>h.st?st:h.st+(st-h.st)*(1-Math.exp(-UI.dt*3.2));stamBar(T(60),y+18,L.staminaWidth,16,st,h.st,k.tired,m,k.sprint,L.spinCost);
   const rs=1+k.hudK*.15;g.save();g.translate(x,y);g.scale(rs,rs);g.rotate(k.hudK*.2*Math.sin(UI.rt*50));face(k.c,k.cos,0,0,104,col.col,{flash:k.hurt>0&&Math.floor(UI.rt*24)%2,al:k.down?.35:1,dy:Math.sin(UI.rt*2.4+idx)*1.2});g.restore();

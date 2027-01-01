@@ -12,13 +12,13 @@
      coins  coins he drops (story rewards such as keys and Red Hound's purse still come on top)
    Stacking: base -> rank (novice / veteran / champion, mapkit.js) -> story difficulty (mode.js) -> Chapter 2 (chapter2.js) -> this enemy's own st.
    hp and gd overrides scale whatever the layers before made of the base, so a Novice with hp 30 still has half of 30.
-   Big hitters: Iron Maw, Oni Warlord and Red Hound take 2 hearts a hit on Warrior and Legend; Story keeps every hit at 1 (MODES3 dmg).
+   Hits: regular foes take half a heart, bosses (Iron Maw, Oni Warlord, Red Hound, Hollow Witch) take one. A map can set more; above one heart Story halves it (MODES3 dmg).
    Hollow Witch keeps her own one- or two-life mechanic, so hp and guard do not apply to her. Swarm uses these base values and Story ranks through swarm.js, with independent wave scaling. */
 const ESTATS=(()=>{
-  const F=[["hp","Health",1,1,999],["dmg","Damage (hearts)",1,1,9],["def","Defense %",1,0,90],["gd","Guard",.1,0,20],["spd","Move speed %",5,10,300],["atk","Attack speed %",5,25,300],["see","Detection %",5,0,300],["aggr","Aggression %",5,10,400],["fx","Status buildup %",5,0,400],["res","Status resist %",5,0,100],["coins","Coins",1,0,99]];
+  const F=[["hp","Health",1,1,999],["dmg","Damage (hearts)",.5,.5,9],["def","Defense %",1,0,90],["gd","Guard",.1,0,20],["spd","Move speed %",5,10,300],["atk","Attack speed %",5,25,300],["see","Detection %",5,0,300],["aggr","Aggression %",5,10,400],["fx","Status buildup %",5,0,400],["res","Status resist %",5,0,100],["coins","Coins",1,0,99]];
   const D={def:0,spd:100,atk:100,see:100,aggr:100,fx:100,res:0};
   const row=(hp,gd,dmg,coins)=>Object.assign({hp,gd,dmg,coins},D);
-  const base={pup:row(3,1,1,1),dog:row(6,1.6,1,1),ghost:row(6,1,1,3),brute:row(14,3,1,5),ronin:row(18,3,1,8),breaker:row(18,4,1,10),longshot:row(20,2,1,8),poodle:row(28,3,1,12),redhound:row(58,4,1,1),maw:row(52,5,2,48),boss:row(60,6,2,30),witch:row(2,0,1,8),puppet:row(2,0,1,0)};
+  const base={pup:row(3,1,.5,1),dog:row(6,1.6,.5,1),ghost:row(6,1,.5,3),brute:row(14,3,.5,5),ronin:row(18,3,.5,8),breaker:row(18,4,.5,10),longshot:row(20,2,.5,8),poodle:row(28,3,.5,12),redhound:row(58,4,1,1),maw:row(52,5,1,48),boss:row(60,6,1,30),witch:row(2,0,1,8),puppet:row(2,0,.5,0)};
   const NOHP=new Set(["witch"]);
   const of=t=>base[t]||base.dog;
   const clean=(t,st)=>{if(!st||typeof st!="object")return null;const B=of(t),o={};for(const[k,,,lo,hi]of F){const v=Number(st[k]);if(st[k]==null||st[k]===""||!Number.isFinite(v))continue;const c=Math.min(hi,Math.max(lo,v));if(c!==B[k])o[k]=c}return Object.keys(o).length?o:null};
@@ -27,8 +27,9 @@ const ESTATS=(()=>{
   let cur=null;
   const src=s=>s&&s.type&&s.max!=null?s:s&&s.o&&s.o.type?s.o:cur;
   const mode=()=>typeof dm=="function"?dm():{dmg:1};
-  /* hearts a hit from him takes after story difficulty; never less than one */
-  const hearts=s=>{const d=src(s);if(!d||!(d.dmg>1))return 1;const m=mode().dmg??1;return Math.max(1,Math.round(d.dmg*m))};
+  /* hearts a hit from him takes: regular foes half a heart, bosses one (Diel 12-31); a hit with no enemy behind it is half.
+     Only damage above one heart is softened by story difficulty, and never below one */
+  const hearts=s=>{const d=src(s);if(!d)return .5;const v=Number.isFinite(d.dmg)?d.dmg:of(d.type).dmg;if(!(v>1))return v>0?v:.5;const m=mode().dmg??1;return Math.max(1,Math.round(v*m))};
   const fx=s=>{const d=src(s);return d&&Number.isFinite(d.fxM)?d.fxM:1};
   /* coins worth 3 for the big purses, as the shop always paid them */
   const coinList=n=>{n=Math.max(0,Math.round(n));if(n>=30){const L=Array(Math.floor(n/3)).fill(3);for(let i=0;i<n%3;i++)L.push(1);return L}return Array(n).fill(1)};
@@ -45,8 +46,8 @@ const ESTATS=(()=>{
 })();
 window.ESTATS=ESTATS;
 /* the hooks. Each one only acts on enemies ESTATS.apply has seen, including ranked Swarm foes */
-if(typeof hurtCat=="function")hurtCat=(f=>(k,d)=>{const h=k.hp;f(k,d);const n=ESTATS.hearts(d);
-  if(n>1&&k.hp<h&&!k.down&&k.hp>0&&typeof STORY!="undefined"&&STORY.on&&!(typeof DU!="undefined"&&DU.step)){k.hp=Math.max(0,k.hp-(n-1));floatText(k.x,k.y-84,"-"+n,"#ff3b5c",true);if(k.hp<=0)downCat(k)}})(hurtCat);
+/* Story: game.js takes one heart a hit; pad first so the hit costs ESTATS.hearts instead (half for regular foes). A shield leaves hp alone */
+if(typeof hurtCat=="function")hurtCat=(f=>(k,d)=>{if(typeof STORY=="undefined"||!STORY.on||typeof DU!="undefined"&&DU.step)return f(k,d);const n=ESTATS.hearts(d),h=k.hp,pad=1-n;if(!pad)return f(k,d);k.hp=h+pad;k.hitN=n;try{f(k,d)}finally{delete k.hitN}if(k.hp>=h+pad)k.hp=h;else if(k.hp<=0&&!k.down)downCat(k)})(hurtCat);
 if(typeof dmgDog=="function")dmgDog=(f=>(d,n,...a)=>{if(d&&d.def>0&&n>0)n*=1-d.def;return f(d,n,...a)})(dmgDog);
 if(typeof enemyAct=="function")enemyAct=(f=>(d,t,dt)=>{const c=ESTATS.cur;ESTATS.cur=d;try{return f(d,t,dt)}finally{ESTATS.cur=c}})(enemyAct);
 if(typeof startAtk=="function")startAtk=(f=>(d,ty,t)=>{f(d,ty,t);const A=d.ai;if(!(d.atkSp>0)||d.atkSp===1||!A||A.st!="wind"||!(A.w>0))return;const w=A.w;A.w=Math.max(.18,w/d.atkSp);
