@@ -4,22 +4,25 @@ For Codex, and for anyone else who touches the map. Written 2026-12-30 after che
 
 **The one rule:** the world must look like **one painting by one artist**. A player who can point at where a new piece starts has found a bug, even if every test passes.
 
-**Status, 2026-12-30: everything in sections 2 and 5 is fixed. Don't start on fix A to H again.** They stay here as the examples to learn from. For the next area, read sections 3, 4 and 6.
+**Status, 2027-01-01: the whole map was rebuilt.** The owner asked for one set of colours everywhere and for every building, tree and rock to be a piece he can move. Sections 1, 2 and 5 are history, kept as lessons. To work on the map, read this part and sections 3, 4 and 6.
 
-- Before: `docs/map_review_world.jpg`, `docs/map_review_roads.jpg`
-- Now: `docs/map_now_world.jpg`, `docs/map_now_roads.jpg`
+### How the map is built now
 
-### How the roads are built now
+- **The ground is bare.** `assets/story/connectors/ground.webp` is one painting of all the snow country, with nothing standing on it. `village`, `stair` and `pass.webp` are cut from it. `timber.webp` is Timberfall's bare ground. Past the edges the same ground goes on as a tile (`streamBase`).
+- **Everything that stands is a piece in `maps.js`**: houses, fences, bridges, lanterns, every tree. The kinds are in `kit_snow.js` (made by a script), `map_things.js` and `timber.js`. **Never paint a tree, house or rock into a ground picture.**
+- **A house brings its door** (`door` in `kit_snow.js`). A bridge draws its near rail in front of the cat and its boards under him (`deck`). Lanterns bring their light.
+- **Bridges and rocks can be moved, but the ground cannot follow:** where the cat may walk is still the `floor` outline in the code. A bridge that is moved does not make the water there walkable.
+- Trees of neighbouring maps are sorted in together (`streamStands`), so no crown is cut off at a map's edge.
+- The opener uses `village_scene.webp` and `stair_scene.webp`, pictures of the finished places.
 
-One script, `tools/world_wilds.py` in the private repo, paints all the ground between the maps in one go, so there are no separate pictures to match up. It costs nothing: it only lays out pieces PixelLab already painted.
+### A new area, step by step
 
-- **Snow, earth and paths** are quilted from calm patches of the finished maps. **Trees, bushes and stumps** are the real ones, cut out. **The mountain arc** is Codex's PixelLab painting at its right size, in Frostfall's colours.
-- **The river** is Frostfall's own river, laid in stretches. Each stretch laps 22 rows over the last and is joined along the line where the two differ least. Never cut water straight across.
-- **`STREAM.paint`** lies under the maps. **`STREAM.patch`** lies over them, for trees and ground that cross a map's edge. A map's edge must never be a straight line you can see.
-- **Dusk** is one value for the whole screen (`streamDark`), blended along a road. Never darken one map on its own.
-- Changing a road: edit the script, run it, copy its `out/out.json` numbers into `world_stream.js`, then do section 6.
+1. Paint the **ground only** in PixelLab, in the colours of its neighbour (section 4). Ask for no objects and no shadows of objects.
+2. Paint the **pieces** on flat magenta `#ff00ff`, several to a sheet, not touching each other: "each one a complete free-standing object".
+3. Cut them out, add them to the kit with a name and the ground they block, and place them in `maps.js`.
+4. `python3 tools/map_check.py` must say PASS, then walk it in the game.
 
----
+Sources and scripts: `tools/world_ground/` in the private repo. Don't run its `all.sh` over the owner's own edits, it puts every piece back.
 
 ## 1. What is good. Keep it.
 

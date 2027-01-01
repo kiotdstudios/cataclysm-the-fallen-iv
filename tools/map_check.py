@@ -10,7 +10,7 @@ from PIL import Image
 R = Path(__file__).resolve().parent.parent
 js = (R / "world_stream.js").read_text(encoding="utf-8")
 src = js[js.index("const STREAM={"):js.index("const streamRegion=")]
-S = json.loads(subprocess.check_output(["node", "-e", src + ";console.log(JSON.stringify({atlas:STREAM.atlas,roads:STREAM.roads,paint:STREAM.paint,patch:STREAM.patch||{}}))"]))
+S = json.loads(subprocess.check_output(["node", "-e", src + ";console.log(JSON.stringify({atlas:STREAM.atlas,roads:STREAM.roads,paint:Object.fromEntries(Object.entries(STREAM.paint).filter(([k,v])=>!v.of)),patch:STREAM.patch||{}}))"]))
 A, P, O = S["atlas"], S["paint"], S["patch"]      # patch (optional): pieces laid OVER a region, e.g. where a road leaves it
 JOIN, HALF, VOID = 18, 60, 2      # colour step allowed at a join; half the width looked at; % of the screen that may be empty
 bad = []
@@ -43,12 +43,19 @@ for k in [*P, *O]:
 x0, y0 = min(b["x"] for b in box.values()), min(b["y"] for b in box.values())
 x1, y1 = max(b["x"] + b["w"] for b in box.values()), max(b["y"] + b["h"] for b in box.values())
 W = Image.new("RGBA", ((x1 - x0) // 2 + 1, (y1 - y0) // 2 + 1))
+# past the pictures the snow or the forest floor goes on as a tile (streamBase in world_stream.js)
+_t = lambda n: Image.open(R / f"assets/story/connectors/tile_{n}.webp").convert("RGBA")
+def _fill(n, a, b, c, d):
+    t = _t(n); m = np.asarray(t); ys = (np.arange(max(0, (b - y0) // 2), min(W.height, (d - y0) // 2)) + y0 // 2) % t.height; xs = (np.arange(max(0, (a - x0) // 2), min(W.width, (c - x0) // 2)) + x0 // 2) % t.width
+    if len(xs) and len(ys): W.paste(Image.fromarray(m[ys][:, xs]), (max(0, (a - x0) // 2), max(0, (b - y0) // 2)))
+_fill("snow", x0, y0, x1, y1); _fill("woods", 7780, 1400, x1, y1); _fill("woods", 1570, 2340, x1, y1)
 for k in [*P, *A, *O]:
     b = box[k]; i = art[k].resize((round(b["w"] / 2), round(b["h"] / 2)), Image.NEAREST); W.alpha_composite(i, (int((b["x"] - x0) / 2), int((b["y"] - y0) / 2)))
 w = np.asarray(W).astype(float)
 Image.alpha_composite(Image.new("RGBA", W.size, (20, 24, 35, 255)), W).convert("RGB").save(R / "docs/map_check.png")
 # 3. the ground is the same colour on both sides of a join, where the cat walks over it
 for r in S["roads"]:
+    if r["id"] not in P: continue      # part of the one ground picture: section 2 looks for cuts in it
     pts = r["points"]
     for reg in (r["a"], r["b"]):
         b = A[reg]; inside = lambda p: b["x"] <= p[0] < b["x"] + b["w"] and b["y"] <= p[1] < b["y"] + b["h"]
@@ -86,8 +93,15 @@ for reg, polys in F.items():
         v = np.zeros((360, 640)); s = w[max(0, o):max(0, o + 360), max(0, l):max(0, l + 640), 3]; v[:s.shape[0], :s.shape[1]] = s; e = 100 * (v < 128).mean()
         if e > worst: worst, at = e, (int(X), int(Y))
     say(worst <= VOID, f"empty       {reg} floor: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
+# 4c. everything that stands is a piece the editor knows, and no list has two pieces with one id
+kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8")
+M = json.loads(subprocess.check_output(["node", "-e", 'global.window=global;require("vm").runInThisContext(require("fs").readFileSync("maps.js","utf8"));console.log(JSON.stringify(MAPS.rooms))'], cwd=R))
+for r, q in M.items():
+    un = sorted({o["k"] for o in q["things"] if not re.search(r'(?<![\w])"?%s"?(?![\w])' % re.escape(o["k"]), kit)}); ids = [o["id"] for o in q["things"]]
+    say(not un and len(ids) == len(set(ids)), f"pieces      {r}: {len(ids)} " + (f"unknown {un}" if un else "all movable"))
 # 5. nothing left over
 for f in sorted((R / "assets/story/connectors").glob("*")):
     if f.stem.endswith('_flow') and f.stem[:-5] in P: continue      # which pixels of a road are moving water
+    if f.stem.startswith('tile_'): continue
     say(f.stem in P or f.stem in O, f"unused      {f.name}" if f.stem not in P and f.stem not in O else f"used        {f.name}")
 print(f"\n{'FAIL: ' + str(len(bad)) + ' things to fix' if bad else 'PASS'}. Now open docs/map_check.png and look at it."); sys.exit(bool(bad))

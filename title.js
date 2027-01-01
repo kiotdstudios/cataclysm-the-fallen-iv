@@ -12,7 +12,7 @@ const cover=(im,z,ox,oy)=>{const s=Math.max(W/im.width,H/im.height)*z;g.imageSmo
 const vig=(a,b)=>{const v=g.createRadialGradient(W/2,H*.52,H*.2,W/2,H*.52,W*.62);v.addColorStop(0,a);v.addColorStop(1,b);g.fillStyle=v;g.fillRect(0,0,W,H)};
 const flakes=(t,al)=>{g.fillStyle="#eef4ff";for(const f of snow){const y=(f.y+t*62*f.z)%(H+20)-10,x=(f.x+Math.sin(t*.9+f.p)*16-t*22*f.z+W*4)%W;g.globalAlpha=al*Math.min(1,f.z*.7);const s=f.z>1.2?4:f.z>.8?3:2;g.fillRect(Math.round(x),Math.round(y),s,s)}g.globalAlpha=1};
 const embers=(t,al)=>{for(const f of emb){const y=H-((f.y+t*70*f.z)%(H+40))+10,x=f.x+Math.sin(t*1.6*f.z+f.p)*26,a=al*(.5+.5*Math.sin(t*7+f.p));glow(x,y,11*f.z,"#ff8a3a",a*.7);g.globalAlpha=a;g.fillStyle="#ffd9a0";g.fillRect(x-1.5,y-1.5,3,3);g.globalAlpha=1}};
-function scene(t){g.fillStyle="#05030a";g.fillRect(0,0,W,H);const V=STORY.img.village;if(V&&V.width)cover(V,1.32+.05*t,30-t*10,46);g.fillStyle="#0a08187a";g.fillRect(0,0,W,H);
+function scene(t){g.fillStyle="#05030a";g.fillRect(0,0,W,H);const V=STORY.img.village_scene;if(V&&V.width)cover(V,1.32+.05*t,30-t*10,46);g.fillStyle="#0a08187a";g.fillRect(0,0,W,H);
   const dr=clamp((t-1.75)/.95,0,1);glow(W/2,430,430+90*dr,"#8a5cff",.22+.34*dr);vig("#0000","#04020af2");flakes(OPN.a,.75);
   const A=wearAn(2,0),y=600,wu=clamp((t-2.3)/.6,0,1),hitS=t>CUT?Math.exp(-(t-CUT)*8):0,ju=dr*dr*2.4*(t<CUT)+hitS*11;
   g.save();g.translate(W/2+rnd(-hitS,hitS)*(calm?2:9),430+rnd(-hitS,hitS)*(calm?2:7));const zz=1+.1*wu*wu*(t<CUT?1:Math.exp(-(t-CUT)*5))+hitS*.05;g.scale(zz,zz);g.translate(-W/2,-430);
@@ -27,7 +27,7 @@ function scene(t){g.fillStyle="#05030a";g.fillRect(0,0,W,H);const V=STORY.img.vi
   g.restore();
   const bar=62;g.fillStyle="#000";g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
   const k=1-clamp((OPN.v-.05)/.6,0,1);if(k>0){g.globalAlpha=k;g.fillStyle="#000";g.fillRect(0,0,W,H);g.globalAlpha=1}}
-function title(t,logo=true){/* t since the cut */const S=STORY.img.stair;g.fillStyle="#07040e";g.fillRect(0,0,W,H);if(S&&S.width)cover(S,1.25+.018*t,-50+t*7,-30);g.fillStyle="#0b0618a8";g.fillRect(0,0,W,H);
+function title(t,logo=true){/* t since the cut */const S=STORY.img.stair_scene;g.fillStyle="#07040e";g.fillRect(0,0,W,H);if(S&&S.width)cover(S,1.25+.018*t,-50+t*7,-30);g.fillStyle="#0b0618a8";g.fillRect(0,0,W,H);
   glow(W/2,350,640,"#7a3cff",.3+.05*Math.sin(t*2));glow(W/2,380,440,"#ff7a2a",.2*clamp(t-.4,0,1));vig("#0000","#04020aee");
   drawLanterns();flakes(OPN.a,.55);embers(t,clamp(t*2,0,1));
   const hit=t>.5?Math.exp(-(t-.5)*7)*12:0,h2=t>1.45?Math.exp(-(t-1.45)*9)*7:0,z=1.27+.012*t;
@@ -54,7 +54,7 @@ const drum=(v,f=78)=>{tone(f,.55,"sine",v,-34);tone(f*1.9,.16,"triangle",v*.4,-6
   drawTitle=(f=>t=>{if(OPN.hide)return;f(OPN.set?t+10:t)})(drawTitle);
   muHeat=(f=>()=>OPN.on&&state=="menu"&&OPN.t>CUT?4:f())(muHeat);
   drawMenu=(f=>()=>{if(!OPN.on){f();return}
-    const dt=UI.dt;OPN.a+=dt;const V=STORY.img.village;if(V&&V.width||OPN.a>3)OPN.v+=dt;OPN.t=OPN.go?OPN.t+dt:Math.min(1.2,OPN.t+dt);const t=OPN.t;g.save();g.setTransform(c.width/W,0,0,c.height/H,0,0);g.globalAlpha=1;
+    const dt=UI.dt;OPN.a+=dt;const V=STORY.img.village_scene;if(V&&V.width||OPN.a>3)OPN.v+=dt;OPN.t=OPN.go?OPN.t+dt:Math.min(1.2,OPN.t+dt);const t=OPN.t;g.save();g.setTransform(c.width/W,0,0,c.height/H,0,0);g.globalAlpha=1;
     if(OPN.go)cues(t);UI.menuT=.95;
     if(t<CUT)scene(t);
     else if(t<OUT){if(t<CUT+1.15){scene(t);sx.drawImage(c,0,0,W,H)}title(t-T0);split(t-CUT);const fl=1-clamp((t-CUT)/.12,0,1);if(fl>0&&!calm){g.globalAlpha=fl*.55;g.fillStyle="#e9d8ff";g.fillRect(0,0,W,H);g.globalAlpha=1}}

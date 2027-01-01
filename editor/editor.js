@@ -30,15 +30,16 @@ function done(){const j=str();if(j!=last){E.undo.push(last);if(E.undo.length>200
 function step(a,b){if(!a.length)return;b.push(last);last=a.pop();MK.data=MK.fix(JSON.parse(last));E.sel=null;store();build();panel()}
 const box=i=>{if(i.t=="enemies")return[FOES[i.o.t][1],FOES[i.o.t][2]];if(i.t=="things")return[KIT[i.o.k].w,KIT[i.o.k].h];return i.o.market?[78,110]:i.o.flat?[110,60]:[64,96]};
 const bottom=i=>i.o.market?30:16;
-const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+bottom(i)};
+const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y-h-4&&y<i.o.y+bottom(i)&&(i.t!=="things"||!KIT[i.o.k].solidAt||KIT[i.o.k].solidAt(x-i.o.x,y-i.o.y))};
 /* Selection filter is independent of the asset library. Alt-click cycles overlapping pieces. */
 const itemLayer=i=>i.t==="things"?KIT[i.o.k].tab:i.t;
 const eligible=i=>E.filter==="all"||itemLayer(i)===E.filter;
-const hits=(x,y)=>E.items.filter(i=>eligible(i)&&inside(i,x,y)).sort((a,b)=>{const ap=itemLayer(a)===E.tab,bp=itemLayer(b)===E.tab;if(ap!==bp)return bp-ap;const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area});
+const hits=(x,y)=>E.items.filter(i=>eligible(i)&&inside(i,x,y)).sort((a,b)=>{const ap=itemLayer(a)===E.tab,bp=itemLayer(b)===E.tab;if(ap!==bp)return bp-ap;/* of two painted pieces, the one in front: that is the one being looked at */if(a.t==="things"&&b.t==="things"&&(KIT[a.o.k].solidAt||KIT[b.o.k].solidAt))return b.o.y-a.o.y;const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area});
 const hit=(x,y)=>hits(x,y)[0]||null;
 const selectAt=(x,y,cycle=false)=>{const L=hits(x,y);if(!L.length)return null;if(cycle)return L[(L.indexOf(E.sel)+1)%L.length];return E.sel&&L.includes(E.sel)&&box(L[0])[0]>=box(E.sel)[0]*.6?E.sel:L[0]};
 const place=(i,x,y)=>{i.o.x=x;i.o.y=y;if(i.d){i.d.x=i.d.hx=SX+x;i.d.y=i.d.hy=SY+y}};
-const coord=(v,max,snap=E.snap)=>Math.round(clamp(snap?Math.round(v/E.gridSize)*E.gridSize:v,0,max));
+const PAD=()=>typeof streamRegion!=="undefined"&&streamRegion(E.room)?600:0;
+const coord=(v,max,snap=E.snap)=>Math.round(clamp(snap?Math.round(v/E.gridSize)*E.gridSize:v,-PAD(),max+PAD()));
 const shiftedPath=(p,dx,dy)=>p&&[coord(p[0]+dx,rw(),false),coord(p[1]+dy,rh(),false)];
 function commitPosition(i,x,y){if(!i||!Number.isFinite(x)||!Number.isFinite(y))return;const X=coord(x,rw(),false),Y=coord(y,rh(),false),dx=X-i.o.x,dy=Y-i.o.y;
   if(!dx&&!dy)return;if(i.t==="people"){const p=R().people,m=p[i.key]||[0,0];p[i.key]=[m[0]+dx,m[1]+dy]}else{place(i,X,Y);if(i.o.to)i.o.to=shiftedPath(i.o.to,dx,dy)}done()}
@@ -53,13 +54,13 @@ function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.s
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
 const connector=()=>typeof streamRoad!=="undefined"&&streamRoad(E.room);
-const LOOSE=["pass","timber"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||E.room==="river-road"&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
+const LOOSE=["village","stair","pass","timber"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||E.room==="river-road"&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
 const folksAway=()=>E.room==="timber"?R().away:MK.data.away;
 const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.o.to&&(!stFree(SX+i.o.to[0],SY+i.o.to[1])));
 
 /* ---------- the game's own loop, held still ---------- */
 const minZ=()=>Math.min(W/rw(),H/rh());
-function clampCam(){const C=E.cam,m=minZ();C.z=clamp(C.z,m*.96,2.4);const hw=W/2/C.z,hh=H/2/C.z;C.x=rw()<=hw*2?rw()/2:clamp(C.x,hw,rw()-hw);C.y=rh()<=hh*2?rh()/2:clamp(C.y,hh,rh()-hh)}
+function clampCam(){const C=E.cam,m=minZ();C.z=clamp(C.z,m*.96,2.4);const hw=W/2/C.z,hh=H/2/C.z;const P=PAD();C.x=rw()+P*2<=hw*2?rw()/2:clamp(C.x,hw-P,rw()+P-hw);C.y=rh()+P*2<=hh*2?rh()/2:clamp(C.y,hh-P,rh()+P-hh)}
 const fit=()=>{E.cam={x:rw()/2,y:rh()/2,z:minZ()*.96};drawNavigator()};
 function start(){
   update=dt=>{time+=dt;for(const k of cats)k.hp=k.mhp;for(const d of dogs){const e=d.e||{};d.fx=d.lx;d.fy=d.ly;d.see=0}for(const a of[parts,fxs,rings])a.length=0};
@@ -228,7 +229,7 @@ function navBox(g,T,A,col){const [x,y]=navXY(T,A.x,A.y);g.strokeStyle=col;g.line
 function navBase(c){const g=c.getContext?.("2d");if(!g)return null;g.fillStyle="#0b1022";g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;return g}
 function navAtlas(){return typeof STREAM==="undefined"?null:STREAM}
 function drawNavigator(){if(!E.ready&&typeof ROOMS==="undefined")return;const g=navBase(nav);if(!g)return;const w=rw(),h=rh(),T=navTransform(nav,0,0,w,h),A={x:0,y:0,w,h},S=navAtlas(),road=S?.roads.find(p=>p.id===E.room),src=S?.paint[E.room];
-  if(road&&src){navImage(g,T,A,src.im);for(const r of [road.a,road.b]){const a=S.atlas[r];navImage(g,T,{...a,x:a.x-src.x,y:a.y-src.y},STORY.img?.[r])}}
+  if(road&&src){navImage(g,T,src.of?{...S.paint[src.of],x:S.paint[src.of].x-src.x,y:S.paint[src.of].y-src.y}:A,src.of?S.paint[src.of].im:src.im);for(const r of [road.a,road.b]){const a=S.atlas[r];navImage(g,T,{...a,x:a.x-src.x,y:a.y-src.y},STORY.img?.[r])}}
   else navImage(g,T,A,STORY.img?.[E.room]);
   navBox(g,T,A,"#746454");const C=E.cam,hw=W/2/C.z,hh=H/2/C.z,l=Math.max(0,C.x-hw),t=Math.max(0,C.y-hh),r=Math.min(w,C.x+hw),b=Math.min(h,C.y+hh);
   const [x,y]=navXY(T,l,t);g.fillStyle="#ffd98a20";g.fillRect(x,y,(r-l)*T.z,(b-t)*T.z);navBox(g,T,{x:l,y:t,w:r-l,h:b-t},"#ffd98a");
@@ -255,8 +256,8 @@ function worldHere(){const S=navAtlas(),A=S&&(S.atlas[E.room]||S.paint[E.room]);
 function worldScreen(cx,cy,z,w,h){const S=navAtlas(),o={x:0,y:0},kc=c.width/W,keep={x:cam.x,y:cam.y,z:cam.z};
   g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle="#0b1022";g.fillRect(0,0,c.width,c.height);
   cam.x=SX+cx;cam.y=SY+cy;cam.z=z;g.setTransform(kc*z,0,0,kc*z,c.width/2-cam.x*kc*z,c.height/2-cam.y*kc*z);g.imageSmoothingEnabled=false;
-  try{streamPiece("wilds",o);for(const p of S.roads)streamPiece(p.id,o);for(const n in S.atlas)streamNeighbor(n,o);streamEdges(o);
-    for(const p of S.roads)for(const it of streamLoose(p)){const K=KIT[it.k],A=S.paint[p.id];if(K?.draw)K.draw(SX+A.x+it.x,SY+A.y+it.y,{},it)}
+  try{streamBase(o);streamPiece("ground",o);for(const p of S.roads)if(!S.paint[p.id].of)streamPiece(p.id,o);for(const n in S.atlas)streamNeighbor(n,o);
+    for(const s of streamStands(null).filter(s=>{const K=KIT[s.item.k];return streamVisible(SX+s.x-K.w/2,SY+s.y-K.h,K.w,K.h)}).sort((a,b)=>a.y-b.y))KIT[s.item.k].draw(SX+s.x,SY+s.y,{},s.item);
   }catch(e){console.warn("world map",e)}finally{cam.x=keep.x;cam.y=keep.y;cam.z=keep.z;g.restore()}}
 function drawWorld(){const S=navAtlas(),T=worldTransform(),wg=navBase(worldCanvas);if(!S||!T||!wg)return;WV.dirty=false;
   const cw=c.width,ch=c.height,k=cw/W;
