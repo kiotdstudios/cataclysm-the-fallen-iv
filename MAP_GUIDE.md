@@ -129,3 +129,11 @@ Do one road at a time. Show the owner a screenshot of each before starting the n
 - Don't change enemies, story text, names or balance in an art job.
 - Later areas (the desert, the clouds and whatever comes next) follow sections 3, 4 and 6 from the first picture on.
 - What has been decided is in `STORY_MODE.md` in the private repo. Anything marked **[Decided]** needs the owner's yes to change.
+
+## Moved south on 2027-01-01
+Timberfall, the falls and the divide road lie 640 world px further south than before (timber y 2200, falls y 2408), with new pine forest between. Pieces inside those maps keep their own coordinates.
+
+## Lost kittens, mended houses, fishing, leaves
+- `kittens.js`: places are in **world** coordinates (`at`). Flags `kt0..kt4` (1 following, 2 home) and `kthome` (houses mended, in the order of `KT_HOUSES`). `houseA2..houseD2, houseS2` are the mended pictures; moving a burnt house in the editor moves its mended one too.
+- `falls.js`: fish sheets `fish2`, `splash2`, `fishcat`. `kick(dx,dy,v)` is the camera kick, not dust.
+- `leaves.js`: only the look of hiding; the rule (`TF.hide`) is in `timber.js`.

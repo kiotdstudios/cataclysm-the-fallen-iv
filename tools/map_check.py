@@ -48,7 +48,7 @@ _t = lambda n: Image.open(R / f"assets/story/connectors/tile_{n}.webp").convert(
 def _fill(n, a, b, c, d):
     t = _t(n); m = np.asarray(t); ys = (np.arange(max(0, (b - y0) // 2), min(W.height, (d - y0) // 2)) + y0 // 2) % t.height; xs = (np.arange(max(0, (a - x0) // 2), min(W.width, (c - x0) // 2)) + x0 // 2) % t.width
     if len(xs) and len(ys): W.paste(Image.fromarray(m[ys][:, xs]), (max(0, (a - x0) // 2), max(0, (b - y0) // 2)))
-_fill("snow", x0, y0, x1, y1); _fill("woods", 7780, 1400, x1, y1); _fill("woods", 1570, 2340, x1, y1)
+_fill("snow", x0, y0, x1, y1); _fill("woods", 7780, 2040, x1, y1); _fill("woods", 1570, 2980, x1, y1)
 for k in [*P, *A, *O]:
     b = box[k]; i = art[k].resize((round(b["w"] / 2), round(b["h"] / 2)), Image.NEAREST); W.alpha_composite(i, (int((b["x"] - x0) / 2), int((b["y"] - y0) / 2)))
 w = np.asarray(W).astype(float)
