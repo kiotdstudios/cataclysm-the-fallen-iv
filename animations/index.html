@@ -19,6 +19,7 @@ canvas{image-rendering:pixelated;display:block}
 </style></head><body>
 <style>
 header{padding-block:20px 12px}
+.arch{padding:0 16px 8px;max-width:1180px;margin:auto;box-sizing:border-box}.arch summary{cursor:pointer;font-weight:700;color:var(--straw);padding:4px 0}.arch .cast{padding:4px 0 8px}
 .cast{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:thin;scrollbar-color:var(--straw) transparent}
 .cast button{flex:none;width:88px;vertical-align:top;padding:4px 4px 8px;border-radius:14px;font-size:13px}
 .cast canvas{width:76px;height:64px;margin:auto}
@@ -27,6 +28,7 @@ header{padding-block:20px 12px}
 <style>header.in{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}header.in h1{flex:1 1 100%}.pgb{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:800;text-decoration:none}.pgb:hover{background:var(--cream)}</style>
 <header class="in"><h1>Cataclysm: The Fallen IV animations</h1><a class="pgb" id="pgb" href="../?try=timber,5960,820&amp;playground">Playground</a><a href="#standby">Dogs on stand by</a></header>
 <nav class="cast" id="cast" aria-label="Characters"></nav>
+<details class="arch"><summary>Archived</summary><nav class="cast" id="arch" aria-label="Archived characters"></nav></details>
 <style>
 .work{display:grid;gap:14px;padding-bottom:28px}
 .stage{position:relative;height:clamp(300px,46vh,470px);border-radius:18px;overflow:hidden;background:#c9b57c url(mat.png) 0 0/120px;image-rendering:pixelated;box-shadow:inset 0 0 0 5px var(--ink)}
@@ -334,10 +336,10 @@ function redhound(){const cut=()=>sq('rh','slash',9,.3,3,9);return[mvv('idle','I
  fxm('chain','Chain and hook',[{s:'rh_fx',A:[0,240,560,100],t:.5},{s:'rh_fx',A:[560,270,128,90],t:.5}],'Leash: the chain he throws, and the loop that ties the cat up.')]}
 const C=[
  {id:'mochi',n:'Mochi',k:'orange',fits:[0,1,2,3,4,5,6,7]},{id:'biscuit',n:'Biscuit',k:'gray',fits:[0,1,2,3,4,5,6,7]},{id:'shadow',n:'Shadow',k:'black',fits:[0,1,2,3,4,6,7]},{id:'cloud',n:'Cloud',k:'white',fits:[0,6,7]},
- {id:'hound',n:'Hellhound',m:()=>[HM.walk(78),HM.run(110),HM.bite(),HM.claw(),HM.pounce(),HM.howl(),HM.dead(),HM.fx()]},
- {id:'pup',n:'Pup',c:'hue-rotate(70deg) saturate(1.6)',m:()=>[HM.walk(78),HM.run(118),HM.bite(),HM.claw(),HM.pounce(),HM.dead(),HM.fx()]},
- {id:'ghost',n:'Ghost',c:'hue-rotate(205deg) saturate(1.5) brightness(1.1)',m:()=>[HM.walk(88),HM.bite(),HM.claw(),HM.phase(),HM.blink(),HM.cast(),HM.dead(),HM.fx()]},
- {id:'oni',n:'Oni',m:()=>oni()},{id:'warlord',n:'Oni Warlord',c:'hue-rotate(110deg) saturate(1.4) brightness(1.05)',m:()=>oni(1)},
+ {id:'hound',n:'Hellhound',ar:1,m:()=>[HM.walk(78),HM.run(110),HM.bite(),HM.claw(),HM.pounce(),HM.howl(),HM.dead(),HM.fx()]},
+ {id:'pup',n:'Pup',ar:1,c:'hue-rotate(70deg) saturate(1.6)',m:()=>[HM.walk(78),HM.run(118),HM.bite(),HM.claw(),HM.pounce(),HM.dead(),HM.fx()]},
+ {id:'ghost',n:'Ghost',ar:1,c:'hue-rotate(205deg) saturate(1.5) brightness(1.1)',m:()=>[HM.walk(88),HM.bite(),HM.claw(),HM.phase(),HM.blink(),HM.cast(),HM.dead(),HM.fx()]},
+ {id:'oni',n:'Oni',ar:1,m:()=>oni()},{id:'warlord',n:'Oni Warlord',ar:1,c:'hue-rotate(110deg) saturate(1.4) brightness(1.05)',m:()=>oni(1)},
  {id:'ronin',n:'Blind Ronin',m:()=>ronin()},{id:'ronin2',n:'Blind Ronin, easier',m:()=>ronin('roninE')},{id:'breaker',n:'Bone Breaker',m:breaker},{id:'poodle',n:'Crimson Thread',m:()=>poodle()},{id:'rage',n:'Crimson Thread, raging',m:()=>poodle(1)},{id:'puppet',n:'Puppet',m:()=>poodle(0,1)},{id:'maw',n:'Iron Maw',m:maw},{id:'witch',n:'Hollow Witch',m:witch},{id:'longshot',n:'Longshot',m:longshot},{id:'redhound',n:'Red Hound',m:redhound}];
 const TODO=[["Moves for the dogs on stand by", "All 28 still need their animations. Only Feral Wolf, Akita Pit Fighter and Scarred Shiba (and Bone Breaker's wolf pelt look) are drawn from every side so far; the rest are front pictures."], ["Three more playful outfits", "Dinosaur, bumblebee, frog raincoat and astronaut are the ideas so far."], ["Long animations for the older outfits", "Night Watch, Painted Haori, Samurai, Shinobi and Festival still use the short walk and slash."], ["Missing older outfits", "Cloud has none of those five, and Shadow has no Festival outfit."]];
 let S={c:'mochi',m:'s1',d:6,sp:.25,fit:0,ghost:false,travel:true,gm:'char'};
@@ -384,7 +386,7 @@ function save(){try{localStorage.kcAnim=JSON.stringify(S)}catch(e){}}
 function pick(o){Object.assign(S,o);ch=C.find(c=>c.id==S.c)||C[0];if(!ch.fits||!ch.fits.includes(S.fit))S.fit=0;const M=moves(ch,S.fit);mv=M.find(m=>m.id==S.m)||M.find(m=>m.g=='Attacks')||M[1];if('c'in o||'m'in o||'fit'in o)t=0;build(M);save();stale=true}
 const btn=(on,txt,ex='')=>`<button aria-pressed="${!!on}" ${ex}>${txt}</button>`,ST={art:'',shared:'Shared art',missing:'Needs art'};
 function build(M){
-  [...$('cast').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.c));
+  [...$('cast').children,...$('arch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.c));if(ch.ar)$('arch').parentNode.open=true;
   $('moves').innerHTML=[...new Set(['Movement','Attacks','Bone armour','Reactions','Emotes',...M.map(m=>m.g),FXN])].map(g=>{const L=M.filter(m=>m.g==g);return L.length?`<div><b>${g}</b><div class="row">${L.map(m=>btn(m==mv,m.n,`data-m="${m.id}" data-s="${m.st}"`)).join('')}</div></div>`:''}).join('');
   $('who').textContent=ch.n+', '+mv.n.toLowerCase();$('tag').textContent=ST[mv.st];$('tag').hidden=!ST[mv.st];$('tag').dataset.s=mv.st;$('note').textContent=mv.note;
   $('fitl').hidden=!ch.fits;$('fitl').style.display=ch.fits?'':'none';if(ch.fits)$('fit').innerHTML=ch.fits.map(f=>`<option value="${f}"${f==S.fit?' selected':''}>${FITS[f]}</option>`).join('');
@@ -394,13 +396,14 @@ function build(M){
   $('ghost').setAttribute('aria-pressed',S.ghost);$('travel').setAttribute('aria-pressed',S.travel);
   $('gm').innerHTML=[['char',ch.n],['walk','Everyone walking'],['atk','Everyone attacking']].map(x=>btn(S.gm==x[0],x[1],`data-g="${x[0]}"`)).join('');
   $('gt').textContent=S.gm=='char'?`Every move for ${ch.n}`:S.gm=='walk'?'Walks side by side':'Main attacks side by side';
-  cells=S.gm=='char'?M.map(m=>({c:ch,m,l:m.n})):C.map(c=>{const L=moves(c,c==ch?S.fit:0),m=S.gm=='walk'?L.find(m=>m.id=='walk'):L.find(m=>m.id=='s1'||m.id=='main');return m&&{c,m,l:c.n}}).filter(Boolean);
+  cells=S.gm=='char'?M.map(m=>({c:ch,m,l:m.n})):C.filter(c=>!c.ar||c==ch).map(c=>{const L=moves(c,c==ch?S.fit:0),m=S.gm=='walk'?L.find(m=>m.id=='walk'):L.find(m=>m.id=='s1'||m.id=='main');return m&&{c,m,l:c.n}}).filter(Boolean);
   $('grid').innerHTML=cells.map((x,i)=>`<button data-x="${i}" data-s="${x.m.st}"><canvas></canvas>${x.l}<small>${ST[x.m.st]}</small></button>`).join('');
   cells.forEach((x,i)=>{x.cv=$('grid').children[i].firstChild;x.k=''});btnPlay()}
 function btnPlay(){$('play').textContent=playing?'Pause':'Play'}
 function step(n){playing=false;btnPlay();let i=at(mv,t).i;if(i<0)i=mv.q.length-1;jump((i+n+mv.q.length)%mv.q.length)}
 function jump(i){let a=0;for(let k=0;k<i;k++)a+=mv.q[k].t;t=a+mv.q[i].t*.5;stale=true}
-$('cast').innerHTML=C.map(c=>btn(0,`<canvas></canvas>${c.n}`,`data-c="${c.id}"`)).join('');$('todo').innerHTML=TODO.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('');
+/* archived characters sit in their own folded row and stay out of the side-by-side comparisons */
+const CA=C.filter(c=>!c.ar),CR=C.filter(c=>c.ar);$('cast').innerHTML=CA.map(c=>btn(0,`<canvas></canvas>${c.n}`,`data-c="${c.id}"`)).join('');$('arch').innerHTML=CR.map(c=>btn(0,`<canvas></canvas>${c.n}`,`data-c="${c.id}"`)).join('');$('todo').innerHTML=TODO.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('');
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.c){pick({c:D.c});history.replaceState(null,'','#'+D.c)}else if(D.m)pick({m:D.m});else if(D.d){if(D.d<0){auto=!auto;pick({})}else{auto=false;pick({d:+D.d})}}
   else if(D.sp)pick({sp:+D.sp});else if(D.g)pick({gm:D.g});else if(D.i){playing=false;btnPlay();jump(+D.i)}
@@ -422,7 +425,7 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000
     $('read').textContent=(a.i<0?'Recovering':`Frame ${a.i+1} of ${mv.q.length}`)+(mv.q.length>1?`, ${len(mv).toFixed(2)} s`:'');
     [...$('strip').children].forEach((b,i)=>{b.setAttribute('aria-current',i==a.i);const key=S.d+ch.id;if(stale||b.k!=key){b.k=key;paint(b.firstChild,mv.q[i],S.d,ch,{k:54/64,y:.98,whole:1})}})}
   cells.forEach(c=>{const a=at(c.m,gt),q=frameOf(c.m,a.i),k=q.s+q.f+q.r+S.d;if(stale||c.k!=k||c.m.o){c.k=k;paint(c.cv,q,S.d,c.c,{k:c.cv.clientWidth>190?2:1.6,y:.92,w:.49,zs:ZS,rot:c.m.rot});over(c.cv,c.m,gt,S.d)}});
-  if(stale)[...$('cast').children].forEach((b,i)=>{const c=C[i];paint(b.firstChild,moves(c,0)[0].q[0],0,c,{k:1,y:.98,whole:1})});
+  if(stale)[...$('cast').children,...$('arch').children].forEach((b,i)=>{const c=C.find(c=>c.id==b.dataset.c);paint(b.firstChild,moves(c,0)[0].q[0],0,c,{k:1,y:.98,whole:1})});
   stale=false;if(redo){redo=false;pick({})}}
 ZS=sheets(C.flatMap(c=>(c.fits||[0]).flatMap(f=>moves(c,f))));pick({});requestAnimationFrame(loop);
 }
