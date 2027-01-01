@@ -2,7 +2,7 @@
 /* THE MAP FILE. maps.js holds everything that has been placed in the story: enemies, scenery, pickups and where the villagers stand. It is written by the map editor (editor/), so change it there.
    This file turns it into what the game uses. If maps.js is missing or damaged the story still runs, with the four shard dogs in their usual places.
    rooms[room]: enemies {g pack name, t type, x, y, look [dx,dy] or to [x,y] for one who walks there and back, tier novice/veteran/champion (legacy easy 1 still supported), st its own stats (see enemy_stats.js)}; things {id, k kind in KIT, x, y}; people {villager: [dx,dy]}. away: villagers sent off. */
-const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)","mountain-road":"Connector: Village → Frostfall","iron-road":"Connector: Frostfall → Iron Gate","river-road":"Connector: Frostfall River → Timberfall"};
+const MK_ROOMS={stair:"Frostfall Peak",village:"Village",shrine:"Shrine",shelter:"Healers' house",home:"House",pass:"The Iron Gate",timber:"Timberfall Forest (Ch. 2)","mountain-road":"Connector: Village → Frostfall","iron-road":"Connector: Frostfall → Iron Gate","river-road":"Connector: Frostfall River → Timberfall","divide-road":"Connector: Timberfall → Heaven's Divide"};
 const MK_TIMBER=[
  {g:"t1",t:"witch",x:882,y:396,look:[-1,.4],hp:1,lv:0},
  {g:"t2",t:"witch",x:1767,y:883,look:[-1,-.3],hp:1,lv:1},

@@ -17,7 +17,10 @@ const STREAM={
     {id:"mountain-road",a:"village",b:"stair",width:60,gate:()=>true,points:[[1200,130],[1280,60],[1330,-24],[1346,-120],[1440,-212],[1600,-242],[1800,-248],[2000,-236],[2140,-160],[2224,-60],[2238,0],[2216,112]]},
     {id:"iron-road",a:"stair",b:"pass",width:70,gate:()=>true,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
     /* over the lower bridge, then down the river's east bank and out of the snow */
-    {id:"river-road",a:"stair",b:"timber",width:60,gate:()=>true,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true}
+    {id:"river-road",a:"stair",b:"timber",width:60,gate:()=>true,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true},
+    /* HEAVEN'S DIVIDE, section 1 of 3: out of Timberfall's east exit behind Red Hound, then bending north. It ends in the forest for now (a==b: no handover);
+       sections 2 and 3 carry it on up to the marble floor. Shut until Chapter 2 is won, like the exit it leaves by. */
+    {id:"divide-road",a:"timber",b:"timber",width:52,gate:F=>!!F.ch2,points:[[10160,2342],[10320,2336],[10500,2322],[10640,2290],[10750,2236],[10812,2170],[10846,2116]]}
   ],
   /* Pictures built by tools/world_wilds.py (private repo) out of the finished maps' own pixels, 2 world px to 1 art px.
      paint lies under the maps, patch over them: trees that stand across an edge. flow: the part of a picture that is moving water, in its art pixels. */
@@ -26,7 +29,9 @@ const STREAM={
     "wilds":{x:-760,y:-800,w:5160,h:3200},
     "mountain-road":{x:490,y:-706,w:2830,h:1436,flow:[1142,168,88,185]},
     "iron-road":{x:3320,y:-158,w:1000,h:876},
-    "river-road":{x:2112,y:718,w:2208,h:1682,flow:[49,265,279,429]}
+    "river-road":{x:2112,y:718,w:2208,h:1682,flow:[49,265,279,429]},
+    /* PixelLab Edit (Pro), two 512 x 512 pieces continued from Timberfall's real east edge; masters in the private repo */
+    "divide-road":{x:10320,y:1680,w:1344,h:1024}
   },
   patch:{
     "edge-wilds":{x:-98,y:-402,w:4498,h:1940},
@@ -139,6 +144,7 @@ function streamStep(){
   const r=STORY.room,k=cats[0],[x,y]=streamWorld(r,k.x,k.y);
   for(const p of streamOpen(r)){const q=streamProject(p,x,y);if(q.d>p.width)continue;
     // Hysteresis avoids repeated room swaps on the exact centre line.
+    if(p.a===p.b)continue; // a dead-end road out of one region: nothing to hand over to
     if(r===p.a&&q.t>.53){streamRebase(p.b);return}
     if(r===p.b&&q.t<.47){streamRebase(p.a);return}
   }
