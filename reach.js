@@ -11,7 +11,11 @@ function cliff(x1,y1,x2,y2){if(!STORY.on)return false;const q=Math.hypot(x2-x1,y
 const real=(x,y)=>{const R=ROOMS[STORY.room];return[R.floor,...(R.more||[])].some(p=>inPoly(p,x,y))};
 const apart=(a,b)=>cliff(a.x,a.y,b.x,b.y);
 function ways(k=cats[0]){if(WAYS.room==STORY.room&&WAYS.goal===k.i&&time-WAYS.t<.35&&time>=WAYS.t)return WAYS;const R=ROOMS[STORY.room],C=16,w=Math.ceil(R.w/C),h=Math.ceil(R.h/C);
-  if(WAYS.room!=STORY.room){const F=new Uint8Array(w*h),free=(x,y)=>real(x,y)&&!R.solid.some(s=>{if(AWAY.has(s[4]))return false;const a=(x-s[0])/(s[2]+14),b=(y-s[1])/(s[3]+8);return a*a+b*b<1})&&!mtBlock(x,y,14,8);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*C+8,Y=y*C+8;F[y*w+x]=onGnd(SX+X,SY+Y)&&[-8,-6,-4,-2,0,2,4,6,8].every(e=>free(X+e,Y)&&real(X,Y+e))?1:0}Object.assign(WAYS,{room:STORY.room,w,h,F,D:new Int32Array(w*h)})}
+  if(WAYS.room!=STORY.room){const F=new Uint8Array(w*h),B=new Uint8Array(w*h),O=[-8,-6,-4,-2,0,2,4,6,8],
+    /* each thing in the way marks only the squares it touches: a big map has thousands of squares and hundreds of things */
+    mark=(x,y,a,b)=>{for(let j=Math.max(0,Math.floor((y-b)/C));j<=Math.min(h-1,Math.floor((y+b)/C));j++)for(let i=Math.max(0,Math.floor((x-a-8)/C));i<=Math.min(w-1,Math.floor((x+a+8)/C));i++){const X=i*C+8,Y=j*C+8;if(!B[j*w+i]&&O.some(e=>((X+e-x)/a)**2+((Y-y)/b)**2<1))B[j*w+i]=1}};
+    for(const s of R.solid)if(!AWAY.has(s[4]))mark(s[0],s[1],s[2]+14,s[3]+8);for(const o of MT.blocks)for(const[dx,dy,rx,ry]of mtFeet(o))mark(o.x+dx,o.y+dy,rx+14,ry+8);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x*C+8,Y=y*C+8;F[y*w+x]=!B[y*w+x]&&onGnd(SX+X,SY+Y)&&O.every(e=>real(X+e,Y)&&real(X,Y+e))?1:0}Object.assign(WAYS,{room:STORY.room,w,h,F,D:new Int32Array(w*h)})}
   WAYS.t=time;WAYS.goal=k.i;const{F,D}=WAYS;D.fill(-1);const s=near(k.x,k.y,i=>F[i]);if(s<0)return WAYS;const Q=[s];D[s]=0;for(let n=0;n<Q.length;n++){const i=Q[n],x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&F[j]&&D[j]<0){D[j]=D[i]+1;Q.push(j)}}return WAYS}
 /* the closest usable square to a place */
 function near(x,y,ok){const{w,h}=WAYS,cx=Math.floor((x-SX)/16),cy=Math.floor((y-SY)/16);let b=-1,bd=1e9;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const X=cx+i,Y=cy+j;if(X<0||Y<0||X>=w||Y>=h||!ok(Y*w+X))continue;const wx=SX+X*16+8,wy=SY+Y*16+8,q=Math.hypot(wx-x,wy-y)+(cliff(x,y,wx,wy)?500:0);if(q<bd){bd=q;b=Y*w+X}}return b}

@@ -54,7 +54,7 @@ function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.s
 const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
 const connector=()=>typeof streamRoad!=="undefined"&&streamRoad(E.room);
-const LOOSE=["village","stair","pass","timber","falls"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||(E.room==="river-road"||E.room==="falls"||E.room==="falls-road")&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
+const LOOSE=["village","stair","pass","timber","falls","divide"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||(E.room==="river-road"||E.room==="falls"||E.room==="falls-road")&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
 const folksAway=()=>E.room==="timber"?R().away:MK.data.away;
 const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.o.to&&(!stFree(SX+i.o.to[0],SY+i.o.to[1])));
 

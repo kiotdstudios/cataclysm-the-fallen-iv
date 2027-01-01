@@ -10,11 +10,12 @@ const timber=read("timber.js");vm.runInContext("{"+timber.slice(timber.indexOf("
 vm.runInContext('var stFree=(x,y)=>{const R=ROOMS[STORY.room];return [R.floor,...(R.more||[])].some(p=>inPoly(p,x-SX,y-SY))}',ctx);
 const fallsSrc=read("falls.js");vm.runInContext(fallsSrc.slice(fallsSrc.indexOf("ROOMS.falls="),fallsSrc.indexOf("CAST.falls=")),ctx);
 // Load the published connector layer as the editor does, with fake browser images.
+const heavenSrc=read("heaven.js");vm.runInContext(heavenSrc.slice(heavenSrc.indexOf("ROOMS.divide="),heavenSrc.indexOf("CAST.divide=")),ctx);
 ctx.CAST={};ctx.MK={data:{rooms:{}}};ctx.KIT={rock:{tab:"scenery",w:60,h:40,draw:noop}};ctx.mtFeet=o=>o.k==="rock"?[[0,0,30,15]]:[];
 ctx.props=[];ctx.Image=class{constructor(){this.complete=true;this.naturalWidth=688}};
 vm.runInContext(read("world_stream.js"),ctx);
 const run=s=>vm.runInContext(s,ctx);
-const all=run("STREAM.roads"),roads=all.filter(p=>p.a!==p.b),atlas=run("STREAM.atlas"); // dead-end roads (a==b) are checked on their own below
+const all=run("STREAM.roads"),roads=all.filter(p=>p.a!==p.b&&p.id!=="divide-road"),atlas=run("STREAM.atlas"); // the road to Heaven's Divide is shut at first and is checked on its own below
 function place(room,world){story.room=room;[player.x,player.y]=run(`streamLocal("${room}",${world})`);story.cam.x=player.x-48;story.cam.y=player.y-120;ctx.cam.x=story.cam.x;ctx.cam.y=story.cam.y;ctx.cam.z=story.cam.z;run("streamBounds()")}
 function at(road,t){const lengths=road.points.slice(1).map((b,i)=>Math.hypot(b[0]-road.points[i][0],b[1]-road.points[i][1]));let n=t*lengths.reduce((a,b)=>a+b,0);for(let i=0;i<lengths.length;i++){if(n<=lengths[i]){const a=road.points[i],b=road.points[i+1];return a.map((v,j)=>v+(b[j]-v)*n/lengths[i])}n-=lengths[i]}return road.points.at(-1)}
 const world=()=>Array.from(run("streamWorld(STORY.room,cats[0].x,cats[0].y)"));
@@ -61,13 +62,13 @@ place("pass",[7000,300]);assert.deepEqual(Array.from(run("stAim()")),[125,430],"
 place("pass",at(iron,.65));const aim=Array.from(run("stAim()"));assert.ok(aim[0]<player.x-ctx.SX,"guide reverses along Iron road");
 place("stair",[3500,400]);assert.deepEqual(Array.from(run("stAim()")),[1208,1040],"guide aims for the east end of the lower bridge");
 place("stair",at(river,.40));const q=Array.from(run("stAim()"));assert.ok(q[1]>player.y-ctx.SY,"guide follows the river downstream");
-// Heaven's Divide, section 1: out of Timberfall's east exit and north. A dead end for now, shut until Chapter 2 is won, never a handover.
-{const d=all.find(p=>p.id==="divide-road");assert.ok(d,"divide-road exists");assert.equal(d.a,"timber");assert.equal(d.b,"timber");
+// Heaven's Divide: out of Timberfall's east exit and north, up to the city. Shut until Chapter 2 is won.
+{const d=all.find(p=>p.id==="divide-road");assert.ok(d,"divide-road exists");assert.equal(d.a,"timber");assert.equal(d.b,"divide");
  place("timber",d.points[0]);assert.equal(run("streamBaseFree(cats[0].x,cats[0].y)"),true,"divide-road starts on Timberfall's EXIT lane");
  const keep=story.flags;story.flags={ch1:1};place("timber",at(d,.7));assert.equal(run("stFree(cats[0].x,cats[0].y)"),false,"divide-road is shut before Chapter 2");
  story.flags={ch1:1,ch2:1};place("timber",at(d,.7));assert.equal(run("stFree(cats[0].x,cats[0].y)"),true,"divide-road opens with Chapter 2");
- place("timber",at(d,1));assert.equal(run("stFree(cats[0].x,cats[0].y)"),true,"its end is walkable");run("streamStep()");assert.equal(story.room,"timber","no handover on a dead end");
- const A=run('STREAM.paint["divide-road"]');for(const q of d.points.slice(1)){assert.ok(q[0]>=A.x&&q[0]<A.x+A.w&&q[1]>=A.y&&q[1]<A.y+A.h,"divide-road stays on its picture")}
+ place("timber",at(d,1));assert.equal(run("stFree(cats[0].x,cats[0].y)"),true,"its end is walkable");run("streamStep()");assert.equal(story.room,"divide","the city takes over at the end");
+ assert.equal(run("streamBaseFree(cats[0].x,cats[0].y)"),true,"the road ends on the city's own ground");
  story.flags=keep}
 place("village",[1106,130]);run("stBounds(false)");assert.equal(ctx.AX0,70);assert.equal(ctx.AY0,274);
 console.log("streaming: all six directions, gate locks, mouths, bounds, momentum and camera continuity pass");

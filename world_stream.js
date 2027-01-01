@@ -10,7 +10,8 @@ const STREAM={
     stair:{x:1632,y:0,w:2176,h:1248},
     pass:{x:4096,y:-130,w:3296,h:768},
     timber:{x:3600,y:2200,w:6720,h:1536},
-    falls:{x:2032,y:3808,w:1376,h:768}
+    falls:{x:2032,y:3808,w:1376,h:768},
+    divide:{x:7730,y:-3280,w:6400,h:5600}
   },
   /* OPEN WORLD: every road is open from the start. Nothing on the way is locked behind a boss or a chapter; whoever walks into
      stronger enemies early does so at their own risk. `gate` stays so a road could still be shut for a scene. */
@@ -23,7 +24,7 @@ const STREAM={
     {id:"falls-road",a:"timber",b:"falls",width:44,gate:()=>true,wide:[[2996,2836,170,96],[3264,3400,160,100],[3410,3480,110,50]],points:[[3740,2640],[3600,2640],[3500,2626],[3360,2560],[3220,2460],[3144,2568],[3036,2660],[2996,2836],[3156,2976],[3310,3060],[3350,3200],[3296,3400],[3200,3580],[3000,3650],[2950,3680],[3120,3792],[3256,3940],[3240,4120],[3120,4240],[2992,4324],[2960,4370],[2810,4476],[2680,4508]]},
     /* HEAVEN'S DIVIDE, section 1 of 3: out of Timberfall's east exit behind Red Hound, then bending north. It ends in the forest for now (a==b: no handover);
        sections 2 and 3 carry it on up to the marble floor. Shut until Chapter 2 is won, like the exit it leaves by. */
-    {id:"divide-road",a:"timber",b:"timber",width:52,gate:F=>!!F.ch2,points:[[10160,2982],[10320,2976],[10500,2962],[10640,2930],[10750,2876],[10812,2810],[10846,2756]]}
+    {id:"divide-road",a:"timber",b:"divide",width:52,gate:F=>!!F.ch2,points:[[10160,2982],[10320,2976],[10500,2962],[10640,2930],[10750,2876],[10812,2810],[10846,2756],[10884,2600],[10912,2420],[10912,2310],[10902,2230]]}
   ],
   /* THE GROUND. One painting for the whole snow country, from the woods west of the village to the Iron Gate and down into the first autumn leaves
      (tools/world_ground.py in the private repo), 2 world px to 1 art px. Nothing that stands is painted in: every tree, rock, house and lantern is a
@@ -39,7 +40,7 @@ const STREAM={
     "divide-road":{x:10320,y:2320,w:1344,h:1024}
   },
   /* past the edge of every picture the same snow or forest floor goes on, as a tile laid on the world's own grid */
-  tile:{snow:{},woods:{}},
+  tile:{snow:{},woods:{},clouds:{}},
   patch:{}
 };
 const streamRegion=r=>STREAM.atlas[r];
@@ -192,7 +193,7 @@ function streamBend(p,x,y,reverse=false){
 }
 stAim=(f=>()=>{const r=STORY.room,k=cats[0],F=STORY.flags;if(!STORY.on||!k||!streamRegion(r)||STORY.near)return f();
   const [wx,wy]=streamWorld(r,k.x,k.y),p=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);
-  if(r==="falls")return null; // nothing to be led to here
+  if(r==="falls"||r==="divide")return null; // nothing to be led to here
   if(!streamInMap(r,wx,wy))return p?streamBend(p,wx,wy,p.id==="iron-road"&&!!F.ch1):null;
   if(F.ch1&&r==="pass"){
     const iron=streamRoad("iron-road");if(p===iron)return streamBend(iron,wx,wy,true);
@@ -212,7 +213,11 @@ function streamPiece(id,o){const A=streamPainting({id});if(A)streamShow(A.im,SX+
 function streamBase(o){const k=(t,x0,y0,x1,y1)=>{const T=STREAM.tile[t];if(!T?.im?.complete||!T.im.naturalWidth)return;T.p=T.p||g.createPattern(T.im,"repeat");
     const u=(cam.x-W/2/cam.z-SX+o.x)/2-4,v=(cam.y-H/2/cam.z-SY+o.y)/2-4,a=Math.max(x0/2,u),b=Math.max(y0/2,v),c=Math.min(x1/2,u+W/cam.z/2+8),d=Math.min(y1/2,v+H/cam.z/2+8);if(c<=a||d<=b)return;
     g.save();g.translate(SX-o.x,SY-o.y);g.scale(2,2);g.fillStyle=T.p;g.fillRect(a,b,c-a,d-b);g.restore()};
-  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,2040,1e5,1e5);k("woods",1570,4620,1e5,1e5)}
+  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,2040,1e5,1e5);k("woods",1570,4620,1e5,1e5);
+  /* the sea of clouds under Heaven's Divide drifts, and lies deeper than the city: it follows the camera a little */
+  const D=STREAM.atlas.divide;if(D)clouds(o,D)}
+function clouds(o,D){const T=STREAM.tile.clouds;if(!T.im?.complete||!T.im.naturalWidth)return;T.p=T.p||g.createPattern(T.im,"repeat");const X=SX+D.x-o.x,Y=SY+D.y-o.y,x0=Math.max(X,cam.x-W/2/cam.z-20),y0=Math.max(Y,cam.y-H/2/cam.z-20),x1=Math.min(X+D.w,cam.x+W/2/cam.z+20),y1=Math.min(Y+5320,cam.y+H/2/cam.z+20);if(x1<=x0||y1<=y0)return;
+  const u=Math.round((cam.x-X)*.35/2)*2+time*9,v=Math.round((cam.y-Y)*.35/2)*2;g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.translate(X+u,Y+v);g.scale(2,2);g.fillStyle=T.p;g.fillRect((x0-X-u)/2-1,(y0-Y-v)/2-1,(x1-x0)/2+2,(y1-y0)/2+2);g.restore()}
 function streamRoadDraw(p,o){
   const A=streamPiece(p.id,o);if(!A||!A.wet)return;
   // the river runs here just as it does in Frostfall
@@ -227,7 +232,7 @@ function streamWet(x,y){const Q=streamFalls(),A=STREAM.paint.ground,R=STREAM.atl
 function streamNeighbor(r,o){
   const n=streamRegion(r),im=STORY.img[r],x=SX+n.x-o.x,y=SY+n.y-o.y;
   if(!im||!im.complete||!im.naturalWidth||!streamVisible(x,y,n.w,n.h))return;
-  if(r==="timber")streamShow(im,x,y,n.w,n.h); // the snow country is all one picture, already drawn
+  if(r==="timber"||r==="divide")streamShow(im,x,y,n.w,n.h); // the snow country is all one picture, already drawn
   // Local terrain details stay visible from the adjoining road, before its simulation activates.
   const dx=n.x-o.x,dy=n.y-o.y,ox=cam.x,oy=cam.y;g.save();g.translate(dx,dy);cam.x-=dx;cam.y-=dy;
   try{
@@ -264,7 +269,8 @@ function streamAround(r,o){const L=streamStands(r).filter(s=>{const K=KIT[s.item
 drawStage=(f=>()=>{if(window.EDITOR){
   const p=streamRoad(STORY.room),A=p?STREAM.paint[p.id]:streamRegion(STORY.room);if(!A)return f();
   g.imageSmoothingEnabled=false;streamBase(A);streamPiece("ground",A);streamPiece("divide-road",A);
-  {const T=streamRegion("timber"),im=STORY.img.timber;if(im?.complete&&im.naturalWidth)streamShow(im,SX+T.x-A.x,SY+T.y-A.y,T.w,T.h)}
+  if(typeof hdLoad!="undefined")hdLoad();
+  for(const r of["timber","divide"]){const T=streamRegion(r),im=STORY.img[r];if(im?.complete&&im.naturalWidth)streamShow(im,SX+T.x-A.x,SY+T.y-A.y,T.w,T.h)}
   if(!p)f();streamAround(STORY.room,A);return
 }const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);

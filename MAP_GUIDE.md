@@ -140,3 +140,20 @@ Timberfall, the falls and the divide road lie 640 world px further south than be
 
 ## The long trail to the falls
 The falls lie at y 3808. `falls-road` may have `wide` ellipses (clearings) beside its points. Sign, pot, shrine, chest and benches are pieces in `falls-road`; `trail.js` gives them their use wherever they are moved. `camp.webp` also holds the Iron Gate outpost's tent, stall, banners, flag, wall and the four Forge icons.
+
+## Heaven's Divide (Chapter 3)
+
+- Room `divide`, 6400 by 5600, in `heaven.js`. It is a city of the cat gods in the sky: landing, great bridge, gate, market, steps, kings' terrace, royal courtyard and palace, with gardens to the west and the temple of the dome to the east. The courtyard (centre 3200, 1218) is kept empty for the boss.
+- `assets/story/divide.webp` is the ground only and is see-through where there is sky. The clouds under it are drawn by `clouds()` in `world_stream.js`. It loads when Timberfall is done (`hdLoad`), never from `STORY.img` at the start, because `STORY.ready()` waits for every picture in there.
+- Every building, tree, lamp and statue is a piece (`kit_city.js`) and can be moved in the editor.
+- The first visit plays a short camera flight once (flag `hdseen`). Test address: `?try=divide`.
+
+## Things to do with the jump
+
+- `jump_spots.js` holds them: gaps, floes you can land on, and ledges, all in world coordinates. Pieces: `crackIce`, `crackWood`, `crackStone` (only the plunge opens them), `stoneSnow`, `stoneMarble`, `stoneMoss` (a coin bag on top) and `pawSign`.
+- Nothing on the main road needs a jump. Falling in costs half a heart and puts him back on the near side.
+- Not built: a gap in the pass road (it would block the main way; the broken city bridge does that job) and ledges in Timberfall.
+
+## Path grid
+
+`ways()` in `reach.js` marks each thing in the way on the grid once. Do not go back to asking every square about every thing: in the city that took 17 seconds, and it now takes 0.1.
