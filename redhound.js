@@ -12,7 +12,7 @@
 const isRh=d=>d.type=="redhound",RHC="#ff2038",RHD="#5a0a18",RH={tear:[],bite:[],ch:[],bar:0,lag:1,hp:1};
 /* his PixelLab moves: strips of 256 by 160 pictures, feet on line 154, body in the middle (128). "_b" is the same move seen from behind. They load the first time he is needed */
 const RHA={},RHN=["idle","run","windup","slash","back","plunge","stuck","land","throw","yank","stun","hurt","roar"];let rhAsk=0;
-function rhLoad(){if(rhAsk)return;rhAsk=1;for(const n of RHN)for(const b of n=="roar"?[""]:["","_b"]){const i=new Image();i.onload=()=>{RHA[n+b]={img:i,n:Math.round(i.naturalWidth/256)}};i.src="assets/anim/rh_"+n+b+".webp"}
+function rhLoad(){if(rhAsk)return;rhAsk=1;for(const n of RHN)for(const b of n=="roar"?[""]:n=="run"?["","_b","_f"]:["","_b"]){const i=new Image();i.onload=()=>{RHA[n+b]={img:i,n:Math.round(i.naturalWidth/256)}};i.src="assets/anim/rh_"+n+b+".webp"}
   for(const n of["g_open","g_loop","g_eyes","g_break","h_open","h_burst","h_storm","s_loop"]){const i=new Image();i.onload=()=>{RHA[n]={img:i,n:Math.round(i.naturalWidth/172)}};i.src="assets/anim/rhv_"+n+".webp"}
   const f=new Image();f.onload=()=>{RHA.fx={img:f}};f.src="assets/rh_fx.webp"}
 /* one picture of an effect: cells of 172 by 192, (ax,ay) of the cell lands on x,y */
@@ -28,6 +28,9 @@ function rhStride(d,dt){
   d.rhMoving=!!(ground&&dist>.05&&dist<=Math.max(35,dt*400));
   if(d.rhMoving)d.rhPhase=((d.rhPhase||0)+dist/92)%1;
 }
+/* which way he is seen: -1 from behind, 1 from the front (running at the camera, rh_run_f), 0 from the side. Diel 12-31: he used to run side-on even when coming straight down,
+   so the picture only changed on the up diagonals. The gap between the switch-on and switch-off lines keeps him from flickering between two views on a curve. */
+function rhView(d){const y=d.fy||0,v=d.rhV||0;return d.rhV=y<(v<0?-.45:-.62)?-1:y>(v>0?.45:.62)?1:0}
 function rhGait(d,mv){const moving=d.rhMoving??(mv>8),n=RHA.run?.n||RHA.run_b?.n||1;return moving?["run",Math.min(n-1,Math.floor((d.rhPhase||0)*n))]:null}
 /* which move, and how far into it: [name, picture] */
 function rhPose(d,ai,p,mv){const N=k=>RHA[k]?RHA[k].n:1,L=(k,f)=>[k,Math.floor(time*f)%Math.max(1,N(k)-1)],U=(k,u)=>[k,clamp(Math.floor(u*N(k)),0,N(k)-1)],ty=ai.type,t=ai.t;
@@ -138,7 +141,7 @@ function rhDraw(d){const ai=d.ai||{},w=RHI.naturalWidth,h=RHI.naturalHeight,z=d.
   const mv=Math.hypot(d.vx,d.vy);if(ai.st=="chase"&&mv>24){dy=-Math.abs(Math.sin(time*9))*7;rot=Math.sin(time*9)*.05}else{sy=1+Math.sin(time*2.6)*.014;sx=2-sy}
   if(W0){const e=Math.pow(p,.6);rot=-.17*e*fl;dx=-(d.fx||0)*14*e;dy=-(ty=="rhgate"||ty=="rhwide")*34*e;sy=1+.05*e;sx=1-.03*e;if(p>.8)dx+=rnd(-2,2)}
   if(A){const e=Math.min(1,ai.t/.12);if(ty=="rhsaw"||ty=="rhcut"||ty=="rhstep"&&ai.ph=="out"){rot=lerp(-.17,.24,Math.min(1,ai.p/.1)||e)*fl;dx=(d.fx||0)*16*e}else if(ty=="rhgate"){rot=.1*fl;dy=lerp(-34,8,e);sy=lerp(1.05,.93,e);sx=2-sy}else if(ty=="rhstep"||ty=="rhfall"){rot=.2*fl;sx=ty=="rhfall"&&d.lift>0?.86:1;sy=2-sx}else{sy=1.04;dx=rnd(-2,2)}}
-  const V=rhPose(d,ai,p,mv),back=(d.fy||0)<-.62&&RHA[V[0]+"_b"],S=back||RHA[V[0]]||RHA[V[0]+"_b"];if(!S&&!RHI.naturalWidth)return;if(S){rot=0;sx=sy=1;dx=W0&&p>.8?rnd(-2,2):0;dy=0}
+  const V=rhPose(d,ai,p,mv),vw=rhView(d),back=vw<0&&RHA[V[0]+"_b"],front=vw>0&&V[0]=="run"&&RHA.run_f,S=front||back||RHA[V[0]]||RHA[V[0]+"_b"];if(!S&&!RHI.naturalWidth)return;if(S){rot=0;sx=sy=1;dx=W0&&p>.8?rnd(-2,2):0;dy=0}
   /* pulled thin as he goes into a gate */if(d.ghostA!=null&&al<1&&al>0){sx*=.35+.65*al;sy*=1.1}dy-=d.lift||0;
   if((R_||A&&ai.did)&&(ty=="rhgate"||ty=="rhfall")&&!S){rot=.12*fl+Math.sin(time*16)*.02;dy=8;sy=.96}
   if(d.stun>0&&!S){rot=Math.sin(time*9)*.09;dy=4;sy=.95}
