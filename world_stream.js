@@ -9,7 +9,8 @@ const STREAM={
     village:{x:94,y:0,w:1376,h:768},
     stair:{x:1632,y:0,w:2176,h:1248},
     pass:{x:4096,y:-130,w:3296,h:768},
-    timber:{x:3600,y:1560,w:6720,h:1536}
+    timber:{x:3600,y:1560,w:6720,h:1536},
+    falls:{x:2032,y:1768,w:1376,h:768}
   },
   /* OPEN WORLD: every road is open from the start. Nothing on the way is locked behind a boss or a chapter; whoever walks into
      stronger enemies early does so at their own risk. `gate` stays so a road could still be shut for a scene. */
@@ -18,6 +19,8 @@ const STREAM={
     {id:"iron-road",a:"stair",b:"pass",width:70,gate:()=>true,points:[[3700,312],[3808,304],[3920,300],[4096,300],[4226,300]]},
     /* over the lower bridge, then down the river's east bank and out of the snow */
     {id:"river-road",a:"stair",b:"timber",width:60,gate:()=>true,points:[[2840,1040],[2834,1120],[2824,1248],[2852,1400],[2940,1560],[3080,1700],[3220,1810],[3360,1920],[3500,1986],[3600,2000],[3740,2000]],warm:true},
+    /* off the river road just before Timberfall, down beside the cliff to the pool. It shares the river road's last stretch, so it hands over well down the trail */
+    {id:"falls-road",a:"timber",b:"falls",width:42,gate:()=>true,points:[[3740,2000],[3600,2000],[3500,1986],[3360,1920],[3330,2000],[3270,2092],[3170,2192],[3070,2268],[2992,2284],[2960,2330],[2810,2436],[2680,2468]]},
     /* HEAVEN'S DIVIDE, section 1 of 3: out of Timberfall's east exit behind Red Hound, then bending north. It ends in the forest for now (a==b: no handover);
        sections 2 and 3 carry it on up to the marble floor. Shut until Chapter 2 is won, like the exit it leaves by. */
     {id:"divide-road",a:"timber",b:"timber",width:52,gate:F=>!!F.ch2,points:[[10160,2342],[10320,2336],[10500,2322],[10640,2290],[10750,2236],[10812,2170],[10846,2116]]}
@@ -27,10 +30,11 @@ const STREAM={
      piece in maps.js. village.webp, stair.webp and pass.webp are cut from this same picture, so there is no join to see.
      The three roads have no picture of their own (`of`): they are the parts of the ground that the editor opens under their names. flow: the river. */
   paint:{
-    ground:{x:-760,y:-800,w:8560,h:3160,flow:[1420,70,530,1276]},
+    ground:{x:-760,y:-800,w:8560,h:3400,flow:[1420,70,530,1602]},
     "mountain-road":{x:-760,y:-800,w:4160,h:3160,of:"ground"},
     "iron-road":{x:3200,y:-800,w:4600,h:2300,of:"ground"},
     "river-road":{x:1600,y:1000,w:2760,h:1360,of:"ground"},
+    "falls-road":{x:2600,y:1800,w:1200,h:800,of:"ground"},
     /* PixelLab Edit (Pro), two 512 x 512 pieces continued from Timberfall's real east edge; masters in the private repo */
     "divide-road":{x:10320,y:1680,w:1344,h:1024}
   },
@@ -46,7 +50,7 @@ if(typeof Image!=="undefined")for(const [id,A] of [...Object.entries(STREAM.pain
   if(A.of)continue; // part of a bigger picture
   A.im=new Image();A.im.src="assets/story/connectors/"+id+".webp";
   /* the river in three lengths: above Frostfall, through it (Frostfall runs that part itself while he is there) and below */
-  if(A.flow){const[x,y,w]=A.flow,im=new Image();im.src="assets/story/connectors/"+id+"_flow.webp";A.wet=[[0,330],[330,624],[954,322]].map(([sy,h],i)=>({x,y:y+sy,w,h,sy,at:-1,L:null,im,here:i===1}))}
+  if(A.flow){const[x,y,w]=A.flow,im=new Image();im.src="assets/story/connectors/"+id+"_flow.webp";A.wet=[[0,330],[330,624,"stair"],[954,260],[1214,388,"falls"]].map(([sy,h,here])=>({x,y:y+sy,w,h,sy,at:-1,L:null,im,here}))}
 }
 /* The connectors are independent scenery layers in the editor, not loading zones.
    Their local origin is the painted rectangle in world space. */
@@ -187,6 +191,7 @@ function streamBend(p,x,y,reverse=false){
 }
 stAim=(f=>()=>{const r=STORY.room,k=cats[0],F=STORY.flags;if(!STORY.on||!k||!streamRegion(r)||STORY.near)return f();
   const [wx,wy]=streamWorld(r,k.x,k.y),p=streamOpen(r).find(p=>streamProject(p,wx,wy).d<=p.width+10);
+  if(r==="falls")return null; // nothing to be led to here
   if(!streamInMap(r,wx,wy))return p?streamBend(p,wx,wy,p.id==="iron-road"&&!!F.ch1):null;
   if(F.ch1&&r==="pass"){
     const iron=streamRoad("iron-road");if(p===iron)return streamBend(iron,wx,wy,true);
@@ -206,14 +211,18 @@ function streamPiece(id,o){const A=streamPainting({id});if(A)streamShow(A.im,SX+
 function streamBase(o){const k=(t,x0,y0,x1,y1)=>{const T=STREAM.tile[t];if(!T?.im?.complete||!T.im.naturalWidth)return;T.p=T.p||g.createPattern(T.im,"repeat");
     const u=(cam.x-W/2/cam.z-SX+o.x)/2-4,v=(cam.y-H/2/cam.z-SY+o.y)/2-4,a=Math.max(x0/2,u),b=Math.max(y0/2,v),c=Math.min(x1/2,u+W/cam.z/2+8),d=Math.min(y1/2,v+H/cam.z/2+8);if(c<=a||d<=b)return;
     g.save();g.translate(SX-o.x,SY-o.y);g.scale(2,2);g.fillStyle=T.p;g.fillRect(a,b,c-a,d-b);g.restore()};
-  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,1400,1e5,1e5);k("woods",1570,2340,1e5,1e5)}
+  k("snow",-1e5,-1e5,1e5,1e5);k("woods",7780,1400,1e5,1e5);k("woods",1570,2580,1e5,1e5)}
 function streamRoadDraw(p,o){
   const A=streamPiece(p.id,o);if(!A||!A.wet)return;
   // the river runs here just as it does in Frostfall
-  const X=A.x-o.x,Y=A.y-o.y;for(const Q of A.wet)if(!(Q.here&&STORY.room==="stair")&&streamVisible(SX+X+Q.x*2,SY+Y+Q.y*2,Q.w*2,Q.h*2))stWater(Q,X,Y,A.im,Q.im)
+  const X=A.x-o.x,Y=A.y-o.y;for(const Q of A.wet)if(Q.here!==STORY.room&&streamVisible(SX+X+Q.x*2,SY+Y+Q.y*2,Q.w*2,Q.h*2))stWater(Q,X,Y,A.im,Q.im)
 }
 /* Trees that stand across a map's edge. The south gate is always open: the way to Timberfall is never hidden. */
 function streamEdges(o){for(const id in STREAM.patch)streamPiece(id,o)}
+/* the falls are drawn once their own picture lies on top; also answers whether a spot down there is water */
+const streamFalls=()=>STREAM.paint.ground.wet?.find(Q=>Q.here==="falls");
+function streamFallsDraw(o){const A=streamPainting({id:"ground"}),Q=streamFalls();if(A&&Q)stWater(Q,A.x-o.x,A.y-o.y,A.im,Q.im)}
+function streamWet(x,y){const Q=streamFalls(),A=STREAM.paint.ground,R=STREAM.atlas.falls;if(!Q?.M)return false;const a=((x+R.x-A.x)>>1)-Q.x,b=((y+R.y-A.y)>>1)-Q.y;return a>=0&&b>=0&&a<Q.w&&b<Q.h&&Q.M[b*Q.w+a]==1}
 function streamNeighbor(r,o){
   const n=streamRegion(r),im=STORY.img[r],x=SX+n.x-o.x,y=SY+n.y-o.y;
   if(!im||!im.complete||!im.naturalWidth||!streamVisible(x,y,n.w,n.h))return;
@@ -261,7 +270,7 @@ drawStage=(f=>()=>{if(window.EDITOR){
   streamBase(o);streamRoadDraw({id:"ground"},o);
   for(const p of STREAM.roads)if(!STREAM.paint[p.id].of&&p.gate(STORY.flags))streamRoadDraw(p,o);
   for(const n in STREAM.atlas)if(n!==r)streamNeighbor(n,o);
-  f();
+  f();if(r==="falls")streamFallsDraw(o);
   streamEdges(o);
   g.restore()
 })(drawStage);

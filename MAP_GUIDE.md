@@ -15,6 +15,8 @@ For Codex, and for anyone else who touches the map. Written 2026-12-30 after che
 - Trees of neighbouring maps are sorted in together (`streamStands`), so no crown is cut off at a map's edge.
 - The opener uses `village_scene.webp` and `stair_scene.webp`, pictures of the finished places.
 
+- **The falls** (`falls.js`, room `falls`): where the river leaves the snow. Its water is the last length of `ground_flow.webp`, drawn over the room's own picture. The trail (`falls-road`) branches off the river road.
+
 ### A new area, step by step
 
 1. Paint the **ground only** in PixelLab, in the colours of its neighbour (section 4). Ask for no objects and no shadows of objects.

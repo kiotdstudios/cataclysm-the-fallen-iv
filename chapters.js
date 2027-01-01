@@ -82,7 +82,7 @@ function chPage(live,go){const e=UI.rt-STORY.chapAt,CW=272,CH=372,y0=352,sv=svGe
   CHAPTERS.forEach((c,i)=>{const u=back(clamp((e-i*.06)/.35,0,1),1.2);if(e<i*.06)return;const on=STORY.chap==i,open=chOpen(i),dn=chDone(i),sh=on&&!open&&UI.rt-(STORY.no||-9)<.35?Math.sin(UI.rt*70)*7:0,x=W/2+(i-1.5)*296+sh,s=spr("ch"+i,on?1.04:.96);
     g.save();g.translate(x,y0+(1-u)*300+spr("cl"+i,on?-10:0));g.scale(s,s);g.globalAlpha=on?1:open?.85:.7;if(on)glow(0,0,220,open?"#b57cff":"#5a5078",.3);nine("panel",-CW/2,-CH/2,CW,CH,2);
     /* its picture */
-    const px=-CW/2+20,py=-CH/2+20,pw=CW-40,ph=164,im=STORY.img[["village","timber","shrine","pass"][i]];g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.fillStyle="#120d1c";g.fillRect(px,py,pw,ph);
+    const px=-CW/2+20,py=-CH/2+20,pw=CW-40,ph=164,im=STORY.img[["village_scene","timber","shrine","pass"][i]];g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.fillStyle="#120d1c";g.fillRect(px,py,pw,ph);
     if(open&&im&&im.complete&&im.naturalWidth){g.imageSmoothingEnabled=false;const cx=i?1135:im.naturalWidth*.5,cy=i?500:im.naturalHeight*.34;g.drawImage(im,cx-110,cy-78,pw,ph,px,py,pw,ph);g.fillStyle="rgba(10,6,24,.42)";g.fillRect(px,py,pw,ph)}else{const v=g.createRadialGradient(0,py+80,10,0,py+80,140);v.addColorStop(0,"#2c2440");v.addColorStop(1,"#100b1a");g.fillStyle=v;g.fillRect(px,py,pw,ph)}
     if(open){if(dn){chFace(2,-42,py+84,100,true);chFace(i,46,py+88,88,true)}else chFace(2,0,py+84,112,true)}else if(c.c>=0)chFace(c.c,0,py+84,104,false);else{ringArt(0,py+84,104);txt("?",0,py+100,46,"#6a5a8a")}
     g.restore();if(!open)chLock(CW/2-44,py+30,1.15);

@@ -8,6 +8,7 @@ const storySrc=read("story.js");vm.runInContext(storySrc.slice(storySrc.indexOf(
 const pass=read("pass.js");vm.runInContext(pass.slice(pass.indexOf("ROOMS.pass="),pass.indexOf("CAST.pass=")),ctx);
 const timber=read("timber.js");vm.runInContext("{"+timber.slice(timber.indexOf("const TW="),timber.indexOf("const R=ROOMS.timber"))+"}",ctx);
 vm.runInContext('var stFree=(x,y)=>{const R=ROOMS[STORY.room];return [R.floor,...(R.more||[])].some(p=>inPoly(p,x-SX,y-SY))}',ctx);
+const fallsSrc=read("falls.js");vm.runInContext(fallsSrc.slice(fallsSrc.indexOf("ROOMS.falls="),fallsSrc.indexOf("CAST.falls=")),ctx);
 // Load the published connector layer as the editor does, with fake browser images.
 ctx.CAST={};ctx.MK={data:{rooms:{}}};ctx.KIT={rock:{tab:"scenery",w:60,h:40,draw:noop}};ctx.mtFeet=o=>o.k==="rock"?[[0,0,30,15]]:[];
 ctx.props=[];ctx.Image=class{constructor(){this.complete=true;this.naturalWidth=688}};
