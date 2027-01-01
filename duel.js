@@ -47,7 +47,7 @@ dmgDog=(f=>(d,n,...a)=>{if(d.les&&duel()&&!(STORY.flags.les1&&STORY.flags.les2&&
 chooseAtk=(f=>(d,q)=>{if(!duel()||!d.gm)return f(d,q);if(d.nap)return null;if(d.les&&DU.step){return DU.step==3?(q>110&&q<430?"flash":null):q<d.r+76?"iai":null}return f(d,q)})(chooseAtk);
 startAtk=(f=>(d,ty,t)=>{f(d,ty,t);if(!duel()||!d.gm)return;const A=d.ai;if(d.mini)A.chain=2;A.w=(ty=="iai"?.6:ty=="claw"?.56:A.w)*rnd(1,1.4)*dm().w;if(DU.step)A.w=Math.max(A.w,.75);A.r*=1.35;for(let n=0;n<4;n++){if(!dogs.some(o=>o!==d&&!o.dead&&o.ai.st=="wind"&&Math.abs(o.ai.w-o.ai.t-A.w)<.26))break;A.w+=.14}for(const z of zones)if(z.o===d&&!z.done&&z.slam)z.t=z.m=A.w;A.gl=0;if(REDM.has(ty))tone(92,.4,"sawtooth",.05,-20)})(startAtk);
 /* ---------- the lesson: parry, then guard break, then dodge, all from the first dog on the stairs ---------- */
-const btn=n=>TOUCH.on?{t:"Attack",h:"Heavy",a:"Dodge"}[n]:pads().length?pb(n):{t:"F or left click",h:"Q or right click",a:"Space"}[n];
+const btn=n=>TOUCH.on?{t:"Attack",h:"Heavy",a:"Dodge"}[n]:pads().length?pb(n):{t:"F or left click",h:"Q or right click",a:"G"}[n];
 const lesTxt=n=>[null,["White flash: parry",()=>"Wait for it, then hit "+btn("t")+" once.","katanas"],["He blocks light cuts",()=>"Break his guard with "+btn("h")+".","shield"],["Red glow: can't be parried",()=>"Dodge with "+btn("a")+" as he rushes you.","bomb"]][n];
 function lessonStart(n){DU.step=n;DU.t=0;DU.miss=0;const L=lesTxt(n);hpTip(L[0],L[1](),L[2])}
 function lessonDone(){const n=DU.step;if(!n)return;DU.step=0;DU.rest=time+.9;STORY.flags["les"+n]=1;HP.tip=null;const k=cats[0];floatText(k.x,k.y-104,["","Clean.","","Too slow for you."][n],"#ffe27a",true);SFX.perfect()}

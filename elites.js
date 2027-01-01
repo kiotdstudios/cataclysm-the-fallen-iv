@@ -15,7 +15,7 @@ function eliteStep(dt){const k=cats[0],F=STORY.flags;if(STORY.room!="stair"||!k)
     if(k.down||STORY.mode!="play")continue;const q=Math.hypot(k.x-s.x,k.y-s.y);if(s.t>.9&&q<190&&q>1){const v=Math.min(q,(90+(190-q)*4)*dt);s.x+=(k.x-s.x)/q*v;s.y+=(k.y-s.y)/q*v}
     if(s.t>.9&&q<30){F["frag_"+id]=1;delete ES.sh[id];const n=shards();callouts.push({s:"MOON SHARD",sub:n+" of 4",col:"#bfe4ff",t:2.2,m:2.2,o:0});SFX.perfect();tone(523+n*90,.6,"triangle",.05,200);tone(784+n*90,.9,"triangle",.04,180);ring(k.x,k.y,170,"#bfe4ff",.7,6);fxSpr(9,k.x,k.y-34,150,.6,{grow:.8});burst(k.x,k.y-30,"#cfe6ff",20,220,{glow:true,life:.8,shape:"star"})}}
   /* all four: only now does the moon answer him */
-  if(shards()==4&&!F.whole&&!AMBUSH&&STORY.mode=="play"&&!STORY.talk&&!STORY.fadeTo&&callouts.length==0){F.whole=1;say("whole",()=>{k.lv=3;STORY.bowlT=time;STORY.rung=0;STORY.giftAt=[k.x-60,k.y+6];addShake(5);callouts.push({s:"MOON STYLE",sub:"Hold Heavy to charge a moon rush. Dash through demons to cut them.",col:"#d9b8ff",t:3.6,m:3.6,o:0})})}}
+  if(shards()==4&&!F.whole&&!AMBUSH&&STORY.mode=="play"&&!STORY.talk&&!STORY.fadeTo&&callouts.length==0){F.whole=1;say("whole",()=>{k.lv=3;STORY.bowlT=time;STORY.rung=0;STORY.giftAt=[k.x-60,k.y+6];addShake(5);callouts.push({s:"MOON STYLE",sub:"The combo comes back, and the dash cuts through demons. The Moon Rush grows stronger.",col:"#d9b8ff",t:3.6,m:3.6,o:0})})}}
 update=(f=>dt=>{f(dt);if(duel()&&state=="play")eliteStep(Math.min(dt,.05))})(update);
 startStory=(f=>w=>{ES.at={};ES.sh={};return f(w)})(startStory);
 /* the moon stone, drawn here pixel by pixel and broken in four: MOONP[0..3] are its quarters, each cut along the same two cracks so they fit back together */

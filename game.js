@@ -32,9 +32,9 @@ function buildSheets(){
 }
 const keys={},/* The layout follows Black Myth: Wukong. t light attack, h heavy attack, a dodge, l sword spin, k lock on, e emote;
    ok, bk and sw are confirm, back and swap sword in the menus. Each lists the keys that do it. */
-KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",run:["ShiftLeft"],b:{t:["KeyF"],h:["KeyQ"],a:["Space","KeyG"],l:["KeyV"],k:["KeyT"],e:["KeyR"],ok:["KeyE","KeyF"],bk:["KeyG"],sw:["KeyR"]}},
- {u:"ArrowUp",d:"ArrowDown",l:"ArrowLeft",r:"ArrowRight",run:["ShiftRight","ControlRight"],b:{t:["Slash"],h:["Quote"],a:["Period"],l:["Semicolon"],k:["KeyL"],e:["Comma"],ok:["Slash"],bk:["Period"],sw:["Comma"]}}],
- ACTS=["t","a","h","l","k","e","ok","bk","sw"];
+KM=[{u:"KeyW",d:"KeyS",l:"KeyA",r:"KeyD",run:["ShiftLeft"],b:{t:["KeyF"],h:["KeyQ"],a:["KeyG"],j:["Space"],m:["KeyX"],sl:["Digit1"],sr:["Digit2"],l:["KeyV"],k:["KeyT"],e:["KeyR"],ok:["KeyE","KeyF"],bk:["KeyG"],sw:["KeyR"]}},
+ {u:"ArrowUp",d:"ArrowDown",l:"ArrowLeft",r:"ArrowRight",run:["ShiftRight","ControlRight"],b:{t:["Slash"],h:["Quote"],a:["Period"],j:["KeyO"],m:["KeyK"],sl:[],sr:[],l:["Semicolon"],k:["KeyL"],e:["Comma"],ok:["Slash"],bk:["Period"],sw:["Comma"]}}],
+ ACTS=["t","a","h","l","k","e","ok","bk","sw","j","m","sl","sr"];
 /* a tap shorter than one frame still counts */
 const KQ={},tapped=q=>keys[q]||performance.now()-(KQ[q]||-1e9)<200;
 addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;KQ[e.code]=performance.now();if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Slash","Quote"].includes(e.code))e.preventDefault();if(e.code=="Space"||e.code=="Enter")startGame();if(e.code=="KeyP"||e.code=="KeyO"&&paused&&state=="play"&&!NET.panel)togglePause();if(e.code=="KeyC")calm=!calm;actx().resume&&actx().resume()});
@@ -66,20 +66,21 @@ function padPause(){const ps=pads(),coop=typeof COOP!=="undefined"&&COOP.active(
 function padNames(){const id=pads().map(p=>p.id).join(" ");return/dualsense/i.test(id)?["Options","Create"]:/054c|dualshock|playstation/i.test(id)?["Options","Share"]:["Start","Select"]}
 /* PlayStation pads get their own shapes in the hints, others get letters */
 const isPS=()=>pads().some(p=>/054c|dualsense|dualshock|playstation/i.test(p.id));
-const PBN={ok:["Cross","A"],bk:["Circle","B"],t:["Square","X"],h:["Triangle","Y"],a:["Circle","B"],run:["R1","RB"],l:["L2","LT"],k:["R3","RS"],e:["L1","LB"]},pb=n=>"["+PBN[n][isPS()?0:1]+"]";
+const PBN={ok:["Cross","A"],bk:["Circle","B"],t:["Square","X"],h:["Triangle","Y"],a:["Circle","B"],run:["R1","RB"],l:["L2","LT"],k:["R3","RS"],e:["L1","LB"],j:["Cross","A"],m:["R2","RT"]},pb=n=>"["+PBN[n][isPS()?0:1]+"]";
 function pads(){let a=[];try{a=navigator.getGamepads?navigator.getGamepads():navigator.webkitGetGamepads?navigator.webkitGetGamepads():[]}catch(e){}return Array.from(a||[]).filter(Boolean)}
+function stanceLive(){return false}/* shadow_moves.js fills this in */
 function readDev(dev){
-  const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false};
+  const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false,j:false,m:false,sl:false,sr:false};
   if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(tapped);for(const n in k.b)for(const q of k.b[n])KQ[q]=0;o.run=k.run.some(q=>keys[q]);
     if(dev=="kb0"){for(const n in MSB)if(MS.b[MSB[n]]||MS.q[MSB[n]])o[n]=true;if(state=="play")mouseAim(o);MS.q=[0,0,0]}}
-  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.k=TOUCH.k;o.run=TOUCH.run}
+  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.k=TOUCH.k;o.run=TOUCH.run;o.m=undefined}
   else if(dev&&dev.startsWith("pad")){const p=pads().find(q=>"pad"+q.index==dev);
     if(p){const B=n=>!!(p.buttons[n]&&(p.buttons[n].pressed||p.buttons[n].value>.4));
       const px=dz(p.axes[0]||0),py=dz(p.axes[1]||0);o.x=px;o.y=py;
-      if(B(12))o.y=-1;if(B(13))o.y=1;if(B(14))o.x=-1;if(B(15))o.x=1;
+      if(B(12))o.y=-1;if(B(13))o.y=1;if(!stanceLive()){if(B(14))o.x=-1;if(B(15))o.x=1}
       o.ax=dz(p.axes[2]||0);o.ay=dz(p.axes[3]||0);
-      /* Square, Triangle, Circle. There is no jump here, so Cross talks and confirms, and dodges otherwise. */
-      o.t=B(2);o.h=B(3);o.a=B(1)||B(0);o.l=B(6);o.k=B(11);o.e=B(4);o.run=B(5)||B(10);o.st=B(9);o.ok=B(0);o.bk=B(1);o.sw=B(3)}}
+      /* Square, Triangle, Circle dodges. Cross talks and confirms, and jumps otherwise. R2 is the spell key (R2 + Triangle). D-pad left and right switch stance once there is more than one. */
+      o.t=B(2);o.h=B(3);o.a=B(1);o.j=B(0);o.m=B(7);o.sl=B(14);o.sr=B(15);o.l=B(6);o.k=B(11);o.e=B(4);o.run=B(5)||B(10);o.st=B(9);o.ok=B(0);o.bk=B(1);o.sw=B(3)}}
   const m=Math.hypot(o.x,o.y);if(m>1){o.x/=m;o.y/=m}
   const pv=dst[dev]||(dst[dev]={});for(const n of ACTS){o[n+"p"]=o[n]&&!pv[n];pv[n]=o[n]}o.sp=o.st&&!pv.st;o.nx=(o.x>.6?1:o.x<-.6?-1:0);o.nxp=o.nx&&o.nx!=pv.nx?o.nx:0;o.ny=(o.y>.6?1:o.y<-.6?-1:0);o.nyp=o.ny&&o.ny!=pv.ny?o.ny:0;pv.ny=o.ny;
   pv.st=o.st;pv.nx=o.nx;return o}
@@ -685,9 +686,9 @@ function hintRow(str,x,y,sz=22,al="center"){
     q+=p.w}}
 /* the two lines of controls shown on the cat menu and while paused */
 function keyRows(k){
-  if(k=="pad")return["[Left stick]  Move      "+pb("t")+"  Attack      "+pb("h")+"  Heavy, hold to charge      "+pb("a")+"  Dodge",pb("run")+"  Sprint      "+pb("l")+"  Spin      "+pb("k")+"  Lock on      "+pb("e")+"  Emote      ["+padNames()[0]+"]  Pause"];
-  if(k=="kb1")return["[\u2190] [\u2191] [\u2193] [\u2192]  Move      [/]  Attack      [']  Heavy, hold to charge      [.]  Dodge","[Right Shift]  Sprint      [;]  Spin      [L]  Lock on      [,]  Emote"];
-  return["[W] [A] [S] [D]  Move      [Left click]  Attack      [Right click]  Heavy, hold to charge      [Space]  Dodge","[Shift]  Sprint      [V]  Spin      [Middle click]  Lock on      [R]  Emote      No mouse: [F] [Q] [T]"]}
+  if(k=="pad")return["[Left stick]  Move      "+pb("t")+"  Attack      "+pb("h")+"  Heavy      "+pb("a")+"  Dodge      "+pb("j")+"  Jump",pb("m")+" + "+pb("h")+"  Moon Rush      "+pb("run")+"  Sprint      "+pb("l")+"  Spin      "+pb("k")+"  Lock on      "+pb("e")+"  Emote      ["+padNames()[0]+"]  Pause"];
+  if(k=="kb1")return["[\u2190] [\u2191] [\u2193] [\u2192]  Move      [/]  Attack      [']  Heavy      [.]  Dodge      [O]  Jump      [K] + [']  Moon Rush","[Right Shift]  Sprint      [;]  Spin      [L]  Lock on      [,]  Emote"];
+  return["[W] [A] [S] [D]  Move      [Left click]  Attack      [Right click]  Heavy      [G]  Dodge      [Space]  Jump      [X] + [Right click]  Moon Rush","[Shift]  Sprint      [V]  Spin      [Middle click]  Lock on      [R]  Emote      No mouse: [F] [Q] [T]"]}
 function devKind(d){return d&&d.startsWith("pad")?"pad":isNet(d)?"net":d}
 let last=performance.now();
 function frame(n){
