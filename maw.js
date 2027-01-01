@@ -63,7 +63,7 @@ function mwStep(dt){if(!MAW.line.length&&!MAW.burn.length)return;
     if(l.n<=0){l.n=27;mwBurn(l.x,l.y,l.o,24);P({x:l.x,y:l.y-10,vy:-160,life:.4,size:12,col:"#ffd24a",glow:true});cracks.push({x:l.x,y:l.y,a:l.a+rnd(-.4,.4),L:26,t:2.4,m:2.4})}}
   MAW.line=MAW.line.filter(l=>!l.dead);
   for(const b of MAW.burn){b.t-=dt;if(!dogs.includes(b.o))b.t=Math.min(b.t,.4);if(Math.random()<dt*5)P({x:b.x+rnd(-12,12),y:b.y-rnd(6,30),vy:rnd(-90,-40),life:.5,size:rnd(2,5),col:pick([MWC,"#ffd24a"]),glow:true});
-    if(b.t>.35&&b.m-b.t>.07)for(const k of cats)if(!k.down&&Math.hypot(k.x-b.x,(k.y+6-b.y)/.62)<b.r+7)mwHurt(k,b.x,b.y)}
+    if(b.t>.35&&b.m-b.t>.07)for(const k of cats)if(!k.down&&!(typeof fgCoat=="function"&&fgCoat(k))&&Math.hypot(k.x-b.x,(k.y+6-b.y)/.62)<b.r+7)mwHurt(k,b.x,b.y)}
   MAW.burn=MAW.burn.filter(b=>b.t>0)}
 /* ---------- pictures ---------- */
 function mawAnim(d){
