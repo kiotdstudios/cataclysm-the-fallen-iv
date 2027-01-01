@@ -21,4 +21,8 @@ const e=A.projectile(source,k,"burn",{amount:45,damage:false});assert.equal(e.ai
 ctx.stDrink({});assert.equal(A.level(k,"poison"),0);
 for(const hook of ["AILMENTS.step(k,dt)","AILMENTS.stamina(k)","AILMENTS.onDodge(k)","AILMENTS.contact(k,e.ailment,e.ailmentAmount)","AILMENTS.damage(k,src,e.ailment,e.ailmentAmount)","AILMENTS.clear(k)","function ailmentHeart("])assert.ok(game.includes(hook),hook);
 assert.ok(read("index.html").includes("status_effects.js?v="));assert.ok(read("playground.js").includes("AILMENTS.clear(k)"));
+{const gs=require("fs").readFileSync(require("path").join(__dirname,"..","game.js"),"utf8"),a=gs.indexOf("function ailmentHeart"),b=gs.indexOf("\nfunction ",a+10);
+ const mk=on=>new Function("window","STORY","floatText","ring","tone","endSwing","downCat","hudKick",gs.slice(a,b)+";return ailmentHeart"),k={hp:2,x:0,y:0},dn=k=>{k.down=true};
+ let f=mk()({STORY:{on:true}},{on:true},()=>{},()=>{},()=>{},()=>{},dn,0);f(k,"poison","#0f0");assert.equal(k.hp,1.5);f(k,"burn","#f00");assert.equal(k.hp,1);
+ f=mk()({},{on:false},()=>{},()=>{},()=>{},()=>{},dn,0);f(k,"burn","#f00");assert.equal(k.hp,0);assert.equal(k.down,true)}
 console.log("Poison & Burn: buildup, stamina, DOT, decay, pause, dodge, coexistence, immunity, lethal cleanup, rest, and attack hooks pass.");

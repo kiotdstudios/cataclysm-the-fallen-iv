@@ -522,7 +522,8 @@ function hurtCat(k,d){
 }
 function downCat(k){if(typeof FROST!=="undefined")FROST.clear(k);k.down=true;k.hp=0;k.dnT=0;k.rev=0;k.charging=false;k.hv=k.lk=0;if(typeof AILMENTS!=="undefined")AILMENTS.clear(k);floatText(k.x,k.y-70,cats.length>1?"DOWN! stand close to revive":"DOWN!","#fff",true);addShake(16)}
 // A confirmed ailment deals periodic heart damage without knockback, hitstop, or stun.
-function ailmentHeart(k,kind,col){if(k.down||k.hp<=0)return false;k.hp--;k.hudK=1;hudKick=1;floatText(k.x,k.y-60,"-1 "+kind.toUpperCase(),col);ring(k.x,k.y,65,col,.25,3);tone(180,.09,"triangle",.035,-70);if(k.hp<=0){endSwing(k);downCat(k)}return true
+/* poison and burn ticks: half a heart in Story (Diel 12-31), a full one elsewhere */
+function ailmentHeart(k,kind,col){if(k.down||k.hp<=0)return false;const n=window.STORY&&STORY.on?.5:1;k.hp=Math.max(0,k.hp-n);k.hudK=1;hudKick=1;floatText(k.x,k.y-60,(n==.5?"-½ ":"-1 ")+kind.toUpperCase(),col);ring(k.x,k.y,65,col,.25,3);tone(180,.09,"triangle",.035,-70);if(k.hp<=0){endSwing(k);downCat(k)}return true
 }
 function collect(k,p){SFX.pick();ring(p.x,p.y,70,"#fff6a0",.3,4);burst(p.x,p.y,"#fff6a0",14,200,{glow:true});
   if(p.t=="scroll"){if(k.lv<5){k.lv++;SFX.perfect();callouts.push({s:LVN[k.lv],sub:PC[k.c].n+" learned a NEW TECHNIQUE",col:PC[k.c].col,t:2.2,m:2.2,o:callouts.length});floatText(k.x,k.y-60,LVD[k.lv],"#fff2b0");ring(k.x,k.y,180,PC[k.c].glow,.5,8);pulse(k.x,k.y,400,PC[k.c].glow,.4)}else{score+=50;floatText(k.x,k.y-60,"+50","#fff6a0")}}
