@@ -55,3 +55,18 @@ juniper:cut("juniper","Juniper bush",[207, 746, 87, 42],null,{"img": "kit2", "fe
 grass:cut("grass","Dry grass",[0, 746, 69, 46],null,{"img": "kit2", "feet": [], "low": 14}),
 snowLog:cut("snowLog","Snowy fallen log",[713, 675, 103, 48],null,{"img": "kit2", "feet": [[-60, -6, 30, 14], [0, -16, 34, 12], [60, -34, 30, 12]], "low": 14}),
 });
+/* between the two forests: trans.webp, twelve trees from a thinning pine to a thin autumn crown (tools/world_ground/trans_place.py) */
+STORY.img.trans=new Image();STORY.img.trans.src="assets/story/trans.webp";
+Object.assign(KIT,{
+trP1:cut("trP1","Thinning pine",[22,28,74,158],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trP2:cut("trP2","Half-bare pine",[120,39,106,147],null,{"img":"trans","feet":[[0,0,26,9]],"low":14}),
+trP3:cut("trP3","Brown leaning pine",[247,50,82,136],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trP5:cut("trP5","Dead pine",[469,38,87,148],null,{"img":"trans","feet":[[0,0,26,9]],"low":14}),
+trP4:cut("trP4","Crooked pine, last tufts",[359,78,79,108],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trP6:cut("trP6","Snapped dead pine",[595,90,68,96],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA1:cut("trA1","Bare tree in snow",[11,217,95,161],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA2:cut("trA2","Nearly bare tree",[126,217,95,161],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA3:cut("trA3","Few red leaves",[237,217,97,161],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA4:cut("trA4","Half-bare yellow tree",[347,214,101,164],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA5:cut("trA5","Thin red tree",[461,212,106,166],null,{"img":"trans","feet":[[0,0,18,9]],"low":14}),
+trA6:cut("trA6","Thin orange tree",[575,214,106,164],null,{"img":"trans","feet":[[0,0,18,9]],"low":14})});
