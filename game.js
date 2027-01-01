@@ -394,7 +394,8 @@ function update(rdt){
       FROST.lockInput(inp);if(STORY.on&&k.i===0&&typeof stIn!=="undefined")FROST.lockInput(stIn);
       k.inv=Math.max(0,k.inv-dt);k.hurt=Math.max(0,k.hurt-dt);k.dashCd=Math.max(0,k.dashCd-dt);continue
     }
-    if(k.down){const t0=k.dnT||0;k.dnT=t0+dt;if(t0<FALL&&k.dnT>=FALL){burst(k.x-24,k.y+10,"#e8d6aa",14,190,{life:.45,size:6});addShake(6);tone(90,.14,"sine",.07,-40)}const mates=cats.filter(m=>!m.down&&dist(m,k)<70);if(mates.length){k.rev+=dt*mates.length;if(k.rev>=2){k.down=false;k.hp=Math.min(k.mhp,2);k.inv=2;k.rev=0;SFX.revive();burst(k.x,k.y,"#ffd1dc",24,260,{glow:true});ring(k.x,k.y,120,"#ffd1dc");floatText(k.x,k.y-60,"BACK IN THE FIGHT!","#ffd1dc",true)}}else k.rev=Math.max(0,k.rev-dt);continue}
+    /* Diel 12-31: the hurt timer keeps running while down, or the HUD portrait flashes the whole time he is down */
+    if(k.down){k.hurt=Math.max(0,k.hurt-dt);const t0=k.dnT||0;k.dnT=t0+dt;if(t0<FALL&&k.dnT>=FALL){burst(k.x-24,k.y+10,"#e8d6aa",14,190,{life:.45,size:6});addShake(6);tone(90,.14,"sine",.07,-40)}const mates=cats.filter(m=>!m.down&&dist(m,k)<70);if(mates.length){k.rev+=dt*mates.length;if(k.rev>=2){k.down=false;k.hp=Math.min(k.mhp,2);k.inv=2;k.rev=0;SFX.revive();burst(k.x,k.y,"#ffd1dc",24,260,{glow:true});ring(k.x,k.y,120,"#ffd1dc");floatText(k.x,k.y-60,"BACK IN THE FIGHT!","#ffd1dc",true)}}else k.rev=Math.max(0,k.rev-dt);continue}
     const mv2=Math.hypot(inp.x,inp.y)>.2||inp.tp||inp.ap||inp.hp||inp.lp||k.hv>0||k.atk>0||k.rush||k.charging||k.dash>0||k.hurt>0;k.still=mv2?0:(k.still||0)+dt;if(mv2)k.emo=null;else if(k.emo){k.emo.t+=dt;if(k.emo.t>1.9){k.emo=null;k.still=1.2}}
     if(inp.ep&&!mv2&&poseRow(k,1)){k.emN=(k.emN||0)+1;k.emo={row:1+k.emN%2,t:0};burst(k.x,k.y-60,PC[k.c].glow,10,160,{glow:true,life:.5,shape:"star"});tone(700+k.c*90,.1,"triangle",.05,300)}
     k.atk=Math.max(0,k.atk-dt);k.cmT-=dt;if(k.cmT<=0)k.cm=0;k.atkBuf=Math.max(0,k.atkBuf-dt);

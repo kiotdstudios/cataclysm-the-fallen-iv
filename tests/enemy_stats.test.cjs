@@ -11,7 +11,7 @@ run(read("mapkit.js"));run(read("enemy_stats.js"));const ES=run("ESTATS");
 const duel=read("duel.js").match(/const DUEL=(\{.*?\}\});/)[1],DUEL=vm.runInNewContext("("+duel+")");DUEL.longshot={hp:20,gd:2};
 for(const t in DUEL)assert.deepEqual([ES.base[t].hp,ES.base[t].gd],[DUEL[t].hp,DUEL[t].gd],t);
 assert.match(read("longshot.js"),/DUEL\.longshot=\{hp:20,gd:2\}/);
-assert.deepEqual(["maw","boss","redhound"].map(t=>ES.base[t].dmg),[2,2,2]);assert.equal(ES.base.ronin.dmg,1);
+assert.deepEqual(["maw","boss","redhound"].map(t=>ES.base[t].dmg),[2,2,1]);/* Diel 12-31: Red Hound hits for 1 heart */assert.equal(ES.base.ronin.dmg,1);
 
 /* only changed, in-range numbers are kept */
 assert.equal(ES.clean("ronin",{hp:18,spd:100}),null);
@@ -65,6 +65,7 @@ const shot=st.window.AILMENTS.projectile({x:0,y:0,fxM:.5},{x:9,y:0},"burn",{amou
 /* the map keeps them: maps.js -> MK.fix -> MK.packs, and the editor writes them out */
 run('MK.data=MK.fix({rooms:{stair:{enemies:[{g:"q",t:"ronin",x:5,y:5,st:{hp:40,dmg:2}}]}}})');assert.deepEqual(JSON.parse(JSON.stringify(run('MK.packs().stair.find(p=>p.id=="q").foes[0].st'))),{hp:40,dmg:2});
 const editor=read("editor/editor.js"),ea=editor.indexOf("function file()"),eb=editor.indexOf("E.file=file;",ea);run("const PLACE=MK.rooms;"+editor.slice(ea,eb));assert.match(run("file()"),/"st":\{"hp":40,"dmg":2\}/);
-assert.match(editor,/data-st="\$\{k\}"/);assert.match(read("ambush.js"),/ESTATS\.apply\(d,f\)/);assert.match(read("index.html"),/enemy_stats\.js[^<]*<\/script><script src="playground\.js/);
+assert.match(editor,/data-st="\$\{k\}"/);assert.match(read("ambush.js"),/ESTATS\.apply\(d,f\)/);assert.match(read("index.html"),/enemy_stats\.js[^<]*<\/script>(<script src="story_coop\.js[^<]*<\/script>)?<script src="playground\.js/);
+assert.match(read("game.js"),/if\(k\.down\)\{k\.hurt=Math\.max\(0,k\.hurt-dt\);/);
 console.log("Enemy stats: engine numbers, Playground novice, stacking order, damage, defense, speed, aggression, status buildup and resistance, coins and map saving passed.");
 assert.equal(ES.base.redhound.hp,58);assert.ok(ES.base.redhound.hp>ES.base.maw.hp);

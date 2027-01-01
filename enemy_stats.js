@@ -18,7 +18,7 @@ const ESTATS=(()=>{
   const F=[["hp","Health",1,1,999],["dmg","Damage (hearts)",1,1,9],["def","Defense %",1,0,90],["gd","Guard",.1,0,20],["spd","Move speed %",5,10,300],["atk","Attack speed %",5,25,300],["see","Detection %",5,0,300],["aggr","Aggression %",5,10,400],["fx","Status buildup %",5,0,400],["res","Status resist %",5,0,100],["coins","Coins",1,0,99]];
   const D={def:0,spd:100,atk:100,see:100,aggr:100,fx:100,res:0};
   const row=(hp,gd,dmg,coins)=>Object.assign({hp,gd,dmg,coins},D);
-  const base={pup:row(3,1,1,1),dog:row(6,1.6,1,1),ghost:row(6,1,1,3),brute:row(14,3,1,5),ronin:row(18,3,1,8),breaker:row(18,4,1,10),longshot:row(20,2,1,8),poodle:row(28,3,1,12),redhound:row(58,4,2,1),maw:row(52,5,2,48),boss:row(60,6,2,30),witch:row(2,0,1,8),puppet:row(2,0,1,0)};
+  const base={pup:row(3,1,1,1),dog:row(6,1.6,1,1),ghost:row(6,1,1,3),brute:row(14,3,1,5),ronin:row(18,3,1,8),breaker:row(18,4,1,10),longshot:row(20,2,1,8),poodle:row(28,3,1,12),redhound:row(58,4,1,1),maw:row(52,5,2,48),boss:row(60,6,2,30),witch:row(2,0,1,8),puppet:row(2,0,1,0)};
   const NOHP=new Set(["witch"]);
   const of=t=>base[t]||base.dog;
   const clean=(t,st)=>{if(!st||typeof st!="object")return null;const B=of(t),o={};for(const[k,,,lo,hi]of F){const v=Number(st[k]);if(st[k]==null||st[k]===""||!Number.isFinite(v))continue;const c=Math.min(hi,Math.max(lo,v));if(c!==B[k])o[k]=c}return Object.keys(o).length?o:null};
