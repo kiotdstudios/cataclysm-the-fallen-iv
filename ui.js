@@ -92,7 +92,7 @@ function drawMenu(){
   const vg=g.createLinearGradient(0,0,0,H);vg.addColorStop(0,"#0a0610b0");vg.addColorStop(.4,"#0a061080");vg.addColorStop(1,"#0a0610f0");g.fillStyle=vg;g.fillRect(0,0,W,H);
   drawLanterns();drawTitle(t);for(let i=0;i<4;i++)drawCard(i,t);
   g.save();g.globalAlpha=clamp((t-1.8)*2.5,0,1);g.translate(0,(1-out3((t-1.8)/.5))*60);drawMenuFoot();g.restore()}
-const TIPS2=["Slash, then Heavy: launch a demon into the air and keep hitting it.","Dodge at the very last moment to slow time and hit back harder.","Pick a new upgrade after every Swarm wave.","Scrolls teach your cat stronger techniques, up to level 5.","Slash just as a demon touches you to parry it.","Dash through a demon to cut it without getting hurt.","Stand next to a fallen friend to bring them back.","Fish heal one heart.","Beat the Oni Warlord and grab its horned heart to gain an extra heart.","Defeated demons drop coins. Spend them in the shop on outfits, swords and more.","Clear a wave and every coin left on the floor flies to you."];
+const TIPS2=["Slash, then Heavy: launch a demon into the air and keep hitting it.","Dodge at the very last moment to slow time and hit back harder.","Pick a new upgrade after every Swarm wave.","Scrolls teach your cat stronger techniques, up to level 5.","Slash just as a demon touches you to parry it.","Dash through a demon to cut it without getting hurt.","Stand next to a fallen friend to bring them back.","Fish heal one heart.","Defeat a Story boss every fifth Swarm wave and claim its extra heart.","Defeated demons drop coins. Spend them in the shop on outfits, swords and more.","Clear a wave and every coin left on the floor flies to you."];
 function drawMenuFoot(){
   const on=slots.filter(q=>q.dev),wait=on.find(q=>!q.ready&&!isNet(q.dev))||on.find(q=>!q.ready),nPad=pads().length,touch=TOUCH.on,f=wait&&devKind(wait.dev);
   const ok=f=="kb1"?"[/]":f=="pad"?pb("ok"):"[E]",pick=f=="kb1"?"[\u2190] [\u2192]  Cat    [\u2191] [\u2193]  Outfit":f=="pad"||f=="touch"?"[Stick]  Cat and outfit":"[A] [D]  Cat    [W] [S]  Outfit",y=574,sw=wait&&!isNet(wait.dev)&&f!="touch"&&SWORDS.some((_,n)=>n&&has(wait.dev,"s"+n))?"    "+(f=="kb1"?"[,]":f=="pad"?pb("h"):"[R]")+"  Sword":"";
@@ -152,7 +152,7 @@ function drawHUD(){
   cats.forEach(drawPlate);
   const left=dogs.length+spawnQ;if(wave!=UI.wv){UI.wv=wave;UI.waveMax=Math.max(1,left);nudge("wv",9)}UI.waveMax=Math.max(UI.waveMax,left);
   const dn=back((UI.playT-.2)/.6,1.3),y=(dn-1)*150;if(wave>0){g.save();g.translate(W/2,y+Math.abs(spr("wv",0))*3);const v=spr("wp",left?1-left/UI.waveMax:1,90,16,0);
-    nine("panel",-128,6,256,66,1.4);txt("Wave "+wave,0,35,25,"#ffd98a");meter(-104,42,208,20,v,"#ff5a3a",null,1.1);const ox=-96+192*clamp(v,0,1);icon("oni",ox,51,36+Math.abs(spr("om",0))*4,Math.sin(UI.rt*5)*.12);
+    nine("panel",-128,6,256,66,1.4);txt("Wave "+wave,0,35,25,"#ffd98a");meter(-104,42,208,20,v,"#ff5a3a",null,1.1);const ox=-96+192*clamp(v,0,1);icon("katanas",ox,51,36+Math.abs(spr("om",0))*4,Math.sin(UI.rt*5)*.12);
     if(kills!=UI.kl){UI.kl=kills;nudge("om",8);nudge("sc",4)}
     const s=1+spr("sc",0)*.08;g.save();g.translate(0,98);g.scale(s,s);icon("trophy",-112,-7,26);txt(String(Math.round(shownScore)).padStart(6,"0"),-46,0,20,"#fff4e0");g.restore();
     if(runCoins!=UI.rc){if(runCoins>(UI.rc||0))nudge("cn",6);UI.rc=runCoins}{const s=1+Math.abs(spr("cn",0))*.12;g.save();g.translate(52,98);g.scale(s,s);icon("coin",0,-7,26,0,Math.cos(UI.rt*2.6)||.1);txt(String(runCoins),20,0,20,"#ffe27a","left");g.restore()}
@@ -163,7 +163,7 @@ function drawHUD(){
 function drawBanner(){if(!banner)return;const t=banner.m-banner.t,o=in3(1-clamp(banner.t/.35,0,1)),b=out3(t/.28),boss=wave%5==0,y=H/2-70;
   g.save();g.globalAlpha=1-o*.6;g.translate(W/2,y);g.rotate(-.035);const h=118*back(t/.32,2)*(1-o);if(h>8){g.fillStyle="#0a0610b0";g.fillRect(-W,-h*.72,W*2,h*1.44);nine("btn",-W*.62-W*.7*(1-b)+o*W,-h/2,W*1.24,h,4)}g.restore();
   g.save();g.globalAlpha=1-o;letters(banner.s,W/2+o*120,y+34,122,t-.16,{gap:.05,from:-140,side:"#3a0a10",bob:1.5});g.restore();
-  for(const s of[-1,1]){const u=back((t-.25)/.4,2.2);if(t>.25)icon("oni",W/2+s*(360+(1-u)*500+o*400),y-4,boss?150:112,s*(1-u)*1.5+Math.sin(UI.rt*4)*.05,s)}
+  for(const s of[-1,1]){const u=back((t-.25)/.4,2.2);if(t>.25)icon("katanas",W/2+s*(360+(1-u)*500+o*400),y-4,boss?150:112,s*(1-u)*1.5+Math.sin(UI.rt*4)*.05,s)}
   const u=out3((t-.55)/.35);if(t>.55){g.save();g.globalAlpha=u*(1-o);txt(banner.sub,W/2+(1-u)*140-o*140,y+94,27,boss?"#ffb0a0":"#fff4e0");g.restore()}}
 function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1)),y=196+c.o*92;g.save();g.globalAlpha=(1-o)*b;g.translate(W/2-(1-b)*420+o*260,y);g.transform(1,0,-.2,1,0,0);
   g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
