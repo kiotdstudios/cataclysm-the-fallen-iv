@@ -70,7 +70,7 @@ PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:
 /* ---------- the fight log ---------- */
 function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
 /* ---------- drops: a beaten enemy leaves fish, and nothing else turns up ---------- */
-const BIG={oracle:3,ffang:2,ffang:2,maw:3,boss:3,redhound:3,witch:2,poodle:2,breaker:2};
+const BIG={oracle:3,ffang:2,maw:3,boss:3,redhound:3,witch:2,poodle:2,breaker:2};
 dropCoins=(f=>(d,by)=>{if(!PG.on||STORY.room!=room)return f(d,by);if(d.type=="puppet")return;for(let i=0;i<(BIG[d.type]||1);i++)drops.push(Object.assign(mkDrop(d.x+rnd(-30,30),d.y+rnd(-20,20),"fish"),{pg:1}))})(dropCoins);
 /* ---------- each frame ---------- */
 update=(f=>dt=>{if(!PG.on||!STORY.on||state!="play"||paused||STORY.room!=room)return f(dt);const k=cats[0];if(!k)return f(dt);if(PG.panel)return;dt*=PG.speed;

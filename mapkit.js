@@ -36,7 +36,7 @@ MK.data=MK.fix(d)}
 /* the lesson dog leaves once the clearing is won, and the first packs know where Shadow wakes if he falls to them */
 const PACKRULE={scout:{when:F=>!F.amb_clearing,back:[250,430]},clearing:{back:[420,640]},e1:{back:[420,640]},e2:{back:[930,1040]},e3:{back:[1500,455]},bank:{back:[960,446]},low:{back:[930,1040]},bowl:{back:[1330,1030]},e4:{back:[1780,860]}};
 /* a weaker one has half the health and less guard; an easy ronin also only knows single cuts and one dash */
-const EASY={ronin:{mini:1,hp:9,gd:2},breaker:{hp:9,gd:2.5},poodle:{hp:14,gd:2},dog:{hp:3,gd:1},pup:{hp:1,gd:.5},ghost:{hp:3,gd:.5},brute:{hp:7,gd:2},boss:{hp:30,gd:4},maw:{hp:30,gd:3},witch:{hp:1,lv:0},longshot:{hp:10,gd:1},tmaw:{hp:13,gd:2},marshal:{hp:11,gd:2},oracle:{hp:36,gd:3},ffang:{hp:27,gd:2.5},redhound:{hp:33,gd:2.5}};
+const EASY={ronin:{mini:1,hp:9,gd:2},breaker:{hp:9,gd:2.5},poodle:{hp:14,gd:2},dog:{hp:3,gd:1},pup:{hp:1,gd:.5},ghost:{hp:3,gd:.5},brute:{hp:7,gd:2},boss:{hp:30,gd:4},maw:{hp:30,gd:3},witch:{hp:1,lv:0},longshot:{hp:10,gd:1},tmaw:{hp:13,gd:2},marshal:{hp:11,gd:2},oracle:{hp:36,gd:3},ffang:{hp:32,gd:2.5},redhound:{hp:33,gd:2.5}};
 /* Per-enemy ranks stack with the player's story difficulty. Untouched legacy maps keep their authored variants. */
 MK.tiers=["novice","veteran","champion"];
 MK.tier=e=>MK.tiers.includes(e.tier)?e.tier:e.easy?"novice":"veteran";
