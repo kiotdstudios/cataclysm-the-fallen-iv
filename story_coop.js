@@ -91,7 +91,7 @@ const COOP=(()=>{
   function hud(){
     if(!active()||!STORY.flags.woke||STORY.talk||STORY.card||STORY.mode!=="play")return;
     const k=guest();
-    if(k&&!paused){const x=26,y=H-(TOUCH.on?345:165),L=hudPlateLayout(k),w=238+L.extra;g.save();nine("panel",x,y,w,85,1.25);face(k.c,0,x+35,y+41,58,PC[k.c].col);txt("P2 · "+PC[k.c].n,x+70,y+24,17,PC[k.c].glow,"left");
+    if(k&&!paused){/* right of the D-pad item bar (dpad_hud.js), same bottom row */const x=262,y=H-(TOUCH.on?335:108),L=hudPlateLayout(k),w=238+L.extra;g.save();nine("panel",x,y,w,85,1.25);face(k.c,0,x+35,y+41,58,PC[k.c].col);txt("P2 · "+PC[k.c].n,x+70,y+24,17,PC[k.c].glow,"left");
       for(let i=0;i<L.hearts;i++){const hx=x+82+i*27,hy=y+44;if(k.hp-i>=1){icon("heart",hx,hy,23);continue}icon("hollow",hx,hy,23);if(k.hp>i){g.save();g.beginPath();g.rect(hx-23,hy-23,23,46);g.clip();icon("heart",hx,hy,23);g.restore()}}
       stamBar(x+70,y+62,144+L.staminaExtra,14,k.sta??1,k.sta??1,k.tired,1,k.sprint,L.spinCost);g.restore();
       let sy=y-50;if(FROST.level(k)>0){FROST.meter(k,x,sy);sy-=50}for(const kind of AILMENTS.kinds)if(AILMENTS.level(k,kind)>0){AILMENTS.meter(k,kind,sy,x);sy-=50}
