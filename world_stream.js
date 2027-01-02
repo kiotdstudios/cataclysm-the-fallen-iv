@@ -249,7 +249,7 @@ function streamNeighbor(r,o){
 function streamStands(r,B){const L=[];
   const take=(things,X,Y)=>{for(const item of things||[]){const K=typeof KIT!=="undefined"&&KIT[item.k];if(!K||K.tab!=="scenery"||!K.draw)continue;const x=X+item.x,y=Y+item.y;if(!B||x>B[0]&&x<B[2]&&y>B[1]&&y<B[3])L.push({item,x,y})}};
   for(const n in STREAM.atlas)if(n!==r)take(MK.data.rooms[n]?.things,STREAM.atlas[n].x,STREAM.atlas[n].y);
-  for(const p of STREAM.roads)if(r!==p.id&&p.gate(STORY.flags)){const A=STREAM.paint[p.id];take(MK.data.rooms[p.id]?.things,A.x,A.y)}
+  for(const p of STREAM.roads)if(r!==p.id&&(window.EDITOR||p.gate(STORY.flags))){/* the editor shows every road, whatever the story has opened */const A=STREAM.paint[p.id];take(MK.data.rooms[p.id]?.things,A.x,A.y)}
   return L}
 /* Give edited connector props the same depth sorting as the rest of the world.
    Attach both sides of the road to the current floating origin; they remain stable
@@ -260,7 +260,7 @@ if(typeof MK!=="undefined")stRoom=(f=>(r,at)=>{
   const B=streamLimits(r);for(const A of streamStands(r,[B[0]-900,B[1]-500,B[2]+900,B[3]+900])){
     const {item}=A,x=SX+A.x-o.x,y=SY+A.y-o.y,K=KIT[item.k],t={near:!!K.deck};
     const q={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,seen:()=>mtSeen(K,x,y),f:()=>K.draw(x,y,t,item)};
-    Object.defineProperty(q,"x",{get:()=>-9999,set(){}});Object.defineProperty(q,"y",{get:()=>y,set(){}});props.push(q);
+    Object.defineProperty(q,"x",{get:()=>-9999,set(){}});Object.defineProperty(q,"y",{get:()=>K.under?-9e4:y,set(){}});props.push(q);
     if(K.deck){const d={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,seen:()=>mtSeen(K,x,y),f:()=>K.draw(x,y,null,item)};Object.defineProperty(d,"x",{get:()=>-9999,set(){}});Object.defineProperty(d,"y",{get:()=>-1e5,set(){}});props.push(d)}
   }
 })(stRoom);
@@ -270,7 +270,9 @@ if(typeof lightPass!=="undefined")lightPass=(f=>()=>{f();const o=STORY.on&&strea
   for(const s of streamGlow.L){const l=KIT[s.item.k].light,x=SX+s.x-o.x+(l.x||0),y=SY+s.y-o.y+l.y;if(streamVisible(x-l.r,y-l.r,l.r*2,l.r*2))glow(x,y,l.r,l.col,.34)}
 })(lightPass);
 /* THE EDITOR shows a map with everything that stands round it; only the pieces of the map that is open can be picked up, the rest is faded. */
-function streamAround(r,o){const L=streamStands(r).filter(s=>{const K=KIT[s.item.k];return streamVisible(SX+s.x-o.x-K.w/2,SY+s.y-o.y-K.h,K.w,K.h)}).sort((a,b)=>a.y-b.y);g.save();g.globalAlpha=.5;for(const s of L)KIT[s.item.k].draw(SX+s.x-o.x,SY+s.y-o.y,{a:.5},s.item);g.restore()}
+/* what is drawn first: a garden lies under everything that stands on it */
+const streamDepth=s=>KIT[s.item.k].under?s.y-1e6:s.y;
+function streamAround(r,o){const L=streamStands(r).filter(s=>{const K=KIT[s.item.k];return streamVisible(SX+s.x-o.x-K.w/2,SY+s.y-o.y-K.h,K.w,K.h)}).sort((a,b)=>streamDepth(a)-streamDepth(b));g.save();g.globalAlpha=.5;for(const s of L)KIT[s.item.k].draw(SX+s.x-o.x,SY+s.y-o.y,{a:.5},s.item);g.restore()}
 drawStage=(f=>()=>{if(window.EDITOR){
   const p=streamRoad(STORY.room),A=p?STREAM.paint[p.id]:streamRegion(STORY.room);if(!A)return f();
   g.imageSmoothingEnabled=false;streamBase(A);streamPiece("ground",A);streamPiece("divide-road",A);

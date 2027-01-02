@@ -14,6 +14,8 @@ const MK_TIMBER=[
 const MK={rooms:MK_ROOMS,trying:/[?&]try=/.test(location.search),data:null};
 {let d=window.MAPS;if(MK.trying)try{d=JSON.parse(localStorage.kcMapTry)||d}catch(e){}
 MK.fix=d=>{d=d&&typeof d=="object"?d:{};const rooms=d.rooms||{};d={away:Array.isArray(d.away)?d.away:[],rooms:{}};/* always in the same order, so two maps can be compared as text */for(const r of Object.keys(MK_ROOMS)){const q=rooms[r]||{};d.rooms[r]={enemies:(q.enemies||[]).filter(e=>e&&isFinite(e.x)&&isFinite(e.y)&&e.t),things:(q.things||[]).filter(o=>o&&o.k&&isFinite(o.x)&&isFinite(o.y)),people:q.people||{}};if(r==="timber"){d.rooms[r].away=Array.isArray(q.away)?q.away:[];d.rooms[r].sceneryVersion=q.sceneryVersion===1?1:0;}
+  /* the three gardens of Heaven's Divide used to be painted into the ground. They are pieces now; a map from before that gets them once, and one that is deleted stays deleted */
+  if(r==="divide"){const T=d.rooms[r].things;if(q.gardens!==1)for(const[id,x,y]of[["dkg3",4962,3246],["dkg2",1442,3246],["dkg1",752,3068]])if(!T.some(o=>o.id===id))T.unshift({id,k:"hdGarden",x,y});d.rooms[r].gardens=1}
   /* the first Iron Maw only stood there; one placed back then is the real one now */
   for(const o of d.rooms[r].things.filter(o=>o.k=="maw"))d.rooms[r].enemies.push({g:"m"+(o.id||r),t:"maw",x:o.x,y:o.y,look:[-1,.3]});d.rooms[r].things=d.rooms[r].things.filter(o=>o.k!="maw")}
   /* the Iron Gate as it was first laid out, until it is saved from the editor once. It always has its Iron Maw */

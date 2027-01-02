@@ -67,3 +67,6 @@ hdRubble:cut("hdRubble","Marble rubble",[837, 1418, 72, 17],null,{"img": "city",
 hdHeath:cut("hdHeath","Heather",[388, 1418, 57, 39],null,{"img": "city", "room": "divide", "feet": [], "low": 12}),
 hdPool:cut("hdPool","Marble pool",[245, 1418, 78, 45],null,{"img": "city", "room": "divide", "feet": [[0, -22, 74, 28]], "low": 12}),
 });
+/* a walled patch of grass with a round pool, as it used to be painted into the ground. `under`: it lies beneath everything that stands on it; the pool itself cannot be walked through */
+STORY.img.garden=new Image();STORY.img.garden.src="assets/story/garden.webp";
+KIT.hdGarden=Object.assign(cut("hdGarden","Garden with pool",[0,0,152,152],null,{img:"garden",room:"divide",feet:[[-2,-146,96,70]],under:1}),{draw:(x,y)=>{const i=piece("hdGarden",0,0,152,152,"garden");if(!i)return;g.save();g.imageSmoothingEnabled=false;g.drawImage(i,Math.round(x-152),Math.round(y-296),304,304);g.restore()}});

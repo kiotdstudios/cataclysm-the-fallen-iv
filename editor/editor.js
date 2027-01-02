@@ -34,7 +34,7 @@ const inside=(i,x,y)=>{const[w,h]=box(i);return Math.abs(x-i.o.x)<w/2+4&&y>i.o.y
 /* Selection filter is independent of the asset library. Alt-click cycles overlapping pieces. */
 const itemLayer=i=>i.t==="things"?KIT[i.o.k].tab:i.t;
 const eligible=i=>E.filter==="all"||itemLayer(i)===E.filter;
-const hits=(x,y)=>E.items.filter(i=>eligible(i)&&inside(i,x,y)).sort((a,b)=>{const ap=itemLayer(a)===E.tab,bp=itemLayer(b)===E.tab;if(ap!==bp)return bp-ap;/* of two painted pieces, the one in front: that is the one being looked at */if(a.t==="things"&&b.t==="things"&&(KIT[a.o.k].solidAt||KIT[b.o.k].solidAt))return b.o.y-a.o.y;const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area});
+const hits=(x,y)=>E.items.filter(i=>eligible(i)&&inside(i,x,y)).sort((a,b)=>{const ap=itemLayer(a)===E.tab,bp=itemLayer(b)===E.tab;if(ap!==bp)return bp-ap;/* a garden lies under what stands on it */const au=a.t==="things"&&!!KIT[a.o.k].under,bu=b.t==="things"&&!!KIT[b.o.k].under;if(au!==bu)return au-bu;/* of two painted pieces, the one in front: that is the one being looked at */if(a.t==="things"&&b.t==="things"&&(KIT[a.o.k].solidAt||KIT[b.o.k].solidAt))return b.o.y-a.o.y;const area=box(a)[0]*box(a)[1]-box(b)[0]*box(b)[1];return Math.abs(area)<1?b.o.y-a.o.y:area});
 const hit=(x,y)=>hits(x,y)[0]||null;
 const selectAt=(x,y,cycle=false)=>{const L=hits(x,y);if(!L.length)return null;if(cycle)return L[(L.indexOf(E.sel)+1)%L.length];return E.sel&&L.includes(E.sel)&&box(L[0])[0]>=box(E.sel)[0]*.6?E.sel:L[0]};
 const place=(i,x,y)=>{i.o.x=x;i.o.y=y;if(i.d){i.d.x=i.d.hx=SX+x;i.d.y=i.d.hy=SY+y}};
@@ -51,7 +51,7 @@ function toolState(){for(const b of document.querySelectorAll("[data-tool]"))b.s
   $("assetBox").hidden=E.library!=="assets";$("sceneBox").hidden=E.library!=="scene";
   ov.classList.toggle("hand",E.tool==="hand"||E.space);ov.classList.toggle("erase",E.tool==="erase"&&!E.space);ov.classList.toggle("put",!E.space&&E.tool==="place"&&!!E.put);ov.classList.toggle("on",false);
   $("modeHelp").textContent=({select:"Drag object to move · drag empty ground to pan · Alt-click cycles",hand:"Drag to pan · wheel or pinch to zoom",place:E.put?"Click to place · V returns to selection":"Choose an asset from the library",erase:"Click an object to erase · V returns to selection"})[E.tool]}
-const locked=i=>i&&i.t=="enemies"&&(E.room=="stair"&&/^e[1-4]$/.test(i.o.g)||E.room=="pass"&&i.o.g=="maw"||E.room==="timber"&&i.o.g==="boss"&&i.o.t==="redhound");
+const lockedIn=(i,r)=>i&&i.t=="enemies"&&(r=="stair"&&/^e[1-4]$/.test(i.o.g)||r=="pass"&&i.o.g=="maw"||r==="timber"&&i.o.g==="boss"&&i.o.t==="redhound"),locked=i=>lockedIn(i,E.room);
 /* where trees, rocks and lanterns are loose pieces. On the older maps they are painted in, so they are not offered there */
 const connector=()=>typeof streamRoad!=="undefined"&&streamRoad(E.room);
 const LOOSE=["village","stair","pass","timber","falls","divide"],tabs=()=>connector()?[["scenery","Scenery"]]:[["enemies","Enemies"],...(LOOSE.includes(E.room)?[["scenery","Scenery"]]:[]),["pickups","Pickups"],["people","People"]],kinds=t=>Object.keys(KIT).filter(k=>KIT[k].tab==t&&(t!="scenery"||KIT[k].wild&&(!KIT[k].room||KIT[k].room===E.room||(E.room==="river-road"||E.room==="falls"||E.room==="falls-road")&&KIT[k].room==="timber")&&!(E.room==="timber"&&!KIT[k].room&&/^pine|^bush/.test(k))));
@@ -207,7 +207,7 @@ ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);ov.a
 ov.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=at(e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y)},{passive:false});
 window.EDKEY=e=>{if(!E.ready)return;const k=e.key,m=e.ctrlKey||e.metaKey,low=k.toLowerCase();
   if(e.type==="keyup"){if(k===" "&&E.space){E.space=false;toolState()}return}
-  if($("dlg").open||$("worldDlg").open)return;
+  if($("dlg").open)return;if($("worldDlg").open)return worldKey(e);
   if(k===" "&&!m){e.preventDefault();E.space=true;toolState();return}
   if(m&&low==="z"){e.preventDefault();e.shiftKey?step(E.redo,E.undo):step(E.undo,E.redo)}
   else if(m&&low==="y"){e.preventDefault();step(E.redo,E.undo)}
@@ -219,7 +219,7 @@ window.EDKEY=e=>{if(!E.ready)return;const k=e.key,m=e.ctrlKey||e.metaKey,low=k.t
   else if(k.startsWith("Arrow")&&E.sel){e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],n=(E.snap?E.gridSize:1)*(e.shiftKey?10:1),s=E.sel;commitPosition(s,s.o.x+v[0]*n,s.o.y+v[1]*n)}
 };
 window.addEventListener("blur",()=>{if(E.space){E.space=false;toolState()}});
-/* ---------- world and area navigation (view only: never touches MK.data) ---------- */
+/* ---------- world and area navigation ---------- */
 const nav=$("navCanvas"),worldCanvas=$("worldCanvas"),worldDlg=$("worldDlg");
 function navTransform(c,x,y,w,h){const z=Math.min((c.width-12)/w,(c.height-12)/h);return {x,y,z,ox:(c.width-w*z)/2,oy:(c.height-h*z)/2}}
 const navXY=(T,x,y)=>[T.ox+(x-T.x)*T.z,T.oy+(y-T.y)*T.z];
@@ -241,9 +241,10 @@ nav.addEventListener("pointermove",e=>{if(E.navPointer===e.pointerId)navMove(e)}
 for(const k of ["pointerup","pointercancel","lostpointercapture"])nav.addEventListener(k,e=>{if(E.navPointer===e.pointerId)E.navPointer=null});
 nav.addEventListener("wheel",e=>{if(!E.ready)return;e.preventDefault();const T=navTransform(nav,0,0,rw(),rh()),[x,y]=navPoint(nav,T,e);zoom(Math.exp(-clamp(e.deltaY,-120,120)*.0022),x,y);drawNavigator()},{passive:false});
 $("navFit").onclick=fit;
-/* THE WORLD MAP: the whole joined-up world at the editor's own scale, with the trees and pieces standing on it, moved around like any one map.
-   Drag to move, wheel to zoom, a click (no drag) opens that region or trail. Drawn with the game's own drawing code on the main canvas, a screen at a time, then copied. */
-const WV={x:0,y:0,z:1,down:null,dirty:true};
+/* THE WORLD MAP: the whole joined-up world at the editor's own scale, with everything that stands on it, and all of it can be edited there.
+   Click a piece to pick it, drag it to move it, Delete to remove it. Drag empty ground to move the view, wheel to zoom, double-click to open that area.
+   Drawn with the game's own drawing code on the main canvas, a screen at a time, then copied. */
+const WV={x:0,y:0,z:1,down:null,dirty:true,sel:null,over:null,took:0,at:0,folk:null,folkKey:""};
 function worldExtent(){const S=navAtlas();if(!S)return null;const A=[...Object.values(S.atlas),...Object.values(S.paint)],P=S.roads.flatMap(r=>r.points);
   return [Math.min(...A.map(a=>a.x),...P.map(p=>p[0])),Math.min(...A.map(a=>a.y),...P.map(p=>p[1])),Math.max(...A.map(a=>a.x+a.w),...P.map(p=>p[0])),Math.max(...A.map(a=>a.y+a.h),...P.map(p=>p[1]))]}
 function DPR(){return typeof devicePixelRatio!=="undefined"&&devicePixelRatio||1}
@@ -252,35 +253,78 @@ function worldTransform(){const k=worldSize(),z=WV.z*k;return {x:WV.x-worldCanva
 function worldClamp(){const X=worldExtent();if(!X)return;const k=DPR(),fit=Math.min(worldCanvas.width/k/(X[2]-X[0]),worldCanvas.height/k/(X[3]-X[1]))*.9;WV.z=clamp(WV.z,Math.min(fit,1),2.4);WV.x=clamp(WV.x,X[0],X[2]);WV.y=clamp(WV.y,X[1],X[3])}
 function worldFit(){const X=worldExtent();if(!X)return;worldSize();WV.x=(X[0]+X[2])/2;WV.y=(X[1]+X[3])/2;WV.z=0;worldClamp();WV.dirty=true}
 function worldHere(){const S=navAtlas(),A=S&&(S.atlas[E.room]||S.paint[E.room]);if(A){WV.x=A.x+E.cam.x;WV.y=A.y+E.cam.y}WV.z=E.cam.z||1;worldClamp();WV.dirty=true}
+/* everything placed anywhere on the joined map: r its area, A where that area lies, t and o as in E.items */
+function worldItems(){const S=navAtlas(),L=[];if(!S)return L;for(const r of Object.keys(PLACE)){const A=S.atlas[r]||S.paint[r],d=MK.data.rooms[r];if(!A||!d)continue;
+  for(const o of d.things||[])if(KIT[o.k])L.push({r,A,t:"things",o});for(const o of d.enemies||[])if(FOES[o.t])L.push({r,A,t:"enemies",o})}return L}
+const under=i=>i.t==="things"&&!!KIT[i.o.k].under,worldDepth=i=>i.A.y+i.o.y-(under(i)?1e6:0);
+const worldLocked=i=>i.t==="enemies"&&lockedIn(i,i.r);
+const worldHit=(x,y)=>worldItems().filter(i=>inside(i,x-i.A.x,y-i.A.y)).sort((a,b)=>(b.t==="enemies")-(a.t==="enemies")||worldDepth(b)-worldDepth(a))[0]||null;
+/* the villagers of every area, where the map file has put them. They are shown here and moved in their own area */
+function worldFolk(){const key=JSON.stringify([MK.data.away,...Object.keys(PLACE).map(r=>[MK.data.rooms[r]?.people,MK.data.rooms[r]?.away])]);if(WV.folkKey===key)return WV.folk;WV.folkKey=key;WV.folk=[];const S=navAtlas();
+  for(const r in S.atlas){let P=[];try{P=CAST[r]().filter(n=>!(r==="timber"?MK.data.rooms.timber.away:MK.data.away).includes(n.sh))}catch(e){}const A=S.atlas[r];for(const n of P){const m=MK.data.rooms[r].people[MT.key(P,n)]||[0,0];n.x+=m[0]+A.x;n.y+=m[1]+A.y;n.t0=0;n.hide=false;delete n.path;WV.folk.push(n)}}return WV.folk}
+function worldDrawItem(i){const x=SX+i.A.x+i.o.x,y=SY+i.A.y+i.o.y,K=i.t==="things"&&KIT[i.o.k];if(K&&K.draw&&!K.item)return K.draw(x,y,{},i.o);
+  const T=E.thumbs[i.t+(K?i.o.k:i.o.t)];if(T)g.drawImage(T.k,x-T.k.width/2,y-T.k.height+20)}
 /* one screen of the world on the game's canvas, as the game itself would draw it: ground, trails, the pieces on them */
-function worldScreen(cx,cy,z,w,h){const S=navAtlas(),o={x:0,y:0},kc=c.width/W,keep={x:cam.x,y:cam.y,z:cam.z};
+function worldScreen(cx,cy,z,w,h){const S=navAtlas(),o={x:0,y:0},kc=c.width/W,keep={x:cam.x,y:cam.y,z:cam.z};if(typeof CL!=="undefined")CL.flat=true;/* many screens side by side: the clouds must not slide between them */
   g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle="#0b1022";g.fillRect(0,0,c.width,c.height);
   cam.x=SX+cx;cam.y=SY+cy;cam.z=z;g.setTransform(kc*z,0,0,kc*z,c.width/2-cam.x*kc*z,c.height/2-cam.y*kc*z);g.imageSmoothingEnabled=false;
   try{streamBase(o);streamPiece("ground",o);for(const p of S.roads)if(!S.paint[p.id].of)streamPiece(p.id,o);for(const n in S.atlas)streamNeighbor(n,o);
-    for(const s of streamStands(null).filter(s=>{const K=KIT[s.item.k];return streamVisible(SX+s.x-K.w/2,SY+s.y-K.h,K.w,K.h)}).sort((a,b)=>a.y-b.y))KIT[s.item.k].draw(SX+s.x,SY+s.y,{},s.item);
-  }catch(e){console.warn("world map",e)}finally{cam.x=keep.x;cam.y=keep.y;cam.z=keep.z;g.restore()}}
-function drawWorld(){const S=navAtlas(),T=worldTransform(),wg=navBase(worldCanvas);if(!S||!T||!wg)return;WV.dirty=false;
+    /* one piece that cannot be drawn must never take the rest away with it */
+    const L=worldItems().filter(i=>{const[a,b]=box(i);return streamVisible(SX+i.A.x+i.o.x-a/2,SY+i.A.y+i.o.y-b,a,b+40)}).map(i=>({d:worldDepth(i),f:()=>worldDrawItem(i)}));
+    for(const n of worldFolk())if(streamVisible(SX+n.x-60,SY+n.y-110,120,130))L.push({d:n.y,f:()=>stNpc(n)});
+    for(const q of L.sort((a,b)=>a.d-b.d)){g.save();try{q.f()}catch(e){if(!WV.said){WV.said=1;console.warn("world map piece",e)}}g.restore()}
+  }catch(e){console.warn("world map",e)}finally{cam.x=keep.x;cam.y=keep.y;cam.z=keep.z;if(typeof CL!=="undefined")CL.flat=false;g.restore()}}
+function drawWorld(){const S=navAtlas(),T=worldTransform(),wg=navBase(worldCanvas);if(!S||!T||!wg)return;WV.dirty=false;const t0=performance.now();
   const cw=c.width,ch=c.height,k=cw/W;
   if(typeof streamNeighbor==="function"&&c.getContext)for(let ty=0;ty<worldCanvas.height;ty+=ch)for(let tx=0;tx<worldCanvas.width;tx+=cw){
     worldScreen(T.x+(tx+cw/2)/T.z,T.y+(ty+ch/2)/T.z,T.z/k,cw,ch);wg.drawImage(c,0,0,cw,ch,tx,ty,cw,ch)}
   else{for(const A of Object.values(S.paint))navImage(wg,T,A,A.im);for(const [r,A] of Object.entries(S.atlas))navImage(wg,T,A,STORY.img?.[r])}
-  for(const [r,A] of Object.entries(S.atlas)){if(E.room===r)navBox(wg,T,A,"#ffd98a");const [x,y]=navXY(T,A.x+A.w/2,A.y+A.h/2);wg.font="bold "+Math.round(13*(DPR()))+"px sans-serif";wg.textAlign="center";const n=PLACE[r].replace(" (Ch. 2)","");const w=wg.measureText(n).width+12;wg.fillStyle="#100b13cc";wg.fillRect(x-w/2,y-12,w,24);wg.fillStyle="#fff4e0";wg.fillText(n,x,y+5)}
-  $("worldZoom").textContent=Math.round(WV.z*100)+"%";
+  /* the names would cover what is being worked on, so they are only there from far away */
+  for(const [r,A] of Object.entries(S.atlas)){if(WV.z>.16)break;if(E.room===r)navBox(wg,T,A,"#ffd98a");const [x,y]=navXY(T,A.x+A.w/2,A.y+A.h/2);wg.font="bold "+Math.round(13*(DPR()))+"px sans-serif";wg.textAlign="center";const n=PLACE[r].replace(" (Ch. 2)","");const w=wg.measureText(n).width+12;wg.fillStyle="#100b13cc";wg.fillRect(x-w/2,y-12,w,24);wg.fillStyle="#fff4e0";wg.fillText(n,x,y+5)}
+  const ring=(i,col)=>{const[a,b]=box(i),[x,y]=navXY(T,i.A.x+i.o.x-a/2,i.A.y+i.o.y-b),q=DPR(),h=(b+10)*T.z;wg.lineWidth=5*q;wg.strokeStyle="#140b12";wg.strokeRect(x,y,a*T.z,h);wg.lineWidth=2*q;wg.strokeStyle=col;wg.strokeRect(x,y,a*T.z,h);
+    wg.font="bold "+Math.round(13*q)+"px sans-serif";wg.textAlign="center";const n=name(i),w=wg.measureText(n).width+12*q,m=x+a*T.z/2,v=Math.max(22*q,y-6*q);wg.fillStyle="#100b13e0";wg.fillRect(m-w/2,v-15*q,w,20*q);wg.fillStyle=col;wg.fillText(n,m,v)};
+  if(WV.over&&WV.over.o!==WV.sel?.o)ring(WV.over,"#fff4e0");if(WV.sel)ring(WV.sel,"#ffd98a");
+  $("worldZoom").textContent=Math.round(WV.z*100)+"%";WV.took=performance.now()-t0;WV.at=performance.now();
 }
 function worldPick(x,y){const S=navAtlas();if(!S)return null;
   for(const [r,A] of Object.entries(S.atlas))if(x>=A.x&&x<=A.x+A.w&&y>=A.y&&y<=A.y+A.h)return [r,[x-A.x,y-A.y]];
   let best=null,d=Infinity;for(const p of S.roads){const q=streamProject(p,x,y);if(q.d<d&&q.d<=Math.max(p.width,150)){d=q.d;best=[p.id,[q.x-S.paint[p.id].x,q.y-S.paint[p.id].y]]}}return best;
 }
 function worldChoose(r,point){worldDlg.close();chooseRoom(r,point)}
-function openWorld(){if(!E.ready)return;const root=$("worldAreas");root.replaceChildren();for(const r of Object.keys(PLACE)){const b=document.createElement("button");b.textContent=PLACE[r];b.setAttribute("aria-pressed",String(r===E.room));b.onclick=()=>worldChoose(r);root.append(b)}worldDlg.showModal();worldSize();worldHere();drawWorld()}
+function openWorld(){if(!E.ready)return;const root=$("worldAreas");root.replaceChildren();for(const r of Object.keys(PLACE)){const b=document.createElement("button");b.textContent=PLACE[r];b.setAttribute("aria-pressed",String(r===E.room));b.onclick=()=>worldChoose(r);root.append(b)}WV.sel=WV.over=null;worldDlg.showModal();worldBar();worldSize();worldHere();drawWorld()}
 $("worldOpen").onclick=openWorld;$("worldClose").onclick=()=>worldDlg.close();$("worldFit").onclick=()=>{worldFit();drawWorld()};$("worldHere").onclick=()=>{worldHere();drawWorld()};
-worldCanvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;worldCanvas.setPointerCapture?.(e.pointerId);WV.down={id:e.pointerId,x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y,moved:false}});
-worldCanvas.addEventListener("pointermove",e=>{const D=WV.down;if(!D||D.id!==e.pointerId)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(Math.hypot(dx,dy)>5)D.moved=true;if(!D.moved)return;WV.x=D.wx-dx/WV.z;WV.y=D.wy-dy/WV.z;worldClamp();WV.dirty=true});
-worldCanvas.addEventListener("pointerup",e=>{const D=WV.down;WV.down=null;if(!D||D.moved)return;const T=worldTransform();if(!T)return;const q=worldPick(...navPoint(worldCanvas,T,e));if(q)worldChoose(...q)});
+const worldAt=e=>{const T=worldTransform();return T?navPoint(worldCanvas,T,e):[0,0]};
+/* the line under the title: what is picked, and what can be done with it */
+function worldBar(){const i=WV.sel;WV.dirty=true;$("worldName").textContent=i?name(i)+" · "+PLACE[i.r]:"Click a prop to pick it · drag to move it · drag the ground to look around · double-click the ground to open that area";
+  $("worldCopy").disabled=!i||worldLocked(i);$("worldDel").disabled=!i||worldLocked(i);$("worldOpenSel").disabled=!i;$("worldUn").disabled=!E.undo.length;$("worldRe").disabled=!E.redo.length;$("worldSave").disabled=str()===pub}
+function worldPut(i,x,y){const o=i.o,pad=i.t==="things"?600:0,X=Math.round(clamp(x,-pad,i.A.w+pad)),Y=Math.round(clamp(y,-pad,i.A.h+pad));if(o.to){o.to=[Math.round(clamp(o.to[0]+X-o.x,0,i.A.w)),Math.round(clamp(o.to[1]+Y-o.y,0,i.A.h))]}o.x=X;o.y=Y}
+/* a prop that is dropped in another area belongs to that area from then on, so it blocks the way and sorts as it should there */
+function worldSettle(i){if(i.t!=="things")return;const wx=i.A.x+i.o.x,wy=i.A.y+i.o.y,own=wx>=i.A.x&&wy>=i.A.y&&wx<=i.A.x+i.A.w&&wy<=i.A.y+i.A.h;if(own)return;
+  for(const [r,A] of Object.entries(navAtlas().atlas))if(r!==i.r&&wx>=A.x&&wy>=A.y&&wx<=A.x+A.w&&wy<=A.y+A.h){const from=MK.data.rooms[i.r].things,to=MK.data.rooms[r].things;from.splice(from.indexOf(i.o),1);if(to.some(o=>o.id===i.o.id))i.o.id=uid();i.o.x=wx-A.x;i.o.y=wy-A.y;to.push(i.o);i.r=r;i.A=A;return}}
+function worldDel(){const i=WV.sel;if(!i||worldLocked(i))return;const L=MK.data.rooms[i.r][i.t];L.splice(L.indexOf(i.o),1);if(E.sel?.o===i.o)E.sel=null;WV.sel=WV.over=null;done();worldBar()}
+function worldCopy(){const i=WV.sel;if(!i||worldLocked(i))return;const o=JSON.parse(JSON.stringify(i.o)),c={...i,o};if(i.t==="enemies")o.g="m"+uid();else o.id=uid();worldPut(c,o.x+48,o.y+32);MK.data.rooms[i.r][i.t].push(o);WV.sel=c;done();worldBar()}
+function worldStep(a,b){step(a,b);WV.sel=WV.over=null;worldBar()}
+worldCanvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;worldCanvas.setPointerCapture?.(e.pointerId);const[x,y]=worldAt(e),L=WV.sel&&inside(WV.sel,x-WV.sel.A.x,y-WV.sel.A.y)&&WV.sel,i=L||worldHit(x,y);
+  WV.down={id:e.pointerId,x:e.clientX,y:e.clientY,wx:WV.x,wy:WV.y,moved:false,i,dx:i?i.o.x-x:0,dy:i?i.o.y-y:0,was:i&&{x:i.o.x,y:i.o.y,to:i.o.to&&i.o.to.slice()}};if(i){WV.sel=i;worldBar()}});
+worldCanvas.addEventListener("pointermove",e=>{const D=WV.down;if(!D){const q=worldHit(...worldAt(e));if(q?.o!==WV.over?.o){WV.over=q;WV.dirty=true;worldCanvas.style&&(worldCanvas.style.cursor=q?"move":"")}return}if(D.id!==e.pointerId)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(Math.hypot(dx,dy)>5)D.moved=true;if(!D.moved)return;
+  if(D.i){const[x,y]=worldAt(e);let X=x+D.dx,Y=y+D.dy;if(E.snap){X=Math.round(X/E.gridSize)*E.gridSize;Y=Math.round(Y/E.gridSize)*E.gridSize}worldPut(D.i,X,Y)}else{WV.x=D.wx-dx/WV.z;WV.y=D.wy-dy/WV.z;worldClamp()}WV.dirty=true});
+const worldBack=D=>{if(D?.i&&D.moved){Object.assign(D.i.o,{x:D.was.x,y:D.was.y});if(D.was.to)D.i.o.to=D.was.to}};
+worldCanvas.addEventListener("pointerup",e=>{const D=WV.down;WV.down=null;if(!D)return;if(D.i){if(D.moved){worldSettle(D.i);done();worldBar()}return}if(!D.moved&&WV.sel){WV.sel=null;worldBar()}});
+worldCanvas.addEventListener("pointercancel",()=>{worldBack(WV.down);WV.down=null;WV.dirty=true});
+worldCanvas.addEventListener("dblclick",e=>{const p=worldAt(e);if(worldHit(...p))return;const q=worldPick(...p);if(q)worldChoose(...q)});
+$("worldDel").onclick=worldDel;$("worldCopy").onclick=worldCopy;$("worldUn").onclick=()=>worldStep(E.undo,E.redo);$("worldRe").onclick=()=>worldStep(E.redo,E.undo);$("worldSave").onclick=()=>save();
+$("worldOpenSel").onclick=()=>{const i=WV.sel;if(!i)return;worldChoose(i.r,[i.o.x,i.o.y]);E.sel=E.items.find(q=>q.o===i.o)||null;panel()};
+/* Escape lets go of the picked piece first, and closes the map after that */
+worldDlg.addEventListener("cancel",e=>{if(WV.sel){e.preventDefault();worldBack(WV.down);WV.down=null;WV.sel=null;worldBar()}});
 worldCanvas.addEventListener("wheel",e=>{e.preventDefault();const T=worldTransform(),[x,y]=navPoint(worldCanvas,T,e),f=Math.exp(-clamp(e.deltaY,-120,120)*.0022),z0=WV.z;WV.z*=f;worldClamp();const s=z0/WV.z;WV.x=x-(x-WV.x)*s;WV.y=y-(y-WV.y)*s;worldClamp();WV.dirty=true},{passive:false});
-window.addEventListener?.("keydown",e=>{if(!worldDlg.open)return;const s=240/WV.z,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s],KeyA:[-s,0],KeyD:[s,0],KeyW:[0,-s],KeyS:[0,s]}[e.code];if(m){e.preventDefault();WV.x+=m[0];WV.y+=m[1];worldClamp();WV.dirty=true}});
+/* the page hands every key to EDKEY, which passes it on while the world map is open */
+function worldKey(e){const mod=e.ctrlKey||e.metaKey,low=(e.key||"").toLowerCase();
+  if(mod){const f={z:()=>e.shiftKey?worldStep(E.redo,E.undo):worldStep(E.undo,E.redo),y:()=>worldStep(E.redo,E.undo),d:worldCopy,s:()=>save()}[low];if(f){e.preventDefault();f()}return}
+  if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();worldDel();return}
+  if(WV.sel&&low.startsWith("arrow")){e.preventDefault();const v={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[low],n=(E.snap?E.gridSize:2)*(e.shiftKey?10:1);worldPut(WV.sel,WV.sel.o.x+v[0]*n,WV.sel.o.y+v[1]*n);worldSettle(WV.sel);done();worldBar();return}
+  const s=240/WV.z,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s],KeyA:[-s,0],KeyD:[s,0],KeyW:[0,-s],KeyS:[0,s]}[e.code];if(m){e.preventDefault();WV.x+=m[0];WV.y+=m[1];worldClamp();WV.dirty=true}}
 window.addEventListener?.("resize",()=>{WV.dirty=true});
-(function worldLoop(){if(typeof requestAnimationFrame==="undefined")return;requestAnimationFrame(worldLoop);if(worldDlg.open&&WV.dirty)drawWorld()})();
+(function worldLoop(){if(typeof requestAnimationFrame==="undefined")return;requestAnimationFrame(worldLoop);if(!worldDlg.open)return;/* fire and clouds keep moving, as often as this computer draws them easily */if(WV.took<22&&performance.now()-WV.at>Math.max(66,WV.took*5))WV.dirty=true;if(WV.dirty)drawWorld()})();
 setInterval(()=>{if(E.ready){drawNavigator();if(worldDlg.open)WV.dirty=true}},1000);
 setInterval(()=>{if(E.ready)drawNavigator()},140);
 
@@ -289,7 +333,7 @@ $("try").onclick=()=>{localStorage.kcMapTry=str();const s=E.sel,C=ROOMS[E.room];
   let b=null,bd=1e9;for(let y=40;y<rh();y+=24)for(let x=40;x<rw();x+=24){if(!stFree(SX+x,SY+y)||isWet(x,y))continue;const near=E.items.some(i=>i.t=="enemies"&&Math.hypot(i.o.x-x,i.o.y-y)<130),q=Math.hypot(x-p[0],y-p[1])+(near?400:0);if(q<bd){bd=q;b=[x,y]}}
   const road=connector();let room=E.room;if(road){const A=STREAM.paint[road.id],o=streamRegion(road.b);room=road.b;b=(b||C.spawn).map((v,i)=>v+(i?A.y-o.y:A.x-o.x))}open(`./?try=${room}${b?","+b.map(Math.round).join(","):""}`,"kcTry")};
 /* one thing on each line, so the file stays easy to read */
-function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away)+',\n  "sceneryVersion":'+j(d.rooms[r].sceneryVersion):""}}`).join(",\n")+"}};\n"}
+function file(){const d=MK.data,j=JSON.stringify,L=a=>a.length?"["+a.map(x=>"\n   "+j(x)).join(",")+"]":"[]";return'/* Placed with the map editor: https://kiotdstudios.github.io/cataclysm-the-fallen-iv/editor/ */\nvar MAPS={\n"away":'+j(d.away)+',\n"rooms":{\n'+Object.keys(PLACE).map(r=>` "${r}":{\n  "enemies":${L(d.rooms[r].enemies)},\n  "things":${L(d.rooms[r].things)},\n  "people":${j(d.rooms[r].people)}${r==="timber"?',\n  "away":'+j(d.rooms[r].away)+',\n  "sceneryVersion":'+j(d.rooms[r].sceneryVersion):""}${r==="divide"?',\n  "gardens":1':""}}`).join(",\n")+"}};\n"}
 E.file=file;
 const dlg=$("dlg"),show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},shut=btn("Close",null,'data-x="close"');
 

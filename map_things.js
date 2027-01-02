@@ -52,7 +52,7 @@ stRoom=(f=>(room,at)=>{f(room,at);const R=mtRoom(),P=STORY.npcs.filter(n=>!n.eld
   if(room==="stair"&&!window.EDITOR)ROOMS.stair.lamps=R.things.filter(o=>KIT[o.k]?.light&&!KIT[o.k].door).map(o=>[o.x,o.y+KIT[o.k].light.y+8]);
   props=props.concat(MT.L.filter(o=>KIT[o.k].deck).map(o=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>KIT[o.k].draw(SX+o.x,SY+o.y,null,o)};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>-1e5,set(){}});return p}),MT.L.filter(o=>KIT[o.k].draw).map(o=>{const t={near:!!KIT[o.k].deck&&!window.EDITOR};const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,o,f:()=>{if(Math.abs(SX+o.x-cam.x)<W/2/cam.z+Math.max(260,KIT[o.k].w/2)&&Math.abs(SY+o.y-cam.y)<H/2/cam.z+Math.max(420,KIT[o.k].h)&&!o.got)KIT[o.k].draw(SX+o.x,SY+o.y,t,o)}};p.seen=()=>mtSeen(KIT[o.k],SX+o.x,SY+o.y);
     /* the game moves loose props about; these stay where they were put */
-    Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>SY+o.y+(KIT[o.k].tfKind==="pile"?14:0),set(){}});return p}));
+    Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>KIT[o.k].under?-9e4:SY+o.y+(KIT[o.k].tfKind==="pile"?14:0),set(){}});return p}));
   MT.items=MT.L.filter(o=>KIT[o.k].item).map(o=>Object.assign(mkDrop(SX+o.x,SY+o.y,KIT[o.k].item),{x:SX+o.x,y:SY+o.y,life:1e6,mt:o}));drops.push(...MT.items)})(stRoom);
 stFree=(f=>(x,y)=>f(x,y)&&!mtBlock(x-SX,y-SY))(stFree);
 lightPass=(f=>()=>{f();if(STORY.on)for(const o of MT.L){const l=KIT[o.k].light;if(l&&(STORY.room!=="stair"||window.EDITOR))glow(SX+o.x+(l.x||0),SY+o.y+l.y,l.r+Math.sin(time*5+o.x)*4,l.col,.32+.05*Math.sin(time*9+o.y))}})(lightPass);
