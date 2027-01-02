@@ -33,7 +33,7 @@ function ambStep(dt){const k=cats[0],F=STORY.flags;if(!k)return;AMB.go=Math.max(
       if(d.path){const t=d.path[d.pi],x=SX+t[0]-d.x,y=SY+t[1]-d.y,m=Math.hypot(x,y);if(m<6){d.pw-=dt;d.vx=d.vy=0;if(d.pw<=0){d.pi=1-d.pi;d.pw=rnd(1,2.2)}}else{d.lx=x/m;d.ly=y/m;d.vx=d.lx*62;d.vy=d.ly*62}}
       else{d.vx=d.vy=0;if(Math.abs(d.x-d.hx)+Math.abs(d.y-d.hy)>3){d.x+=(d.hx-d.x)*dt*2;d.y+=(d.hy-d.y)*dt*2}}
       d.fx=d.lx;d.fy=d.ly;if(calm)continue;
-      const seen=cats.filter(k=>!k.down).some(k=>{const q=dist(d,k),front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.55,R=(front?385:k.sprint?310:190)*dm().see*(d.rank?.see||1),hidden=k.i===0&&STORY.room=="timber"&&TF.hide&&q>85;return q<R&&!hidden&&!wetLine(d.x,d.y,k.x,k.y)&&!apart(d,k)});
+      const seen=cats.filter(k=>!k.down).some(k=>{const q=dist(d,k),front=Math.abs(angDiff(Math.atan2(k.y-d.y,k.x-d.x),Math.atan2(d.ly,d.lx)))<1.55,R=(front?385:k.sprint?310:190)*dm().see*(d.rank?.see||1),hidden=k.i===0&&typeof TF!=="undefined"&&TF.hide&&q>85;return q<R&&!hidden&&!wetLine(d.x,d.y,k.x,k.y)&&!apart(d,k)});
       d.see=clamp((d.see||0)+(seen?dt*(q<170?12:5)*(d.rank?.react||1):-dt*2),0,1);if(d.see>=1)ambWake(d.gp,d);continue}
     /* on the hunt: round by the bridge when the river is in the way */
     if(!(d.stun>0)&&d.ai.st=="chase"&&wetLine(d.x,d.y,k.x,k.y)){let b=null,bs=1e9;const W0=d.x-SX<1130;for(const[a,e]of[[[1012,446],[1290,440]],[[978,1028],[1230,1028]]]){const n=W0?a:e,f=W0?e:a,s=Math.hypot(n[0]+SX-d.x,n[1]+SY-d.y)+Math.hypot(f[0]+SX-k.x,f[1]+SY-k.y);if(s<bs){bs=s;b=[n,f,a[1]]}}

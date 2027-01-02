@@ -46,7 +46,7 @@ const LOG_ANGLE=Math.PI/2-.02,LOG_ROOT=8,LOG_LENGTH=428,LOG_WIDTH=17;
 const logSurface=(x,y)=>[[-LOG_WIDTH,-8],[-LOG_WIDTH,-LOG_LENGTH],[LOG_WIDTH,-LOG_LENGTH],[LOG_WIDTH,-8]].map(([u,v])=>[x+LOG_ROOT+u*Math.cos(LOG_ANGLE)-v*Math.sin(LOG_ANGLE),y+u*Math.sin(LOG_ANGLE)+v*Math.cos(LOG_ANGLE)]);
 const LT=[[LEAN[0],LEAN[1]+30,"tflog"],[4156,1036,"tflog2"],[4936,700,"tflog3"]].map(([x,y,flag],i)=>({x,y,flag,i,fell:0,cuts:0,t:0,hit:0,log:logSurface(x,y)}));TF.LT=LT;
 CAST.timber=()=>[N("lamp",3075,505,"tvlamp",{fl:-1}),N("sad",3318,482,"tvold"),N("mother",3630,480,"tvmum",{still:1,fl:-1}),N("father",3692,502,"tvdad",{still:1}),N("kitten",3585,520,"tvkit",{still:1,small:1}),N("crutch",3200,430,"tvhurt"),N("sweep",3575,705,"tvsweep"),N("hug",3445,392,"tvhug"),N("saw",3790,575,"tvwood",{fl:-1})];
-SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,act:()=>nestIn(),name:"Rest in the leaves"},{x:6630,y:776,r:80,when:F=>F.ch2,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},
+SPOTS.timber=[{x:BOWL[0],y:BOWL[1]+46,r:128,leap:1,act:()=>nestIn(),name:"Rest in the leaves"},{x:6630,y:776,r:80,when:F=>F.ch2,act:()=>say([["","The road goes on, out of the trees. This is as far as the map runs for now."]]),name:"Look down the road"},
  {x:3440,y:552,r:74,act:()=>vilRest(),name:"Rest by the fire"},{x:3950,y:590,r:70,act:()=>{if(STORY.flags.tfcoin2)return say([["","Just moss."]]);STORY.flags.tfcoin2=1;SFX.coin&&SFX.coin();burst(SX+3950,SY+585,"#ffd24a",16,220,{glow:true});for(let i=0;i<8;i++)drops.push(Object.assign(mkCoin(SX+3950+rnd(-50,50),SY+590+rnd(-20,20),2)));say([["","A little shrine of stacked stones, and an offering nobody came back for."]])},name:"Look at the stones"},
  {x:240,y:1235,r:70,act:()=>{if(STORY.flags.tfcoin)return say([["","Only leaves now."]]);STORY.flags.tfcoin=1;SFX.coin&&SFX.coin();burst(SX+240,SY+1225,"#ffd24a",16,220,{glow:true});say([["","Under the roots, wrapped in a leaf: a few old coins."],[S_,"Somebody was hiding here."]])},name:"Look under the roots"}];
 /* ---------- pieces: each is drawn once, at half size, in chunky pixels ---------- */
@@ -138,7 +138,7 @@ function piece1(p){if(p.bar&&STORY.flags.ch2)return;const x=SX+p.x,y=SY+p.y;if(!
   else if(p.k=="snag"){shadow(x,y-4,40,.36);put(SNAG[p.v],x,y+8)}
   else if(p.k=="home"){const w=[116,122,250,104,130][p.v],u=.8+.12*Math.sin(time*3+p.x)+.06*Math.sin(time*11+p.x);shadow(x,y-6,w,.4);if(p.v!=2)behind(p,x,y,80,p.v==3?250:p.v==4?470:360);const K=HOMES[p.v];if(p.m){g.save();g.translate(Math.round(x),0);g.scale(-1,1);put(K,0,y+8);g.restore()}else put(K,x,y+8);g.globalAlpha=1;for(const[a,b,r]of HLIT[p.v])glow(x+(p.m?-a:a),y+b,r,"#ffa348",.42*u)}
   else if(p.k=="bush"){shadow(x,y-3,46,.3);put(BUSH[p.v],x+Math.round(Math.sin(time*1.4+p.x)*1.2+TF.wind*5),y+6)}
-  else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0;shadow(x,y-2,70,.25);g.translate(j,0);put(PILE,x,y+12)}
+  else if(p.k=="pile"){const k=cats[0],in_=k&&Math.hypot(k.x-x,(k.y-y)*1.5)<56,j=in_&&Math.hypot(k.vx,k.vy)>30?Math.sin(time*30)*2:0,V=typeof LV!=="undefined"&&p.id&&LV.shape(p.id);shadow(x,y-2,70,.25);/* he is in it: it swells, heaves and trembles (leaves.js) */if(V){g.translate(x+V[2],y+12);g.scale(V[0],V[1]);g.translate(-x,-y-12)}else g.translate(j,0);put(PILE,x,y+12)}
   g.restore()}
 /* Every decorative placement, including the original generated forest, now belongs to
    the editor's map data. Stable IDs ensure old drafts migrate once and deletions stay deleted.
@@ -153,7 +153,7 @@ const TF_TYPES={
  pile:{keys:["tfLeaves"],names:["Leaf pile"],size:v=>[144,68],foot:v=>[]},
  home:{keys:["tfHome","tfHome2","tfHome3","tfHome4","tfHome5"],names:["Tree house","Tree house II","Hollow log house","Tree house IV","Tall tree house"],size:v=>[HOMES[v].width*2,HOMES[v].height*2],foot:v=>[[0,-10,[62,66,215,58,62][v],[22,22,20,20,22][v]]]}
 };
-for(const [k,D] of Object.entries(TF_TYPES))D.keys.forEach((id,v)=>{const[w,h]=D.size(v);KIT[id]={n:D.names[v],tab:"scenery",wild:1,room:"timber",w,h,feet:D.foot(v),tfKind:k,tfVariant:v,draw:(x,y,t={},o={})=>piece1(Object.assign(t,{k,v,x:x-SX,y:y-SY,m:o.m,preview:!!window.EDITOR}))}});
+for(const [k,D] of Object.entries(TF_TYPES))D.keys.forEach((id,v)=>{const[w,h]=D.size(v);KIT[id]={n:D.names[v],tab:"scenery",wild:1,room:"timber",w,h,feet:D.foot(v),tfKind:k,tfVariant:v,draw:(x,y,t={},o={})=>piece1(Object.assign(t||{},{k,v,id:o.id,x:x-SX,y:y-SY,m:o.m,preview:!!window.EDITOR}))}});
 const original=PR.filter(p=>!p.bar),barriers=PR.filter(p=>p.bar);
 MK.timberDefaults=original.map((p,i)=>({id:"tf-original-"+i,k:TF_TYPES[p.k].keys[p.v||0],x:p.x,y:p.y,...(p.m?{m:1}:{}),...(p.far?{far:1}:{}),feet:p.feet||[]}));
 MK.data=MK.fix(MK.data);
@@ -243,28 +243,35 @@ lightPass=(f=>()=>{f();if(!STORY.on||STORY.room!="timber")return;sunRays();
   for(const x of[HOLLOW[0]+32,HOLLOW[2]-32])glow(SX+x,SY+348,60,"#7affc0",.22*(TF.roof==null?1:TF.roof));
   for(let i=0;i<6;i++){const x=SX+1210+i*68,y=SY+300+(i%2)*6,a=1-(TF.roof==null?1:TF.roof);if(a>.05){glow(x,y,34,"#7affc0",.4*a);g.globalAlpha=a;px(g,x-3,y-2,2,6,"#d8f8e8");px(g,x-7,y-6,10,5,"#58d8a0");px(g,x+7,y+1,2,5,"#d8f8e8");px(g,x+4,y-1,8,4,"#46b888");g.globalAlpha=1}}})(lightPass);
 /* ---------- the bowl of leaves ---------- */
-/* no drinking here: he hops in, turns round once, curls up and lets the leaves bury him. They spin up into the light, and he comes out whole */
+/* no drinking here: he crouches, leaps high, tips over and goes in head first. Then his ears come up, he curls round once and lets the leaves bury him. They spin up into the light, and he leaps out whole.
+   NT: when he leaves the ground, lands, looks up, leaps out, stands. His place on the ground is k.x, k.y and his height is k.z; the pictures come from leaves.js (LV.pose) */
+const NT=[.24,1.04,1.34,5.2,5.78];
+const bowlClip=()=>{const x=SX+BOWL[0],y=SY+BOWL[1]-48;g.rect(x-400,y-500,800,500);g.ellipse(x,y,84,31,0,0,Math.PI)};
 function nestIn(){const k=cats[0],s=k.x-SX<BOWL[0]?-1:1,first=!STORY.flags.nest;if(TF.nest)return;const go=()=>{STORY.mode="nest";TF.nest={t:0,s,hp:k.hp,n:0,x:k.x-SX,y:k.y-SY,first}};first?say([["","A bowl, cut from the stump of the oldest tree in the forest. No water in it."],[S_,"...Good."]],go):go()}
-stStep=(f=>dt=>{const N=TF.nest;if(!STORY.on||STORY.room!="timber"||!N||STORY.fadeTo)return f(dt);const k=cats[0],t0=N.t,t=N.t+=dt,at=v=>t0<v&&t>=v,bx=BOWL[0],by=BOWL[1]-26,T=5.4;STORY.t+=dt;STORY.dt=dt;STORY.near=null;k.inv=Math.max(k.inv,.3);k.vx=k.vy=0;STORY.look={x:SX+bx,y:SY+by-10,z:1.7};
-  const hop=(a,b,u,h)=>{k.x=STORY.px=SX+lerp(a[0],b[0],u);k.y=STORY.py=SY+lerp(a[1],b[1],u)-Math.sin(u*Math.PI)*h};N.in=t>.62&&t<4.75;
-  if(t<.62)hop([N.x,N.y],[bx,by],t/.62,70);else if(t<4.75){k.x=STORY.px=SX+bx;k.y=STORY.py=SY+by}else hop([bx,by],[bx+N.s*124,BOWL[1]+62],clamp((t-4.75)/.5,0,1),64);
-  k.over=t<5.25?60:0;if(at(.62)){noise(.2,.06,2600);kick(k.x,k.y+4,22,170)}
-  for(let i=0;i<k.mhp;i++)if(at(2.2+i*.55)){tone(392+i*130,.4,"triangle",.05,90);kick(k.x,k.y,8,220);if(N.hp+i<k.mhp){k.hp=Math.min(k.mhp,N.hp+i+1);floatText(k.x,k.y-84,"+1 HEART","#ffb060",true)}}
-  if(at(4.75)){noise(.25,.06,3000);kick(k.x,k.y,40,300);ring(k.x,k.y,200,"#ffd98a",.8,5);tone(784,.7,"triangle",.05,200);addShake(2)}
-  if(t>=T){k.hp=k.mhp;TF.nest=null;k.over=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back();STORY.flags.nest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
-drawCat=(f=>k=>{const N=TF.nest;if(!N||STORY.room!="timber"||k!==cats[0]||N.t<.8||N.t>4.75)return f(k);const S=AN.black&&AN.black.ko;if(!S)return f(k);const u=clamp((N.t-.8)/.7,0,1);{const x=SX+BOWL[0],y=SY+BOWL[1]-28;g.save();/* nothing of him shows through the front of the bowl */g.beginPath();g.rect(x-200,y-260,400,260);g.ellipse(x,y,84,32,0,0,Math.PI);g.clip();sprite(S,k.x+4,k.y+2-u*4,0,1,Math.round(5+u*10),1.7);g.restore()}})(drawCat);
+stStep=(f=>dt=>{const N=TF.nest;if(!STORY.on||STORY.room!="timber"||!N||STORY.fadeTo)return f(dt);const k=cats[0],t0=N.t,t=N.t+=dt,at=v=>t0<v&&t>=v,bx=BOWL[0],by=BOWL[1]-34,T=NT[4],V=typeof LV!=="undefined"?LV:{},d0=Math.sign(bx-N.x)||1;STORY.t+=dt;STORY.dt=dt;STORY.near=null;k.inv=Math.max(k.inv,.3);k.vx=k.vy=0;STORY.look={x:SX+bx,y:SY+by-10,z:1.7};
+  const hop=(a,b,u,h)=>{k.x=STORY.px=SX+lerp(a[0],b[0],u);k.y=STORY.py=SY+lerp(a[1],b[1],u);k.z=Math.sin(u*Math.PI)*h};N.in=t>NT[1]&&t<NT[3];V.pose=null;
+  if(t<NT[1]){const m=Math.hypot(bx-N.x,by-N.y)||1,u=clamp((t-NT[0])/(NT[1]-NT[0]),0,1),q=clamp((u-.36)/.5,0,1);k.fx=(bx-N.x)/m;k.fy=(by-N.y)/m;hop([N.x,N.y],[bx,by],u,150);
+    V.pose=t<NT[0]?{fr:t/NT[0]*2.9,sq:1-.28*Math.sin(t/NT[0]*Math.PI/2)}:{fr:4+u*6,sq:u<.2?1.18:1,rot:d0*q*q*(3-2*q)*2.5,sink:clamp((u-.84)/.16,0,1)*34,clip:u>.7?bowlClip:null,noShadow:u>.5};
+    if(at(NT[0])){tone(420,.12,"triangle",.055,320);noise(.12,.03,1400);burst(k.x,k.y+8,"#eadfc8",12,160,{life:.35,size:5})}}
+  else if(t<NT[3]){k.x=STORY.px=SX+bx;k.y=STORY.py=SY+by;k.z=0}
+  else{const u=clamp((t-NT[3])/(NT[4]-NT[3]),0,1),q=clamp(u/.6,0,1);k.fx=N.s;k.fy=.3;hop([bx,by],[bx+N.s*124,BOWL[1]+62],u,104);V.pose={fr:u<.88?4+u*7:11,sq:u<.2?1.18:1,rot:-N.s*(1-q)*(1-q)*.5,sink:(1-Math.min(1,u*4))*34,clip:u<.22?bowlClip:null,noShadow:u<.5}}
+  k.over=t<T-.1?110:0;if(at(NT[1])){noise(.34,.08,2400);noise(.14,.04,5200);tone(104,.16,"sine",.07,-44);addShake(5);kick(k.x-40,k.y,18,330);kick(k.x,k.y,26,430);kick(k.x+40,k.y,18,330);for(let i=0;i<36;i++){const a=rnd(-2.7,-.44);P({x:k.x+rnd(-50,50),y:k.y-rnd(0,14),vx:Math.cos(a)*rnd(90,480),vy:Math.sin(a)*rnd(200,620),grav:680,life:rnd(.7,1.3),size:rnd(4,9),col:pick(["#ffd24a","#fff0a0","#e09a2a","#e07a2c","#c8402a"]),shape:"q",drag:.98})}}if(at(NT[2])){noise(.1,.03,2200);kick(k.x,k.y,6,120)}
+  for(let i=0;i<k.mhp;i++)if(at(2.6+i*.55)){tone(392+i*130,.4,"triangle",.05,90);kick(k.x,k.y,8,220);if(N.hp+i<k.mhp){k.hp=Math.min(k.mhp,N.hp+i+1);floatText(k.x,k.y-84,"+1 HEART","#ffb060",true)}}
+  if(at(NT[3])){noise(.25,.06,3000);kick(k.x,k.y,40,300);ring(k.x,k.y,200,"#ffd98a",.8,5);tone(784,.7,"triangle",.05,200);addShake(2)}
+  if(t>=T){k.hp=k.mhp;TF.nest=null;k.over=0;k.z=0;V.pose=null;k.sq=.74;k.sqv=0;STORY.look=null;STORY.mode="play";STORY.hold=true;back();STORY.flags.nest=1;STORY.flags.tfat="leaf";floatText(k.x,k.y-80,"All hearts full","#ffd98a",true);if(N.first)say([["","Warm all the way through. If he falls, he'll wake here."]])}})(stStep);
+drawCat=(f=>k=>{const N=TF.nest;if(!N||STORY.room!="timber"||k!==cats[0]||N.t<NT[1]||N.t>NT[3])return f(k);if(N.t<NT[2])return;const S=AN.black&&AN.black.ko;if(!S)return f(k);const u=clamp((N.t-NT[2]-.5)/.7,0,1),up=clamp((N.t-NT[2])/.22,0,1);g.save();/* nothing of him shows through the front of the bowl */g.beginPath();bowlClip();g.clip();sprite(S,k.x+4,k.y+lerp(64,6,up*(2-up))-u*4,0,1,Math.round(5+u*10),1.7);g.restore()})(drawCat);
 /* the leaves that bury him, and the ones that wheel round him, over everything */
-drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")return;if(N&&N.in){const x=SX+BOWL[0],y=SY+BOWL[1]-24,u=clamp((N.t-1.1)/1,0,1)*clamp((4.75-N.t)*5,0,1);for(let i=0;i<70*u;i++){const a=i*2.4,q=Math.sqrt(i/70);leaf(Math.round(x+Math.cos(a)*q*62),Math.round(y+Math.sin(a)*q*20-8*(1-q)-2),i,LC[i%8])}
-    for(let i=0;i<80;i++){const v=clamp((N.t-1.6-i*.012)/.6,0,1)*clamp((4.9-N.t)*3,0,1);if(v<=0)continue;const h=(i*13.7+N.t*70)%190,a=N.t*(4+h*.006)+i*.9,r=(46+h*.34)*v;g.globalAlpha=v*clamp((190-h)/60,0,1);g.save();g.translate(Math.round(x+Math.cos(a)*r),Math.round(y+16-h+Math.sin(a)*r*.34));g.scale(1.35,1.35);leaf(0,0,a,i%3?"#fff0a0":LC[i%8]);g.restore()}g.globalAlpha=1}})(drawGhosts);
+drawGhosts=(f=>()=>{f();const N=TF.nest;if(!STORY.on||STORY.room!="timber")return;if(N&&N.in){const x=SX+BOWL[0],y=SY+BOWL[1]-38,u=clamp((N.t-2)/1,0,1)*clamp((NT[3]-N.t)*5,0,1);for(let i=0;i<70*u;i++){const a=i*2.4,q=Math.sqrt(i/70);leaf(Math.round(x+Math.cos(a)*q*62),Math.round(y+Math.sin(a)*q*20-8*(1-q)-2),i,LC[i%8])}
+    for(let i=0;i<80;i++){const v=clamp((N.t-2.3-i*.012)/.6,0,1)*clamp((NT[3]+.15-N.t)*3,0,1);if(v<=0)continue;const h=(i*13.7+N.t*70)%190,a=N.t*(4+h*.006)+i*.9,r=(46+h*.34)*v;g.globalAlpha=v*clamp((190-h)/60,0,1);g.save();g.translate(Math.round(x+Math.cos(a)*r),Math.round(y+16-h+Math.sin(a)*r*.34));g.scale(1.35,1.35);leaf(0,0,a,i%3?"#fff0a0":LC[i%8]);g.restore()}g.globalAlpha=1}})(drawGhosts);
 /* ---------- every moment ---------- */
 function fall(T){T.fell=1;T.t=0;STORY.look={x:SX+T.x+174,y:SY+T.y-26,z:1.05};tone(90,1.1,"sawtooth",.05,-40);noise(1,.05,500);floatText(SX+T.x,SY+T.y-120,"TIMBER!","#ffd98a",true)}
 function landed(T){T.fell=2;T.t=0;STORY.flags[T.flag]=1;if(!R.more.includes(T.log))R.more.push(T.log);GND.room=null;WAYS.room=null;addShake(16);SFX.boom&&SFX.boom();tone(44,.7,"sine",.16,-14);for(let i=0;i<9;i++)kick(SX+T.x+34+i*44,SY+T.y+4,7,260);burst(SX+T.x+374,SY+T.y+4,"#c89a58",18,300,{life:.7,size:6});gust(SX+T.x+214,SY+T.y+4,400,0,-60,300);
   /* whoever stands where it lands wishes he did not */for(const d of dogs)if(!d.dead&&d.x>SX+T.x+254&&d.x<SX+T.x+474&&Math.abs(d.y-SY-T.y)<54){if(d.nap)ambWake(d.gp,d);dmgDog(d,7,cats[0],260,0,"bomb");d.stun=2.4}}
 update=(f=>dt=>{const S=STORY.on&&STORY.room=="timber"&&state=="play",k=cats[0];let hid=false;const prevHide=TF.hide,was=S?dogs.map(d=>[d,d.see||0]):null;
-  if(S&&k){hid=!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&timberPieces().some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
+  if(S&&k){/* leaves.js knows when he has dived into one */hid=typeof LV!=="undefined"?LV.s=="in":!k.down&&!(k.atk>0)&&!k.rush&&!(k.dash>0)&&timberPieces().some(p=>p.k=="pile"&&Math.hypot(k.x-SX-p.x,(k.y-SY-p.y)*1.5)<56)}
   if(S)TF.hide=hid;f(dt);if(!S||!STORY.on||STORY.room!="timber")return;const e=Math.min(dt,.05);TF.wd=(TF.wd||0)+TF.wind*e*260;
   /* in a leaf heap nobody on watch sees him, unless he is right on top of him */
-  if(hid&&!AMBUSH&&!(typeof COOP!=="undefined"&&COOP.guest()))for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);if(hid&&!prevHide&&!AMBUSH)floatText(k.x,k.y-78,"Hidden","#d9e8a0");TF.hide=hid;
+  if(hid&&!AMBUSH&&!(typeof COOP!=="undefined"&&COOP.guest()))for(const[d,s]of was)if(d.nap&&dist(d,k)>58)d.see=Math.max(0,Math.min(d.see,s)-e*.8);TF.hide=hid;
   /* the forest breathes: now and then a gust, and somewhere far off another tree goes down */
   TF.creak-=e;if(TF.creak<0){TF.creak=rnd(13,22);TF.g=2.6;if(!AMBUSH&&!STORY.talk){tone(70,1.2,"sawtooth",.014,-26);setTimeout(()=>{if(STORY.on&&STORY.room=="timber"){tone(46,.6,"sine",.05,-10);noise(.5,.018,300)}},1300)}noise(1.6,.02,900)}
   if(!TF.open!=!STORY.flags.ch2){bars();for(const p of barriers)kick(SX+p.x,SY+p.y,9,260);addShake(6)}
