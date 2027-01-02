@@ -8,13 +8,13 @@
    The Player row swaps Shadow for any of the four cats. */
 (()=>{if(!/[?&]playground\b/.test(location.search))return;
 if(!MK.trying){location.replace(location.pathname+"?try=timber,5960,820&playground");return}
-const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
+const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["tmaw","Thunder Maw"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
 const FN=Object.fromEntries(FOES),
 /* how big each one stands, for its picture (the same sizes the map editor uses) */
-BOX={ronin:[76,104],breaker:[92,118],poodle:[84,122],dog:[84,84],pup:[62,62],ghost:[84,84],brute:[96,106],boss:[150,178],maw:[150,216],witch:[96,140],longshot:[96,150],redhound:[180,246]},
+BOX={ronin:[76,104],breaker:[92,118],poodle:[84,122],dog:[84,84],pup:[62,62],ghost:[84,84],brute:[96,106],boss:[150,178],maw:[150,216],witch:[96,140],longshot:[96,150],tmaw:[190,180],redhound:[180,246]},
 TH={},tk=k=>k.split(":")[0],
 TIERS=[["novice","Novice"],["veteran","Veteran"],["champion","Champion"]];
-const ARENAS={timber:["Timberfall Forest",[["Red Hound's yard",5960,820],["First clearing",800,430],["Village in the trees",3440,640]]],stair:["Frostfall Peak",[["Purification Bowl",1778,960],["The clearing",420,640]]],pass:["The Iron Gate",[["The yard",1700,430]]]};
+const ARENAS={timber:["Timberfall Forest",[["Red Hound's yard",5960,820],["First clearing",800,430],["Village in the trees",3440,640]]],stair:["Frostfall Peak",[["Purification Bowl",1778,960],["The clearing",420,640]]],pass:["The Iron Gate",[["The yard",1700,430]]],divide:["Heaven's Divide",[["The royal courtyard",3200,1300],["The market",3200,3430]]]};
 const q=(location.search.match(/[?&]try=([\w.,-]+)/)||["",""])[1].split(","),room=ARENAS[q[0]]?q[0]:"timber";
 const KEY="kc_playground";let SV0={};try{SV0=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
 const foeQ=(location.search.match(/[?&]foe=([\w:]+)/)||[])[1];

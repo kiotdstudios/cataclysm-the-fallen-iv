@@ -90,12 +90,14 @@ stPortrait=(f=>(who,n,x,y)=>{if(who=="Biscuit")return face(1,0,x,y,112,PC[1].col
    - a blocked cut costs more breath, and they answer the first one, not the second
    - pressing attack while winded spoils the next parry, so hammering the button never parries by luck
    - Bone Breaker and Red Hound last longer, and everyone winds up a little faster */
+/* Heaven's Divide asks the same of him */
+const c2Hard=()=>STORY.on&&(STORY.room=="timber"||STORY.room=="divide");
 const HD={hp:{breaker:1.3,redhound:1.45},w:.9,sta:.09};
-slashHit=(f=>(k,d,s)=>{if(!c2On()||d.nap||s.src||!d.gm||isHw(d))return f(k,d,s);const real=k.upp||k.atkM>.4||k.rush,open=isOpen(k,d),wind=d.ai.st=="wind"||d.ai.st=="act";
+slashHit=(f=>(k,d,s)=>{if(!c2Hard()||d.nap||s.src||!d.gm||isHw(d))return f(k,d,s);const real=k.upp||k.atkM>.4||k.rush,open=isOpen(k,d),wind=d.ai.st=="wind"||d.ai.st=="act";
   if(!real&&!open&&s.dmg>=2){const n=k.atkM;s=Object.assign({},s,{dmg:1})}
   const b0=d.bkT>time?d.bk||0:0;if(!real&&!open&&!wind&&!(k.dash>0)){k.sta=Math.max(0,(k.sta==null?1:k.sta)-HD.sta);d.bkT=time+1.6;d.bk=Math.max(1,b0)}f(k,d,s)})(slashHit);
-startSlash=(f=>(k,kind="")=>{const w=k.swAt;f(k,kind);if(!c2On()||!AMBUSH)return;if(k.swAt===w){k.wdAt=time;k.fresh=false}else if(time-(k.wdAt==null?-9:k.wdAt)<.5)k.fresh=false})(startSlash);
-spawnDog=(f=>(t,at)=>{const n=dogs.length;f(t,at);if(!c2On())return;for(const d of dogs.slice(n)){const q=HD.hp[d.type];if(q)d.hp=d.max=Math.round(d.max*q)}})(spawnDog);
-startAtk=(f=>(d,ty,t)=>{f(d,ty,t);if(!c2On()||!d.gm||isHw(d))return;const w=d.ai.w;d.ai.w=Math.max(.34,w*HD.w);for(const z of zones)if(z.o===d&&!z.done&&z.slam&&z.t==w)z.t=z.m=d.ai.w})(startAtk);
+startSlash=(f=>(k,kind="")=>{const w=k.swAt;f(k,kind);if(!c2Hard()||!AMBUSH)return;if(k.swAt===w){k.wdAt=time;k.fresh=false}else if(time-(k.wdAt==null?-9:k.wdAt)<.5)k.fresh=false})(startSlash);
+spawnDog=(f=>(t,at)=>{const n=dogs.length;f(t,at);if(!c2Hard())return;for(const d of dogs.slice(n)){const q=HD.hp[d.type];if(q)d.hp=d.max=Math.round(d.max*q)}})(spawnDog);
+startAtk=(f=>(d,ty,t)=>{f(d,ty,t);if(!c2Hard()||!d.gm||isHw(d))return;const w=d.ai.w;d.ai.w=Math.max(.34,w*HD.w);for(const z of zones)if(z.o===d&&!z.done&&z.slam&&z.t==w)z.t=z.m=d.ai.w})(startAtk);
 if(/try=timber/.test(location.search))c2Load();
 
