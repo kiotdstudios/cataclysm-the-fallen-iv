@@ -8,10 +8,10 @@
    The Player row swaps Shadow for any of the four cats. */
 (()=>{if(!/[?&]playground\b/.test(location.search))return;
 if(!MK.trying){location.replace(location.pathname+"?try=timber,5960,820&playground");return}
-const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["tmaw","Thunder Maw"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
+const FOES=[["ronin","Blind Ronin"],["ronin:mini","Blind Ronin, easy moves"],["breaker","Bone Breaker"],["poodle","Crimson Thread"],["maw","Iron Maw"],["witch","Hollow Witch"],["longshot","Longshot"],["tmaw","Thunder Maw"],["oracle","Storm Oracle"],["redhound","Red Hound"],["dog","Hellhound"],["pup","Pup"],["ghost","Ghost"],["brute","Oni"],["boss","Oni Warlord"]];
 const FN=Object.fromEntries(FOES),
 /* how big each one stands, for its picture (the same sizes the map editor uses) */
-BOX={ronin:[76,104],breaker:[92,118],poodle:[84,122],dog:[84,84],pup:[62,62],ghost:[84,84],brute:[96,106],boss:[150,178],maw:[150,216],witch:[96,140],longshot:[96,150],tmaw:[190,180],redhound:[180,246]},
+BOX={ronin:[76,104],breaker:[92,118],poodle:[84,122],dog:[84,84],pup:[62,62],ghost:[84,84],brute:[96,106],boss:[150,178],maw:[150,216],witch:[96,140],longshot:[96,150],tmaw:[190,180],oracle:[200,250],redhound:[180,246]},
 TH={},tk=k=>k.split(":")[0],
 TIERS=[["novice","Novice"],["veteran","Veteran"],["champion","Champion"]];
 const ARENAS={timber:["Timberfall Forest",[["Red Hound's yard",5960,820],["First clearing",800,430],["Village in the trees",3440,640]]],stair:["Frostfall Peak",[["Purification Bowl",1778,960],["The clearing",420,640]]],pass:["The Iron Gate",[["The yard",1700,430]]],divide:["Heaven's Divide",[["The royal courtyard",3200,1300],["The market",3200,3430]]]};
@@ -70,7 +70,7 @@ PG.api={place:(...a)=>place(...a),reset:()=>reset(),clear:()=>clearAll(),remove:
 /* ---------- the fight log ---------- */
 function end(r){const F=PG.fight;if(!F)return;PG.fight=null;PG.log.unshift({r,t:PG.clock-F.t0,lost:F.lost,who:[...F.who].join(", ")});PG.log.length=Math.min(PG.log.length,10);draw()}
 /* ---------- drops: a beaten enemy leaves fish, and nothing else turns up ---------- */
-const BIG={maw:3,boss:3,redhound:3,witch:2,poodle:2,breaker:2};
+const BIG={oracle:3,maw:3,boss:3,redhound:3,witch:2,poodle:2,breaker:2};
 dropCoins=(f=>(d,by)=>{if(!PG.on||STORY.room!=room)return f(d,by);if(d.type=="puppet")return;for(let i=0;i<(BIG[d.type]||1);i++)drops.push(Object.assign(mkDrop(d.x+rnd(-30,30),d.y+rnd(-20,20),"fish"),{pg:1}))})(dropCoins);
 /* ---------- each frame ---------- */
 update=(f=>dt=>{if(!PG.on||!STORY.on||state!="play"||paused||STORY.room!=room)return f(dt);const k=cats[0];if(!k)return f(dt);if(PG.panel)return;dt*=PG.speed;
@@ -168,7 +168,7 @@ function draw(){if(!PG.ui)return;const U=PG.ui;U.innerHTML="";if(!PG.panel){U.ap
 /* ---------- start, once the try link has put Shadow in the room ---------- */
 const go=setInterval(()=>{if(!(STORY.on&&state=="play"&&STORY.room==room&&STORY.mode=="play"&&cats[0]))return;clearInterval(go);
   for(const n of["hwLoad","lsLoad","rhLoad","bkLoad","c2Load"])if(typeof window[n]=="function")window[n]();
-  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.hold=PG.panel?0:HOLD;PG.on=true;STORY.noGoal=true;if(PG.cat!=2)setCat(PG.cat);
+  Object.assign(STORY.flags,{wstone:1,tfgone:1});DM.i=PG.dm;ambWipe();arm();const k=cats[0];k.mhp=PG.hearts;k.hp=k.mhp;home();for(const e of PG.list)put(e);PG.wakeAt=PG.clock+1;PG.hold=PG.panel?0:HOLD;PG.on=true;STORY.noGoal=true;/* a link with a dog in it finds him already there */if(FN[foeQ]&&!PG.list.some(e=>e.t==foeQ.split(":")[0])&&stFree(SX+PG.spot[0],SY+PG.spot[1]-210))place(PG.spot[0],PG.spot[1]-210);if(PG.cat!=2)setCat(PG.cat);
   for(const a of document.querySelectorAll("a"))if(/Back to the editor/.test(a.textContent))a.remove();
   const s=document.createElement("style");s.textContent=css;document.head.append(s);PG.ui=document.createElement("div");document.body.append(PG.ui);draw();setInterval(()=>{const a=document.activeElement;if(a&&a.tagName=="INPUT"&&PG.ui.contains(a))return;if(PG.panel&&!PG.placing||PG.fight)draw()},250)},120);
 })();

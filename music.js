@@ -36,7 +36,7 @@ function muStep(t,n,sp){const L=MU.L,b=n%16,bar=Math.floor(n/16)%8,r=ROOT[bar],B
 function muHeat(){if(state!="play")return 0;if(STORY.on)return window.AMBUSH?1+(combo>=3)+(combo>=8)+(combo>=15):0;if(PICK.on)return 1;return 1+(combo>=3)+(combo>=8)+(combo>=15)+(combo>=25)}
 let muLast=0;
 function muTick(){if(!AC||AC.state!="running")return;if(!MU.on){if(!MU.vol)return;muBuild()}
-  const now=performance.now(),dt=Math.min(.3,(now-muLast)/1000||.05),t=AC.currentTime;muLast=now;MU.boss=state=="play"&&dogs.some(d=>d.type=="boss"||d.type=="poodle"||(d.type=="maw"||d.type=="redhound")&&!d.nap);
+  const now=performance.now(),dt=Math.min(.3,(now-muLast)/1000||.05),t=AC.currentTime;muLast=now;MU.boss=state=="play"&&dogs.some(d=>d.type=="boss"||d.type=="poodle"||(d.type=="oracle"||d.type=="maw"||d.type=="redhound")&&!d.nap);
   const H=Math.max(muHeat(),MU.boss&&!STORY.on?3:0);MU.heat=H>MU.heat?H:Math.max(H,MU.heat-dt*.42);for(let i=1;i<6;i++){const w=clamp(MU.heat-i+1,0,1);MU.L[i]+=(w-MU.L[i])*(1-Math.exp(-dt*(w>MU.L[i]?5:2.2)))}
   const slowed=chrono>0&&state=="play",quiet=document.hidden&&!NET.role?0:paused?.4:state=="over"?.5:STORY.on&&STORY.talk?.6:1;MU.g.gain.setTargetAtTime(MUV[MU.vol]*quiet,t,.18);MU.f.frequency.setTargetAtTime(paused?650:slowed?520:state=="over"?1100:9500,t,slowed?.05:.25);
   if(!MU.vol){MU.at=0;return}if(MU.at<t-.2){MU.at=t+.06}

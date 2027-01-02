@@ -63,7 +63,7 @@ function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=
   const dot=(a,b,col,r=3)=>{g.fillStyle=col;g.beginPath();g.arc(xx(a),yy(b),r,0,TAU);g.fill()};
   for(const s of SPOTS[STORY.room]||[])if(!s.when||s.when(STORY.flags))dot(s.x,s.y,s.name.includes("Rest")?"#78dfac":"#e5c66a",3);
   if(STORY.room==="timber"&&marketVisible()){const mx=xx(PROV.x),my=yy(PROV.y+40);if(mx>=x&&mx<=x+w&&my>=y&&my<=y+h){dot(PROV.x,PROV.y+40,"#162e3a",9);g.strokeStyle="#7ce1e7";g.lineWidth=1.5;g.stroke();icon("fish",mx,my,16)}}
-  for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);const mate=typeof COOP!=="undefined"?COOP.guest():null;if(mate)dot(mate.x-SX,mate.y-SY,PC[mate.c].glow,5);
+  for(const d of dogs)if(!d.dead&&!d.nap)dot(d.x-SX,d.y-SY,"#ff625e",4);if(typeof OR!=="undefined")for(const q of OR.fake)dot(q.x-SX,q.y-SY,"#ff625e",4);const mate=typeof COOP!=="undefined"?COOP.guest():null;if(mate)dot(mate.x-SX,mate.y-SY,PC[mate.c].glow,5);
   g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.atan2(k.fy,k.fx));g.fillStyle="#fcf2d5";g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-3,0);g.lineTo(-5,5);g.closePath();g.fill();g.restore();g.restore()}
 drawHUD=(f=>()=>{f();if(!STORY.on||!STORY.flags.woke||STORY.talk||STORY.card||STORY.fade>.15||!cats[0]||paused)return;
   if(STORY.mode=="play"){storyMini();if(STORY.room==="timber"&&marketVisible()&&!AMBUSH&&Math.hypot(cats[0].x-SX-PROV.x,cats[0].y-SY-PROV.y)<480){const [mx,my]=stScreen(SX+PROV.x,SY+PROV.y-110);if(mx>95&&mx<W-95&&my>145&&my<H-80){nine("btn",mx-82,my-19,164,37,1);icon("fish",mx-60,my,24);txt("FISHMONGER",mx+10,my+5,15,"#c9fafe")}}/* the fish count now lives in the D-pad item bar (dpad_hud.js) */}

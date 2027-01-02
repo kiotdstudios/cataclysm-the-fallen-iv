@@ -8,7 +8,7 @@ const run=s=>vm.runInContext(s,ctx);
 run(read("mapkit.js"));run(read("enemy_stats.js"));const ES=run("ESTATS");
 
 /* the table starts from the combat engine's own numbers */
-const duel=read("duel.js").match(/const DUEL=(\{.*?\}\});/)[1],DUEL=vm.runInNewContext("("+duel+")");DUEL.longshot={hp:20,gd:2};DUEL.tmaw={hp:26,gd:3};
+const duel=read("duel.js").match(/const DUEL=(\{.*?\}\});/)[1],DUEL=vm.runInNewContext("("+duel+")");DUEL.longshot={hp:20,gd:2};DUEL.tmaw={hp:26,gd:3};DUEL.oracle={hp:64,gd:5};
 for(const t in DUEL)assert.deepEqual([ES.base[t].hp,ES.base[t].gd],[DUEL[t].hp,DUEL[t].gd],t);
 assert.match(read("longshot.js"),/DUEL\.longshot=\{hp:20,gd:2\}/);assert.match(read("thunder.js"),/DUEL\.tmaw=\{hp:26,gd:3\}/);
 assert.deepEqual(["maw","boss","redhound","witch"].map(t=>ES.base[t].dmg),[1,1,1,1]);/* Diel 12-31: bosses hit for 1 heart, regular dogs half */for(const t of["pup","dog","ghost","brute","ronin","breaker","longshot","poodle","puppet"])assert.equal(ES.base[t].dmg,.5,t);
