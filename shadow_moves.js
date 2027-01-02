@@ -111,7 +111,7 @@ drawLocks=(f=>()=>{f();for(const T of SM.trails)drawTrail(T);for(const S of SM.s
   /* off the story, a small moon under each cat fills back in while it rests */
   if(!STORY.on)for(const k of cats)if(k.rcd>0&&!k.down){const u=1-k.rcd/rushRest(k);g.save();g.globalAlpha=.75;g.strokeStyle="#1a0f0a";g.lineWidth=5;g.beginPath();g.arc(k.x,k.y+10,24,-Math.PI/2,-Math.PI/2+TAU*u);g.stroke();g.strokeStyle=PC[k.c].glow;g.lineWidth=3;g.stroke();g.restore()}})(drawLocks);
 /* ---------- the HUD: the spell and the stance, bottom right ---------- */
-drawHUD=(f=>()=>{f();if(!STORY.on||state!="play")return;const k=cats[0];if(!k||!rushKnown(k)||STORY.card||STORY.mode!="play"||TOUCH.on&&!pads().length)return;
+drawHUD=(f=>()=>{f();if(!STORY.on||state!="play")return;const k=cats[0];if(!k||!rushKnown(k)||STORY.card||STORY.talk||STORY.mode!="play"||TOUCH.on&&!pads().length)return;
   const X=TOUCH.on?W-86:W-300,Y=TOUCH.on?210:H-84,S=stCol(k),rest=k.rcd>0,u=rest?1-k.rcd/rushRest(k):1,ping=time-(SM.ping[k.i]??-9);
   g.save();g.translate(X,Y);const z=1+(ping<.3?Math.sin(ping/.3*Math.PI)*.22:0);g.scale(z,z);
   g.fillStyle="rgba(10,8,14,.82)";g.beginPath();g.arc(0,0,38,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle="#1a0f0a";g.stroke();
