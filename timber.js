@@ -71,6 +71,7 @@ const DOWN=[];for(const[L,r]of[[150,17],[104,13],[200,24]]){const[k,c]=mkc(L+r*2
   for(let y=-r;y<=r;y++)for(let x=-r*.55;x<=r*.55;x++){const q=Math.hypot(x/(r*.55),y/r);if(q<=1)px(c,x+r*.6+3,y+r+4,1,1,q>.88?BARK[2]:WOOD[(Math.floor(q*r*.55)%2)+1])}DOWN.push(k)}
 const STUMP=[];for(const w of[30,46]){const[k,c]=mkc(w+34,w*.5+34),cx=k.width/2,ty=w*.22+3;trunk(c,cx,ty,k.height-3,w,{moss:1});for(let y=-w*.22;y<=w*.22;y++)for(let x=-w/2;x<=w/2;x++){const q=Math.hypot(x/(w/2),y/(w*.22));if(q<=1)px(c,cx+x,ty+y,1,1,q>.9?BARK[3]:WOOD[(Math.floor(q*w*.22)%2)+1+(x<0&&q<.5?1:0)])}STUMP.push(k)}
 const PILE=(()=>{const[k,c]=mkc(72,34);for(let i=0;i<900;i++){const a=R0()*Math.PI,q=Math.sqrt(R0()),P=AUT[(R0()*4)|0],y=32-Math.sin(a)*q*26,x=36+Math.cos(a)*q*34;px(c,x,y,2+(R0()<.4),1+(R0()<.5),P[clamp(Math.round(3.2-(y-6)/9+R0()-.5),0,3)])}return k})();
+for(const k of[...TREE.flatMap(t=>[t.tk,t.ck]),...GIANT,...SNAG,...BUSH,...DOWN,...STUMP,PILE])still(k);/* see stage.js: a wood of these is slow to draw otherwise */
 /* the bowl: a stump split and hollowed by hand long ago, held up by its own roots, full of leaves that glow */
 const BOWLP=(()=>{const[k,c]=mkc(150,92);for(const s of[-1,1])for(let r=0;r<3;r++)for(let i=0;i<46;i++){const u=i/46,x=75+s*(36+i*(.55+r*.18)),y=58+r*5+u*u*20-Math.sin(u*Math.PI)*(8-r*2);for(let q=0;q<7*(1-u)+2;q++)px(c,x,y+q,1.5,1,BARK[q<2?4:q<4?3:1])}
   for(let y=0;y<44;y++){const u=y/44,w=104*(1-u*u*.42);for(let i=0;i<w;i++){const v=i/w,n=Math.sin(i*.8+Math.sin(y*.15));let s=v<.06||v>.94?0:v<.4?4:v<.7?3:2;if(n>.7)s=Math.max(0,s-1);px(c,75-w/2+i,40+y,1,1,BARK[s])}}
@@ -226,7 +227,7 @@ drawPetals=(f=>()=>{if(!STORY.on||STORY.room!="timber")return f();for(const q of
    slow clocks, and dust drifts down through the light. TRAY is the one soft streak texture, drawn sheared along the slant */
 const TRAY=(()=>{let c=null;return()=>{if(c)return c;c=document.createElement("canvas");c.width=64;c.height=256;const x=c.getContext("2d"),Hg=x.createLinearGradient(0,0,64,0);
   for(const[u,v]of[[0,0],[.18,.12],[.34,.5],[.5,1],[.66,.5],[.82,.12],[1,0]])Hg.addColorStop(u,"rgba(255,196,110,"+v+")");x.fillStyle=Hg;x.fillRect(0,0,64,256);
-  x.globalCompositeOperation="destination-in";const V=x.createLinearGradient(0,0,0,256);for(const[u,v]of[[0,0],[.22,.9],[.4,1],[.7,.5],[1,0]])V.addColorStop(u,"rgba(0,0,0,"+v+")");x.fillStyle=V;x.fillRect(0,0,64,256);return c}})();
+  x.globalCompositeOperation="destination-in";const V=x.createLinearGradient(0,0,0,256);for(const[u,v]of[[0,0],[.22,.9],[.4,1],[.7,.5],[1,0]])V.addColorStop(u,"rgba(0,0,0,"+v+")");x.fillStyle=V;x.fillRect(0,0,64,256);return typeof still=="function"?still(c):c}})();
 const RAYS=[[420,300,90],[860,300,120],[690,840,130],[1880,300,150],[2270,850,190],[2480,220,100]];
 function sunRays(){const T=TRAY(),H0=590;g.save();g.globalCompositeOperation="lighter";
   for(const[x,y,w]of RAYS){const a=(.075+.02*Math.sin(time*.5+x))*(1-TF.wind*.3),X=SX+x,Y=SY+y,top=Y-260,sh=-220+w*.25,mid=X+130+w*.5;if(!seen(X-60,Y+300,360,700))continue;

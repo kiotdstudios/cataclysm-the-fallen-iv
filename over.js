@@ -5,7 +5,7 @@ const OV={on:false,t:0,sel:0,quiet:0,armed:false,nb:false,thud:false,pop:9},OVSH
 {const s=document.createElement("style");s.textContent="body.ending #pad>*{display:none!important}";document.head.append(s)}
 function overBegin(){Object.assign(OV,{on:true,t:0,sel:0,quiet:0,armed:false,thud:false,pop:9});UI.overT=0;banner=null;callouts=[];TOUCH.t=TOUCH.a=TOUCH.h=TOUCH.run=false;TOUCH.x=TOUCH.y=0;
   OV.nb=score>0&&score>best;if(OV.nb){best=score;try{localStorage.setItem("bcw_best",score)}catch(e){}}
-  tone(220,.5,"sawtooth",.05,-120);tone(110,.9,"triangle",.09,-60)}
+  const f=()=>SFX.defeat();if(NET.dep!=null){NET.dep++;try{f()}finally{NET.dep--}/* every screen plays its own, so the host does not send it round */}else f()}
 const overWait=()=>NET.role=="client";
 const OVB=[["Fight again",()=>newGame()],["Choose cats",()=>toMenu()],["Shop",()=>shopToggle(true)],["Main menu",()=>{toMenu();goHome()}]];
 const overList=()=>overWait()?OVB.slice(2,3):NET.role?OVB.slice(0,3):OVB;

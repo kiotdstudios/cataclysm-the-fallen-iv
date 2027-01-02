@@ -1,7 +1,7 @@
 "use strict";
 /* Everything the map editor can put down that is not an enemy. KIT[kind]: n name, tab, w h its size on the map (for clicking), foot [rx,ry] the ground it blocks, light {r,col,y}, draw(x,y) with x,y the middle of its foot. */
 const PIECE={};/* trees, stones and lanterns from scenery.webp, kept once cut */
-function piece(k,sx,sy,w,h,from){if(PIECE[k])return PIECE[k];const im=STORY.img[from||"scenery"];if(!im||!im.complete||!im.naturalWidth)return null;const[q,c]=mkc(w,h);c.drawImage(im,sx,sy,w,h,0,0,w,h);return PIECE[k]=q}
+function piece(k,sx,sy,w,h,from){if(PIECE[k])return PIECE[k];const im=STORY.img[from||"scenery"];if(!im||!im.complete||!im.naturalWidth)return null;const[q,c]=mkc(w,h);c.drawImage(im,sx,sy,w,h,0,0,w,h);return PIECE[k]=still(q)}
 /* the shadow of a piece is made from its own outline: the lowest `low` rows of it, moved a little down and to the right, so it always touches the piece. Trees also get a faint round shade at the root */
 const SHADE={},WHOLE={},SP=12;
 /* is any of it on the screen? what is not is left out before the sorting */
@@ -14,7 +14,7 @@ const cut=(k,n,r,foot,o={})=>({n,tab:"scenery",wild:1,w:r[2]*2,h:r[3]*2,foot,dy:
   /* a bridge: the boards and the far rail lie under everybody (see stRoom), only the near rail is drawn in front */if(o.deck&&t&&t.near){const d=o.deck;g.save();g.imageSmoothingEnabled=false;g.drawImage(i,0,d,r[2],r[3]-d,Math.round(x-r[2]),Math.round(y-r[3]*2+(o.dy||8))+d*2,r[2]*2,(r[3]-d)*2);g.restore();return}
   /* a tall one thins out while Shadow is behind it */
   const b=cats[0],top=r[3]*2,hid=t&&top>130&&b&&b.y<y&&b.y>y-top+30&&Math.abs(b.x-x)<r[2]*.8;if(t)t.a=lerp(t.a==null?1:t.a,hid?.5:1,.12);
-  g.save();g.globalAlpha*=t?t.a:1;g.imageSmoothingEnabled=false;/* the piece and its shadow as one picture: a wood is a lot of trees */let b2=WHOLE[k];if(!b2){const sd=shade(k,i,o.low||10,o.root),[q,c]=mkc(sd.width,sd.height);c.drawImage(sd,0,0);c.drawImage(i,SP,SP);b2=WHOLE[k]=q}g.drawImage(b2,Math.round(x-r[2])-SP*2,Math.round(y-top+(o.dy||8))-SP*2,b2.width*2,b2.height*2);g.restore()}});
+  g.save();g.globalAlpha*=t?t.a:1;g.imageSmoothingEnabled=false;/* the piece and its shadow as one picture: a wood is a lot of trees */let b2=WHOLE[k];if(!b2){const sd=shade(k,i,o.low||10,o.root),[q,c]=mkc(sd.width,sd.height);c.drawImage(sd,0,0);c.drawImage(i,SP,SP);b2=WHOLE[k]=still(q)}g.drawImage(b2,Math.round(x-r[2])-SP*2,Math.round(y-top+(o.dy||8))-SP*2,b2.width*2,b2.height*2);g.restore()}});
 const made=(n,a,foot)=>({n,tab:"scenery",w:ART[a][0]*2,h:ART[a][1]*2,foot,draw:(x,y)=>{shadow(x,y+2,ART[a][0]*.9,.35);stArt(a,x,y+6)}});
 const dojo=(n,t,r,w,h,o={})=>({n,tab:"scenery",w,h,foot:t=="cushion"?null:[r,7],...o,draw:(x,y)=>_prop({t,x,y,r,w:0,grow:0,cut:false})});
 const KIT={

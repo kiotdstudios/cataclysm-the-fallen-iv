@@ -40,7 +40,7 @@ const FORGE=[{id:"f_coat",cost:2400,n:"Ember Coat",d:"Burning ground can't hurt 
   {id:"f_key",cost:3600,n:"Iron Key Edge",d:"Heavy slashes send a line of fire along the ground, like Iron Maw's cleaver.",ic:"ikey"}];
 /* their own pictures, once the sheet and the shop's icons are both there */
 (function art(){const im=STORY.img.camp;if(!im||!im.complete||!im.naturalWidth||ICN.ikey==null||!IMG.icons)return setTimeout(art,120);const S=IMG.icons,k=document.createElement("canvas"),n=S.width/48;k.width=S.width+192;k.height=48;const x=k.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(S,0,0);
-  [["ecoat",420,139,48,44],["ebomb",491,133,37,50],["etrail",560,139,24,42],["ekey",614,139,40,47]].forEach(([id,a,b,w,h],i)=>{const q=Math.min(1,46/Math.max(w,h));x.drawImage(im,a,b,w,h,(n+i)*48+24-w*q/2,24-h*q/2,w*q,h*q);ICN[id]=n+i;FORGE[i].ic=id});IMG.icons=k})();
+  [["ecoat",420,139,48,44],["ebomb",491,133,37,50],["etrail",560,139,24,42],["ekey",614,139,40,47]].forEach(([id,a,b,w,h],i)=>{const q=Math.min(1,46/Math.max(w,h));x.drawImage(im,a,b,w,h,(n+i)*48+24-w*q/2,24-h*q/2,w*q,h*q);ICN[id]=n+i;FORGE[i].ic=id});IMG.icons=still(k)})();
 const FG={open:false,i:0,msg:"",ny:0,kills:0,lines:[]};
 const fgOwn=id=>SAVE.own.includes(id),forgeOn=id=>STORY.on&&fgOwn(id);
 const fgTrader=()=>STORY.room=="pass"&&STORY.npcs?.find(n=>n.forge);

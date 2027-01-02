@@ -214,7 +214,7 @@ function buildPanel(){
   /* the button keeps its place inside the game screen: under Shop on the cat menu, centred below the choices on the home menu.
      Alone, it is only offered on those two menus; in a room it also shows the code while paused and on the results */
   const place=()=>{const home=state=="menu"&&STORY.page=="home"&&!NET.role;b.hidden=/claude/.test(location.hostname)||STORY.on||state!="menu"&&!(NET.role&&(paused||state=="over"))||typeof SHOP!="undefined"&&SHOP.open;if(b.hidden||TOUCH.on)return;
-    const r=c.getBoundingClientRect(),s=r.width/W,[x,y]=home||paused?[W/2,678]:state=="over"?[124,676]:[W-124,108];b.style.transform=`translate(${r.left+(x-104)*s}px,${r.top+(y-27)*s}px) scale(${s})`};
+    const r=c.getBoundingClientRect(),s=r.width/W,[x,y]=home?[W/2,670]:paused?[W/2,678]:state=="over"?[124,676]:[W-124,108];b.style.transform=`translate(${r.left+(x-104)*s}px,${r.top+(y-27)*s}px) scale(${s})`};
   addEventListener("resize",place);setInterval(()=>{place();const n=NET.conns.size;b.textContent=!NET.role?"Play online":NET.role=="host"?"Room "+NET.code+(n?"  +"+n:""):"Room "+NET.code},150)}
 function panelDraw(){
   if(!NP)return;NP.hidden=!NET.panel;if(!NET.panel)return;const s=document.createElement("section"),E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},B=(x,f)=>{const e=E("button",x);e.type="button";e.onclick=f;return e},row=(...a)=>{const r=E("div",null,"row");r.append(...a);return r},shut=()=>{NET.panel=false;panelDraw()};

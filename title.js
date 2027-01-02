@@ -2,6 +2,8 @@
 /* THE TITLE OPENER, once per visit. Shadow waits in the burnt village; any key, button or tap makes him draw, and his slash cuts the screen open onto the title,
    which then slides up into the home menu. Any press after that skips it. The first press is also what lets the browser play sound.
    Not shown when a link goes straight somewhere (?join, ?opening) or with ?notitle, which the tests use. */
+/* where the logo rests on the home menu, and how big: clear of the fights under it */
+const LOGO={z:.84,y:90},homeLogo=t=>{g.save();g.translate(W/2,LOGO.y);g.scale(LOGO.z,LOGO.z);g.translate(-W/2,-104);drawTitle(t);g.restore()};
 const OPN={on:!/[?&](join|opening|notitle|try)\b/.test(location.search),t:0,a:0,v:0,go:false,end:0,set:false,pd:null};
 {
   const CUT=3,T0=CUT+.46,OUT=T0+2.5,TR=.6;
@@ -60,8 +62,8 @@ const drum=(v,f=78)=>{tone(f,.55,"sine",v,-34);tone(f*1.9,.16,"triangle",v*.4,-6
     else if(t<OUT){if(t<CUT+1.15){scene(t);sx.drawImage(c,0,0,W,H)}title(t-T0);split(t-CUT);const fl=1-clamp((t-CUT)/.12,0,1);if(fl>0&&!calm){g.globalAlpha=fl*.55;g.fillStyle="#e9d8ff";g.fillRect(0,0,W,H);g.globalAlpha=1}}
     else{/* the logo climbs to its place while the menu fades in under it */
       if(!bare){bare=true;title(t-T0,false);sx.globalAlpha=1;sx.drawImage(c,0,0,W,H)}
-      const p=clamp((t-OUT)/TR,0,1),e=p*p*(3-2*p),z=lerp(1.27+.012*(t-T0),1,e);UI.menuT=.95+(t-OUT);OPN.hide=true;f();OPN.hide=false;
-      g.save();g.globalAlpha=1-e;g.drawImage(snap,0,0,W,H);g.restore();g.save();g.translate(W/2,lerp(342,104,e));g.scale(z,z);g.translate(-W/2,-104);drawTitle(t-T0);g.restore();if(p>=1)done()}
+      const p=clamp((t-OUT)/TR,0,1),e=p*p*(3-2*p),z=lerp(1.27+.012*(t-T0),LOGO.z,e);UI.menuT=.95+(t-OUT);OPN.hide=true;f();OPN.hide=false;
+      g.save();g.globalAlpha=1-e;g.drawImage(snap,0,0,W,H);g.restore();g.save();g.translate(W/2,lerp(342,LOGO.y,e));g.scale(z,z);g.translate(-W/2,-104);drawTitle(t-T0);g.restore();if(p>=1)done()}
     if(!OPN.go&&OPN.v>.8){g.save();g.globalAlpha=clamp((OPN.v-.8)*2,0,1)*(.8+.2*Math.sin(OPN.a*3.4));txt(TOUCH.on?"Tap to begin":"Press any button",W/2,H-22,28,"#ffe6b0");g.restore()}
     g.restore()})(drawMenu);
 }

@@ -54,17 +54,17 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
   goHome=()=>{STORY.page="home";STORY.on=false;UI.menuT=1.1;slots.forEach((q,n)=>{q.dev=null;q.ready=false;joined[n]=false})};
   function drawHome(){
     const t=UI.menuT;SHOP.hits=[];
-    drawDuels(t);drawTitle(t);
-    MODES.forEach((m,i)=>{const e=back((t-1.1-i*.12)/.55,1.5);if(t<1.1+i*.12)return;const on=STORY.pick==i,x=W/2+(i?1:-1)*268,y=548,CW=510,CH=132;
-      const lift=spr("hl"+i,on?-6:0),sc=spr("hs"+i,on?1.04:.96);
+    drawDuels(t);homeLogo(t);
+    MODES.forEach((m,i)=>{const e=back((t-1.1-i*.12)/.55,1.5);if(t<1.1+i*.12)return;const on=STORY.pick==i,x=W/2+(i?1:-1)*268,y=526,CW=510,CH=110;/* the logo, the fights, these two, the key hints and Play online (net.js) each have their own strip of the screen */
+      const lift=spr("hl"+i,on?-3:0),sc=spr("hs"+i,on?1.02:.97);
       g.save();g.translate(x,y+(1-e)*420+lift);g.rotate((1-e)*(i?.25:-.25));g.scale(sc,sc);g.globalAlpha=on?1:.84;
       if(on)glow(0,0,280,i?"#ff6a3a":"#b57cff",.32+.1*Math.sin(UI.rt*3));
       nine("panel",-CW/2,-CH/2,CW,CH,2);
       g.save();g.beginPath();g.rect(-CW/2+14,-CH/2+14,CW-28,CH-28);g.clip();
-      const px=-CW/2+84;if(i==0){glow(px,4,80,"#d9b8ff",.32);const A=wearAn(2,0),s=A&&A.idle;if(s)sprite(s,px+6,42,0,1,Math.floor(UI.rt*13)%s.n,1.5);else sprite(catSh(2,0),px,42,0,1,0,1.5)}
-      else{glow(px,4,80,"#ff6a3a",.32);icon("oni",px,2,92,Math.sin(UI.rt*2)*.08)}
+      const px=-CW/2+84;if(i==0){glow(px,4,70,"#d9b8ff",.32);const A=wearAn(2,0),s=A&&A.idle;if(s)sprite(s,px+6,36,0,1,Math.floor(UI.rt*13)%s.n,1.3);else sprite(catSh(2,0),px,36,0,1,0,1.3)}
+      else{glow(px,4,80,"#ff6a3a",.32);icon("oni",px,1,78,Math.sin(UI.rt*2)*.08)}
       g.restore();
-      txt(m.n,-CW/2+150,2,38,on?"#fff6da":"#e8d6c0","left");txt(i==0&&svGet()?"Saved at: "+REST[svGet().at].n:m.sub,-CW/2+150,33,16.5,on?"#ffd98a":"#b8a694","left");
+      txt(m.n,-CW/2+150,1,36,on?"#fff6da":"#e8d6c0","left");txt(i==0&&svGet()?"Saved at: "+REST[svGet().at].n:m.sub,-CW/2+150,30,16.5,on?"#ffd98a":"#b8a694","left");
       g.restore();if(STORY.sub==null&&STORY.dsub==null&&STORY.chap==null)inBox(x-CW/2,y-CH/2,CW,CH,()=>choose(i,firstOn()))});
     if(STORY.chap!=null)chPage(STORY.sub==null&&STORY.dsub==null,n=>{if(UI.rt-STORY.chapAt<.25)return;STORY.chap=n;choose(0,firstOn())});
     if(STORY.dsub!=null){const e=back(clamp((UI.rt-STORY.subAt)/.3,0,1),1.2);g.fillStyle="rgba(8,4,14,.72)";g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(.8+.2*e,.8+.2*e);nine("panel",-470,-140,940,290,2);txt("Choose your difficulty",0,-84,30,"#d9b8ff");
@@ -74,5 +74,5 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
       L.forEach((b,n)=>{const on=STORY.sub==n,x=(n-(L.length-1)/2)*(L.length>2?300:310),s=spr("sb"+n,on?1.05:.97);g.save();g.translate(x,14);g.scale(s,s);g.globalAlpha=on?1:.65;nine("btn",-138,-46,276,92,2);txt(b[0],0,-2,25,on?"#fff6da":"#e8d6c0");txt(b[1],0,26,15,on?"#ffd98a":"#a08e7c");g.restore();if(e>.8)inBox(W/2+x-138,H/2-32,276,92,()=>subPick(n,firstOn()))});
       g.restore();if(TOUCH.on)inBox(0,0,W,H/2-140,()=>{STORY.sub=null})}
     if(t>1.6){const u=out3((t-1.6)/.4);g.save();g.globalAlpha=u;
-      hintRow(STORY.wait?"Lighting the lanterns...":STORY.sub!=null||STORY.dsub!=null?(TOUCH.on?"Tap one, or tap above to go back":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm      [Esc]  Back"):STORY.chap!=null?(TOUCH.on?"Tap a chapter, or tap above to go back":pads().length?"[Stick]  Choose      "+pb("ok")+"  Open      "+pb("bk")+"  Back":"[A] [D]  Choose      [E] [Enter]  Open      [Esc]  Back"):TOUCH.on?"Tap a mode to begin":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm",W/2,TOUCH.on?668:644,22);g.restore()}}
+      hintRow(STORY.wait?"Lighting the lanterns...":STORY.sub!=null||STORY.dsub!=null?(TOUCH.on?"Tap one, or tap above to go back":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm      [Esc]  Back"):STORY.chap!=null?(TOUCH.on?"Tap a chapter, or tap above to go back":pads().length?"[Stick]  Choose      "+pb("ok")+"  Open      "+pb("bk")+"  Back":"[A] [D]  Choose      [E] [Enter]  Open      [Esc]  Back"):TOUCH.on?"Tap a mode to begin":pads().length?"[Stick]  Choose      "+pb("ok")+"  Confirm":"[A] [D]  Choose      [E] [Enter]  Confirm",W/2,TOUCH.on?634:618,22);g.restore()}}
 }

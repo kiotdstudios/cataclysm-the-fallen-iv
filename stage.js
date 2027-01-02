@@ -4,6 +4,13 @@
 const WW=1640,WH=1040,WALL=246,HOLE={x:410,y:44,w:820,h:176};
 let STG=null,props=[],debris=[],petals=[],blood=0,lampSwing=0;
 function mkc(w,h){const k=document.createElement("canvas");k.width=Math.ceil(w);k.height=Math.ceil(h);const x=k.getContext("2d");x.imageSmoothingEnabled=false;return[k,x]}
+/* A FINISHED PICTURE. Drawing one canvas onto another costs Chrome about a millisecond every time, however small it is, so a wood of 50 trees took 50 ms a frame (measured 2027-01-02).
+   still(k) makes a plain picture out of a canvas that will not change any more, and from then on that one is drawn instead (4 to 5 times faster). k itself still works for reading.
+   Use it for anything that is painted once and drawn often. Never for a canvas that is painted again later. They are made a few at a time, so nothing stutters. */
+const STILL=[];let stillT=0;
+function still(k){if(k&&!k.pic&&typeof createImageBitmap=="function"){STILL.push(k);if(!stillT)stillT=setTimeout(stillNext,0)}return k}
+function stillNext(){stillT=0;const t=performance.now();while(STILL.length&&performance.now()-t<4){const k=STILL.shift();try{createImageBitmap(k.getContext("2d").getImageData(0,0,k.width,k.height)).then(b=>{k.pic=b},()=>{})}catch(e){}}if(STILL.length)stillT=setTimeout(stillNext,12)}
+if(typeof CanvasRenderingContext2D!="undefined"){const D=CanvasRenderingContext2D.prototype,f=D.drawImage;D.drawImage=function(im,...a){return f.call(this,im&&im.pic||im,...a)}}
 function seeded(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
 function paw(x,cx,cy,s,sq=1){const e=(dx,dy,rx,ry)=>{x.beginPath();x.ellipse(cx+dx*s,cy+dy*s*sq,rx*s,ry*s*sq,0,0,Math.PI*2);x.fill()};e(0,.32,.52,.42);e(-.62,-.18,.2,.27);e(-.24,-.58,.21,.29);e(.24,-.58,.21,.29);e(.62,-.18,.2,.27)}
 function buildSky(red){
