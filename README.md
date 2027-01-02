@@ -31,6 +31,9 @@ The right stick aims, or picks another target while locked on. In menus Cross / 
 
 **PS5 browser** (or any browser with `?cursor`): the page never gets the controller there, so `cursor.js` plays the whole game with the cursor and Cross. The cat walks to the cursor, Cross attacks (hold for Heavy), Cross far from the cat dodges.
 
+## Playtime
+`playtime.js` reports how long the public game is really played and how far people get (no names, no cookies) to KIOTD's own server. It is silent in the editor, `?try`, `?playground`, `?opening`, `?noplaytime` and local copies. Open the game once with `?mine` to keep that browser's time apart as the maker's own.
+
 ## Combat
 - **Tap Attack**: 3-hit combo, each slash lunges forward with aim assist. The 3rd is a spin. Mash to chain.
 - **Heavy Attack**: one slow, wide cut for double damage.
