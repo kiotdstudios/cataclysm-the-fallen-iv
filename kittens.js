@@ -8,7 +8,7 @@ const KITTENS=[
   {n:"Kabo",at:[2896,1800],say:[["Kabo","I hid so well that nobody found me. For two days."],["Shadow","You win. Come home."]],home:"Is there food? I smelled food."},
   {n:"Suzu",at:[2450,4520],say:[["Suzu","The water is so loud. I couldn't hear if the dogs were coming."],["Shadow","They won't. Not while I'm here."]],home:"It's quiet here. Good quiet."},
   {n:"Mei",at:[7080,3506],say:[["Mei","The leaves kept me warm. Are the bad dogs gone?"],["Shadow","The ones that were in my way are."]],home:"Everybody's here. Everybody!"}];
-const KT_HOUSES=["houseD","houseC","houseB","houseA","houseS"],KT={img:new Image(),him:new Image(),L:[],trail:[],sc:null,mew:3,bar:0,puff:[]};KT.img.src="assets/story/kittens5.webp";KT.him.src="assets/story/houses2.webp";
+const KT_HOUSES=["houseD","houseC","houseB","houseA","houseS"],KT={img:new Image(),him:new Image(),L:[],trail:[],sc:null,mew:3,bar:0,puff:[]};KT.img.src="assets/story/kittens5.webp";KT.mv=new Image();KT.mv.src="assets/story/kittens_move.webp";KT.him.src="assets/story/houses2.webp";
 const ktF=i=>STORY.flags["kt"+i]||0,ktHome=()=>KITTENS.filter((_,i)=>ktF(i)==2).length,ktGuest=()=>typeof COOP!=="undefined"&&COOP.guest();
 const ktBuilt=k=>STORY.on&&!window.EDITOR&&(STORY.flags.kthome||0)>KT_HOUSES.indexOf(k);
 /* ---------- the mended houses: same spot, same door, whole again ---------- */
@@ -23,6 +23,9 @@ const ktPiece=k=>MK.data.rooms.village.things.find(o=>o.k==k);
 const ktWorld=()=>{const o=streamRegion(STORY.room);return o?[cats[0].x-SX+o.x,cats[0].y-SY+o.y]:null};
 const ktDraw=(i,f,x,y,z=2,fl=1,hop=0)=>{if(!KT.img.complete||!KT.img.naturalWidth)return;shadow(x,y+2,20-hop*.1,.34);g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y+4-hop));g.scale(fl,1);g.drawImage(KT.img,f*86,i*76,86,76,-42*z/1,-68*z,86*z,76*z);g.restore()};
 const KZ=1.5;
+/* walk and run cycles, kittens_move.webp: 96px cells, row 2i walk and 2i+1 run, 8 frames each (PixelLab 01-01). The cycle advances with distance, so feet do not slide. */
+const KT_RUN=290,ktDrawM=(i,run,f,x,y,z,fl)=>{const m=KT.mv;if(!m.complete||!m.naturalWidth)return false;shadow(x,y+2,20,.34);g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y+4));g.scale(fl,1);g.drawImage(m,f*96,(i*2+run)*96,96,96,-47*z,-80*z,96*z,96*z);g.restore();return true};
+function ktGait(q){const t=time,dt=q.gt==null?0:Math.min(.1,Math.max(0,t-q.gt));q.gt=t;const d=q.gx==null?0:Math.hypot(q.x-q.gx,q.y-q.gy);q.gx=q.x;q.gy=q.y;if(dt>0)q.spd=(q.spd||0)+(d/dt-(q.spd||0))*Math.min(1,dt*10);const run=(q.spd||0)>KT_RUN?1:0,stride=run?15:7;q.ph=((q.ph||0)+Math.min(d,40)/stride)%8;return run}
 function ktLoad(){KT.trail=[];const w=ktWorld();KT.L=KITTENS.map((q,i)=>{const s=ktF(i),h=ktPlay(i,0),v=streamRegion("village");return{i,s,x:s==1&&w?w[0]-20-i*8:s==2?h[0]+v.x:q.at[0],y:s==1&&w?w[1]+6:s==2?h[1]+v.y:q.at[1],fl:1,mv:0,a:rnd(0,9),hop:0}})}
 /* at home they play: everyone on a round of his own */
 const ktPlay=(i,t)=>{const[cx,cy,rx,ry,v]=[[700,560,120,46,.5],[700,560,120,46,.5],[470,640,70,34,-.6],[1010,620,90,30,.45],[860,470,60,26,-.5]][i],a=t*v+i*2.6;return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]};
@@ -30,8 +33,8 @@ stRoom=(f=>(r,at)=>{f(r,at);if(window.EDITOR)return;const w=ktWorld(),old=KT.L;i
   for(const q of KT.L){q.s=ktF(q.i);if(q.s==1&&w&&Math.hypot(q.x-w[0],q.y-w[1])>600){q.x=w[0]-24-q.i*6;q.y=w[1]+8;KT.trail=[]}
     const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,f:()=>ktShow(q)};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:()=>{const o=streamRegion(STORY.room);return o?q.y-o.y+SY:-9e4},set(){}});props.push(p)}})(stRoom);
 function ktShow(q){const o=streamRegion(STORY.room);if(!o||STORY.mode=="intro"||STORY.mode=="wake")return;const x=q.x-o.x+SX,y=q.y-o.y+SY;if(Math.abs(x-cam.x)>W/2/cam.z+80||Math.abs(y-cam.y)>H/2/cam.z+120)return;
-  const f=q.joy>0?7:q.s==0||q.scared?(time*1.4+q.i)%2|0:q.mv>0?3+((time*11+q.a)%4|0):2;
-  if(q.s==0){glow(x,y-22,58,"#ffe2a0",.22+.08*Math.sin(time*2.4+q.i))}ktDraw(q.i,f,x+(q.s==0?Math.sin(time*26)*.7:0),y,KZ,q.fl,q.joy>0?Math.abs(Math.sin(time*9))*20:0)}
+  const run=ktGait(q),f=q.joy>0?7:q.s==0||q.scared?(time*1.4+q.i)%2|0:2,moving=q.mv>0&&!(q.joy>0)&&q.s!=0&&!q.scared;
+  if(q.s==0){glow(x,y-22,58,"#ffe2a0",.22+.08*Math.sin(time*2.4+q.i))}if(moving&&ktDrawM(q.i,run,q.ph|0,x,y,KZ,q.fl))return;ktDraw(q.i,f,x+(q.s==0?Math.sin(time*26)*.7:0),y,KZ,q.fl,q.joy>0?Math.abs(Math.sin(time*9))*20:0)}
 /* ---------- finding one ---------- */
 function ktFound(i){const q=KT.L[i],K=KITTENS[i];if(!q||q.s)return;q.fl=cats[0].x-SX+streamRegion(STORY.room).x>q.x?1:-1;say(K.say,()=>{STORY.flags["kt"+i]=1;q.s=1;q.joy=1.1;KT.trail=[];const o=streamRegion(STORY.room),x=q.x-o.x+SX,y=q.y-o.y+SY;SFX.perfect&&SFX.perfect();ring(x,y-14,90,"#ffe2a0",.5,5);
   for(let n=0;n<18;n++)P({x:x+rnd(-14,14),y:y-rnd(0,50),vx:rnd(-130,130),vy:rnd(-210,-60),grav:220,life:rnd(.5,1),size:rnd(4,7),col:pick(["#ffe2a0","#fff6da","#ffb0c0"]),shape:"star",glow:true});floatText(x,y-92,K.n+" follows you home","#ffe2a0",true);svWrite(true)})}
