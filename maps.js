@@ -1835,7 +1835,8 @@ var MAPS={
  "throne":{
   "enemies":[
    {"g":"hd4","t":"marshal","x":430,"y":1010,"look":[0.5,1]},
-   {"g":"hd5","t":"marshal","x":946,"y":1010,"look":[-0.5,1]}],
+   {"g":"hd5","t":"marshal","x":946,"y":1010,"look":[-0.5,1]},
+   {"g":"oracle","t":"oracle","x":688,"y":650,"look":[0,1]}],
   "things":[
    {"id":"th0","k":"hdCol","x":232,"y":800},
    {"id":"th1","k":"hdCol","x":1144,"y":800},

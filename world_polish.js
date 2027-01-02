@@ -2,10 +2,10 @@
 /* Story-only quality-of-life: persistent heart rewards, travel, local map and provisions. */
 function storyMax(s,F=s&&s.flags||{}){
   // Migrate older saves: completed boss milestones imply their permanent reward.
-  const earned=3+Number(!!(F.heart_maw||F.amb_maw))+Number(!!(F.heart_redhound||F.amb_boss));
+  const earned=3+Number(!!(F.heart_maw||F.amb_maw))+Number(!!(F.heart_redhound||F.amb_boss))+Number(!!(F.heart_oracle||F.amb_oracle));
   return clamp(Math.max(earned,Number(s&&s.mhp)||3),3,MAXHP);
 }
-dropCoins=(f=>(d,by)=>{f(d,by);if(!STORY.on||!["maw","redhound"].includes(d.type))return;
+dropCoins=(f=>(d,by)=>{f(d,by);if(!STORY.on||!["maw","redhound","oracle"].includes(d.type)||d.type==="oracle"&&d.gp!=="oracle")return;
   const k=cats[0],F=STORY.flags,id="heart_"+d.type;
   if(!F[id]){F[id]=1;const max=storyMax(null,F);if(k.mhp<max){k.mhp=max;k.hp=Math.min(max,k.hp+1);floatText(k.x,k.y-100,"+1 MAX HEART","#ffb0b8",true);ring(k.x,k.y,155,"#ff627d",.55,7);SFX.perfect()}}
   // Clear the defeated boss's lingering damage before the same simulation tick can hit Shadow.

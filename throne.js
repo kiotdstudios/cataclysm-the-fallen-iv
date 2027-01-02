@@ -2,7 +2,7 @@
 /* THE THRONE HALL, inside the palace of Heaven's Divide (owner, 2027-01-02). In through the great doors of the courtyard, out again at the end of the carpet.
    throne.webp is the hall itself (wall, windows, steps, floor, carpet): two PixelLab pictures joined by tools/world_ground/c3_hall.py (private repo), 2 map px for each of its own.
    Columns, braziers, guardian cats, the chest and the two Storm Marshals are pieces in maps.js: move them with the map editor ("The throne hall"). MK_THRONE in mapkit.js has the same layout for a map saved before there was a hall. */
-ROOMS.throne={w:1376,h:1844,
+ROOMS.throne={w:1376,h:1844,chap:"Chapter 3",
   floor:[[112,660],[136,596],[196,500],[376,500],[376,570],[1000,570],[1000,500],[1180,500],[1240,596],[1264,660],[1264,1812],[112,1812]],
   /* the steps, up to the throne */more:[[[444,578],[932,578],[886,480],[490,480]]],
   solid:[[688,452,52,18,"throne"]],front:[],

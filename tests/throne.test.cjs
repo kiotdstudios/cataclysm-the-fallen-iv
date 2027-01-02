@@ -5,7 +5,7 @@ const plain=o=>JSON.parse(JSON.stringify(o)),T=plain(c.MK.data.rooms.throne);
 assert.ok(T.enemies.every(e=>isFinite(e.x)&&isFinite(e.y)));assert.ok(c.MK.rooms.throne);
 /* a map saved before the hall existed gets it, and the two courtyard Marshals are not there twice */
 const old=plain(c.MAPS);delete old.rooms.throne;old.rooms.divide.enemies.push({g:"hd4",t:"marshal",x:2700,y:1330,look:[1,1]},{g:"hd5",t:"marshal",x:3700,y:1330,look:[1,1]});
-const F=plain(c.MK.fix(old));assert.equal(F.rooms.throne.enemies.length,2);assert.ok(F.rooms.throne.things.length>10);assert.ok(!F.rooms.divide.enemies.some(e=>e.g==="hd4"||e.g==="hd5"));
+const F=plain(c.MK.fix(old));assert.equal(F.rooms.throne.enemies.length,3);assert.ok(T.enemies.some(e=>e.g==="oracle"&&e.t==="oracle"));assert.ok(F.rooms.throne.things.length>10);assert.ok(!F.rooms.divide.enemies.some(e=>e.g==="hd4"||e.g==="hd5"));
 /* one that was emptied on purpose stays empty */
 old.rooms.throne={enemies:[],things:[],people:{}};assert.equal(plain(c.MK.fix(old)).rooms.throne.things.length,0);
 const th=read("throne.js");assert.match(th,/to:"divide"/);assert.match(th,/stGo\(\{to:"throne"\}\)/);assert.ok(read("index.html").includes("throne.js"));
