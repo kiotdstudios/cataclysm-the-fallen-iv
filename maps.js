@@ -1705,7 +1705,12 @@ var MAPS={
    {"id":"qk106","k":"tfBush","x":113,"y":757}],
   "people":{}},
  "divide":{
-  "enemies":[],
+  "enemies":[
+   {"g":"hd1","t":"marshal","x":3200,"y":2010,"look":[0,1]},
+   {"g":"hd2","t":"marshal","x":2120,"y":2150,"to":[2410,2150]},
+   {"g":"hd3","t":"marshal","x":4280,"y":2150,"to":[3990,2150]},
+   {"g":"hd4","t":"marshal","x":2700,"y":1330,"look":[0.5,1]},
+   {"g":"hd5","t":"marshal","x":3700,"y":1330,"look":[-0.5,1]}],
   "things":[
    {"id":"dkg1","k":"hdGarden","x":752,"y":3068},
    {"id":"dkg3","k":"hdGarden","x":4962,"y":3246},

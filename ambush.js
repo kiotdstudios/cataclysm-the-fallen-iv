@@ -17,7 +17,7 @@ function ambPlace(p){AMB.on.add(p.id);const keepF=[fxs,parts,rings,callouts].map
     if(f.hp)d.hp=d.max=f.t==="witch"?f.hp:Math.max(1,Math.round(f.hp*dm().hp));if(f.gd)d.gd=d.gm=f.gd;if(f.sc)d.sc=f.sc;MK.applyRank(d,f);if(typeof ESTATS!="undefined")ESTATS.apply(d,f)}
   [fxs,parts,rings,callouts]=keepF}
 function ambWake(id,by){const L=[by].filter(d=>d&&d.nap&&!d.dead),k=cats[0];if(!L.length)return;const first=!packDogs(id).some(d=>d.woke);by.woke=1;if(!AMBUSH){AMBUSH=true;AMB.from=(packOf(id)||{}).back||[k.x-SX,k.y-SY];AMB.go=0;combo=0;STORY.near=null;STORY.place=null;STORY.title=null}
-  for(const d of L){d.nap=0;d.see=0;d.spd=d.sp0||d.spd;d.ai.cd=rnd(.18,.45);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:d.type=="maw"?240:d.type=="redhound"?246:d.type=="oracle"?262:d.type=="tmaw"?226:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
+  for(const d of L){d.nap=0;d.see=0;d.spd=d.sp0||d.spd;d.ai.cd=rnd(.18,.45);d.hopT=rnd(1,2);floatText(d.x,d.y-(d.type=="ronin"?106:d.type=="maw"?240:d.type=="redhound"?246:d.type=="oracle"?262:d.type=="tmaw"?226:d.type=="marshal"?226:124),"!","#ff5a5a",true);const n=NAMES[d.type];if(n&&!d.mini){d.hold=time+1.6;d.ai.cd=1.8;if(d.elite||!STORY.flags["met_"+d.type]){STORY.flags["met_"+d.type]=1;callouts.push({s:n[0],sub:d.elite?ETIP[d.stage]:n[1],col:n[2],t:2.4,m:2.4,o:0})}}}
   tone(150,.3,"sawtooth",.05,-60);tone(620,.14,"square",.03,260);addShake(3);
   /* a pack that has beaten him before leaves food lying about */
   const t=first&&dm().food?AMB.tries[id]||0:0,c=L[0];for(let i=0;i<Math.min(2,t);i++)for(let n=0;n<40;n++){const a=rnd(0,TAU),x=c.hx+Math.cos(a)*rnd(60,150),y=c.hy+Math.sin(a)*rnd(50,120);if(stFree(x,y)&&!isWet(x-SX,y-SY)){drops.push(Object.assign(mkDrop(x,y,"fish"),{x,y,life:40}));break}}}
@@ -55,7 +55,7 @@ mkDrop=(f=>(x,y,t)=>{const d=f(x,y,t);if(STORY.on&&d.t=="scroll")d.t="fish";retu
 drawDog=(f=>d=>{easyR=d.mini==1&&d.type=="ronin";try{f(d)}finally{easyR=false}})(drawDog);
 slice=(f=>(d,...a)=>{easyR=d.mini==1&&d.type=="ronin";try{f(d,...a)}finally{easyR=false}})(slice);
 /* a question mark fills while a dog is making up his mind */
-drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:d.type=="maw"?236:d.type=="redhound"?240:d.type=="tmaw"?220:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
+drawDog=(f=>d=>{f(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-(d.type=="ronin"?100:d.type=="maw"?236:d.type=="redhound"?240:d.type=="tmaw"||d.type=="marshal"?220:128),22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0")})(drawDog);
 /* how many are after him, where the ones off screen are, and the arrow that says where to go next */
 drawHUD=(f=>()=>{f();if(!STORY.on||STORY.card)return;if(!STORY.talk)mwBar();
   if(AMBUSH){const H=hunting(),n=H.length,X=TOUCH.on?W/2+60:W-34,w=1+Math.abs(spr("amb",0))*.1;if(n!=AMB.left){AMB.left=n;nudge("amb",6)}/* the boss has his own bar */if(n&&!(n==1&&(isMw(H[0])||isRh(H[0])||H[0].type=="oracle"))){g.save();g.translate(X,166+(TOUCH.qy||0));g.scale(w,w);txt(n+(n==1?" demon":" demons")+" on you",0,0,22,"#ffb0b8","right");g.restore()}
