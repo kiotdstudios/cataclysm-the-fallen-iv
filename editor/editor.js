@@ -24,7 +24,21 @@ function build(){AWAY.clear();MK.data.away.forEach(a=>AWAY.add(a));for(const k i
   for(const p of PACKS[E.room])for(const e of R().enemies.filter(e=>e.g==p.id)){const d=D.find(d=>d.gp==p.id&&!used.has(d));used.add(d);E.items.push({t:"enemies",o:e,d})}
   for(const o of R().things)if(KIT[o.k])E.items.push({t:"things",o});
   const P=STORY.npcs.filter(n=>!n.elder);for(const n of P)E.items.push({t:"people",o:n,key:MT.key(P,n)});
+  around();
   if(E.sel){const s=E.sel;E.sel=E.items.find(i=>i.t==s.t&&(s.t=="people"?i.key==s.key:i.o===s.o))||null}}
+/* THE AREAS NEXT DOOR stand there as solid as the open one, sorted in with it. Touching a piece of theirs opens its area on the spot, without moving the view (see hop). */
+const areaOf=r=>{const S=navAtlas();return S&&(S.atlas[r]||S.paint[r])||null};
+function around(){E.far=[];const A=areaOf(E.room);if(!A||typeof props==="undefined")return;
+  const add=(y,w,h,X,Y,f)=>{const p={t:"story",r:-1e4,w:0,wv:0,vx:0,vy:0,grow:0,cut:false,seen:()=>mtSeen({w,h},X(),Y()),f};Object.defineProperty(p,"x",{get:()=>-9999,set(){}});Object.defineProperty(p,"y",{get:y,set(){}});props.push(p)};
+  const shift=f=>()=>{g.save();g.translate(-A.x,-A.y);try{f()}catch(e){}g.restore()};
+  E.far=worldItems().filter(i=>i.r!==E.room);
+  for(const i of E.far){const[w,h]=box(i),X=()=>SX+i.A.x+i.o.x-A.x,Y=()=>SY+i.A.y+i.o.y-A.y;add(()=>under(i)?-9e4:Y(),w,h,X,Y,shift(()=>worldDrawItem(i)))}
+  for(const n of worldFolk())if(n.r!==E.room)add(()=>SY+n.y-A.y,64,96,()=>SX+n.x-A.x,()=>SY+n.y-A.y,shift(()=>stNpc(n)))}
+/* the piece of another area under the pointer, unless one of this area stands in front of it */
+function farHit(x,y){const A=areaOf(E.room);if(!A||!E.far?.length)return null;const q=E.far.filter(i=>eligible(i)&&inside(i,x+A.x-i.A.x,y+A.y-i.A.y)).sort((a,b)=>(b.t==="enemies")-(a.t==="enemies")||worldDepth(b)-worldDepth(a))[0];if(!q)return null;
+  const own=hit(x,y);return own&&(own===E.sel||own.t!=="things"||!under(own)&&own.o.y+A.y>=worldDepth(q))?null:q}
+/* open another area while everything stays where it is on the screen */
+function hop(r){const a=areaOf(E.room),b=areaOf(r);if(!a||!b||r===E.room)return;E.room=r;location.hash=r;E.sel=null;E.cam.x+=a.x-b.x;E.cam.y+=a.y-b.y;if(!tabs().some(t=>t[0]==E.tab))E.tab=tabs()[0][0];build();clampCam();ui()}
 /* call after every change: remembers the step, saves the draft, redraws */
 function done(){const j=str();if(j!=last){E.undo.push(last);if(E.undo.length>200)E.undo.shift();E.redo=[];last=j}store();build();panel()}
 function step(a,b){if(!a.length)return;b.push(last);last=a.pop();MK.data=MK.fix(JSON.parse(last));E.sel=null;store();build();panel()}
@@ -60,7 +74,7 @@ const bad=i=>i.t=="enemies"&&(!stFree(SX+i.o.x,SY+i.o.y)||isWet(i.o.x,i.o.y)||i.
 
 /* ---------- the game's own loop, held still ---------- */
 const minZ=()=>Math.min(W/rw(),H/rh());
-function clampCam(){const C=E.cam,m=minZ();C.z=clamp(C.z,m*.96,2.4);const hw=W/2/C.z,hh=H/2/C.z;const P=PAD();C.x=rw()+P*2<=hw*2?rw()/2:clamp(C.x,hw-P,rw()+P-hw);C.y=rh()+P*2<=hh*2?rh()/2:clamp(C.y,hh-P,rh()+P-hh)}
+function clampCam(){const C=E.cam,m=minZ(),A=areaOf(E.room),L=A&&worldExtent();/* on the joined map the view goes wherever the world goes */if(L){C.z=clamp(C.z,Math.min(m*.96,.1),2.4);C.x=clamp(C.x,L[0]-A.x,L[2]-A.x);C.y=clamp(C.y,L[1]-A.y,L[3]-A.y);return}C.z=clamp(C.z,m*.96,2.4);const hw=W/2/C.z,hh=H/2/C.z;const P=PAD();C.x=rw()+P*2<=hw*2?rw()/2:clamp(C.x,hw-P,rw()+P-hw);C.y=rh()+P*2<=hh*2?rh()/2:clamp(C.y,hh-P,rh()+P-hh)}
 const fit=()=>{E.cam={x:rw()/2,y:rh()/2,z:minZ()*.96};drawNavigator()};
 function start(){
   update=dt=>{time+=dt;for(const k of cats)k.hp=k.mhp;for(const d of dogs){const e=d.e||{};d.fx=d.lx;d.fy=d.ly;d.see=0}for(const a of[parts,fxs,rings])a.length=0};
@@ -90,7 +104,9 @@ function overlay(){paused=false;thumbDraw();g.save();const Q=ROOMS[E.room],z=cam
     if(e.to){g.strokeStyle=on?"#ffd98a":"#ffd98a99";g.lineWidth=on?3:2;g.setLineDash([8,7]);line([[e.x,e.y],e.to]);g.stroke();g.setLineDash([]);const q=px(...e.to);g.fillStyle="#140b12";g.beginPath();g.arc(q[0],q[1],10,0,TAU);g.fill();g.fillStyle="#ffd98a";g.beginPath();g.arc(q[0],q[1],7,0,TAU);g.fill()}
     if(bad(i)){const q=px(e.x,e.y-box(i)[1]);tag("Stuck here",q[0],q[1]-4,"#ff8a90",18)}}
   const mark=(i,col,w)=>{const[a,b]=box(i),q=px(i.o.x-a/2,i.o.y-b);g.strokeStyle="#140b12";g.lineWidth=w+3;g.strokeRect(q[0],q[1],a*z,(b+(i.o.market?30:10))*z);g.strokeStyle=col;g.lineWidth=w;g.strokeRect(q[0],q[1],a*z,(b+(i.o.market?30:10))*z)};
-  const hv=E.over&&!E.dr&&!E.space&&(E.tool==="select"||E.tool==="erase")?hit(E.mx,E.my):null;if(hv&&hv!==E.sel){mark(hv,E.tool==="erase"?"#ff5a6e":"#fff4e0",2);const q=px(hv.o.x,hv.o.y-box(hv)[1]);tag(name(hv),q[0],q[1]-8)}
+  const hv=E.over&&!E.dr&&!E.space&&(E.tool==="select"||E.tool==="erase")?hit(E.mx,E.my):null,fv=E.over&&!E.dr&&!E.space&&(E.tool==="select"||E.tool==="erase")?farHit(E.mx,E.my):null;
+  if(fv){const A=areaOf(E.room),i={...fv,o:{...fv.o,x:fv.o.x+fv.A.x-A.x,y:fv.o.y+fv.A.y-A.y}};mark(i,E.tool==="erase"?"#ff5a6e":"#fff4e0",2);const q=px(i.o.x,i.o.y-box(i)[1]);tag(name(fv),q[0],q[1]-8)}
+  else if(hv&&hv!==E.sel){mark(hv,E.tool==="erase"?"#ff5a6e":"#fff4e0",2);const q=px(hv.o.x,hv.o.y-box(hv)[1]);tag(name(hv),q[0],q[1]-8)}
   if(E.sel){mark(E.sel,"#ffd98a",3);const q=px(E.sel.o.x,E.sel.o.y-box(E.sel)[1]),[ax,ay]=px(E.sel.o.x,E.sel.o.y);g.strokeStyle="#ffd98a";g.lineWidth=2;g.beginPath();g.moveTo(ax-11,ay);g.lineTo(ax+11,ay);g.moveTo(ax,ay-11);g.lineTo(ax,ay+11);g.stroke();g.fillStyle="#ffd98a";g.fillRect(ax-3,ay-3,6,6);if(!bad(E.sel))tag(name(E.sel),q[0],q[1]-8,"#ffd98a")}
   if(E.put&&E.over&&!E.space){const[t,k]=E.put,q=px(coord(E.mx,rw()),coord(E.my,rh())),T=E.thumbs[t+k],b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],ok=t!="enemies"||stFree(SX+E.mx,SY+E.my);g.strokeStyle=ok?"#58e08a":"#ff5a6e";g.lineWidth=3;g.beginPath();g.ellipse(q[0],q[1],b[0]/2*z,b[0]/5*z,0,0,TAU);g.stroke();if(T){g.globalAlpha=.75;g.imageSmoothingEnabled=false;const s=T.s*z;g.drawImage(T.k,q[0]-T.k.width*s/2,q[1]-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}}
   g.restore()}
@@ -165,7 +181,7 @@ $("showAssets").onclick=()=>{E.library="assets";ui()};$("showScene").onclick=()=
 $("sceneSearch").oninput=()=>{E.sceneLimit=80;sceneList()};$("assetSearch").oninput=()=>ui();
 $("sceneMore").onclick=()=>{E.sceneLimit+=80;sceneList()};
 $("un").onclick=()=>step(E.undo,E.redo);$("re").onclick=()=>step(E.redo,E.undo);
-const zoom=(f,x,y)=>{const C=E.cam;if(x==null){x=C.x;y=C.y}const z=C.z;C.z=clamp(z*f,minZ()*.96,2.4);C.x=x+(C.x-x)*z/C.z;C.y=y+(C.y-y)*z/C.z;clampCam()};
+const zoom=(f,x,y)=>{const C=E.cam;if(x==null){x=C.x;y=C.y}const z=C.z;C.z=clamp(z*f,areaOf(E.room)?Math.min(minZ()*.96,.1):minZ()*.96,2.4);C.x=x+(C.x-x)*z/C.z;C.y=y+(C.y-y)*z/C.z;clampCam()};
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);$("zf").onclick=fit;
 
 /* ---------- pointer and keys ---------- */
@@ -173,21 +189,22 @@ const at=e=>{const r=ov.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H)
 const PT=new Map();
 function restoreDrag(D){if(!D||!D.i)return;if(D.k==="move"){place(D.i,D.ox,D.oy);if(D.to)D.i.o.to=D.to.slice()}else if(D.k==="to")D.i.o.to=D.to.slice()}
 function dragCamera(e,x,y,s){const D=E.dr;ov.classList.add("drag");E.cam.x=D.X-(e.clientX-D.cx)/s/E.cam.z;E.cam.y=D.Y-(e.clientY-D.cy)/s/E.cam.z;clampCam()}
-ov.addEventListener("pointerdown",e=>{if(!E.ready)return;ov.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);if(document.activeElement)document.activeElement.blur();const[x,y]=at(e);E.mx=x;E.my=y;E.over=true;
+ov.addEventListener("pointerdown",e=>{if(!E.ready)return;ov.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);if(document.activeElement)document.activeElement.blur();let[x,y]=at(e);E.mx=x;E.my=y;E.over=true;
   if(PT.size>1){restoreDrag(E.dr);build();panel();E.dr={k:"pinch"};return}
   const D={cx:e.clientX,cy:e.clientY,X:E.cam.x,Y:E.cam.y};
   if(e.button===1||e.button===2||E.space||E.tool==="hand"){E.dr={k:"pan",...D};return}
-  if(E.tool==="erase"){E.dr={k:"erase",i:hit(x,y),...D};return}
+  if(E.tool==="erase"){const q=farHit(x,y);if(q){hop(q.r);E.dr={k:"erase",i:E.items.find(i=>i.o===q.o),...D,X:E.cam.x,Y:E.cam.y};return}E.dr={k:"erase",i:hit(x,y),...D};return}
   if(E.tool==="place"){E.dr={k:"put",...D};return}
   const rad=16/E.cam.z,w=[E.sel,...E.items].find(i=>i&&eligible(i)&&i.o.to&&i.t==="enemies"&&Math.hypot(i.o.to[0]-x,i.o.to[1]-y)<rad);
   if(w){E.sel=w;E.dr={k:"to",i:w,to:w.o.to.slice(),...D};panel();return}
-  E.pickAt=[x,y];const i=selectAt(x,y,e.altKey);
+  const q=e.altKey?null:farHit(x,y);if(q){hop(q.r);[x,y]=at(e);E.mx=x;E.my=y;D.X=E.cam.x;D.Y=E.cam.y}
+  E.pickAt=[x,y];const i=q?E.items.find(i=>i.o===q.o):selectAt(x,y,e.altKey);
   if(i){E.sel=i;E.dr={k:"move",i,dx:i.o.x-x,dy:i.o.y-y,ox:i.o.x,oy:i.o.y,to:i.o.to&&i.o.to.slice(),...D};panel()}
   else{E.dr={k:"blank",...D}}
 });
 ov.addEventListener("pointermove",e=>{if(!E.ready)return;const old=PT.get(e.pointerId);if(old&&PT.size===2){const o=[...PT].find(p=>p[0]!==e.pointerId)[1],a=Math.hypot(old[0]-o[0],old[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);PT.set(e.pointerId,[e.clientX,e.clientY]);const m=at({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});if(a>10)zoom(b/a,m[0],m[1]);return}
   if(old)PT.set(e.pointerId,[e.clientX,e.clientY]);const[x,y,s]=at(e);E.mx=x;E.my=y;E.over=true;const D=E.dr;
-  if(!D){ov.classList.toggle("on",E.tool==="select"&&!E.space&&!!hit(x,y));return}
+  if(!D){ov.classList.toggle("on",E.tool==="select"&&!E.space&&!!(farHit(x,y)||hit(x,y)));return}
   if(D.cx!=null&&!D.mv){if(Math.hypot(e.clientX-D.cx,e.clientY-D.cy)<5)return;D.mv=1}
   if(D.k==="pan"||D.k==="blank"){dragCamera(e,x,y,s);return}
   if(D.k==="to"){D.i.o.to=[coord(x,rw()),coord(y,rh())];return}
@@ -196,7 +213,9 @@ ov.addEventListener("pointermove",e=>{if(!E.ready)return;const old=PT.get(e.poin
 });
 const up=e=>{PT.delete(e.pointerId);ov.classList.remove("drag");const D=E.dr;if(!D)return;if(D.k==="pinch"){if(!PT.size)E.dr=null;return}E.dr=null;
   if(e.type==="pointercancel"){restoreDrag(D);build();panel();return}
-  if(D.k==="put"&&!D.mv&&E.put){const[t,k]=E.put,o={x:coord(E.mx,rw()),y:coord(E.my,rh())};R()[t].push(t==="enemies"?{g:"m"+uid(),t:k,...o,look:[-1,.3]}:{id:uid(),k,...o});done()}
+  if(D.k==="put"&&!D.mv&&E.put){/* put down on the ground of another area, it belongs there */
+    const A=areaOf(E.room);if(A&&(E.mx<0||E.my<0||E.mx>A.w||E.my>A.h)){const q=worldPick(E.mx+A.x,E.my+A.y);if(q&&q[0]!==E.room&&(E.put[0]==="things"||!streamRoad(q[0]))){hop(q[0]);const B=areaOf(E.room);E.mx+=A.x-B.x;E.my+=A.y-B.y}}
+    const[t,k]=E.put,o={x:coord(E.mx,rw()),y:coord(E.my,rh())};R()[t].push(t==="enemies"?{g:"m"+uid(),t:k,...o,look:[-1,.3]}:{id:uid(),k,...o});done()}
   else if(D.k==="erase"&&!D.mv&&D.i){E.sel=D.i;del();panel()}
   else if(D.k==="to"&&D.mv)done();
   else if(D.k==="move"&&D.mv){if(D.i.t==="people"){const p=R().people,m=p[D.i.key]||[0,0];p[D.i.key]=[m[0]+D.i.o.x-D.ox,m[1]+D.i.o.y-D.oy]}E.pickAt=[D.i.o.x,D.i.o.y-8];done()}
@@ -261,7 +280,7 @@ const worldLocked=i=>i.t==="enemies"&&lockedIn(i,i.r);
 const worldHit=(x,y)=>worldItems().filter(i=>inside(i,x-i.A.x,y-i.A.y)).sort((a,b)=>(b.t==="enemies")-(a.t==="enemies")||worldDepth(b)-worldDepth(a))[0]||null;
 /* the villagers of every area, where the map file has put them. They are shown here and moved in their own area */
 function worldFolk(){const key=JSON.stringify([MK.data.away,...Object.keys(PLACE).map(r=>[MK.data.rooms[r]?.people,MK.data.rooms[r]?.away])]);if(WV.folkKey===key)return WV.folk;WV.folkKey=key;WV.folk=[];const S=navAtlas();
-  for(const r in S.atlas){let P=[];try{P=CAST[r]().filter(n=>!(r==="timber"?MK.data.rooms.timber.away:MK.data.away).includes(n.sh))}catch(e){}const A=S.atlas[r];for(const n of P){const m=MK.data.rooms[r].people[MT.key(P,n)]||[0,0];n.x+=m[0]+A.x;n.y+=m[1]+A.y;n.t0=0;n.hide=false;delete n.path;WV.folk.push(n)}}return WV.folk}
+  for(const r in S.atlas){let P=[];try{P=CAST[r]().filter(n=>!(r==="timber"?MK.data.rooms.timber.away:MK.data.away).includes(n.sh))}catch(e){}const A=S.atlas[r];for(const n of P){const m=MK.data.rooms[r].people[MT.key(P,n)]||[0,0];n.x+=m[0]+A.x;n.y+=m[1]+A.y;n.t0=0;n.hide=false;delete n.path;n.r=r;WV.folk.push(n)}}return WV.folk}
 function worldDrawItem(i){const x=SX+i.A.x+i.o.x,y=SY+i.A.y+i.o.y,K=i.t==="things"&&KIT[i.o.k];if(K&&K.draw&&!K.item)return K.draw(x,y,{},i.o);
   const T=E.thumbs[i.t+(K?i.o.k:i.o.t)];if(T)g.drawImage(T.k,x-T.k.width/2,y-T.k.height+20)}
 /* one screen of the world on the game's canvas, as the game itself would draw it: ground, trails, the pieces on them */

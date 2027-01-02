@@ -269,16 +269,13 @@ if(typeof lightPass!=="undefined")lightPass=(f=>()=>{f();const o=STORY.on&&strea
   if(streamGlow.r!==STORY.room){streamGlow.r=STORY.room;streamGlow.L=streamStands(STORY.room).filter(s=>KIT[s.item.k].light)}
   for(const s of streamGlow.L){const l=KIT[s.item.k].light,x=SX+s.x-o.x+(l.x||0),y=SY+s.y-o.y+l.y;if(streamVisible(x-l.r,y-l.r,l.r*2,l.r*2))glow(x,y,l.r,l.col,.34)}
 })(lightPass);
-/* THE EDITOR shows a map with everything that stands round it; only the pieces of the map that is open can be picked up, the rest is faded. */
-/* what is drawn first: a garden lies under everything that stands on it */
-const streamDepth=s=>KIT[s.item.k].under?s.y-1e6:s.y;
-function streamAround(r,o){const L=streamStands(r).filter(s=>{const K=KIT[s.item.k];return streamVisible(SX+s.x-o.x-K.w/2,SY+s.y-o.y-K.h,K.w,K.h)}).sort((a,b)=>streamDepth(a)-streamDepth(b));g.save();g.globalAlpha=.5;for(const s of L)KIT[s.item.k].draw(SX+s.x-o.x,SY+s.y-o.y,{a:.5},s.item);g.restore()}
+/* THE EDITOR shows a map with everything that stands round it; those pieces are put in by editor.js (around) */
 drawStage=(f=>()=>{if(window.EDITOR){
   const p=streamRoad(STORY.room),A=p?STREAM.paint[p.id]:streamRegion(STORY.room);if(!A)return f();
   g.imageSmoothingEnabled=false;streamBase(A);streamPiece("ground",A);streamPiece("divide-road",A);
   if(typeof hdLoad!="undefined")hdLoad();if(typeof cnLoad!="undefined")cnLoad();
   for(const r of["timber","divide"]){const T=streamRegion(r),im=STORY.img[r];if(im?.complete&&im.naturalWidth)streamShow(im,SX+T.x-A.x,SY+T.y-A.y,T.w,T.h)}
-  if(!p)f();streamAround(STORY.room,A);return
+  if(!p)f();return
 }const r=STORY.room,o=STORY.on&&streamRegion(r);if(!o)return f();
   g.save();g.imageSmoothingEnabled=false;g.fillStyle="#141823";g.fillRect(cam.x-W/cam.z-300,cam.y-H/cam.z-300,2*W/cam.z+600,2*H/cam.z+600);
   streamBase(o);streamRoadDraw({id:"ground"},o);
