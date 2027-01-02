@@ -18,7 +18,7 @@ function look(){const now=performance.now(),dt=Math.min(2,(now-last)/1000);last=
   if(state=="play"&&!paused&&!document.hidden&&now-touched<9e4){
     if(Date.now()-V.on>18e5&&V.story+V.swarm>0){const i=V.input;fresh();V.input=i}/* back after half an hour: a new visit */
     V.on=Date.now();V[STORY.on?"story":"swarm"]+=dt;if(NET.role)V.online=true;top("cats",cats.length);
-    if(STORY.on){V.room=STORY.room||V.room;top("chapter",STORY.flags.ch2?2:STORY.flags.ch1?1:0)}}
+    if(STORY.on){V.room=STORY.room||V.room;top("chapter",STORY.flags.ch3?3:STORY.flags.ch2?2:STORY.flags.ch1?1:0)}}
   if(!STORY.on&&state!="menu"){top("wave",wave);top("score",score);top("kills",kills)}
   const end=state!=was&&was=="play";was=state;if(end||now-sentAt>3e4)send()}
 function send(){const b={story:Math.round(V.story),swarm:Math.round(V.swarm),online:V.online,cats:V.cats,chapter:V.chapter,room:V.room,wave:V.wave,score:V.score,kills:V.kills,input:V.input},k=V.sid+JSON.stringify(b);if(k==sent)return;

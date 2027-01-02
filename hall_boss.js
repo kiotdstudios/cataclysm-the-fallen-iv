@@ -2,16 +2,14 @@
 /* THE STORM ORACLE IN THE THRONE HALL: the boss of Chapter Three (2027-01-02). How he fights is oracle.js; this is his entrance, the shut doors and what he leaves behind.
    Comes:  once every other dog of the hall has fallen and Shadow walks up the carpet. He steps out of a shaft of light before the throne. He speaks the first time only; after a fall he is straight down to business.
    Shut:   spears of light stand across the doors until one of the two has fallen.
-   Leaves: Cloud's thunder stone, a heart (world_polish.js), coins. Flags: amb_oracle, tstone, orin (has spoken).
+   Leaves: Cloud's thunder stone (her rescue is rescue.js), a heart (world_polish.js), coins. Flags: amb_oracle, tstone, orin (has spoken).
    Where he stands is his place in maps.js (pack "oracle"); move him in the map editor. Try him: ?try=throne&boss */
 const HB={sc:null,t:0,go:false,wall:0},HBY=1716,hbFoe=()=>dogs.find(d=>isOr(d)&&!d.dead&&d.gp=="oracle"),hbFight=()=>{const d=inThrone()&&hbFoe();return !!d&&!d.nap},
 hbPack=()=>(PACKS.throne||[]).find(p=>p.id=="oracle"),hbReady=F=>(PACKS.throne||[]).every(p=>p.id=="oracle"||F["amb_"+p.id]);
 {const p=hbPack();if(p)p.when=()=>HB.go}
 Object.assign(TALK,{
   or_in:[["Storm Oracle","Both my Marshals. I saw it yesterday, before you had climbed the stairs."],[S_,"Then you know how this ends."],["Storm Oracle","I know where you will stand. That is enough."],[S_,"Where's Cloud?"],["Storm Oracle","Behind me. Come, little shadow. Step into the light."]],
-  or_stone:[["","The stone jumps in his paw like something with a heartbeat."],[S_,"He didn't see that one coming."],[S_,"Hold on, Cloud."]],
-  or_seat:[["","Behind the seat the thunder stone goes warm, and leans towards the wall."],[S_,"Cloud?"],["","This is as far as the story goes for now."]]});
-SPOTS.throne[0].act=()=>say(STORY.flags.tstone?"or_seat":"th_throne");
+  or_stone:[["","The stone jumps in his paw like something with a heartbeat."],[S_,"He didn't see that one coming."],[S_,"Hold on, Cloud."]]});
 /* ---------- he steps out of the light ---------- */
 const hbChord=()=>{for(const[f,w]of[[98,0],[196,120],[294,240],[392,360],[587,480]])setTimeout(()=>tone(f,1.5,"triangle",.05,4),w);noise(1.1,.05,2600)};
 function hbStart(){const k=cats[0];orLoad();HB.sc={st:0,t:0,first:!STORY.flags.orin,d:null};STORY.mode="scene3";STORY.near=null;STORY.place=null;k.vx=k.vy=0;k.dash=0;k.rush=null;k.lk=0;tone(55,1.6,"sine",.09,-8);addShake(4)}

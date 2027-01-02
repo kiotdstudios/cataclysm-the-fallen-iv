@@ -70,7 +70,7 @@ function chCard0(t){const C=STORY.card.ch||0,o=clamp(t*1.4,0,1),al=(a,v=2.5)=>cl
   const s=clamp((t-2)/.18,0,1);if(s>0){g.save();g.translate(W/2,352);g.scale(lerp(2.4,1,in3(s)),lerp(2.4,1,in3(s)));g.globalAlpha=s;g.rotate(-.03);big("COMPLETE",0,0,62,{});g.restore();if(!STORY.card.hit){STORY.card.hit=1;tone(70,.35,"sine",.13,-30);noise(.12,.06,500)}}
   /* who is back, and who is still out there */
   [2,0,1,3].forEach((c,i)=>{const a=al(2.3+i*.14);if(a<=0)return;const x=W/2+(i-1.5)*128,free=i<2+C;g.save();g.globalAlpha=a;chFace(c,x,452,free?96:84,free);txt(PC[c].n,x,524,18,free?PC[c].glow:"#7a7290");g.restore()});
-  g.save();g.globalAlpha=al(2.9);txt(["Mochi is free. Biscuit and Cloud are still out there.","Biscuit is free. Only Cloud is still out there."][C],W/2,572,22,"#e8d6c0");if(!SV.off)txt("Your progress is saved.",W/2,602,17,"#a99cc4");g.restore();
+  g.save();g.globalAlpha=al(2.9);txt(["Mochi is free. Biscuit and Cloud are still out there.","Biscuit is free. Only Cloud is still out there.","All four are free. Only No Name is left."][C],W/2,572,22,"#e8d6c0");if(!SV.off)txt("Your progress is saved.",W/2,602,17,"#a99cc4");g.restore();
   if(t>3){g.save();g.globalAlpha=al(3);hintRow(stKey()+"  Continue",W/2,656,24);g.restore()}}
 /* a cat's face in its ring; one who is still missing is only an outline */
 function chFace(c,x,y,d,lit){if(lit)return face(c,0,x,y,d,PC[c].col);ringArt(x,y,d);const S=catSh(c,0);g.save();g.beginPath();g.arc(x,y,d*.36,0,TAU);g.clip();g.fillStyle="#1a1526";g.fillRect(x-d,y-d,d*2,d*2);tintNow=["#4a3f68",1];sprite(S,x,y+d*.5,0,1,0,d/86);tintNow=null;g.restore()}
@@ -85,8 +85,8 @@ function chPage(live,go){const e=UI.rt-STORY.chapAt,CW=272,CH=372,y0=352,sv=svGe
     /* its picture */
     const px=-CW/2+20,py=-CH/2+20,pw=CW-40,ph=164,im=STORY.img[["village_scene","timber","shrine","pass"][i]];g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();g.fillStyle="#120d1c";g.fillRect(px,py,pw,ph);
     if(open&&im&&im.complete&&im.naturalWidth){g.imageSmoothingEnabled=false;const cx=i?1135:im.naturalWidth*.5,cy=i?500:im.naturalHeight*.34;g.drawImage(im,cx-110,cy-78,pw,ph,px,py,pw,ph);g.fillStyle="rgba(10,6,24,.42)";g.fillRect(px,py,pw,ph)}else{const v=g.createRadialGradient(0,py+80,10,0,py+80,140);v.addColorStop(0,"#2c2440");v.addColorStop(1,"#100b1a");g.fillStyle=v;g.fillRect(px,py,pw,ph)}
-    if(open){if(dn){chFace(2,-42,py+84,100,true);chFace(i,46,py+88,88,true)}else chFace(2,0,py+84,112,true)}else if(c.c>=0)chFace(c.c,0,py+84,104,false);else{ringArt(0,py+84,104);txt("?",0,py+100,46,"#6a5a8a")}
-    g.restore();if(!open)chLock(CW/2-44,py+30,1.15);
+    if(open){if(dn){chFace(2,-42,py+84,100,true);chFace(i,46,py+88,88,true)}else chFace(2,0,py+84,112,true)}else if(c.c>=0)chFace(c.c,0,py+84,104,dn);else{ringArt(0,py+84,104);txt("?",0,py+100,46,"#6a5a8a")}
+    g.restore();if(!open&&!dn)chLock(CW/2-44,py+30,1.15);
     txt("CHAPTER "+ORD[i].toUpperCase(),0,26,18,open?"#ffd98a":"#8a7ea0");g.font=24*BZ+"px "+BODY;stWrap(c.n,CW-44).forEach((l,j)=>txt(l,0,58+j*27,24,open?"#fff4e0":"#a99fbd"));
     if(!dn)txt(open?(sv&&(svIn==i||i==1&&sv.flags.timber)?"In progress: "+REST[svIn==i?sv.at:sv.flags.tfat||"timber"].n:"Not started"):i==1?"Finish Chapter One first":"Coming soon",0,CH/2-34,16,open?"#cfe0ff":"#7a7290");
     else{const t=UI.rt-(ENDG.stCh===i&&ENDG.stamp||-9),k=clamp(t/.16,0,1);if(t>0){if(ENDG.fresh&&k>=1){ENDG.fresh=0;tone(70,.3,"sine",.12,-30);noise(.1,.05,500)}const z=lerp(2.6,1,in3(k));g.save();g.translate(0,CH/2-46);g.scale(z,z);g.globalAlpha*=k;g.rotate(-.05);g.fillStyle="#0f2a18";g.fillRect(-92,-21,184,42);g.fillStyle="#6fd46a";g.fillRect(-92,-21,184,3);g.fillRect(-92,18,184,3);g.strokeStyle="#8dffb0";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(-78,0);g.lineTo(-71,8);g.lineTo(-58,-9);g.stroke();txt("COMPLETE",14,8,23,"#d8ffe0");g.restore()}}
