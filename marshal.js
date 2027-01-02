@@ -6,7 +6,7 @@
    MIRROR STEP      into one mirror and out of another. The one he will come out of shines first. One cut while it shines breaks it, and he falls out of it, wide open.
    SPEARPOINT       he levels the spear and a heavy beam comes out of its tip. He aims, then stops aiming: step aside then. He is slow to lift it again.
    His EYES GLOW for the four light spells and never for the plain thrusts (the owner's rule). HIS BREASTPLATE STAYS EMPTY until the owner brings his sigil.
-   Everything he can do is settled in SMV. His moving pictures are still to be made in PixelLab: until then the still one stands in, with the spear taken out of it (assets/marshal_*.webp, tools/marshal_cut.py) so he can aim and thrust it.
+   Everything he can do is settled in SMV. His moving pictures are PixelLab's: assets/anim/sm_<clip>_<side>.webp, 256 px squares, see SMF. West is the east side mirrored. The still one with the spear taken out (assets/marshal_*.webp) is only used when he levels the beam steeply up or down the screen, where no drawn side points.
    The light is the Oracle's (assets/anim/ol_*, orArt in oracle.js). Playground: ?try=divide,3200,1300&playground&foe=marshal */
 const SMC="#ffe28a",SMG="#ffc23a",SMI={all:new Image(),eyes:new Image(),body:new Image(),beyes:new Image(),spear:new Image()},isSm=d=>d.type=="marshal",SMZ=.8,
 SMV={reach:[150,150,196],wide:36,jabW:[.5,.26,.52],lunge:[300,260,420],
@@ -14,17 +14,30 @@ SMV={reach:[150,150,196],wide:36,jabW:[.5,.26,.52],lunge:[300,260,420],
   hallR:205,hallLife:{novice:8,veteran:11,champion:14},warn:{novice:.95,veteran:.75,champion:.6},lit:.5,mirHp:2,hallW:24,
   stepIn:.26,stepWait:.72,fell:2,
   beamL:660,beamW:38,beamLock:.7,beamT:.95};
+/* ---------- his moving pictures. n: how many squares, by side (s towards us, se, ne, n away). w wind-up, a the blow, r after it: first and last square */
+const SMA={},SMF={idle:{n:{s:8,se:8,ne:8,n:8}},walk:{n:{s:8,se:8,ne:8,n:8}},fall:{n:{se:9}},
+  thrust:{n:{s:8,se:9,ne:8},s:{w:[0,3],a:[4,5],r:[6,7]},se:{w:[0,2],a:[3,5],r:[6,8]},ne:{w:[0,3],a:[4,5],r:[6,7]}},
+  raise:{n:{s:11,se:11,ne:7},s:{w:[1,7],a:[8,10]},se:{w:[0,6],a:[7,10]},ne:{w:[0,3],a:[4,6]}}};
+/* the tip of the drawn spear in the square while it is thrust out, by side */
+const SMT={s:[250,222],se:[253,158],ne:[250,125]};
+/* which side he shows when he looks along (c,s) */
+const smSide=(c,s)=>s<-.28?(Math.abs(c)<.34?"n":"ne"):s>.8?"s":"se",
+/* a beam steeply up or down the screen: no drawn side points there, so the spear by itself is laid along it */
+smLay=d=>d.ai.type=="smbeam"&&(s=>s>.36||s<-.72)(Math.sin(d.ai.a0||0)),
+smLean=(c,s,q)=>q=="s"?0:clamp((Math.atan2(s*.8,Math.abs(c))-(q=="ne"?-.5:.08))*.5,-.2,.2);
+const smPick=(r,u)=>r[0]+Math.min(r[1]-r[0],Math.floor(clamp(u,0,.999)*(r[1]-r[0]+1)));
 const SMK={mir:[],hall:[],fx:[],die:[]};
 const smTier=d=>d.tier||d.rank&&d.rank.id||"veteran",smN=(o,d)=>o[smTier(d)]||o.veteran,smSpell=ty=>ty=="smhall"||ty=="smstep"||ty=="smbeam"||ty=="smburst",
   smGlow=d=>!!d.ai&&smSpell(d.ai.type)&&(d.ai.st=="wind"||d.ai.st=="act")&&!(d.stun>0);
 function smLoad(){if(SMI.all.src)return;SMI.all.src="assets/standby/storm_marshal.webp";SMI.eyes.src="assets/standby/storm_marshal_eyes.webp";SMI.body.src="assets/marshal_body.webp";SMI.beyes.src="assets/marshal_body_eyes.webp";SMI.spear.src="assets/marshal_spear.webp";
+  for(const c in SMF)for(const q in SMF[c].n){const i=SMA[c+"_"+q]=new Image();i.src="assets/anim/sm_"+c+"_"+q+".webp"}
   for(const n in ORF)if(!ORA[n]){const i=ORA[n]=new Image();i.src="assets/anim/ol_"+n+".webp"}}
 Object.assign(AT,{smjab:{w:SMV.jabW[0],a:.15,r:.8},smbeam:{w:1.15,a:SMV.beamT,r:1.35},smhall:{w:.85,a:.25,r:.55},smstep:{w:.4,a:9,r:.1},smburst:{w:.75,a:.25,r:1}});
 for(const m of["smbeam","smhall","smstep","smburst"])REDM.add(m);for(const m of["smhall","smstep"])SOFTM.add(m);
 DUEL.marshal={hp:22,gd:3};NAMES.marshal=["STORM MARSHAL","Do not feed his shield. Break the mirrors.",SMC];
 spawnDog=(f=>(t,at)=>{if(t!="marshal")return f(t,at);smLoad();const m=roninMet;roninMet=true;f("ronin",at);roninMet=m;const h=Math.round(DUEL.marshal.hp*dm().hp);Object.assign(dogs[dogs.length-1],{type:"marshal",hp:h,max:h,gd:3,gm:3,r:32,spd:104,sp0:104,sc:1,sto:0,stoT:0})})(spawnDog);
 /* the paw that holds the spear, and the tip of it when it is levelled along (c,s) */
-const smPaw=d=>[d.x+(d.fl||1)*22,d.y-46],smTip=(d,c,s,o=0)=>{const[x,y]=smPaw(d);return[x+c*(142+o),y+s*.8*(142+o)]};
+const smPaw=d=>[d.x+(d.fl||1)*22,d.y-46],smTip=(d,c,s,o=0)=>{const q=smSide(c,s);if(d.ai&&/^sm(jab|beam)$/.test(d.ai.type)&&!smLay(d)&&q!="s"&&q!="n"){const fl=c<0?-1:1,a=smLean(c,s,q)*fl,u=(SMT[q][0]-122)*SMZ*fl,v=(SMT[q][1]-249)*SMZ,x=u*Math.cos(a)-v*Math.sin(a),y=u*Math.sin(a)+v*Math.cos(a);return[d.x+x+c*o,d.y+10+y+s*.8*o]}const[x,y]=smPaw(d);return[x+c*(142+o),y+s*.8*(142+o)]};
 const smMirs=d=>SMK.mir.filter(m=>m.o===d&&!m.end);
 const smFx=(n,x,y,rot,z,T,o)=>SMK.fx.push(Object.assign({n,x,y,rot,z,T,t:0,fy:y+50},o));
 function smChoose(d,q){const o=[],M=smMirs(d),add=(m,n)=>{if(m!=d.lastM)while(n-->0)o.push(m)};
@@ -98,6 +111,7 @@ inDanger=(f=>k=>{const r=f(k);if(r)return r;for(const d of dogs){if(!isSm(d)||d.
   for(const h of SMK.hall)if(h.a&&h.ph==0&&smN(SMV.warn,h.o)-h.t<.16){const dx=h.b.x-h.a.x,dy=(h.b.y-h.a.y)/.8,L=Math.hypot(dx,dy)||1,[u,v]=smOff(k,h.a.x,h.a.y,dx/L,dy/L);if(u>0&&u<L&&v<SMV.hallW)return h.o}return r})(inDanger);
 /* ---------- pictures ---------- */
 function smImg(im,x,y,fl,rot,sx,sy,al,tint,r){if(!im.naturalWidth||al<=0)return;g.save();g.imageSmoothingEnabled=true;g.globalAlpha*=al;g.translate(x,y);g.rotate(rot);g.scale(fl*sx*SMZ,sy*SMZ);tintNow=tint||null;const q=r||[0,0,256,256];(tint?stained:(...a)=>g.drawImage(...a))(im,q[0],q[1],q[2],q[3],q[0]-122,q[1]-249,q[2],q[3]);tintNow=null;g.restore()}
+function smStrip(clip,q,i,x,y,fl,rot,sx,sy,al,tint){const im=SMA[clip+"_"+q];if(!im||!im.complete||!im.naturalWidth)return smImg(SMI.all,x,y,fl,rot,sx,sy,al,tint);if(al<=0)return;g.save();g.imageSmoothingEnabled=true;g.globalAlpha*=al;g.translate(x,y);g.rotate(rot);g.scale(fl*sx*SMZ,sy*SMZ);tintNow=tint||null;(tint?stained:(...a)=>g.drawImage(...a))(im,i*256,0,256,256,-122,-249,256,256);tintNow=null;g.restore()}
 /* the spear by itself: (x,y) is the paw, a the way it points on the screen, o how far it is pushed out */
 function smSpear(x,y,a,o,al=1,tint){const S=SMI.spear;if(!S.naturalWidth||al<=0)return;g.save();g.imageSmoothingEnabled=true;g.globalAlpha*=al;g.translate(x+Math.cos(a)*o,y+Math.sin(a)*o);g.rotate(a+Math.PI/2);g.scale(SMZ,SMZ);tintNow=tint||null;(tint?stained:(...a)=>g.drawImage(...a))(S,0,0,41,247,-20.5,-177,41,247);tintNow=null;g.restore()}
 /* a mirror of light: the Oracle's ring stood on end, and what shines in it */
@@ -110,27 +124,32 @@ function smMirror(m){const z=Math.min(1,m.t*4),p=m.call||0,f=time*(9+p*16)+m.ph*
   g.restore();smOval(x,y,33*z,66,f,1,low)}
 /* a shaft of light between two places on the screen: the Oracle's column, lying down */
 function smShaft(x1,y1,x2,y2,f,k){const S=ORA.column;if(!S||!S.naturalWidth||f<0)return;const L=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.round(L/(24*k))),h=L/n;g.save();g.imageSmoothingEnabled=false;g.translate(x1,y1);g.rotate(Math.atan2(y2-y1,x2-x1)+Math.PI/2);for(let i=0;i<n;i++)g.drawImage(S,Math.min(14,f)*128+40,2,48,24,-23*k,-(i+1)*h,48*k,h+.6);g.restore()}
-function smBeamDraw(d){const A=d.ai,c=Math.cos(A.a0),s=Math.sin(A.a0),[x,y]=smTip(d,c,s,-6),u=clamp(A.t/A.a,0,1),f=u<.12?2+Math.floor(u/.12*3):u>.8?9+Math.floor((u-.8)/.2*5):5+Math.floor(time*18)%4,L=SMV.beamL*Math.min(1,A.t/.07),e=[x+c*L,y+s*.8*L];
+function smBeamDraw(d){const A=d.ai,c=Math.cos(A.a0),s=Math.sin(A.a0),[x,y]=smTip(d,c,s,-6),u=clamp(A.t/A.a,0,1),f=u<.12?2+Math.floor(u/.12*3):u>.8?9+Math.floor((u-.8)/.2*5):5+Math.floor(time*18)%4,L=SMV.beamL*Math.min(1,A.t/.07),/* it ends on the very line that burns */e=[d.x+c*(142+L),d.y-46+s*.8*(142+L)];
   g.save();g.globalCompositeOperation="lighter";for(let i=0;i<8;i++)glow(lerp(x,e[0],i/7),lerp(y,e[1],i/7),90,SMG,.28*(1-u*.5));g.restore();smShaft(x,y,e[0],e[1],f,2.1);orArt("sun",time*26,x,y,1.05);orArt("sun",time*26+5,e[0],e[1],.8,0,.8)}
 function smHallDraw(h){if(!h.a||h.t<0)return;const a=h.a,b=h.b,y1=a.y-60,y2=b.y-60;if(h.ph==0){const u=clamp(h.t/smN(SMV.warn,h.o),0,1);g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.25+.6*u;g.strokeStyle=u>.8&&Math.floor(time*24)%2?"#fff":SMC;g.lineWidth=2+2*u;g.setLineDash([14,10]);g.lineDashOffset=-time*90;g.beginPath();g.moveTo(a.x,y1);g.lineTo(b.x,y2);g.stroke();g.restore();return}
   const u=h.t/SMV.lit,run=Math.min(1,h.t/.09);smShaft(a.x,y1,lerp(a.x,b.x,run),lerp(y1,y2,run),u<.2?3:u>.7?9+Math.floor((u-.7)/.3*5):5+Math.floor(time*18)%4,1.15);for(let i=0;i<5;i++)glow(lerp(a.x,b.x,i/4*run),lerp(y1,y2,i/4*run),60,SMG,.35*(1-u))}
 function smDraw(d){const A=d.ai||{},ty=A.type,W0=A.st=="wind",act=A.st=="act",rec=A.st=="rec",p=W0?clamp(A.t/A.w,0,1):0;if(Math.abs(d.fx||0)>.15)d.fl=d.fx<0?-1:1;const fl=d.fl||1;if(d.gone)return;
   shadow(d.x,d.y+8,48*(1-.6*(d.thin||0)),.36);const ht=hitTint(d),wh=W0&&ty=="smjab"&&p>.75&&Math.floor(time*16)%2==0,tint=ht||(wh?["#ffffff",.8]:d.thin?["#fff3c8",.5+.5*d.thin]:null),eyes=smGlow(d),v=Math.hypot(d.vx,d.vy),
     out=!(d.stun>0)&&A.a0!=null&&(ty=="smjab"||ty=="smbeam")&&(W0||act||rec),up=(ty=="smhall"||ty=="smburst")&&(W0||act);
-  let dy=0,rot=0,sx=1,sy=1+.012*Math.sin(time*2.3+d.x);if(v>16&&!act){const a=(d.anim||0)*.9;dy=-Math.abs(Math.sin(a))*5;rot=Math.sin(a)*.035}
-  if(d.stun>0){rot=fl*(.1+.03*Math.sin(time*3));sy=.96;dy=2}if(d.thin){sx=1-.75*d.thin;sy=1+.15*d.thin}
-  const Y=d.y+10+dy;
-  if(!out&&!up){smImg(eyes?SMI.eyes:SMI.all,d.x,Y,fl,rot,sx,sy,1-.3*(d.thin||0),tint)}
-  else{const B=eyes?SMI.beyes:SMI.body,c=Math.cos(A.a0||0),s=Math.sin(A.a0||0),flat=Math.atan2(s*.8,c),stand=-Math.PI/2+fl*.17,px=d.x+fl*22,py=Y-54;let a=flat,o=0,lx=0;
-    if(ty=="smjab"){if(W0){const q=A.n?1:clamp(p*2.2,0,1);a=stand+angDiff(flat,stand)*q;o=-30*clamp(p*1.3,0,1)*(A.n==2?1.25:1);lx=-.05}else if(act){o=lerp(-10,44,out3(clamp(A.t/.07,0,1)));lx=.1}else{const q=clamp(A.t/A.r,0,1);o=40*(1-clamp(q*3,0,1));a=flat+angDiff(stand,flat)*clamp(q*2-1,0,1);lx=.06*(1-q)}}
-    else if(ty=="smbeam"){if(W0){a=stand+angDiff(flat,stand)*out3(clamp(p*3,0,1));o=-16*p}else if(act){o=-16+rnd(-2,2);lx=-.05}else{const q=clamp(A.t/A.r,0,1),low=flat+fl*.28;a=q<.65?flat+angDiff(low,flat)*clamp(q*4,0,1):low+angDiff(stand,low)*clamp((q-.65)/.35,0,1);o=-10*(1-q)}}
-    else{a=-Math.PI/2+fl*.03;o=W0?34*out3(p):34*(1-clamp(A.t/.06,0,1))}
-    const back=s<-.25&&out;if(back)smSpear(px,py,a,o,1,tint);smImg(B,d.x,Y,fl,lx*fl,1,sy,1,tint);if(!back){smSpear(px,py,a,o,1,tint);if(Math.abs(o)<60)smImg(B,d.x,Y,fl,lx*fl,1,sy,1,tint,[138,169,26,24])}
-    if(W0&&ty=="smbeam"){const[x,y]=smTip(d,c,s,-8);glow(x,y,40+80*p,SMG,.4+.5*p);orArt("sun",time*22,x,y,.25+.6*p)}
-    if(W0&&up){const x=px,y=py-142-o;glow(x,y,40+70*p,SMG,.4+.5*p);orArt("sun",time*20,x,y,.2+.5*p)}}
+  const aim=A.a0!=null&&(W0||act||rec)&&/^sm/.test(ty),lay=out&&smLay(d),c=Math.cos(aim?A.a0:Math.atan2(d.fy||0,d.fx||fl)),s=Math.sin(aim?A.a0:Math.atan2(d.fy||0,d.fx||fl));let q=smSide(c,s),sx=1,sy=1,dy=0;if(d.thin){sx=1-.75*d.thin;sy=1+.15*d.thin}
+  const Y=d.y+10,al=1-.3*(d.thin||0);
+  if(d.stun>0){const i=Math.floor(time*3.2)%6;q="se";smStrip("fall","se",i<4?i:6-i,d.x,Y,fl,0,sx,sy,al,tint)}
+  else if(lay){const B=eyes?SMI.beyes:SMI.body,flat=Math.atan2(s*.8,c),stand=-Math.PI/2+fl*.17,px=d.x+fl*22,py=Y-54;let a=flat,o=0,lx=0;
+    if(W0){a=stand+angDiff(flat,stand)*out3(clamp(p*3,0,1));o=-16*p}else if(act){o=-16+rnd(-2,2);lx=-.05}else{const u=clamp(A.t/A.r,0,1),low=flat+fl*.28;a=u<.65?flat+angDiff(low,flat)*clamp(u*4,0,1):low+angDiff(stand,low)*clamp((u-.65)/.35,0,1);o=-10*(1-u)}
+    const back=s<-.25;if(back)smSpear(px,py,a,o,1,tint);smImg(B,d.x,Y,fl,lx*fl,1,sy,1,tint);if(!back){smSpear(px,py,a,o,1,tint);if(Math.abs(o)<60)smImg(B,d.x,Y,fl,lx*fl,1,sy,1,tint,[138,169,26,24])}}
+  else if(out){if(q=="n")q="ne";const T=SMF.thrust[q],n=A.n|0,beam=ty=="smbeam",lean=smLean(c,s,q)*fl*(W0?clamp(p*3,0,1):rec?1-clamp(A.t/A.r*2,0,1):1),
+      i=W0?smPick(T.w,beam?p*2.2:n?.5+p*.6:p*1.2):act?(beam?T.a[1]:smPick(T.a,A.t/.1)):smPick(T.r,A.t/A.r*(beam?.9:1.1)),u=act?(beam?-3+rnd(-1.5,1.5):10*out3(clamp(A.t/.07,0,1))):W0?-9*clamp(p*1.4,0,1):0;
+    smStrip("thrust",q,i,d.x+c*u,Y+s*u*.8,fl,lean,1,1,1,tint)}
+  else if(up||rec&&(ty=="smhall"||ty=="smburst")||ty=="smstep"&&(W0||act)){if(q=="n")q="ne";const T=SMF.raise[q],i=W0||ty=="smstep"?smPick(T.w,ty=="smstep"?.99:p*1.15):smPick(T.a,act?A.t/A.a*.4:.4+A.t/A.r*.8);smStrip("raise",q,i,d.x,Y,fl,0,sx,sy,al,tint)}
+  else if(v>16){smStrip("walk",q,Math.floor((d.smW=(d.smW||0)+UI.dt*clamp(v/104,.5,1.5)*9))%8,d.x,Y,fl,0,1,1,al,tint)}
+  else smStrip("idle",q,Math.floor(time*6+d.x)%8,d.x,Y,fl,0,sx,sy,al,tint);
+  const back=q=="ne"||q=="n";
+  if(W0&&ty=="smbeam"){const[x,y]=smTip(d,c,s,-8);glow(x,y,40+80*p,SMG,.4+.5*p);orArt("sun",time*22,x,y,.25+.6*p)}
+  if(W0&&up){const x=d.x+fl*(q=="s"?-14:q=="ne"?50:-26),y=Y-166;glow(x,y,40+70*p,SMG,.4+.5*p);orArt("sun",time*20,x,y,.2+.5*p)}
   /* the shield of light on his arm: the more he keeps, the brighter it burns */
-  if(!(d.stun>0)&&!d.nap&&!d.thin&&!out){const q=d.sto||0,z=1+.25*(d.shT||0)+(W0&&ty=="smburst"?.9*p:0),x=d.x+fl*48,y=Y-78;glow(x,y,46+70*q,SMC,.18+.5*q);g.save();g.globalAlpha=.1+.4*q;g.fillStyle=q>.75&&Math.floor(time*12)%2?"#fff":SMC;g.beginPath();g.ellipse(x,y,20*z,38*z,0,0,TAU);g.fill();g.restore();smOval(x,y,21*z,40*z,time*(10+14*q),.5+.5*q)}
-  if(eyes)for(const q of[-10,12])glow(d.x+fl*q,Y-131,9,"#dff4ff",.55);
+  if(!(d.stun>0)&&!d.nap&&!d.thin&&!out){const q=(d.sto||0)*(back?.5:1),z=1+.25*(d.shT||0)+(W0&&ty=="smburst"?.9*p:0),x=d.x+fl*48,y=Y-78;glow(x,y,46+70*q,SMC,.18+.5*q);g.save();g.globalAlpha=.1+.4*q;g.fillStyle=q>.75&&Math.floor(time*12)%2?"#fff":SMC;g.beginPath();g.ellipse(x,y,20*z,38*z,0,0,TAU);g.fill();g.restore();smOval(x,y,21*z,40*z,time*(10+14*q),.5+.5*q)}
+  /* his eyes: the raised spear has them drawn white already */
+  if(eyes&&!back)for(const[x,y]of lay?[[-10,-131],[12,-131]]:q=="s"?[[-13,-128],[9,-128]]:ty=="smbeam"?[[-6,-122]]:[[10,-128]])glow(d.x+fl*x,Y+y,ty=="smbeam"?12:9,"#dff4ff",ty=="smbeam"?.9:.5);
   if(d.stun>0)for(let i=0;i<3;i++){const a=time*4+i*TAU/3;txt("✦",d.x+Math.cos(a)*34,d.y-206+Math.sin(a)*9,22,"#fff6a0")}
   if(d.nap)return;/* health, the light he has stored, his guard */
   const w=84,y=d.y-218;g.fillStyle="#000a";g.fillRect(d.x-w/2,y,w,8);g.fillStyle="#ff8fa3";g.fillRect(d.x-w/2+1,y+1,(w-2)*Math.max(0,d.hp/d.max),6);
@@ -146,8 +165,8 @@ drawTele=(f=>d=>{if(!isSm(d))return f(d);const A=d.ai;if(!AH.on||!A||A.st!="wind
   g.restore()})(drawTele);
 mwFloor=(f=>()=>{f();for(const m of SMK.mir)orArt("ring",time*14,m.x,m.y,.55+.35*(m.call||0),0,.5+.5*(m.call||0),63,80)})(mwFloor);
 slice=(f=>(d,x,y)=>{if(!isSm(d))return f(d,x,y);SMK.die.push({x:d.x,y:d.y,t:0,fl:d.fl||1});SFX.boom();orChime();orFx("break",d.x,d.y-90,2.1,.6);orFx("pop",d.x,d.y-90,2,.5);orFx("beam",d.x,d.y,1.5,.6);orSpark(d.x,d.y-80,50,520);ring(d.x,d.y,220,SMC,.5,9);pulse(d.x,d.y,460,SMC,.35);addShake(13)})(slice);
-/* beaten, he sinks and goes up in light; the spear is left standing for a while */
-function smDie(q){const u=clamp(q.t/1.3,0,1),e=u*u;shadow(q.x,q.y+8,48*(1-.5*u),.3);if(u<1){smImg(SMI.body,q.x,q.y+10+e*10,q.fl,q.fl*.05*u,1+.04*u,1-.2*e,1-e,["#fff3c8",clamp(.15+u*.8,0,1)]);if(Math.random()<.5)P({x:q.x+rnd(-46,46),y:q.y-rnd(10,170),vx:rnd(-20,20),vy:rnd(-120,-40),life:rnd(.5,1),size:rnd(2,5),col:pick(["#fff",SMC]),glow:true})}smSpear(q.x+q.fl*40,q.y-52,-Math.PI/2+q.fl*.06,0,clamp((4-q.t)*1.4,0,1))}
+/* beaten, he goes down on one knee, falls, and goes up in light; the spear stays standing beside him to the last */
+function smDie(q){const u=clamp(q.t/1.15,0,1),e=clamp((q.t-2.3)/1.2,0,1);shadow(q.x,q.y+8,48+14*u,.3*(1-e));if(e>=1)return;smStrip("fall","se",4+Math.min(4,Math.floor(u*5)),q.x,q.y+10,q.fl,0,1,1,1-e,e>0?["#fff3c8",clamp(e*1.4,0,1)]:null);if(q.t>1.6&&Math.random()<.5)P({x:q.x+rnd(-60,80),y:q.y-rnd(0,50),vx:rnd(-20,20),vy:rnd(-120,-40),life:rnd(.5,1),size:rnd(2,5),col:pick(["#fff",SMC]),glow:true})}
 function smFxDraw(q){const u=q.t/q.T,c=Math.cos(q.rot-Math.PI/2),s=Math.sin(q.rot-Math.PI/2),o=out3(u)*46;glow(q.x+c*(50+o),q.y+s*(50+o),90*q.z,SMG,.7*(1-u));orArt(q.n,orPlay(q.n,u),q.x+c*o,q.y+s*o,q.z,q.rot,1,63,116)}
 drawnBurns=(f=>()=>f().concat(SMK.mir.map(m=>({y:m.y,f:()=>smMirror(m)})),SMK.hall.filter(h=>h.a).map(h=>({y:Math.max(h.a.y,h.b.y)-4,f:()=>smHallDraw(h)})),SMK.fx.map(q=>({y:q.fy,f:()=>smFxDraw(q)})),SMK.die.map(q=>({y:q.y,f:()=>smDie(q)}))))(drawnBurns);
 if(/foe=marshal|try=divide/.test(location.search))smLoad();

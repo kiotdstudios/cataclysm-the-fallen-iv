@@ -91,7 +91,7 @@ stPortrait=(f=>(who,n,x,y)=>{if(who=="Biscuit")return face(1,0,x,y,112,PC[1].col
    - pressing attack while winded spoils the next parry, so hammering the button never parries by luck
    - Bone Breaker and Red Hound last longer, and everyone winds up a little faster */
 /* Heaven's Divide asks the same of him */
-const c2Hard=()=>STORY.on&&(STORY.room=="timber"||STORY.room=="divide");
+const c2Hard=()=>STORY.on&&(STORY.room=="timber"||STORY.room=="divide"||STORY.room=="throne");
 const HD={hp:{breaker:1.3,redhound:1.45},w:.9,sta:.09};
 slashHit=(f=>(k,d,s)=>{if(!c2Hard()||d.nap||s.src||!d.gm||isHw(d))return f(k,d,s);const real=k.upp||k.atkM>.4||k.rush,open=isOpen(k,d),wind=d.ai.st=="wind"||d.ai.st=="act";
   if(!real&&!open&&s.dmg>=2){const n=k.atkM;s=Object.assign({},s,{dmg:1})}

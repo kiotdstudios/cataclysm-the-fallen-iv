@@ -1708,9 +1708,7 @@ var MAPS={
   "enemies":[
    {"g":"hd1","t":"marshal","x":3200,"y":2010,"look":[0,1]},
    {"g":"hd2","t":"marshal","x":2120,"y":2150,"to":[2410,2150]},
-   {"g":"hd3","t":"marshal","x":4280,"y":2150,"to":[3990,2150]},
-   {"g":"hd4","t":"marshal","x":2700,"y":1330,"look":[0.5,1]},
-   {"g":"hd5","t":"marshal","x":3700,"y":1330,"look":[-0.5,1]}],
+   {"g":"hd3","t":"marshal","x":4280,"y":2150,"to":[3990,2150]}],
   "things":[
    {"id":"dkg1","k":"hdGarden","x":752,"y":3068},
    {"id":"dkg3","k":"hdGarden","x":4962,"y":3246},
@@ -1834,6 +1832,31 @@ var MAPS={
    {"id":"mydx4hd05i3","k":"hdBell","x":316,"y":4287}],
   "people":{},
   "gardens":1},
+ "throne":{
+  "enemies":[
+   {"g":"hd4","t":"marshal","x":430,"y":1010,"look":[0.5,1]},
+   {"g":"hd5","t":"marshal","x":946,"y":1010,"look":[-0.5,1]}],
+  "things":[
+   {"id":"th0","k":"hdCol","x":232,"y":800},
+   {"id":"th1","k":"hdCol","x":1144,"y":800},
+   {"id":"th2","k":"hdCol","x":232,"y":1120},
+   {"id":"th3","k":"hdCol","x":1144,"y":1120},
+   {"id":"th4","k":"hdCol","x":232,"y":1440},
+   {"id":"th5","k":"hdCol","x":1144,"y":1440},
+   {"id":"th6","k":"hdCol","x":232,"y":1740},
+   {"id":"th7","k":"hdCol","x":1144,"y":1740},
+   {"id":"th8","k":"hdFire","x":170,"y":960},
+   {"id":"th9","k":"hdFire","x":1206,"y":960},
+   {"id":"th10","k":"hdFire","x":170,"y":1280},
+   {"id":"th11","k":"hdFire","x":1206,"y":1280},
+   {"id":"th12","k":"hdFire","x":170,"y":1590},
+   {"id":"th13","k":"hdFire","x":1206,"y":1590},
+   {"id":"th14","k":"hdGuard","x":392,"y":650},
+   {"id":"th15","k":"hdGuard","x":984,"y":650},
+   {"id":"th16","k":"hdVaseG","x":176,"y":604},
+   {"id":"th17","k":"hdVaseG","x":1200,"y":604},
+   {"id":"th_chest","k":"chestL","x":1072,"y":600}],
+  "people":{}},
  "mountain-road":{
   "enemies":[],
   "things":[
