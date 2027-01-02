@@ -8,9 +8,9 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
   const homeOn=()=>state=="menu"&&STORY.page=="home"&&NET.role!="client"&&!NET.role;
   const firstOn=()=>TOUCH.on?"touch":"kb0";
   /* what a chapter offers when there is a save: [words, small words, what it does] */
-  const subL=()=>{const s=svGet(),L=[];if(STORY.chap==1){if(s&&s.flags.timber)L.push(["Continue",REST[REST[s.at].room=="timber"?s.at:s.flags.tfat||"timber"].n,"c2on"]);if(s)L.push([s.flags.timber?"Start Over":"Start Chapter Two",s.flags.ch1?"From the first tree":"Replaces your save","c2new"]);if(s&&(s.flags.amb_boss||SAVE.chap>1))L.push(["Fight Red Hound","Straight to the last battle","c2boss"]);return L}
+  const subL=()=>{const s=svGet(),L=[];if(STORY.chap==2)return c3Sub(s);if(STORY.chap==1){if(s&&s.flags.timber)L.push(["Continue",REST[REST[s.at].room=="timber"?s.at:s.flags.tfat||"timber"].n,"c2on"]);if(s)L.push([s.flags.timber?"Start Over":"Start Chapter Two",s.flags.ch1?"From the first tree":"Replaces your save","c2new"]);if(s&&(s.flags.amb_boss||SAVE.chap>1))L.push(["Fight Red Hound","Straight to the last battle","c2boss"]);return L}
     if(!s)return L;if(REST[s.at].room!="timber")L.push(["Continue",REST[s.at].n,"on"]);L.push(["New Story","Replaces your save","new"]);if(canRematch())L.push(["Fight Iron Maw","Straight to the last battle","maw"]);return L};
-  const GO={on:d=>continueStory(d),maw:d=>rematch(d),c2on:d=>chapterTwo(d,"on"),c2new:d=>chapterTwo(d,"new"),c2boss:d=>chapterTwo(d,"boss")},ready=()=>STORY.chap==1?c2Ready():STORY.ready()&&(!/^on/.test(STORY.goK||"")||REST[(svGet()||{at:"village"}).at].room!="timber"||c2Ready());
+  const GO={on:d=>continueStory(d),maw:d=>rematch(d),c2on:d=>chapterTwo(d,"on"),c2new:d=>chapterTwo(d,"new"),c2boss:d=>chapterTwo(d,"boss"),c3on:d=>chapterThree(d,"on"),c3new:d=>chapterThree(d,"new"),c3boss:d=>chapterThree(d,"boss")},ready=()=>STORY.chap==2?c3Ready():STORY.chap==1?c2Ready():STORY.ready()&&(!/^on/.test(STORY.goK||"")||REST[(svGet()||{at:"village"}).at].room!="timber"||c2Ready());
   function choose(i,dev){
     STORY.pick=i;SFX.perfect();
     if(i==1){STORY.on=false;STORY.page="select";UI.menuT=1.1;return}
@@ -19,7 +19,7 @@ Object.assign(STORY,{page:"home",pick:0,wait:null,sub:null,subAt:0,chap:null,cha
     if(STORY.sub==null&&STORY.dsub==null&&!STORY.wait){if(UI.rt-STORY.chapAt<.25)return;if(!chOpen(STORY.chap)){STORY.no=UI.rt;tone(130,.16,"square",.05,-50);return}}
     /* a saved story asks first: carry on, or start over */
     if(subL().length&&STORY.sub==null&&STORY.dsub==null&&!STORY.wait){STORY.sub=0;STORY.subAt=UI.rt;return}
-    if(!STORY.wait){if(STORY.sub!=null&&UI.rt-STORY.subAt<.25)return;if(STORY.dsub==null){const q=STORY.sub!=null&&subL()[STORY.sub];STORY.goK=q?q[2]:STORY.chap==1?"c2new":"new"}STORY.fresh=STORY.goK=="new"||STORY.goK=="c2new";
+    if(!STORY.wait){if(STORY.sub!=null&&UI.rt-STORY.subAt<.25)return;if(STORY.dsub==null){const q=STORY.sub!=null&&subL()[STORY.sub];STORY.goK=q?q[2]:STORY.chap==1?"c2new":"new"}STORY.fresh=/new$/.test(STORY.goK);
       /* a new story picks its difficulty first */
       if(STORY.fresh&&STORY.dsub==null){STORY.dsub=DM.i;STORY.subAt=UI.rt;return}if(STORY.dsub!=null&&UI.rt-STORY.subAt<.25)return;if(STORY.fresh&&DM.i!=STORY.dsub)dmSet(STORY.dsub)}
     if(ready()){STORY.wait=null;STORY.sub=STORY.dsub=null;(GO[STORY.goK]||startStory)(dev||firstOn())}else STORY.wait=dev||firstOn()}

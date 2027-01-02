@@ -14,7 +14,7 @@ Object.assign(TALK,{cn_sign:[["","The arrow points north. Somebody carved HEAVEN
 const cnY=()=>{const o=STORY.on&&streamRegion(STORY.room),k=cats[0];return o&&k?k.y-SY+o.y:1e9},cnX=()=>{const o=streamRegion(STORY.room);return cats[0].x-SX+o.x};
 const cnHere=()=>{if(!STORY.on||STORY.room!=="timber"&&STORY.room!=="divide")return false;const y=cnY();return y<CN.y0&&y>CN.y1};
 /* rain and lightning come on slowly on the way up; falling leaves stop where the trees do */
-const cnStorm=()=>{const u=clamp((-500-cnY())/2300,0,1);return u*u*(3-2*u)};
+const cnHigh=()=>{const u=clamp((-500-cnY())/2300,0,1);return u*u*(3-2*u)},/* and they end once Cloud is free (storm_end.js) */hvClear=()=>STORY.flags&&STORY.flags.ch3?clamp(HVN.clear||0,0,1):0,cnStorm=()=>cnHigh()*Math.max(0,1-hvClear()*1.25);
 /* THE DOGS OF THE CANYON stand in maps.js under "divide-road", as its own map pixels, so the editor can move them. The canyon belongs to two areas
    (Timberfall up to the landing, Heaven's Divide from there), so each pack is given to both; a beaten one is beaten in both. */
 const CNP="divide-road";

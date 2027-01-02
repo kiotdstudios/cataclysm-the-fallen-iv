@@ -24,8 +24,8 @@ const thEnter=()=>{const go=()=>{thLoad();noise(.9,.06,160);tone(62,1.4,"sine",.
 const TRH={t:4,flash:0};
 stRoom=(f=>(r,at)=>{if(r==="throne")thLoad();f(r,at);if(r==="throne"){STORY.place={n:"The throne hall",t:0};TRH.t=rnd(3,6)}})(stRoom);
 stStep=(f=>dt=>{f(dt);if(!STORY.on||paused)return;if(STORY.room==="divide"&&STORY.flags.ch2)thLoad();if(!inThrone())return;
-  if(STORY.place&&(STORY.place.t+=dt)>3.4)STORY.place=null;TRH.flash=Math.max(0,TRH.flash-dt*1.9);if((TRH.t-=dt)<0){TRH.t=rnd(6,13);TRH.flash=1;setTimeout(()=>{noise(1.3,.06,120);tone(44,1.2,"sine",.05,-12)},rnd(300,900))}})(stStep);
+  if(STORY.place&&(STORY.place.t+=dt)>3.4)STORY.place=null;TRH.flash=Math.max(0,TRH.flash-dt*1.9);if((TRH.t-=dt)<0&&hvClear()<.55){TRH.t=rnd(6,13);TRH.flash=1;setTimeout(()=>{noise(1.3,.06,120);tone(44,1.2,"sine",.05,-12)},rnd(300,900))}})(stStep);
 /* the storm outside lights the windows and throws them on the floor */
 lightPass=(f=>()=>{f();if(!inThrone())return;const a=TRH.flash*TRH.flash*(calm?.35:.75+.25*Math.sin(time*55));g.save();g.globalCompositeOperation="lighter";
-  for(const x of[304,458,918,1072]){glow(SX+x,SY+260,150,"#8fc0ff",.16+.5*a);if(a>.01){g.globalAlpha=.3*a;g.fillStyle="#9fc4ff";g.beginPath();g.moveTo(SX+x-44,SY+490);g.lineTo(SX+x+44,SY+490);g.lineTo(SX+x+(x<688?40:10),SY+800);g.lineTo(SX+x-(x<688?10:40),SY+800);g.fill();g.globalAlpha=1}}g.restore();
+  for(const x of[304,458,918,1072]){glow(SX+x,SY+260,150,"#8fc0ff",.16*(1-hvClear())+.5*a);if(a>.01){g.globalAlpha=.3*a;g.fillStyle="#9fc4ff";g.beginPath();g.moveTo(SX+x-44,SY+490);g.lineTo(SX+x+44,SY+490);g.lineTo(SX+x+(x<688?40:10),SY+800);g.lineTo(SX+x-(x<688?10:40),SY+800);g.fill();g.globalAlpha=1}}g.restore();
   glow(SX+688,SY+150,190,"#ffcf6a",.16+.03*Math.sin(time*2))})(lightPass);

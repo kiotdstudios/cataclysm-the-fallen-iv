@@ -28,13 +28,13 @@ SPOTS.divide=[hdSpot("hdPalace",0,0,60,110,"Listen at the doors",()=>say("hd_doo
   {x:2935*2,y:1610*2+40,r:110,name:"Look inside",act:()=>say("hd_temple")},
   {x:260*2,y:1420*2+44,r:80,name:"Look",act:()=>say("hd_throne")},
   hdSpot("hdCryst",0,0,36,90,"Touch the sky stones",()=>say("hd_watch",()=>{const F=STORY.flags;if(F.hdsky)return;F.hdsky=1;bank(250);const k=cats[0];SFX.coin&&SFX.coin();floatText(k.x,k.y-80,"+250","#ffe27a",true);ring(k.x,k.y-10,160,"#8fdcff",.7,7);svWrite(true)})),
-  {x:3084*2,y:1470*2+40,r:96,name:"Ring the bell",act:()=>{const x=SX+3084*2,y=SY+1470*2;HVN.bell=1;for(const[i,f]of[196,392,587,784].entries())tone(f,3.2-i*.5,"sine",.09/(i+1),-4);setTimeout(()=>hdStrike(SX+3200,SY+1200,true),1500);ring(x,y-330,420,"#ffd98a",1,9);addShake(3);
-    if(!STORY.flags.hdbell){STORY.flags.hdbell=1;setTimeout(()=>{if(inHeaven()&&!STORY.talk)say([["","The bell rolls out over the roofs. For a moment the whole city holds its breath."],["","Then, from the palace, something answers."]],()=>svWrite(true))},2600)}}},
+  {x:3084*2,y:1470*2+40,r:96,name:"Ring the bell",act:()=>{const x=SX+3084*2,y=SY+1470*2;HVN.bell=1;for(const[i,f]of[196,392,587,784].entries())tone(f,3.2-i*.5,"sine",.09/(i+1),-4);setTimeout(()=>hvClear()<.55&&hdStrike(SX+3200,SY+1200,true),1500);ring(x,y-330,420,"#ffd98a",1,9);addShake(3);
+    if(!STORY.flags.hdbell){STORY.flags.hdbell=1;setTimeout(()=>{if(inHeaven()&&!STORY.talk)say([["","The bell rolls out over the roofs. For a moment the whole city holds its breath."],["",STORY.flags.ch3?"Nothing answers. It is a good sort of quiet.":"Then, from the palace, something answers."]],()=>svWrite(true))},2600)}}},
   ...[0,1].map(i=>hdSpot("hdGong",i,0,36,80,"Strike the gong",()=>{const o=hdPiece("hdGong",i);tone(98,2.6,"sine",.12,-8);tone(147,2,"triangle",.05,-6);noise(.5,.04,900);ring(SX+o.x,SY+o.y-80,260,"#ffd98a",.8,7);addShake(4)}))];
 /* ---------- the storm ---------- */
 const HVNZ=[["The great bridge",3000,4340,3400,5000],["The Gate of Heaven's Divide",2400,3900,4000,4330],["The market of paws",1270,2570,5130,3890],["The hanging gardens",470,2750,920,3580],["The temple of the dome",5490,2750,6250,3580],["The Walk of Kings",1830,1890,4570,2330],["The old watch",750,1630,1350,2060],["The royal courtyard",2400,790,4000,1640]];
 stStep=(f=>dt=>{f(dt);if(!STORY.on)return;if(STORY.flags.ch2&&(STORY.room==="timber"||STORY.room==="divide"))hdLoad();if(!inHeaven()||paused)return;
-  HVN.t-=dt;if(HVN.t<0){const far=Math.random()<.7;hdStrike(null,null,!far&&!STORY.talk&&cnStorm()>.9)}
+  HVN.t-=dt*(1-hvClear());if(HVN.t<0&&hvClear()<.55){const far=Math.random()<.7;hdStrike(null,null,!far&&!STORY.talk&&cnStorm()>.9)}
   const k=cats[0],x=k.x-SX,y=k.y-SY;if(STORY.mode==="play"&&!STORY.talk&&!STORY.fadeTo)for(const z of HVNZ)if(x>z[1]&&x<z[3]&&y>z[2]&&y<z[4]&&!STORY.been.has(z[0])){STORY.been.add(z[0]);STORY.place={n:z[0],t:0};tone(392,.6,"triangle",.03,120);tone(587,.9,"triangle",.02,60);break}
   if(STORY.place&&(STORY.place.t+=dt)>3.4)STORY.place=null})(stStep);
 lightPass=(f=>()=>{f();if(!inHeaven()||window.EDITOR)return;const u0=cam.x-W/2/cam.z,v0=cam.y-H/2/cam.z,w=W/cam.z,h=H/cam.z;
