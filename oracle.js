@@ -10,7 +10,7 @@
    FALSE OMENS      three Oracles stand round the cat. Only the real one's eyes glow. Cut him and the spell breaks; cut a false one and it bites.
    Everything he can do is settled in ORV. His moving pictures are still to be made in PixelLab; one still stands in, and the map has none of him yet.
    Place him in the Playground (?try=divide,3200,1300&playground&foe=oracle) or with spawnDog("oracle",{x,y}). */
-const ORC="#ffe28a",ORG="#ffc23a",ORI=new Image(),ORE=new Image(),ORB=new Image(),isOr=d=>d.type=="oracle",
+const ORC="#ffe28a",ORG="#ffc23a",ORI=new Image(),ORE=new Image(),isOr=d=>d.type=="oracle",
 ORV={reach:118,sweepW:.58,
   steps:{novice:12,veteran:17,champion:22},stepGap:.17,stepWait:1,stepR:46,
   balls:{novice:1,veteran:2,champion:3},ballV:150,backV:640,ballLife:7,ballR:30,ballGuard:1.7,ballHp:2,
@@ -19,20 +19,21 @@ ORV={reach:118,sweepW:.58,
   omen:2.4,omenR:178,broken:2.4};
 const OR={fx:[],step:[],ball:[],front:[],eye:null,fake:[],beam:[],ray:[],die:[],bar:0,lag:1};
 const orTier=d=>d.tier||d.rank&&d.rank.id||"veteran",orN=(o,d)=>o[orTier(d)]||o.veteran,orGlow=d=>d.ai&&(d.ai.type=="oreye"||d.ai.type=="oromen")&&(d.ai.st=="wind"||d.ai.st=="act")&&!(d.stun>0);
-/* THE LIGHT'S PICTURES: PixelLab art the game already had (Red Hound's spikes, star and arcs, the Hollow Witch's swirl, Crimson Thread's taut thread), dyed white and gold.
-   orArt draws one picture of a strip by its middle; flat ones lie on the floor; OR.fx holds the ones that play once: k beam, star, pop, break. */
+/* THE LIGHT'S PICTURES (PixelLab, made for him 2027-01-01): strips of 128 px squares, assets/anim/ol_*.webp, twice and more the frames of what stood here before.
+   orArt draws one picture of a strip; the number in front of a name in ORF is how many of its frames play (sun and ring go round, the others play once and end in nothing).
+   spear foot 63,116   column splash 63,109   ring 63,80   wave 63,70   the rest by the middle. OR.fx holds the ones that play once: k beam, star (the ring on the floor), pop, break. */
 const orChime=()=>{tone(1320,.5,"sine",.05,-90);tone(1980,.4,"sine",.03,-140);tone(160,.35,"triangle",.07,-80);noise(.16,.05,5200)};
-const ORA={};
-function orArt(n,i,x,y,z,rot=0,al=1,ax=86,ay=96,fl=1,zy=z){const S=ORA[n];if(!S||!S.naturalWidth||al<=0)return;const w=S.fw;g.save();g.imageSmoothingEnabled=false;g.globalAlpha*=clamp(al,0,1);g.translate(Math.round(x),Math.round(y));if(rot)g.rotate(rot);g.scale(z*fl,zy);g.drawImage(S,(i%Math.round(S.naturalWidth/w))*w,0,w,192,-ax,-ay,w,192);g.restore()}
-/* a beam from the sky. It opens in a blink, stands, and closes to a thread: soft light round a drawn core */
-function orBeam(x,y,t,T,z){const u=t/T,w=u<.14?u/.14:1-Math.pow((u-.14)/.86,2),H=640;if(w<=0)return;g.save();g.translate(Math.round(x),Math.round(y));
-  for(const[W0,c,a]of[[62,"#c9760c",.3],[44,"#ffbe3c",.55],[26,"#ffe9a0",.9],[13,"#ffffff",1]]){const q=W0*z*w,G=g.createLinearGradient(0,-H,0,0);G.addColorStop(0,c+"00");G.addColorStop(.25,c);G.addColorStop(1,c);g.globalAlpha=a*Math.min(1,w*1.4);g.fillStyle=G;g.beginPath();g.moveTo(-q/2,-H);g.lineTo(q/2,-H);g.lineTo(q/2,-4*z);g.ellipse(0,-4*z,q/2,q*.2,0,0,Math.PI);g.closePath();g.fill()}
-  const S=ORA.beam;if(S&&S.naturalWidth){g.imageSmoothingEnabled=false;g.rotate(-Math.PI/2);const k=2.4*z;g.globalAlpha=w;for(let i=0;i*60*k<H-60;i++)for(const e of[-1,1])g.drawImage(S,1,25,60,12,i*60*k+((t*900)%(60*k))-30*k,e*15*z*w-6*k*.5,60*k,6*k)}g.restore()}
-const orFx=(k,x,y,z=1,T=.3,o={})=>OR.fx.push(Object.assign({k,x,y,z,T,t:0,sd:Math.floor(rnd(0,99)),r:rnd(0,TAU)},o));
+const ORA={},ORF={spear:14,sun:16,star:16,slash:17,column:16,ring:16,break:11,wave:14},ORT={beam:.6,star:.55,pop:.5,break:.6};
+function orArt(n,i,x,y,z,rot=0,al=1,ax=64,ay=64,fl=1,zy=z){const S=ORA[n];if(!S||!S.naturalWidth||al<=0||i<0)return;g.save();g.imageSmoothingEnabled=false;g.globalAlpha*=clamp(al,0,1);g.translate(Math.round(x),Math.round(y));if(rot)g.rotate(rot);g.scale(z*fl,zy);g.drawImage(S,(Math.floor(i)%ORF[n])*128,0,128,128,-ax,-ay,128,128);g.restore()}
+const orPlay=(n,u)=>u>=1?-1:Math.floor(u*ORF[n]);
+/* the column of light is drawn as high as its square; above it its own shaft goes on up, out of the picture */
+function orShaft(f,n,k){const S=ORA.column;for(let i=0;i<n;i++){g.globalAlpha*=i>n-4?.66:1;g.drawImage(S,f*128+40,2,48,24,-23*k,-(i+1)*24*k,48*k,24*k+.6)}}
+function orBeam(x,y,t,T,z){const S=ORA.column,f=orPlay("column",t/T);if(!S||!S.naturalWidth||f<0)return;const k=1.5*z,o=Math.min(1,.35+t*14);g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));g.scale(o,1);g.drawImage(S,f*128,0,128,128,-63*k,-109*k,128*k,128*k);g.translate(0,-109*k);if(f<15)orShaft(f,Math.ceil((620-109*k)/(24*k)),k);g.restore()}
+const orFx=(k,x,y,z=1,T=.3,o={})=>OR.fx.push(Object.assign({k,x,y,z,T:Math.max(T,ORT[k]),t:0,sd:Math.floor(rnd(0,99)),r:rnd(0,TAU)},o));
 function orFxDraw(q){const u=clamp(q.t/q.T,0,1);if(q.k=="beam"){glow(q.x,q.y-20,120*q.z,ORG,.8*(1-u));orBeam(q.x,q.y+4,q.t,q.T,q.z)}
-  else if(q.k=="pop"){glow(q.x,q.y,110*q.z,ORC,.7*(1-u));orArt("pop",0,q.x,q.y,q.z*(.45+.75*out3(u)),q.r+u*1.6,1-u*u)}
-  else if(q.k=="break")orArt("break",Math.min(3,Math.floor(u*4)),q.x,q.y,q.z*(.8+.5*u),0,1-u*u*.8)}
-function orLoad(){if(ORI.src)return;ORI.src="assets/standby/storm_oracle.webp";ORE.src="assets/standby/storm_oracle_eyes.webp";ORB.src="assets/oracle_orb.webp";for(const[n,w]of[["spike",172],["star",172],["swirl",172],["pop",172],["break",172],["beam",64],["sun",64],["arc",0]]){const i=ORA[n]=new Image();i.src="assets/anim/or_"+n+".webp";i.fw=w}}
+  else if(q.k=="pop"){glow(q.x,q.y,110*q.z,ORC,.7*(1-u));orArt("star",orPlay("star",u),q.x,q.y,q.z*1.25,Math.round(q.r)*.39)}
+  else if(q.k=="break")orArt("break",orPlay("break",u),q.x,q.y,q.z*1.35)}
+function orLoad(){if(ORI.src)return;ORI.src="assets/standby/storm_oracle.webp";ORE.src="assets/standby/storm_oracle_eyes.webp";for(const n in ORF){const i=ORA[n]=new Image();i.src="assets/anim/ol_"+n+".webp"}}
 Object.assign(AT,{orsweep:{w:ORV.sweepW,a:.18,r:.85},orstep:{w:.75,a:.25,r:.6},orball:{w:.8,a:.3,r:.7},orfront:{w:.9,a:.25,r:.6},oreye:{w:1.3,a:ORV.eye,r:ORV.spent},oromen:{w:.7,a:ORV.omen,r:.9}});
 for(const m of["orstep","orball","orfront","oreye","oromen"]){REDM.add(m);SOFTM.add(m)}
 DUEL.oracle={hp:64,gd:5};NAMES.oracle=["STORM ORACLE","His light falls where you have been. Watch his eyes.",ORC];
@@ -110,7 +111,7 @@ function orTick(dt){
   for(const q of OR.fake){q.t+=dt;for(const k of cats)if(k.atk>0&&!k.down&&q.t>.25&&Math.hypot(k.x+(k.fx||0)*30-q.x,k.y+(k.fy||0)*24-q.y)<84){q.end=1;orFx("break",q.x,q.y-110,1.8,.5);orFx("pop",q.x,q.y-90,1.5,.35);orSpark(q.x,q.y-90,26,380);floatText(q.x,q.y-250,"false!","#ffe9b0",true);OR.beam=OR.beam.filter(b=>Math.hypot(b.x-q.x,b.y+60-q.y)>4);if(!orSafe(k))orBurn(k,q.o,q.x,q.y,false);break}}OR.fake=OR.fake.filter(q=>!q.end);
   for(const b of OR.beam){if(orGone(b.o)){b.t=-9;continue}const was=b.t;b.t-=dt;if(was>0&&b.t<=0){const a=Math.atan2(b.ty-60-b.y,b.tx-b.x),L=Math.hypot(b.tx-b.x,b.ty-60-b.y)+170,X=b.x+Math.cos(a)*L,Y=b.y+Math.sin(a)*L;OR.ray.push({x:b.x,y:b.y,a,L,t:0});orFx("pop",b.tx,b.ty-40,1.3,.35);orFx("star",b.tx,b.ty,1,.35);orChime();addShake(8);b.ok=1;
       for(const k of cats){const px=k.x-b.x,py=k.y-60-b.y,u=clamp(px*Math.cos(a)+py*Math.sin(a),0,L);if(Math.hypot(px-Math.cos(a)*u,py-Math.sin(a)*u)<34)orBurn(k,b.o,b.x,b.y+60)}}}OR.beam=OR.beam.filter(b=>b.t>0);
-  for(const q of OR.ray)q.t+=dt;OR.ray=OR.ray.filter(q=>q.t<.3);for(const q of OR.fx)q.t+=dt;OR.fx=OR.fx.filter(q=>q.t<q.T);
+  for(const q of OR.ray)q.t+=dt;OR.ray=OR.ray.filter(q=>q.t<ORR);for(const q of OR.fx)q.t+=dt;OR.fx=OR.fx.filter(q=>q.t<q.T);
   for(const q of OR.die)q.t+=dt;OR.die=OR.die.filter(q=>q.t<5)}
 slashHit=(f=>(k,d,s)=>{if(!isOr(d)||d.dead||NET.role=="client")return f(k,d,s);if(d.inv>0)return;
   if(d.ai.type=="oromen"&&d.ai.st=="act"&&!s.src&&d.ai.t>.25){orBreak(d,k,"SEEN THROUGH!",ORV.broken);return}return f(k,d,s)})(slashHit);
@@ -144,35 +145,36 @@ function orDraw(d){const A=d.ai||{},W0=A.st=="wind",p=W0?clamp(A.t/A.w,0,1):0,ty
   if(W0&&ty!="orsweep"){const[x,y]=orHead(d);glow(x,y,50+70*p,ORC,.35+.5*p)}
   if(d.stun>0)for(let i=0;i<3;i++){const a=time*4+i*TAU/3;txt("✦",d.x+Math.cos(a)*44,d.y-246+Math.sin(a)*10,24,"#fff6a0")}
   if(d.nap||d.stun>0||orVeil(d))return;const n=Math.ceil(d.gm);for(let i=0;i<n;i++){const x=d.x+(i-(n-1)/2)*15,q=clamp(d.gd-i,0,1),y=d.y-256-li;g.fillStyle="#14080f";g.fillRect(x-7,y,14,8);g.fillStyle=q>.15?"#ffe09a":"#4a4458";g.fillRect(x-6,y+1,Math.max(q>.15?3:12,12*q),6)}}
+/* the crescent opens up and left in its picture, so it is turned an eighth of a circle back before it follows the blow */
+function orSlash(d,A,u){g.save();g.translate(d.x+Math.cos(A.a0)*26,d.y-44+Math.sin(A.a0)*18);g.scale(1,.82);orArt("slash",u*15,0,0,2.3,A.a0-Math.PI/4+(d.fl||1)*lerp(-.45,.25,out3(u)),1,62,62);g.restore()}
 drawDog=(f=>d=>{if(!isOr(d))return f(d);orDraw(d);if(d.nap&&d.see>.05)txt("?",d.x,d.y-256,22+d.see*14,d.see>.6?"#ff9a4a":"#ffe6b0");const A=d.ai||{};
-  if(A.type=="orsweep"&&(A.st=="act"||A.st=="rec")){const e=A.t+(A.st=="rec"?A.a:0);if(e<.34&&ORA.arc&&ORA.arc.naturalWidth){const u=e/.34,f=u<.2?0:u<.62?1:2,[x0,w]=[[0,150],[150,168],[318,166]][f],cx=[60,62,62][f],z=1.62,D=(d.fl||1);g.save();g.imageSmoothingEnabled=false;g.translate(d.x+Math.cos(A.a0)*22,d.y-40+Math.sin(A.a0)*16);g.scale(1,.82);g.rotate(A.a0+D*lerp(-.75,.35,out3(u)));g.scale(z,z*D);g.globalAlpha=1-u*u*.9;g.drawImage(ORA.arc,x0,0,w,232,-cx+34,-116,w,232);g.restore();glow(d.x+Math.cos(A.a0)*90,d.y-40+Math.sin(A.a0)*60,120,ORG,.5*(1-u))}}
+  if(A.type=="orsweep"&&(A.st=="act"||A.st=="rec")){const e=A.t+(A.st=="rec"?A.a:0);const u=e/.5;if(u<1){orSlash(d,A,u);glow(d.x+Math.cos(A.a0)*90,d.y-40+Math.sin(A.a0)*60,120,ORG,.5*(1-u))}}
   if(A.st=="wind"&&A.gl){const e=time-A.gt,r=REDM.has(A.type),u=Math.min(1,e/.07);glint(r,d.x+(d.fx||0)*14,d.y-130,(r?64:120)*u*(1-.25*clamp((e-.12)/.2,0,1)),1-clamp((e-.24)/.12,0,1))}})(drawDog);
 drawTele=(f=>d=>{if(!isOr(d))return f(d);const A=d.ai;if(!AH.on||!A||A.st!="wind")return;const p=clamp(A.t/A.w,0,1);g.save();g.globalCompositeOperation="lighter";
   if(A.type=="orsweep"){g.fillStyle="#9fd4ff";g.globalAlpha=.14+.26*p;const R=d.r+ORV.reach;g.beginPath();g.moveTo(d.x,d.y);g.ellipse(d.x,d.y,R,R*.82,0,A.a0-1.3,A.a0+1.3);g.closePath();g.fill()}
   else{g.strokeStyle="#ff3a4a";g.lineWidth=3;g.globalAlpha=.9;g.beginPath();g.ellipse(d.x,d.y+6,80,36,0,0,TAU);g.stroke()}g.restore()})(drawTele);
 /* on the floor: the trail, the two halves of a front with the calm between them, the calm eye and the dark round it */
 mwFloor=(f=>()=>{f();
-  for(const q of OR.fx)if(q.k=="star"){const u=q.t/q.T;glow(q.x,q.y,80*q.z,ORC,.7*(1-u));orArt("star",Math.min(2,Math.floor(u*3.4)),q.x,q.y,q.z*(.7+.4*out3(u*2)),0,1-u*u,86,139)}
-  for(const d of dogs){if(!isOr(d)||d.dead||d.nap||d.stun>0)continue;const A=d.ai||{},big=A.type=="oreye"&&A.st=="act",p=A.st=="wind"&&A.type!="orsweep"?clamp(A.t/A.w*1.6,0,1):big?1:0;if(p>0)orArt("swirl",Math.floor(time*9),d.x,d.y+8,(big?2.5:orGlow(d)?2.1:1.6)*(.5+.5*p),0,.85*p,86,109)}
+  for(const q of OR.fx)if(q.k=="star"){const u=q.t/q.T;glow(q.x,q.y,80*q.z,ORC,.7*(1-u));orArt("wave",orPlay("wave",u),q.x,q.y,q.z*(.75+.45*out3(u)),0,1,63,70)}
+  for(const d of dogs){if(!isOr(d)||d.dead||d.nap||d.stun>0)continue;const A=d.ai||{},big=A.type=="oreye"&&A.st=="act",p=A.st=="wind"&&A.type!="orsweep"?clamp(A.t/A.w*1.6,0,1):big?1:0;if(p>0)orArt("ring",time*14,d.x,d.y+8,(big?3.1:orGlow(d)?2.6:2.1)*(.5+.5*p),0,.9*p,63,80)}
   const E=OR.eye;if(E){const a=clamp(E.t*2,0,1),p=.5+.5*Math.sin(time*9);g.save();g.beginPath();g.rect(E.x-1700,E.y-1300,3400,2600);g.ellipse(E.x,E.y,E.r,E.r*.8,0,0,TAU,true);g.globalAlpha=(.4+.1*p)*a;g.fillStyle="#ffd25a";g.fill();g.globalAlpha=(.2+.12*p)*a;g.fillStyle="#ffffff";g.fill();
     g.beginPath();g.ellipse(E.x,E.y,E.r,E.r*.8,0,0,TAU);g.globalAlpha=.62*a;g.fillStyle="#120a2c";g.fill();g.globalAlpha=.9*a;g.lineWidth=5;g.strokeStyle="#7a4a10";g.stroke();g.lineWidth=2;g.strokeStyle="#fff6d0";g.stroke();g.restore()}
-  for(const m of OR.step){const u=1-m.t/ORV.stepWait,R=ORV.stepR;orArt("swirl",Math.floor(time*10+m.x),m.x,m.y,.66*Math.min(1,.45+u*1.4),0,.45+.55*u,86,109);if(m.t<.16)orArt("star",0,m.x,m.y,.5,0,1,86,139);glow(m.x,m.y,R*1.3,ORC,.1+.4*u*u)}
+  for(const m of OR.step){const u=1-m.t/ORV.stepWait,R=ORV.stepR;orArt("ring",time*16+m.x,m.x,m.y,Math.min(1,.45+u*1.4),0,.5+.5*u,63,80);if(m.t<.16)orArt("star",3,m.x,m.y-4,.55);glow(m.x,m.y,R*1.3,ORC,.1+.4*u*u)}
   for(const b of OR.ball)if(b.t>=0)shadow(b.x,b.y,20,.4);
   for(const b of OR.beam){g.save();g.globalAlpha=.25+.6*(1-b.t/.42);g.strokeStyle="#ff5a68";g.lineWidth=3;g.beginPath();g.moveTo(b.x,b.y+60);g.lineTo(b.x+(b.tx-b.x)*1.6,b.y+60+(b.ty-60-b.y)*1.6);g.stroke();g.restore()}
   for(const w of OR.front){if(w.t<-ORV.frontWait)continue;const X=w.x+w.c*w.q,Y=w.y+w.s*w.q,al=w.t<0?.3+.25*Math.sin(time*18):clamp((ORV.frontRun-w.q)/90,0,1),H=ORV.frontHalf,at=v=>[X-w.s*v,Y+w.c*v],G=w.g,C=ORV.calm;
     g.save();/* where the gap will pass */if(AH.on){const[a,b]=at(G-C),[c,e]=at(G+C),L=ORV.frontRun-w.q;g.globalAlpha=.13;g.fillStyle=ORG;g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.lineTo(c+w.c*L,e+w.s*L);g.lineTo(a+w.c*L,b+w.s*L);g.fill()}
     for(const[v0,v1]of[[-H,G-C],[G+C,H]]){const[a,b]=at(v0),[c,e]=at(v1);g.globalAlpha=.45*al;g.strokeStyle="#7a430a";g.lineWidth=40;g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.stroke();}
     g.restore();for(const v of[G-C,G+C]){const[a,b]=at(v);glow(a,b-26,46,ORG,.7*al)}}})(mwFloor);
-const orBall=b=>{const y=b.y-b.h,z=1.05+.07*Math.sin(time*9+b.ph);glow(b.x,y,72,ORC,.55+.15*Math.sin(time*17+b.ph));if(b.back)for(let i=3;i;i--)orArt("pop",0,b.x+(b.x-b.o.x)*.06*i,y+(b.y-b.o.y)*.06*i,.5-.09*i,time*9+i,.5-.12*i);orArt("pop",0,b.x,y,.58+.08*Math.sin(time*13+b.ph),time*(b.back?14:4.5)+b.ph,.95);orArt("sun",0,b.x,y,1.9+.25*Math.sin(time*11+b.ph),-time*2.2+b.ph,.9,32,32);if(ORB.naturalWidth){g.save();g.imageSmoothingEnabled=false;g.translate(b.x,y);g.rotate(Math.sin(time*3+b.ph)*.5);g.scale(z,z);g.drawImage(ORB,-ORB.naturalWidth/2,-ORB.naturalHeight/2);g.restore()}
-}; 
+const orBall=b=>{const y=b.y-b.h,f=time*(b.back?30:15)+b.ph*3;glow(b.x,y,76,ORC,.55+.15*Math.sin(time*17+b.ph));if(b.back)for(let i=3;i;i--)orArt("sun",f-i*2,b.x+(b.x-b.o.x)*.07*i,y+(b.y-b.o.y)*.07*i,.72-.12*i,0,.5-.12*i);orArt("sun",f,b.x,y,.78+.04*Math.sin(time*9+b.ph),b.back?time*12:0)};
 function orDie(q){const u=clamp(q.t/.8,0,1);shadow(q.x,q.y+6,56,.3);orPic(ORI,q.x,q.y+10,q.fl,-q.fl*1.4*u*u,1,1,clamp((5-q.t)*1.2,0,1),q.t<.1?["#ffffff",1]:["#0a1020",.3*u])}
 /* the wall itself: light spears shoulder to shoulder, drawn with the fighters so that a cat can stand before or behind it */
-function orWall(){const L=[];for(const w of OR.front){if(w.t<-ORV.frontWait)continue;const X=w.x+w.c*w.q,Y=w.y+w.s*w.q,al=w.t<0?.75:clamp((ORV.frontRun-w.q)/90,0,1),H=ORV.frontHalf,C=ORV.calm,up=w.t<0?.25+.2*(1+w.t/ORV.frontWait):Math.min(1,.45+w.t*5),n=12;
-  for(let i=0;i<n;i++){const v=-H+H*2*(i+.5)/n;if(Math.abs(v-w.g)<C+34)continue;const x=X-w.s*v,y=Y+w.c*v,f=Math.floor(time*11+i*1.3)%2,b=1+.07*Math.sin(time*17+i*2);L.push({y,f:()=>{orArt("spike",f,x,y+8,.74,0,al,86,172,i%2?1:-1,.92*up*b);glow(x,y-40,100,ORG,.22*al)}})}}return L}
+function orWall(){const L=[];for(const w of OR.front){if(w.t<-ORV.frontWait)continue;const X=w.x+w.c*w.q,Y=w.y+w.s*w.q,al=w.t<0?.75:clamp((ORV.frontRun-w.q)/90,0,1),H=ORV.frontHalf,C=ORV.calm,up=w.t<0?.25+.2*(1+w.t/ORV.frontWait):Math.min(1,.45+w.t*5),end=ORV.frontRun-w.q,n=16;
+  for(let i=0;i<n;i++){const v=-H+H*2*(i+.5)/n;if(Math.abs(v-w.g)<C+26)continue;const x=X-w.s*v,y=Y+w.c*v,f=end<120?5+(1-end/120)*8.9:(time*13+i*1.7)%5,b=1+.05*Math.sin(time*17+i*2);L.push({y,f:()=>{orArt("spear",f,x,y+6,1.4,0,w.t<0?al:1,63,116,i%2?1:-1,1.4*up*b);glow(x,y-40,90,ORG,.18*al)}})}}return L}
 /* sparks of light run round the edge of the shade */
-function orFence(){const E=OR.eye;if(!E||E.t<.3)return[];const n=12;return Array.from({length:n},(_,i)=>{const a=i/n*TAU+time*.8,x=E.x+Math.cos(a)*(E.r+8),y=E.y+Math.sin(a)*(E.r+8)*.8,z=.75+.25*Math.sin(time*11+i*2);return{y,f:()=>{glow(x,y-6,34,ORG,.6);orArt("sun",0,x,y-6,z,time*2+i,1,32,32)}}})}
-function orRay(q){const u=q.t/.3,w=u<.15?u/.15:1-u*u;g.save();g.translate(q.x,q.y);g.rotate(q.a);for(const[h,c,a]of[[64,"#c9760c",.35],[44,"#ffbe3c",.6],[26,"#ffe9a0",.95],[12,"#fff",1]]){g.globalAlpha=a*w;g.fillStyle=c;g.beginPath();g.ellipse(q.L/2,0,q.L/2+18,h*w/2,0,0,TAU);g.fill()}
-  const S=ORA.beam;if(S&&S.naturalWidth){g.imageSmoothingEnabled=false;g.globalAlpha=w;for(let x=0;x<q.L-60;x+=150)for(const e of[-1,1])g.drawImage(S,1,25,60,12,x+((q.t*700)%40),e*17*w-9,150,18)}g.restore();glow(q.x,q.y,120,ORG,.8*(1-u))}
+function orFence(){const E=OR.eye;if(!E||E.t<.3)return[];const n=12;return Array.from({length:n},(_,i)=>{const a=i/n*TAU+time*.8,x=E.x+Math.cos(a)*(E.r+8),y=E.y+Math.sin(a)*(E.r+8)*.8,z=.75+.25*Math.sin(time*11+i*2);return{y,f:()=>{glow(x,y-6,34,ORG,.6);orArt("sun",time*15+i*3,x,y-6,z*.3)}}})}
+const ORR=.45;/* how long a false omen's beam is seen: the same shaft, lying down */
+function orRay(q){const u=q.t/ORR,f=orPlay("column",u),S=ORA.column;if(S&&S.naturalWidth&&f>=0){const k=1.5;g.save();g.imageSmoothingEnabled=false;g.translate(q.x,q.y);g.rotate(q.a+Math.PI/2);orShaft(Math.min(14,f),Math.ceil(q.L/(24*k)),k);g.restore()}glow(q.x,q.y,120,ORG,.8*(1-u))}
 drawnBurns=(f=>()=>f().concat(orWall(),orFence(),OR.fx.filter(q=>q.k!="star").map(q=>({y:q.y+(q.k=="beam"?0:60),f:()=>orFxDraw(q)})),OR.ray.map(q=>({y:q.y+70,f:()=>orRay(q)})),OR.die.map(q=>({y:q.y,f:()=>orDie(q)})),OR.ball.filter(b=>b.t>=0).map(b=>({y:b.y,f:()=>orBall(b)})),OR.fake.map(q=>({y:q.y,f:()=>{shadow(q.x,q.y+6,56,.38);orPic(ORI,q.x,q.y+10,q.fl,0,1,1+.01*Math.sin(time*2.2+q.ph),clamp(q.t*6,0,1)*orThin(q.x,q.y))}}))))(drawnBurns);
 slice=(f=>(d,x,y)=>{if(!isOr(d))return f(d,x,y);OR.die.push({x:d.x,y:d.y,t:0,fl:d.fl||1});orPoof();orChime();SFX.boom();for(let i=0;i<5;i++)orFx("beam",d.x+(i-2)*70,d.y+Math.abs(i-2)*14,2-Math.abs(i-2)*.35,.6);orFx("star",d.x,d.y,2.6,.7);orFx("pop",d.x,d.y-100,2.4,.6);orFx("break",d.x,d.y-100,2.2,.7);orSpark(d.x,d.y-90,70,620);ring(d.x,d.y,320,ORG,.6,10);pulse(d.x,d.y,760,ORC,.5);addShake(20)})(slice);
 /* the boss bar */

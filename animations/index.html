@@ -213,7 +213,7 @@ function maw(){const w='maw',a=AN[w].slash1,b=AN[w].slash2,c=AN[w].cast;return[.
  fxm('ftrail','Wide cut trail',row('slash_anim',4,17,.45),'The wind trail of his wide cut. The game rotates it the way he swings.')]}
 AN.poodleR=AN.poodleT=AN.poodle;AN.roninE=AN.ronin;
 /* the Chapter 2 enemies are one-row strips, as witch.js, longshot.js and redhound.js draw them: cell size, feet line, body centre and the game's scale. "_b" is the same move from behind */
-const STRIP={hw:{w:172,h:192,cx:86,fy:178,z:1.36},ls:{w:172,h:192,cx:86,fy:178,z:1.3},rh:{w:256,h:160,cx:128,fy:154,z:2.2,up:[4]},fx:{w:172,h:192,cx:86,fy:178,z:1.36},gate:{w:172,h:192,cx:86,fy:184,z:1.36},small:{w:64,h:64,cx:32,fy:60,z:2.4}};
+const STRIP={hw:{w:172,h:192,cx:86,fy:178,z:1.36},ls:{w:172,h:192,cx:86,fy:178,z:1.3},rh:{w:256,h:160,cx:128,fy:154,z:2.2,up:[4]},fx:{w:172,h:192,cx:86,fy:178,z:1.36},gate:{w:172,h:192,cx:86,fy:184,z:1.36},small:{w:64,h:64,cx:32,fy:60,z:2.4},sq:{w:128,h:128,cx:64,fy:118,z:1.9}};
 /* moves that also have a "_b" sheet from behind, and "_f" from the front (tests/anim_viewer_complete.test.cjs checks these against assets/anim) */
 const BACK={hw:['idle','walk','form','strike','melt','blow','scream','die'],ls:['idle','walk','aim','sky','swipe'],rh:['idle','run','windup','slash','back','plunge','stuck','land','throw','yank','stun','hurt']},FRONT={rh:['run']};
 /* frame counts come from the picture once it has loaded (width / cell), so a longer or shorter sheet just works; N is only the first guess */
@@ -335,16 +335,16 @@ function redhound(){const cut=()=>sq('rh','slash',9,.3,3,9);return[mvv('idle','I
  fxm('sky','Sky gate',fxs('rhv_s_loop',7,.6),'The gate above the cat in Sky fall.'),
  fxm('crescent','Saw crescents',[0,229,458].map(x=>({s:'rh_fx',A:[x,0,230,240],t:.2})),'The red crescents of his saw cuts.'),
  fxm('chain','Chain and hook',[{s:'rh_fx',A:[0,240,560,100],t:.5},{s:'rh_fx',A:[560,270,128,90],t:.5}],'Leash: the chain he throws, and the loop that ties the cat up.')]}
-/* Storm Oracle, oracle.js: only his light so far, his own moves are still to be drawn */
+/* Storm Oracle, oracle.js: his light */
 const oracle=()=>[
- fxm('spike','Daybreak',fxs('or_spike',5,.5),'One piece of the wall of light spears.'),
- fxm('star','Where a beam lands',fxs('or_star',3,.3),'The flash under every beam of light.'),
- fxm('swirl','Foretold',fxs('or_swirl',2,.25),'Marks a spot he is about to strike, and turns under him while he casts.'),
- fxm('pop','Burst of light',fxs('or_pop',1,.4),'A little sun bursting. The game turns and grows it.'),
- fxm('break','Shattered light',fxs('or_break',4,.45),'A false Oracle cut apart, and his guard breaking.',{hold:1}),
- fxm('arc','Staff sweep',[[0,150],[150,168],[318,166]].map(([x,w])=>({s:'anim/'+'or_arc',A:[x,0,w,232],t:.16})),'The gold arc of his staff.'),
- fxm('beam','Beam',fxs('or_beam',1,.4,'small'),'The bright edge that runs along a beam.'),
- fxm('sun','Spark',fxs('or_sun',1,.4,'small'),'Round the little suns and the edge of the shade.')];
+ fxm('spear','Daybreak',fxs('ol_spear',14,1,'sq'),'One spear of the wall of light. It stands and burns while the wall rolls and falls to sparks at the end.'),
+ fxm('column','Beam from the sky',fxs('ol_column',16,1,'sq'),'Foretold and Blinding Dawn. In the game its shaft goes on up out of the picture.'),
+ fxm('wave','Where a beam lands',fxs('ol_wave',14,.8,'sq'),'The ring on the floor under every beam.'),
+ fxm('ring','Foretold',fxs('ol_ring',16,1.1,'sq'),'Marks a spot he is about to strike, and turns under him while he casts.'),
+ fxm('sun','Little sun',fxs('ol_sun',16,1.1,'sq'),'Drifts after the cat. Cut it and it flies back.'),
+ fxm('star','Burst of light',fxs('ol_star',16,.8,'sq'),'When he casts and when a little sun bursts.'),
+ fxm('break','Shattered light',fxs('ol_break',11,.7,'sq'),'A false Oracle cut apart, and his guard breaking.',{hold:1}),
+ fxm('slash','Staff sweep',fxs('ol_slash',17,.8,'sq'),'The crescent of his staff.')];
 /* the lost kittens (kittens.js): walk and run cycles in assets/story/kittens_move.webp, 96px cells, row 2i walk and 2i+1 run */
 const kittens=()=>["Yuki","Taro","Kabo","Suzu","Mei"].flatMap((n,i)=>[0,1].map(r=>mvv('k'+i+(r?'run':'walk'),n+(r?', run':', walk'),'Lost kittens',Array.from({length:8},(_,f)=>({s:'story/kittens_move',A:[f*96,(i*2+r)*96,96,96],t:r?.06:.09})),r?'When he falls behind Shadow and catches up.':'Following Shadow, and walking about the village once home.')));
 const C=[
