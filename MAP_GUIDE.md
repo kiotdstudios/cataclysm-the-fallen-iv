@@ -157,3 +157,11 @@ The falls lie at y 3808. `falls-road` may have `wide` ellipses (clearings) besid
 ## Path grid
 
 `ways()` in `reach.js` marks each thing in the way on the grid once. Do not go back to asking every square about every thing: in the city that took 17 seconds, and it now takes 0.1.
+
+## Skybreak Canyon (between Timberfall and Heaven's Divide)
+
+- The name is a proposal; it lives in one place, `CN.name` in `canyon.js` (and the editor's list in `mapkit.js`). It is the road `divide-road`, grown into an area of its own: 4600 by 7424, from the last autumn trees to the landing of the city. Heaven's Divide moved 5600 north for it (`STREAM.atlas.divide.y` is -8880).
+- `area` on a road is an outline in world coordinates. Everything inside it can be walked, not only the ribbon of the road. Canyons are simply left out of it, and the rope bridges are narrow strips in it: **if a bridge is moved in the editor, the walkable strip does not move with it.**
+- The ground is `connectors/divide-road.webp`, fetched once Chapter 2 is won (`late`). Every tree, rock, ruin and bridge is a piece (ids `cn#`).
+- Rain and lightning grow with the height (`cnStorm`), falling leaves stop where the trees do (`cnLeaf`).
+- No dogs in it yet.

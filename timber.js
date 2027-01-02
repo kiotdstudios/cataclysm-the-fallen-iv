@@ -215,12 +215,12 @@ function leaf(x,y,a,c){const q=((a*1.6|0)%4+4)%4;g.fillStyle=c;if(q==0)g.fillRec
 const LC=AUT.flatMap(p=>[p[2],p[3]]);
 function leaves(dt){const L=TF.leaf,z=cam.z,x0=cam.x-W/2/z-60,x1=cam.x+W/2/z+60,y0=cam.y-H/2/z-60,y1=cam.y+H/2/z+60;
   /* every tree in sight lets go of its own, in its own colour; a gust shakes loose many more */
-  for(const p of timberPieces())if(p.k=="tree"&&SX+p.x>x0&&SX+p.x<x1&&SY+p.y>y0&&SY+p.y-330<y1&&L.length<240&&Math.random()<dt*(p.far?.5:1.9)*(1+TF.wind*9)){const P=TREE[p.v%6].P;L.push({x:SX+p.x+rnd(-84,84),y:SY+p.y-rnd(150,270),g:SY+p.y+rnd(-20,46),a:rnd(0,9),s:rnd(.7,1.3),c:pick([P[2],P[2],P[3]]),l:0})}
+  for(const p of timberPieces())if(p.k=="tree"&&SX+p.x>x0&&SX+p.x<x1&&SY+p.y>y0&&SY+p.y-330<y1&&L.length<240&&Math.random()<(window.cnLeaf??1)*dt*(p.far?.5:1.9)*(1+TF.wind*9)){const P=TREE[p.v%6].P;L.push({x:SX+p.x+rnd(-84,84),y:SY+p.y-rnd(150,270),g:SY+p.y+rnd(-20,46),a:rnd(0,9),s:rnd(.7,1.3),c:pick([P[2],P[2],P[3]]),l:0})}
   for(const q of L){if(q.l>0){q.l+=dt;continue}q.a+=dt*(1.6+TF.wind*6)*q.s;q.x+=(Math.sin(q.a*1.25)*46+TF.wind*300+10)*dt;q.y+=(34+Math.cos(q.a*2.5)*20)*q.s*dt+(q.up||0)*dt;if(q.up)q.up*=Math.pow(.05,dt);if(q.y>=q.g)q.l=.01}
   TF.leaf=L.filter(q=>q.l<3.2&&q.x>x0-200&&q.x<x1+200)}
 const kick=TF.kick=(x,y,n,v)=>{for(let i=0;i<n;i++)if(TF.leaf.length<330)TF.leaf.push({x:x+rnd(-16,16),y:y-rnd(0,8),g:y+rnd(-8,14),a:rnd(0,9),s:rnd(.8,1.4),c:pick(LC),l:0,up:-rnd(.5,1)*v})};
 drawPetals=(f=>()=>{if(!STORY.on||STORY.room!="timber")return f();for(const q of TF.leaf){g.globalAlpha=q.l>0?clamp(3.2-q.l,0,1):1;leaf(Math.round(q.x),Math.round(q.y),q.l>0?q.a|0:q.a,q.c)}g.globalAlpha=1;
-  /* a few big ones close to the eye */for(let i=0;i<9;i++){const w=W/cam.z+200,h=H/cam.z+200,x=cam.x-w/2+wrap(i*397+time*(60+i*9)+TF.wd-cam.x*.35,w),y=cam.y-h/2+wrap(i*211+time*(70+i*7)-cam.y*.35,h);g.save();g.globalAlpha=.5;g.translate(x+Math.sin(time+i)*30,y);g.scale(2.3,2.3);leaf(0,0,time*1.3+i,LC[i%8]);g.restore()}})(drawPetals);
+  /* a few big ones close to the eye */for(let i=0;i<9*(window.cnLeaf??1);i++){const w=W/cam.z+200,h=H/cam.z+200,x=cam.x-w/2+wrap(i*397+time*(60+i*9)+TF.wd-cam.x*.35,w),y=cam.y-h/2+wrap(i*211+time*(70+i*7)-cam.y*.35,h);g.save();g.globalAlpha=.5;g.translate(x+Math.sin(time+i)*30,y);g.scale(2.3,2.3);leaf(0,0,time*1.3+i,LC[i%8]);g.restore()}})(drawPetals);
 /* slanting evening light between the trunks (volumetric shafts), the glow of the bowl, mushrooms in the hollow trunk.
    Each shaft is a faint wide haze plus five soft streaks with feathered edges; the streaks sway and breathe on their own
    slow clocks, and dust drifts down through the light. TRAY is the one soft streak texture, drawn sheared along the slant */

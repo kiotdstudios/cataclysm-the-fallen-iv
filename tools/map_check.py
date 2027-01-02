@@ -22,7 +22,8 @@ art.update({k: Image.open(R / f"assets/story/connectors/{k}.webp").convert("RGBA
 box = {**A, **P, **O}
 def cuts(d, m, ax):
     """lines where the picture jumps all along, while the lines beside them do not"""
-    n = m.sum(ax); v = np.where(n > 120, (d * m).sum(ax) / np.maximum(n, 1), np.nan); out = []
+    n = m.sum(ax); v = np.where(n > (120 if m.mean() > .95 else .25 * m.shape[ax]),   # a see-through picture: only lines that cross a good part of it
+                                                                  (d * m).sum(ax) / np.maximum(n, 1), np.nan); out = []
     for i in range(10, len(v) - 10):
         near = np.r_[v[i - 7:i - 1], v[i + 2:i + 8]]
         if np.isfinite(v[i]) and np.isfinite(near).all() and v[i] > 2.1 * near.max(): out.append(i)
@@ -61,6 +62,8 @@ for r in S["roads"]:
         b = A[reg]; inside = lambda p: b["x"] <= p[0] < b["x"] + b["w"] and b["y"] <= p[1] < b["y"] + b["h"]
         for p, q in zip(pts, pts[1:]):
             if inside(p) == inside(q): continue
+            ra = np.asarray(art[reg])[..., 3]; cx, cy = [int(np.clip((v_ - o_) / 2, 2, lim - 3)) for v_, o_, lim in ((p[0], b['x'], ra.shape[1]), (p[1], b['y'], ra.shape[0]))]
+            if ra[cy - 2:cy + 3, cx - 2:cx + 3].max() < 10: continue      # the region's picture is see-through here: no join
             u = np.linspace(0, 1, 400); L = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for t in u]; i = next(i for i in range(399) if inside(L[i]) != inside(L[i + 1])); X, Y = (L[i][0] - x0) / 2, (L[i][1] - y0) / 2
             X, Y = int(X), int(Y); H = HALF // 2
             if abs(q[0] - p[0]) > abs(q[1] - p[1]): m, n = w[Y - H:Y + H, X - 42:X - 4], w[Y - H:Y + H, X + 4:X + 42]
@@ -94,7 +97,7 @@ for reg, polys in F.items():
         if e > worst: worst, at = e, (int(X), int(Y))
     say(worst <= VOID, f"empty       {reg} floor: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
 # 4c. everything that stands is a piece the editor knows, and no list has two pieces with one id
-kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8") + (R / "kit_city.js").read_text(encoding="utf-8") + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "trail.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "jump_spots.js").read_text(encoding="utf-8"))
+kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8") + (R / "kit_city.js").read_text(encoding="utf-8") + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "canyon.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "trail.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "jump_spots.js").read_text(encoding="utf-8"))
 M = json.loads(subprocess.check_output(["node", "-e", 'global.window=global;require("vm").runInThisContext(require("fs").readFileSync("maps.js","utf8"));console.log(JSON.stringify(MAPS.rooms))'], cwd=R))
 for r, q in M.items():
     un = sorted({o["k"] for o in q["things"] if not re.search(r'(?<![\w])"?%s"?(?![\w])' % re.escape(o["k"]), kit)}); ids = [o["id"] for o in q["things"]]

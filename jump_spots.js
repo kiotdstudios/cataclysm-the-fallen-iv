@@ -6,10 +6,10 @@
    pieces  crackIce / crackWood / crackStone break under a plunge (heavy attack in the air) and hide something; stoneSnow / stoneMarble / stoneMoss carry a bag of coins that only
            a jump reaches. They are ordinary pieces in maps.js: put down more with the editor and they work. Flags: cr_<id>, jb_<id>.
    Gaps, pads and drops are in world coordinates. Pictures: jump.webp. */
-const JP={gaps:[{x:2420,y:2770,w:240,h:170,n:"river"},{x:2262,y:4330,w:300,h:260,n:"river"},{x:7730+1500,y:-3280+1966,w:184,h:104,n:"sky"}],
+const JP={gaps:[{x:2420,y:2770,w:240,h:170,n:"river"},{x:2262,y:4330,w:300,h:260,n:"river"},{x:7730+1500,y:-8880+1966,w:184,h:104,n:"sky"}],
   pads:[[2740,2856,118,40],[2544,2850,38,20],[2330,2850,112,52],[2428,4496,40,22],[2340,4440,36,20],[2230,4374,82,42]],
   floes:[[2544,2850,0],[2428,4496,1],[2340,4440,0]],
-  drops:[{x:7730+1850,y:-3280+2316,w:1060,h:262},{x:7730+3490,y:-3280+2316,w:1060,h:262}],safe:null,L:[],t:0,fall:0};
+  drops:[{x:7730+1850,y:-8880+2316,w:1060,h:262},{x:7730+3490,y:-8880+2316,w:1060,h:262}],safe:null,L:[],t:0,fall:0};
 {const i=STORY.img.jump=new Image();i.src="assets/story/jump.webp";const c=(k,n,r,o={})=>KIT[k]=cut(k,n,r,null,Object.assign({img:"jump",feet:[],low:10},o));
  c("crackIce","Thin ice (plunge)",[9,80,141,71],{flat:1,broke:[179,80,141,71]});c("crackWood","Rotten planks (plunge)",[350,86,140,65],{flat:1,broke:[520,86,140,65]});c("crackStone","Cracked floor (plunge)",[9,189,141,61],{flat:1,broke:[179,189,141,61]});
  c("stoneSnow","Jump stone, snow",[9,304,103,70],{feet:[[0,-22,86,26]],bag:1});c("stoneMarble","Jump stone, marble",[130,305,103,69],{feet:[[0,-22,86,26]],bag:1});c("stoneMoss","Jump stone, moss",[250,305,103,69],{feet:[[0,-22,86,26]],bag:1});c("pawSign","Paw sign: jump here",[504,305,53,67],{feet:[[0,-2,10,6]]});

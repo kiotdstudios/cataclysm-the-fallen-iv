@@ -34,11 +34,11 @@ SPOTS.divide=[hdSpot("hdPalace",0,0,60,110,"Listen at the doors",()=>say("hd_doo
 /* ---------- the storm ---------- */
 const HVNZ=[["The great bridge",3000,4340,3400,5000],["The Gate of Heaven's Divide",2400,3900,4000,4330],["The market of paws",1270,2570,5130,3890],["The hanging gardens",470,2750,920,3580],["The temple of the dome",5490,2750,6250,3580],["The Walk of Kings",1830,1890,4570,2330],["The old watch",750,1630,1350,2060],["The royal courtyard",2400,790,4000,1640]];
 stStep=(f=>dt=>{f(dt);if(!STORY.on)return;if(STORY.flags.ch2&&(STORY.room==="timber"||STORY.room==="divide"))hdLoad();if(!inHeaven()||paused)return;
-  HVN.t-=dt;if(HVN.t<0){const far=Math.random()<.7;hdStrike(null,null,!far&&!STORY.talk)}
+  HVN.t-=dt;if(HVN.t<0){const far=Math.random()<.7;hdStrike(null,null,!far&&!STORY.talk&&cnStorm()>.9)}
   const k=cats[0],x=k.x-SX,y=k.y-SY;if(STORY.mode==="play"&&!STORY.talk&&!STORY.fadeTo)for(const z of HVNZ)if(x>z[1]&&x<z[3]&&y>z[2]&&y<z[4]&&!STORY.been.has(z[0])){STORY.been.add(z[0]);STORY.place={n:z[0],t:0};tone(392,.6,"triangle",.03,120);tone(587,.9,"triangle",.02,60);break}
   if(STORY.place&&(STORY.place.t+=dt)>3.4)STORY.place=null})(stStep);
 lightPass=(f=>()=>{f();if(!inHeaven()||window.EDITOR)return;const u0=cam.x-W/2/cam.z,v0=cam.y-H/2/cam.z,w=W/cam.z,h=H/cam.z;
-  /* thin rain, slanting */g.save();g.strokeStyle="#b8d0ff";g.lineWidth=1.5;g.globalAlpha=.2;g.beginPath();for(let i=0;i<70;i++){const s=(i*97.13)%1,x=u0+((i*173.7+time*210)%(w+120))-60,y=v0+((i*311.9+time*(760+i%7*40))%(h+80))-40;g.moveTo(x,y);g.lineTo(x-7,y+24)}g.stroke();g.restore();
+  /* thin rain, slanting */g.save();g.strokeStyle="#b8d0ff";g.lineWidth=1.5;g.globalAlpha=.2*cnStorm();g.beginPath();for(let i=0;i<70;i++){const s=(i*97.13)%1,x=u0+((i*173.7+time*210)%(w+120))-60,y=v0+((i*311.9+time*(760+i%7*40))%(h+80))-40;g.moveTo(x,y);g.lineTo(x-7,y+24)}g.stroke();g.restore();
   HVN.flash=Math.max(0,HVN.flash-UI.dt*2.2);if(HVN.flash>0&&!calm){const a=HVN.flash*HVN.flash*(.75+.25*Math.sin(time*60));g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.34*a;g.fillStyle="#9fc0ff";g.fillRect(u0,v0,w,h);g.restore()}})(lightPass);
 /* ---------- the first sight of it: from the brink the camera climbs over the bridge, the roofs and the kings up to the palace, and comes back ---------- */
 const HVT={up:4.4,hold:7.4,end:9.6};
