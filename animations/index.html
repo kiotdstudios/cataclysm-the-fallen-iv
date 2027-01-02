@@ -213,7 +213,7 @@ function maw(){const w='maw',a=AN[w].slash1,b=AN[w].slash2,c=AN[w].cast;return[.
  fxm('ftrail','Wide cut trail',row('slash_anim',4,17,.45),'The wind trail of his wide cut. The game rotates it the way he swings.')]}
 AN.poodleR=AN.poodleT=AN.poodle;AN.roninE=AN.ronin;
 /* the Chapter 2 enemies are one-row strips, as witch.js, longshot.js and redhound.js draw them: cell size, feet line, body centre and the game's scale. "_b" is the same move from behind */
-const STRIP={hw:{w:172,h:192,cx:86,fy:178,z:1.36},ls:{w:172,h:192,cx:86,fy:178,z:1.3},rh:{w:256,h:160,cx:128,fy:154,z:2.2,up:[4]},fx:{w:172,h:192,cx:86,fy:178,z:1.36},gate:{w:172,h:192,cx:86,fy:184,z:1.36}};
+const STRIP={hw:{w:172,h:192,cx:86,fy:178,z:1.36},ls:{w:172,h:192,cx:86,fy:178,z:1.3},rh:{w:256,h:160,cx:128,fy:154,z:2.2,up:[4]},fx:{w:172,h:192,cx:86,fy:178,z:1.36},gate:{w:172,h:192,cx:86,fy:184,z:1.36},small:{w:64,h:64,cx:32,fy:60,z:2.4}};
 /* moves that also have a "_b" sheet from behind, and "_f" from the front (tests/anim_viewer_complete.test.cjs checks these against assets/anim) */
 const BACK={hw:['idle','walk','form','strike','melt','blow','scream','die'],ls:['idle','walk','aim','sky','swipe'],rh:['idle','run','windup','slash','back','plunge','stuck','land','throw','yank','stun','hurt']},FRONT={rh:['run']};
 /* frame counts come from the picture once it has loaded (width / cell), so a longer or shorter sheet just works; N is only the first guess */
@@ -335,13 +335,23 @@ function redhound(){const cut=()=>sq('rh','slash',9,.3,3,9);return[mvv('idle','I
  fxm('sky','Sky gate',fxs('rhv_s_loop',7,.6),'The gate above the cat in Sky fall.'),
  fxm('crescent','Saw crescents',[0,229,458].map(x=>({s:'rh_fx',A:[x,0,230,240],t:.2})),'The red crescents of his saw cuts.'),
  fxm('chain','Chain and hook',[{s:'rh_fx',A:[0,240,560,100],t:.5},{s:'rh_fx',A:[560,270,128,90],t:.5}],'Leash: the chain he throws, and the loop that ties the cat up.')]}
+/* Storm Oracle, oracle.js: only his light so far, his own moves are still to be drawn */
+const oracle=()=>[
+ fxm('spike','Daybreak',fxs('or_spike',5,.5),'One piece of the wall of light spears.'),
+ fxm('star','Where a beam lands',fxs('or_star',3,.3),'The flash under every beam of light.'),
+ fxm('swirl','Foretold',fxs('or_swirl',2,.25),'Marks a spot he is about to strike, and turns under him while he casts.'),
+ fxm('pop','Burst of light',fxs('or_pop',1,.4),'A little sun bursting. The game turns and grows it.'),
+ fxm('break','Shattered light',fxs('or_break',4,.45),'A false Oracle cut apart, and his guard breaking.',{hold:1}),
+ fxm('arc','Staff sweep',[[0,150],[150,168],[318,166]].map(([x,w])=>({s:'anim/'+'or_arc',A:[x,0,w,232],t:.16})),'The gold arc of his staff.'),
+ fxm('beam','Beam',fxs('or_beam',1,.4,'small'),'The bright edge that runs along a beam.'),
+ fxm('sun','Spark',fxs('or_sun',1,.4,'small'),'Round the little suns and the edge of the shade.')];
 const C=[
  {id:'mochi',n:'Mochi',k:'orange',fits:[0,1,2,3,4,5,6,7]},{id:'biscuit',n:'Biscuit',k:'gray',fits:[0,1,2,3,4,5,6,7]},{id:'shadow',n:'Shadow',k:'black',fits:[0,1,2,3,4,6,7]},{id:'cloud',n:'Cloud',k:'white',fits:[0,6,7]},
  {id:'hound',n:'Hellhound',ar:1,m:()=>[HM.walk(78),HM.run(110),HM.bite(),HM.claw(),HM.pounce(),HM.howl(),HM.dead(),HM.fx()]},
  {id:'pup',n:'Pup',ar:1,c:'hue-rotate(70deg) saturate(1.6)',m:()=>[HM.walk(78),HM.run(118),HM.bite(),HM.claw(),HM.pounce(),HM.dead(),HM.fx()]},
  {id:'ghost',n:'Ghost',ar:1,c:'hue-rotate(205deg) saturate(1.5) brightness(1.1)',m:()=>[HM.walk(88),HM.bite(),HM.claw(),HM.phase(),HM.blink(),HM.cast(),HM.dead(),HM.fx()]},
  {id:'oni',n:'Oni',ar:1,m:()=>oni()},{id:'warlord',n:'Oni Warlord',ar:1,c:'hue-rotate(110deg) saturate(1.4) brightness(1.05)',m:()=>oni(1)},
- {id:'ronin',n:'Blind Ronin',m:()=>ronin()},{id:'ronin2',n:'Blind Ronin, easier',m:()=>ronin('roninE')},{id:'breaker',n:'Bone Breaker',m:breaker},{id:'poodle',n:'Crimson Thread',m:()=>poodle()},{id:'rage',n:'Crimson Thread, raging',m:()=>poodle(1)},{id:'puppet',n:'Puppet',m:()=>poodle(0,1)},{id:'maw',n:'Iron Maw',m:maw},{id:'witch',n:'Hollow Witch',m:witch},{id:'longshot',n:'Longshot',m:longshot},{id:'redhound',n:'Red Hound',m:redhound}];
+ {id:'ronin',n:'Blind Ronin',m:()=>ronin()},{id:'ronin2',n:'Blind Ronin, easier',m:()=>ronin('roninE')},{id:'breaker',n:'Bone Breaker',m:breaker},{id:'poodle',n:'Crimson Thread',m:()=>poodle()},{id:'rage',n:'Crimson Thread, raging',m:()=>poodle(1)},{id:'puppet',n:'Puppet',m:()=>poodle(0,1)},{id:'maw',n:'Iron Maw',m:maw},{id:'witch',n:'Hollow Witch',m:witch},{id:'longshot',n:'Longshot',m:longshot},{id:'redhound',n:'Red Hound',m:redhound},{id:'oracle',n:'Storm Oracle, his light',m:oracle}];
 const TODO=[["Moves for the dogs on stand by", "All 28 still need their animations. Only Feral Wolf, Akita Pit Fighter and Scarred Shiba (and Bone Breaker's wolf pelt look) are drawn from every side so far; the rest are front pictures."], ["Three more playful outfits", "Dinosaur, bumblebee, frog raincoat and astronaut are the ideas so far."], ["Long animations for the older outfits", "Night Watch, Painted Haori, Samurai, Shinobi and Festival still use the short walk and slash."], ["Missing older outfits", "Cloud has none of those five, and Shadow has no Festival outfit."]];
 let S={c:'mochi',m:'s1',d:6,sp:.25,fit:0,ghost:false,travel:true,gm:'char'};
 try{Object.assign(S,JSON.parse(localStorage.kcAnim||'{}'))}catch(e){}
