@@ -1,8 +1,0 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Copy a picture</title>
-<style>body{background:#1a1016;color:#ffe6b0;font:20px system-ui,sans-serif;text-align:center;padding:24px}img{image-rendering:pixelated;width:256px;height:256px}button{font:inherit;padding:12px 24px;margin:16px}</style></head><body>
-<!-- Puts one of the game's own pictures on the clipboard, for pasting into PixelLab: copy.html?p=thunder_maw -->
-<img id="i" alt="The picture"><br><button id="b">Copy picture</button><p id="s">Ready</p>
-<script>
-const n=(new URLSearchParams(location.search).get("p")||"thunder_maw").replace(/\W/g,""),i=document.getElementById("i"),s=document.getElementById("s");i.src="pick_"+n+".webp";
-document.getElementById("b").onclick=async()=>{try{const png=(async()=>{await i.decode();const c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);return new Promise(r=>c.toBlob(r,"image/png"))})();await navigator.clipboard.write([new ClipboardItem({"image/png":png})]);s.textContent="Copied"}catch(e){s.textContent="Not copied: "+e.message}};
-</script></body></html>
