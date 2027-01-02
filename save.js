@@ -19,5 +19,5 @@ function continueStory(want){const s=svGet();if(!s)return startStory(want);if(RE
 update=(f=>dt=>{f(dt);if(SV.wake>0&&STORY.on&&!STORY.fadeTo){SV.wake=Math.max(0,SV.wake-dt);STORY.fade=SV.wake/.9}})(update);
 /* where he wakes after going down: the last bowl he drank from, or just outside the fight if he has not found one yet */
 /* at the Iron Gate: a few steps short of the yard, so nobody has to walk the whole pass again */
-const svBack=()=>STORY.room=="falls"?[960,540]:STORY.room=="divide"?[3200,4240]:STORY.room=="timber"?TF.bowlSpawn():STORY.room=="pass"?(cats[0].x-SX>1500?[1700,430]:[130,430]):STORY.flags.bowl?REST.bowl.p:AMB.from;
+const svBack=()=>typeof cnBack!="undefined"&&cnBack()||(STORY.room=="falls"?[960,540]:STORY.room=="divide"?[3200,4240]:STORY.room=="timber"?TF.bowlSpawn():STORY.room=="pass"?(cats[0].x-SX>1500?[1700,430]:[130,430]):STORY.flags.bowl?REST.bowl.p:AMB.from);
 drawHUD=(f=>()=>{f();if(!STORY.on||SV.say<=0||STORY.card||STORY.talk)return;const e=clamp(SV.say*3,0,1)*clamp((2.2-SV.say)*5,0,1),x=TOUCH.on?W/2:W-34,y=TOUCH.on?H-40:H-34;g.save();g.globalAlpha=e;const al=TOUCH.on?"center":"right";txt("Progress saved",x,y,19,"#ffe2a8",al);const w=g.measureText("Progress saved").width;icon("lantern",x-(TOUCH.on?w/2:w)-20,y-8,30+Math.sin(UI.rt*8)*2);g.restore()})(drawHUD);

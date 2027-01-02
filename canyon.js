@@ -1,7 +1,7 @@
 "use strict";
 /* SKYBREAK CANYON, between Timberfall and Heaven's Divide: the autumn wood thins out, the ground turns to rock, and the rock breaks off into the clouds.
    The name is a proposal by Claude; change it here, in one place. The ground is divide-road.webp; its outline is `area` of "divide-road" in world_stream.js;
-   trees, rocks, ruins and bridges are pieces in maps.js ("divide-road", ids cn#). Made by tools/world_ground/climb.py and canyon.py (private repo). No dogs yet.
+   trees, rocks, ruins and bridges are pieces in maps.js ("divide-road", ids cn#). Made by tools/world_ground/climb.py and canyon.py (private repo).
    The western ledge (west.py, west_put.py; ids cw#) leads off the road in the last of the forest, over a third upright cliff and a bridge, to the Broken Ring: an old fighting floor kept free for a mini boss. */
 const CN={name:"Skybreak Canyon",y0:1250,y1:-3300};
 {const i=STORY.img.canyon=new Image();i.src="assets/story/canyon.webp";const c=(k,n,r,o)=>KIT[k]=cut(k,n,r,null,Object.assign({img:"canyon",feet:[],low:10},o));
@@ -15,6 +15,12 @@ const cnY=()=>{const o=STORY.on&&streamRegion(STORY.room),k=cats[0];return o&&k?
 const cnHere=()=>{if(!STORY.on||STORY.room!=="timber"&&STORY.room!=="divide")return false;const y=cnY();return y<CN.y0&&y>CN.y1};
 /* rain and lightning come on slowly on the way up; falling leaves stop where the trees do */
 const cnStorm=()=>{const u=clamp((-500-cnY())/2300,0,1);return u*u*(3-2*u)};
+/* THE DOGS OF THE CANYON stand in maps.js under "divide-road", as its own map pixels, so the editor can move them. The canyon belongs to two areas
+   (Timberfall up to the landing, Heaven's Divide from there), so each pack is given to both; a beaten one is beaten in both. */
+const CNP="divide-road";
+if(!window.EDITOR)for(const r of["timber","divide"]){const A=STREAM.paint[CNP],o=STREAM.atlas[r],m=([x,y])=>[x+A.x-o.x,y+A.y-o.y];for(const p of PACKS[CNP]||[])(PACKS[r]||(PACKS[r]=[])).push({...p,when:F=>!!F.ch2,foes:p.foes.map(f=>{const[x,y]=m([f.x,f.y]);return{...f,x,y,...(f.path?{path:f.path.map(m)}:null)}})})}
+/* whoever falls up here wakes at the first rope bridge, not back in the wood and not in the city beyond */
+const cnBack=()=>{if(!cnHere())return null;const o=streamRegion(STORY.room);return[11270-o.x,-40-o.y]};
 const cnLoad=()=>STREAM.paint["divide-road"].load?.();if(window.EDITOR||/try=divide/.test(location.search))cnLoad();
 stStep=(f=>dt=>{f(dt);if(!STORY.on)return;if(STORY.flags.ch2)cnLoad();const y=STORY.room==="timber"?cnY():1e9;window.cnLeaf=clamp((y-300)/1700,0,1);
   if(cnHere()&&STORY.mode==="play"&&!STORY.talk&&!STORY.fadeTo&&!STORY.been.has(CN.name)){STORY.been.add(CN.name);STORY.place={n:CN.name,t:0};tone(294,.8,"triangle",.03,90);tone(440,1.1,"triangle",.02,60)}

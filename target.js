@@ -14,7 +14,7 @@ aimAngle=(f=>(k,r=240)=>{if(duel()&&!k.lk){const i=k.inp||{};if(!(Math.hypot(i.a
 update=(f=>dt=>{f(dt);const k=cats[0];TG.cur=duel()&&state=="play"&&k&&!k.down?(lockOf(k)||tgPick(k)):null})(update);
 /* a red gem hangs over the marked foe (PixelLab). Bigger, bright and ringed with light means locked on. The poodle is the tallest, so it sits higher over him */
 const GEM=new Image();GEM.src="assets/gem.webp";
-function tgGem(d,on){if(!GEM.width)return;const top=isPd(d)?142:isMw(d)||d.type=="oracle"?262:d.type=="tmaw"?206:Math.max(106,(d.r||24)*2.1+62)+(d.type=="breaker"||d.type=="brute"||d.type=="boss"?34:0),u=TG.gd===d?Math.min(1,(time-TG.gt)/.22):(TG.gd=d,TG.gt=time,0),
+function tgGem(d,on){if(!GEM.width)return;const top=isPd(d)?142:isMw(d)||d.type=="oracle"?262:d.type=="tmaw"?242:Math.max(106,(d.r||24)*2.1+62)+(d.type=="breaker"||d.type=="brute"||d.type=="boss"?34:0),u=TG.gd===d?Math.min(1,(time-TG.gt)/.22):(TG.gd=d,TG.gt=time,0),
   h=(on?46:36)*(.6+.4*back(u,2.4)),w=h*41/52,x=d.x,y=d.y-(d.z||0)-top-h/2+Math.sin(time*(on?6:4))*4-(1-u)*30,tw=Math.cos(time*(on?3.4:2.2));
   g.save();glow(x,y,on?h*1.25+5*Math.sin(time*7):h*.8,on?"#ff5a6e":"#ff3a52",(d.nap?.25:on?.75:.42)*u);g.translate(x,y);g.scale(.62+.38*Math.abs(tw),1);g.globalAlpha=(d.nap?.6:1)*Math.min(1,u*2);g.imageSmoothingEnabled=true;g.drawImage(GEM,-w/2,-h/2,w,h);g.restore();
   if(on){g.save();g.globalCompositeOperation="lighter";g.strokeStyle="#ff9aa6";g.lineWidth=2.5;g.globalAlpha=.55;g.beginPath();g.ellipse(d.x,d.y+6-(d.z||0),(d.r||24)+16+2*Math.sin(time*7),((d.r||24)+16)*.42,0,0,TAU);g.stroke();g.restore()}}
