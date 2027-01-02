@@ -1,7 +1,7 @@
 # Frostbite — Frostfang integration
 
 The reusable status is implemented in `frostbite.js`, on the player object (never in save data).
-Frostfang's animations and AI are separate. No existing enemy automatically inflicts frost.
+Frostfang's animations and AI are separate. Frostfang (`frostfang.js`, 2027-01-02) is the first to use it; no other enemy inflicts frost.
 
 ## Tuning
 | Buildup | Gameplay |

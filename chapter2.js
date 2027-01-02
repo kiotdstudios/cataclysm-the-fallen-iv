@@ -9,7 +9,7 @@ const C2={sc:null,gate:null,ask:0},c2On=()=>STORY.on&&STORY.room=="timber",BIF=n
 /* the forest's pictures come in while he is still at the iron gate, or while the page of chapters is open */
 function c2Load(){if(C2.ask)return;C2.ask=1;TF.art();hwLoad();lsLoad();rhLoad();bkLoad();BIF.src="assets/story/biscuit_free.webp"}
 const c2Ready=()=>{c2Load();const i=STORY.img.timber;return STORY.ready()&&!!(i&&i.complete&&i.naturalWidth)};
-const C1F=["heart_maw","woke","stone","road","stair","fed","les1","les2","les3","bowl","pass","whole","amb_maw","ironkey","ch1"],C2F=/^(amb_(t\d|cn\d|hd\d|boss)|tf|nest|timber|wstone|ch2|heart_redhound|met_(witch|longshot|redhound|dark|tmaw|marshal))/;
+const C1F=["heart_maw","woke","stone","road","stair","fed","les1","les2","les3","bowl","pass","whole","amb_maw","ironkey","ch1"],C2F=/^(amb_(t\d|cn\d|hd\d|boss)|tf|nest|timber|wstone|ch2|heart_redhound|met_(witch|longshot|redhound|dark|ffang|tmaw|marshal))/;
 /* ---------- starting it ---------- */
 /* go: "on" carries on where he was, "new" from the first tree, "boss" straight to Red Hound */
 function chapterTwo(dev,go="on"){const s=svGet(),F=s&&s.flags.ch1?Object.assign({},s.flags):{};if(!startStory(dev))return false;const k=cats[0],e=STORY.elder;if(go!="on")for(const f in F)if(C2F.test(f))delete F[f];

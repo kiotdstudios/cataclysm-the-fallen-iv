@@ -3259,7 +3259,8 @@ var MAPS={
   "people":{}},
  "divide-road":{
   "enemies":[
-   {"g":"cn1","t":"tmaw","x":3810,"y":3150,"look":[-0.3,1]}],
+   {"g":"cn1","t":"tmaw","x":3810,"y":3150,"look":[-0.3,1]},
+   {"g":"cn8","t":"ffang","x":1884,"y":3210,"look":[0,1]}],
   "things":[
    {"id":"hk0","k":"tfGiant2","x":3558,"y":7270},
    {"id":"hk1","k":"tfTree6","x":3470,"y":7198},

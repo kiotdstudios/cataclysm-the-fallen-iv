@@ -2,9 +2,9 @@
 {
 const $=i=>document.getElementById(i),ov=$("ov");
 const PLACE=MK.rooms;
-const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178],maw:["Iron Maw (boss)",150,216],witch:["Hollow Witch",96,140],longshot:["Longshot",96,150],redhound:["Red Hound (boss)",180,246],tmaw:["Thunder Maw",190,210],marshal:["Storm Marshal",170,205]};
+const FOES={ronin:["Blind Ronin",76,104],breaker:["Bone Breaker",92,118],poodle:["Crimson Thread",84,122],dog:["Hellhound",84,84],pup:["Pup",62,62],ghost:["Ghost",84,84],brute:["Oni",96,106],boss:["Oni Warlord",150,178],maw:["Iron Maw (boss)",150,216],witch:["Hollow Witch",96,140],longshot:["Longshot",96,150],redhound:["Red Hound (boss)",180,246],tmaw:["Thunder Maw",190,210],ffang:["Frostfang (mini boss)",190,220],marshal:["Storm Marshal",170,205]};
 /* the ones offered for story levels; the rest belong to Swarm */
-const STORYFOES=["ronin","breaker","poodle","maw"],foeKinds=()=>E.room==="timber"?[...STORYFOES,"witch","longshot"]:E.room==="divide-road"||E.room==="divide"?["tmaw","marshal"]:STORYFOES;
+const STORYFOES=["ronin","breaker","poodle","maw"],foeKinds=()=>E.room==="timber"?[...STORYFOES,"witch","longshot"]:E.room==="divide-road"||E.room==="divide"?["tmaw","marshal","ffang"]:STORYFOES;
 const FOLK={sweep:"Sweeper",carp:"Carpenter",boss:"Foreman",sad:"Sad cat",fish:"Fish seller",plank:"Wood carrier",bucket:"Water carrier",cart:"Traveller with cart",limp:"Limping traveller",hug:"Hugging pair",warm:"Night watch",saw:"Saw cat",wave:"Waving cat",stone:"Stone carrier",monk:"Monk",lamp:"Lamp cat",rock:"Cat with rock",nurse:"Nurse",helper:"Helper",crutch:"Cat on crutch",cry:"Crying cat",lie1:"Patient",lie2:"Patient",lie3:"Patient",sit:"Sitting patient",father:"Father",mother:"Mother",kitten:"Kitten",frame:"Cat with frame",bonfire:"Bonfire by the shrine"};
 const TIPS={scenery:"Pick a tree, rock or lantern above, then click the map to put one down.",enemies:"Pick an enemy above, then click the map to put one down.",pickups:"Each one can be picked up once in a story.",people:"Drag a villager to move them. Untick a name to send them away."};
 const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],null,[1,0],[-1,1],[0,1],[1,1]],ARW=["↖","↑","↗","←","","→","↙","↓","↘"];
@@ -115,7 +115,7 @@ const name=i=>i.t=="enemies"?FOES[i.o.t][0]+" ("+RANK_LABEL[MK.tier(i.o)]+")":i.
 
 /* ---------- little pictures: the game draws each piece on a clean canvas, and it is copied off before the next frame ---------- */
 let want=[];
-function thumbs(){want=[...[...STORYFOES,"witch","longshot","redhound","tmaw","marshal"].map(k=>["enemies",k]),...[...kinds("pickups"),...Object.keys(KIT).filter(k=>KIT[k].tab==="scenery"&&KIT[k].wild)].map(k=>["things",k])]}
+function thumbs(){want=[...[...STORYFOES,"witch","longshot","redhound","tmaw","marshal","ffang"].map(k=>["enemies",k]),...[...kinds("pickups"),...Object.keys(KIT).filter(k=>KIT[k].tab==="scenery"&&KIT[k].wild)].map(k=>["things",k])]}
 function thumbDraw(){if(!want.length)return;const[t,k]=want.shift(),b=t=="enemies"?FOES[k].slice(1):[KIT[k].w,KIT[k].h],w=b[0]+60,h=b[1]+44;const[q,c]=mkc(w,h),[bk,bc]=mkc(W,H);bc.drawImage(g.canvas,0,0);
   g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const X=W/2,Y=H/2+80,keep=dogs,cx=cam.x,cy=cam.y;
   try{if(t=="enemies"){const F=[fxs,parts,rings,callouts].map(a=>a.slice());dogs=[];spawnDog(k,{x:X,y:Y});const d=dogs[0];Object.assign(d,{spawn:0,nap:1,see:0,el:false,fx:-1,fy:.3,x:X,y:Y,gd:0,gm:0,max:1,hp:1});dogs=keep;drawDog(d);[fxs,parts,rings,callouts]=F}

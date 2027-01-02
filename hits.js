@@ -5,7 +5,7 @@
    - damage numbers, ten for each point of health, and a tally of the fight on the left.
    Critical strikes: one sword hit in seven does double. A surprise attack, and the counter after a perfect dodge, are always critical; they already carry their own extra damage. */
 const CRIT=.15,HIT={L:[],dmg:0,crit:0,all:0,allC:0,t:9,pop:0,popC:0,wave:0,amb:false};
-const foeTop=d=>d.sh=="maw"||d.type=="maw"?120:d.sh=="redhound"?116:d.type=="boss"?96:d.type=="oracle"?130:isPd(d)?66:d.sh=="breaker"?64:d.sh=="ronin"?54:d.r*1.2;
+const foeTop=d=>d.sh=="maw"||d.type=="maw"?120:d.sh=="redhound"?116:d.type=="boss"?96:d.type=="oracle"?130:d.type=="ffang"?110:isPd(d)?66:d.sh=="breaker"?64:d.sh=="ronin"?54:d.r*1.2;
 /* what every screen shows, also a friend's */
 function hitShow(d,x,y,n,c){d&&(d.hitAt=time,d.hitC=c);const s=HIT.L.length&1?1:-1;HIT.L.push({x:x+rnd(-10,10),y:y+rnd(-8,8),n,c,t:0,m:c?1.05:.75,vx:s*rnd(14,34)});if(HIT.L.length>40)HIT.L.shift();
   HIT.dmg+=n;HIT.all+=n;HIT.t=0;HIT.pop=1;if(c){HIT.crit++;HIT.allC++;HIT.popC=1}}
