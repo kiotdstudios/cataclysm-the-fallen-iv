@@ -97,7 +97,7 @@ for reg, polys in F.items():
         if e > worst: worst, at = e, (int(X), int(Y))
     say(worst <= VOID, f"empty       {reg} floor: {worst:.0f}% of the screen is bare at {at} (max {VOID}%)")
 # 4c. everything that stands is a piece the editor knows, and no list has two pieces with one id
-kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8") + (R / "kit_city.js").read_text(encoding="utf-8") + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "canyon.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "trail.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "jump_spots.js").read_text(encoding="utf-8"))
+kit = (R / "map_things.js").read_text(encoding="utf-8") + (R / "kit_snow.js").read_text(encoding="utf-8") + (R / "timber.js").read_text(encoding="utf-8") + (R / "kit_city.js").read_text(encoding="utf-8") + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "canyon.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "trail.js").read_text(encoding="utf-8") + (R / "chests.js").read_text(encoding="utf-8")) + re.sub(r'c\("(\w+)"',r"\1:cut(",(R / "jump_spots.js").read_text(encoding="utf-8"))
 M = json.loads(subprocess.check_output(["node", "-e", 'global.window=global;require("vm").runInThisContext(require("fs").readFileSync("maps.js","utf8"));console.log(JSON.stringify(MAPS.rooms))'], cwd=R))
 for r, q in M.items():
     un = sorted({o["k"] for o in q["things"] if not re.search(r'(?<![\w])"?%s"?(?![\w])' % re.escape(o["k"]), kit)}); ids = [o["id"] for o in q["things"]]
