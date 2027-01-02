@@ -165,3 +165,9 @@ The falls lie at y 3808. `falls-road` may have `wide` ellipses (clearings) besid
 - The ground is `connectors/divide-road.webp`, fetched once Chapter 2 is won (`late`). Every tree, rock, ruin and bridge is a piece (ids `cn#`).
 - Rain and lightning grow with the height (`cnStorm`), falling leaves stop where the trees do (`cnLeaf`).
 - No dogs in it yet.
+
+## The western ledge and the Broken Ring (Skybreak Canyon)
+
+- A second path leaves the road in the last of the forest, follows the cliff on the far west, crosses a rope bridge and ends in a ring: world 9584, -830, about 460 by 240 from the middle (`CNR` in `canyon.js`). It is kept empty for a mini boss. The ring can also be reached from the camp in the east.
+- `divide-road` now starts at x 7700 (it was 8800) and is 5700 wide. Pieces ids `cw#`. Scripts: `west.py`, then `west_put.py`, `put_maps.js`.
+- Rope bridges move: `brAt()` in `canyon.js` gives the push at any spot, and the cat is drawn with the same push. Any `ropeV` or `ropeH` piece under "divide-road" does it by itself.

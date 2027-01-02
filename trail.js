@@ -12,7 +12,7 @@ Object.assign(TALK,{tr_sign:[["","Two arrows, half under the snow. One says TIMB
   tr_shrine0:[["","A stone cat, so old that its face is nearly gone. Somebody still brings it flowers."],[S_,"For the ones who fish, and the ones who wait for them."]],
   tr_shrine2:[["","The coin lies where he put it. The stone cat seems to be smiling. It probably always did."]]});
 function trUse(q){const o=q.o,F=STORY.flags,k=cats[0];
-  if(o.k=="sign")return say(q.id=="divide-road"?"cn_sign":"tr_sign");if(o.k=="benchOld"||o.k=="benchDry")return say(q.id=="divide-road"?"cn_bench":"tr_bench");
+  if(o.k=="sign")return say(o.id.startsWith("cw")?"cw_sign":q.id=="divide-road"?"cn_sign":"tr_sign");if(o.k=="benchOld"||o.k=="benchDry")return say(q.id=="divide-road"?"cn_bench":"tr_bench");
   if(o.k=="chest"){if(F["ch_"+o.id])return say([["","Empty. He looks again anyway."]]);F["ch_"+o.id]=1;const r=streamRegion(STORY.room),x=q.x-r.x+SX,y=q.y-r.y+SY;bank(120);SFX.coin&&SFX.coin();SFX.perfect&&SFX.perfect();addShake(4);floatText(x,y-90,"+120","#ffe27a",true);ring(x,y-20,110,"#ffd24a",.5,6);
     for(let i=0;i<26;i++)P({x:x+rnd(-20,20),y:y-24,vx:rnd(-170,170),vy:rnd(-330,-120),grav:620,life:rnd(.6,1.1),size:rnd(4,7),col:pick(["#ffd24a","#fff2c8","#ffb030"]),shape:"star",glow:true});svWrite(true);return}
   if(o.k=="potfire"){if(time-TR.ate<90)return say([["","He has had his share. The rest is for whoever comes next."]]);if(k.hp>=k.mhp)return say([["","Fish stew, still warm. Whoever made it left in no hurry. He isn't hurt, so he lets it be."]]);
