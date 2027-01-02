@@ -45,7 +45,7 @@ function drawShard(i,x,y,u){const a=clamp(u,0,1),v=.5+.5*Math.sin(time*2.2+i),b=
 /* he keeps it hidden; it springs out of him when he falls, and lands a little way off */
 drawLocks=(f=>()=>{f();if(!duel()||STORY.room!="stair")return;for(const id in ES.sh){const s=ES.sh[id],u=clamp(s.t/.75,0,1),hop=u<1?Math.sin(u*Math.PI)*92+(1-u)*40:Math.abs(Math.sin(Math.min(1,(s.t-.75)/.3)*Math.PI))*14;shadow(s.x,s.y+4,16,.32);drawShard(ELITES.indexOf(id),s.x,s.y-24-hop-(s.t>1.05?Math.sin((s.t-1.05)*3)*4:0),u*2)}})(drawLocks);
 /* beside the count, the stone fills in as the quarters come back */
-drawHUD=(f=>()=>{f();const F=STORY.flags;if(!duel()||STORY.room!="stair"||!F.fed||STORY.talk||STORY.card||F.whole)return;const X=TOUCH.on?W/2-104:W-214,y=123,s=1+Math.abs(spr("moon",0))*.12,n=shards();if(n!=ES.n){if(n>(ES.n||0))nudge("moon",9);ES.n=n}
+drawHUD=(f=>()=>{f();const F=STORY.flags;if(!duel()||STORY.room!="stair"||!F.fed||STORY.talk||STORY.card||F.whole)return;const X=TOUCH.on?W/2-104:W-214,y=123+(TOUCH.qy||0),s=1+Math.abs(spr("moon",0))*.12,n=shards();if(n!=ES.n){if(n>(ES.n||0))nudge("moon",9);ES.n=n}
   g.save();g.translate(X,y);g.scale(s,s);if(n)glow(0,0,28,"#8fc6ff",.12*n);for(let i=0;i<4;i++){g.globalAlpha=F["frag_"+ELITES[i]]?1:.2;drawPiece(i,0,0,1,0,true)}g.restore()})(drawHUD);
 /* where the guide lantern leads: the nearest elite still standing, by a way he can really walk. The one in the hideout stays a secret until he is the last. */
 stLead=()=>{const x=cats[0].x-SX,y=cats[0].y-SY,F=STORY.flags;if(HP.food)return[HP.food.x-SX,HP.food.y-SY-96,HP.food.y-SY];/* the third number is the ground below */

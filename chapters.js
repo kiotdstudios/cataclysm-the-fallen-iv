@@ -63,7 +63,8 @@ function rematch(dev){if(!continueStory(dev))return false;delete STORY.flags.amb
 /* in the scene there is only the picture: black bars, and the words when somebody speaks */
 drawHUD=(f=>()=>{if(!STORY.on||STORY.mode!="scene"||STORY.talk||STORY.card)return f();const h=46*clamp(ENDG.st==0?ENDG.t*3:1,0,1);g.fillStyle="#05060f";g.fillRect(0,0,W,h);g.fillRect(0,H-h,W,h)})(drawHUD);
 /* ---------- the title card ---------- */
-function chCard(t){const C=STORY.card.ch||0,o=clamp(t*1.4,0,1),al=(a,v=2.5)=>clamp((t-a)*v,0,1);g.fillStyle="rgba(6,4,14,"+o*.93+")";g.fillRect(0,0,W,H);glow(W/2,300,430,"#b57cff",.2*o);
+function chCard(t){if(TOUCH.tall){const w=W,h=H,s=W/1280;g.fillStyle="rgba(6,4,14,"+clamp(t*1.4,0,1)*.93+")";g.fillRect(0,0,W,H);g.save();g.translate(0,(h-720*s)/2);g.scale(s,s);W=1280;H=720;try{chCard0(t)}finally{W=w;H=h;g.restore()}return}chCard0(t)}
+function chCard0(t){const C=STORY.card.ch||0,o=clamp(t*1.4,0,1),al=(a,v=2.5)=>clamp((t-a)*v,0,1);g.fillStyle="rgba(6,4,14,"+o*.93+")";g.fillRect(0,0,W,H);glow(W/2,300,430,"#b57cff",.2*o);
   g.save();g.globalAlpha=al(.5);txt("CHAPTER "+ORD[C].toUpperCase(),W/2,176,30,"#ffd98a");const w=300*out3(al(.5,1.6));g.fillStyle="#b57cff";g.fillRect(W/2-w,196,w*2,3);g.restore();
   letters(CHAPTERS[C].n,W/2,270,68,t-.8,{gap:.025,side:"#2a0a3a",a:"#f4eaff",b:"#c9a0ff",c:"#9a6ae0",e:"#e0ccff"});
   const s=clamp((t-2)/.18,0,1);if(s>0){g.save();g.translate(W/2,352);g.scale(lerp(2.4,1,in3(s)),lerp(2.4,1,in3(s)));g.globalAlpha=s;g.rotate(-.03);big("COMPLETE",0,0,62,{});g.restore();if(!STORY.card.hit){STORY.card.hit=1;tone(70,.35,"sine",.13,-30);noise(.12,.06,500)}}

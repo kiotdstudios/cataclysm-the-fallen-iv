@@ -71,7 +71,7 @@ window.AILMENTS=AILMENTS;
 drawCat=(f=>k=>{f(k);AILMENTS.overlay(k)})(drawCat);
 drawEp=(f=>e=>e.ailment&&AILMENTS.tuning[e.ailment]?AILMENTS.drawProjectile(e):f(e))(drawEp);
 drawHUD=(f=>()=>{f();const k=cats[0];if(!STORY.on||state!=="play"||STORY.mode!=="play"||STORY.talk||STORY.card||paused||!k)return;
-  let y=113+(typeof FROST!=="undefined"&&FROST.level(k)>0?50:0);for(const kind of AILMENTS.kinds)if(AILMENTS.level(k,kind)>0){AILMENTS.meter(k,kind,y);y+=50}})(drawHUD);
+  let y=113+(typeof TOUCH!="undefined"&&TOUCH.qy||0)+(typeof FROST!=="undefined"&&FROST.level(k)>0?50:0);for(const kind of AILMENTS.kinds)if(AILMENTS.level(k,kind)>0){AILMENTS.meter(k,kind,y);y+=50}})(drawHUD);
 stDrink=(f=>spot=>{AILMENTS.clear(cats[0]);return f(spot)})(stDrink);
 for(const spot of SPOTS.timber)if(spot.name==="Rest in the leaves"||spot.name==="Rest by the fire"){const act=spot.act;spot.act=()=>{AILMENTS.clear(cats[0]);return act()}}
 

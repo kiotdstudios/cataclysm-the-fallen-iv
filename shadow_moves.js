@@ -74,7 +74,7 @@ update=(f=>dt=>{f(dt);if(state!="play"||paused)return;const F=STORY.flags;
     else if(!F.st_flame&&F.amb_maw){F.st_flame=1;setStance(k,"flame");callouts.push({s:"FLAME STANCE",sub:"Iron Maw's fire is yours. "+stKeys()+" to switch stance.",col:"#ff9a4a",t:4,m:4,o:0});for(let i=0;i<3;i++)rings.push({x:k.x,y:k.y,r:8,max:140+i*60,col:"#ff8a1f",t:.6+i*.15,m:.6+i*.15,w:6});svWrite&&svWrite()}
     else if(!F.tiger&&F.st_flame){F.tiger=1;callouts.push({s:"TIGER BLAZE",sub:"The fire stone's power is Shadow's now. "+tbKeys()+" calls Mochi's spirit.",col:"#ffb070",t:4.2,m:4.2,o:0});ring(k.x,k.y,200,"#ff8a1f",.5,7);SFX.perfect();svWrite&&svWrite()}}
   trailStep(dt);spiritStep(dt)})(update);
-const mrKeys=()=>pads().length?pb("m")+" + "+pb("h"):"[X] + [Right click]",tbKeys=()=>pads().length?pb("m")+" + "+pb("t"):"[X] + [Left click]",stKeys=()=>pads().length?"D-pad left and right":"[1] and [2]";
+const mrKeys=()=>pads().length?pb("m")+" + "+pb("h"):TOUCH.on?"[Moon]":"[X] + [Right click]",tbKeys=()=>pads().length?pb("m")+" + "+pb("t"):TOUCH.on?"[Fire]":"[X] + [Left click]",stKeys=()=>pads().length?"D-pad left and right":TOUCH.on?"The stance button":"[1] and [2]";
 /* ---------- the trail ---------- */
 function trailStep(dt){for(const T of SM.trails){T.t+=dt;const k=T.k;
   if(T.live){const p=T.pts[T.pts.length-1],x=k.x,y=k.y-16,q=Math.hypot(x-p.x,y-p.y);if(q>3){T.pts.push({x,y,t:T.t});T.dist+=q;
@@ -111,7 +111,7 @@ drawLocks=(f=>()=>{f();for(const T of SM.trails)drawTrail(T);for(const S of SM.s
   /* off the story, a small moon under each cat fills back in while it rests */
   if(!STORY.on)for(const k of cats)if(k.rcd>0&&!k.down){const u=1-k.rcd/rushRest(k);g.save();g.globalAlpha=.75;g.strokeStyle="#1a0f0a";g.lineWidth=5;g.beginPath();g.arc(k.x,k.y+10,24,-Math.PI/2,-Math.PI/2+TAU*u);g.stroke();g.strokeStyle=PC[k.c].glow;g.lineWidth=3;g.stroke();g.restore()}})(drawLocks);
 /* ---------- the HUD: the spell and the stance, bottom right ---------- */
-drawHUD=(f=>()=>{f();if(!STORY.on||state!="play")return;const k=cats[0];if(!k||!rushKnown(k)||STORY.card||STORY.mode!="play")return;
+drawHUD=(f=>()=>{f();if(!STORY.on||state!="play")return;const k=cats[0];if(!k||!rushKnown(k)||STORY.card||STORY.mode!="play"||TOUCH.on&&!pads().length)return;
   const X=TOUCH.on?W-86:W-300,Y=TOUCH.on?210:H-84,S=stCol(k),rest=k.rcd>0,u=rest?1-k.rcd/rushRest(k):1,ping=time-(SM.ping[k.i]??-9);
   g.save();g.translate(X,Y);const z=1+(ping<.3?Math.sin(ping/.3*Math.PI)*.22:0);g.scale(z,z);
   g.fillStyle="rgba(10,8,14,.82)";g.beginPath();g.arc(0,0,38,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle="#1a0f0a";g.stroke();

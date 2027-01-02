@@ -151,7 +151,7 @@ function drawPlate(k,idx){
 function drawHUD(){
   cats.forEach(drawPlate);
   const left=dogs.length+spawnQ;if(wave!=UI.wv){UI.wv=wave;UI.waveMax=Math.max(1,left);nudge("wv",9)}UI.waveMax=Math.max(UI.waveMax,left);
-  const dn=back((UI.playT-.2)/.6,1.3),y=(dn-1)*150;if(wave>0){g.save();g.translate(W/2,y+Math.abs(spr("wv",0))*3);const v=spr("wp",left?1-left/UI.waveMax:1,90,16,0);
+  const dn=back((UI.playT-.2)/.6,1.3),y=(dn-1)*150+(TOUCH.tall?108:0);if(wave>0){g.save();g.translate(W/2,y+Math.abs(spr("wv",0))*3);const v=spr("wp",left?1-left/UI.waveMax:1,90,16,0);
     nine("panel",-128,6,256,66,1.4);txt("Wave "+wave,0,35,25,"#ffd98a");meter(-104,42,208,20,v,"#ff5a3a",null,1.1);const ox=-96+192*clamp(v,0,1);icon("katanas",ox,51,36+Math.abs(spr("om",0))*4,Math.sin(UI.rt*5)*.12);
     if(kills!=UI.kl){UI.kl=kills;nudge("om",8);nudge("sc",4)}
     const s=1+spr("sc",0)*.08;g.save();g.translate(0,98);g.scale(s,s);icon("trophy",-112,-7,26);txt(String(Math.round(shownScore)).padStart(6,"0"),-46,0,20,"#fff4e0");g.restore();
@@ -165,21 +165,21 @@ function drawBanner(){if(!banner)return;const t=banner.m-banner.t,o=in3(1-clamp(
   g.save();g.globalAlpha=1-o;letters(banner.s,W/2+o*120,y+34,122,t-.16,{gap:.05,from:-140,side:"#3a0a10",bob:1.5});g.restore();
   for(const s of[-1,1]){const u=back((t-.25)/.4,2.2);if(t>.25)icon("katanas",W/2+s*(360+(1-u)*500+o*400),y-4,boss?150:112,s*(1-u)*1.5+Math.sin(UI.rt*4)*.05,s)}
   const u=out3((t-.55)/.35);if(t>.55){g.save();g.globalAlpha=u*(1-o);txt(banner.sub,W/2+(1-u)*140-o*140,y+94,27,boss?"#ffb0a0":"#fff4e0");g.restore()}}
-function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1)),y=196+c.o*92;g.save();g.globalAlpha=(1-o)*b;g.translate(W/2-(1-b)*420+o*260,y);g.transform(1,0,-.2,1,0,0);
-  g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
+function drawCallout(c){const t=c.m-c.t,b=out3(t/.22),o=in3(1-clamp(c.t/.3,0,1)),y=196+(TOUCH.qy||0)+c.o*92;g.save();g.globalAlpha=(1-o)*b;g.translate(W/2-(1-b)*420+o*260,y);g.transform(1,0,-.2,1,0,0);
+  g.font="58px "+BODY;const w=g.measureText(c.s).width+90;g.fillStyle="#0a0610a8";g.fillRect(-w/2,-34,w,56);g.fillStyle=c.col;g.fillRect(-w/2*b,22,w*b,4);g.fillRect(-w/2*b,-38,w*b,4);big(c.s,0,14,58,{flat:c.col,side:"#14080f",flash:clamp(1-t*4,0,1)});if(TOUCH.tall){g.font=23*BZ+"px "+BODY;const L=stWrap(c.sub||"",W-90);L.forEach((l,i)=>txt(l,0,52+i*28,23,"#fff4e0"))}else txt(c.sub,0,-46,20,"#fff4e0");g.restore()}
 /* the pause panel has room for the way out, unless a friend is only visiting the room */
 const pauseQ=()=>STORY.on||NET.role!="client";/* a joined player cannot end the fight */
 /* THE PAUSE PANEL is laid out here, once. Every setting asks pauseRow for its place, so a new line only needs adding to this list
    and the panel grows to fit. The bottom never passes 512, which leaves room for the two rows of controls and the room button. */
-const PSETS=["shake","music","hints","mode","full"],pauseSets=()=>PSETS.filter(n=>n=="mode"?STORY.on:n=="full"?fsHas():true);
+const PSETS=["shake","music","hints","mode","full"],/* a phone has real buttons for these (assist.js) */pauseSets=()=>TOUCH.on?[]:PSETS.filter(n=>n=="mode"?STORY.on:n=="full"?fsHas():true);
 function pauseLay(){const n=pauseSets().length,q=pauseQ()?46:0,h=158+q+54+(n-1)*36+46,top=64+Math.max(0,448-h)/2;return{top,h,go:top+158,quit:top+158+q,set:top+158+q+54}}
 const pauseRow=n=>({x:W/2,y:pauseLay().set+pauseSets().indexOf(n)*36});
 /* one setting: its key, its name and its value, each in a column of its own */
-function pauseLine(n,key,label,val){const q=pauseRow(n),y=q.y+(1-back(UI.pauseT/.38,1.5))*-520,x=key?-98:-150;if(key)hintRow(key,q.x-154,y,18);txt(label,q.x+x,y+7,20,"#fff4e0","left");txt(val,q.x+190,y+7,20,"#ffd98a","right")}
-const pauseHit=(n,x,y)=>{const q=pauseRow(n);return Math.abs(x-q.x)<205&&Math.abs(y-q.y)<18};
+function pauseLine(n,key,label,val){if(!pauseSets().includes(n))return;const q=pauseRow(n),y=q.y+(1-back(UI.pauseT/.38,1.5))*-520,x=key?-98:-150;if(key)hintRow(key,q.x-154,y,18);txt(label,q.x+x,y+7,20,"#fff4e0","left");txt(val,q.x+190,y+7,20,"#ffd98a","right")}
+const pauseHit=(n,x,y)=>{if(!pauseSets().includes(n))return false;const q=pauseRow(n);return Math.abs(x-q.x)<205&&Math.abs(y-q.y)<18};
 function drawPause(){const t=UI.pauseT,e=back(t/.38,1.5),P=pauseLay(),n=pads().length;g.fillStyle="rgba(10,6,16,"+.66*clamp(t*5,0,1)+")";g.fillRect(0,0,W,H);g.save();g.translate(W/2,P.top+(1-e)*-520);g.rotate((1-e)*.12);nine("panel",-250,0,500,P.h,3);icon("katanas",0,0,112,Math.sin(UI.rt*1.4)*.06);letters("Paused",0,112,80,t-.12,{bob:2,from:-60});
   hintRow((n?pb("bk"):TOUCH.on?"Tap Resume to keep fighting":"[P]")+(TOUCH.on&&!n?"":"  Keep fighting"),0,P.go-P.top,24);if(pauseQ())hintRow((n?pb("h")+"  ":TOUCH.on?"":"[Esc]  ")+quitLabel(),0,P.quit-P.top,22);
-  g.fillStyle="#a8743a66";g.fillRect(-190,P.set-P.top-28,380,2);g.restore();
+  if(!TOUCH.on){g.fillStyle="#a8743a66";g.fillRect(-190,P.set-P.top-28,380,2)}g.restore();
   pauseLine("shake",TOUCH.on?"":"[C]","Less shake and flash",calm?"on":"off");
   if(!TOUCH.on){const q=mySlots()[0],k=devKind(STORY.on?STORY.dev:q?q.dev:"kb0");keyRows(k).forEach((s,j)=>hintRow(s,W/2,556+(1-e)*160+j*44,19))}}
 let drawOver=()=>{};/* over.js */

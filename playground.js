@@ -110,8 +110,8 @@ drawHUD=(f=>()=>{f();if(!PG.on||!STORY.on||STORY.room!=room)return;
     if(T&&T.ok){g.globalAlpha=ok?.8:.45;g.imageSmoothingEnabled=false;const s=cam.z;g.drawImage(T.k,PG.mx-T.k.width*s/2,PG.my-(T.k.height-20)*s,T.k.width*s,T.k.height*s)}g.restore();
     txt(FN[PG.sel],PG.mx,PG.my-((T&&T.ok?T.k.height-20:0)*cam.z+14),20,col)}
   if(PG.on)thumbStep()
-  if(PG.panel)txt("Paused",W/2,104,30,"#ffc84a");else if(PG.hold>0)txt("Ready "+PG.hold.toFixed(1),W/2,104,30,"#ffc84a");else
-  if(PG.fight)txt((PG.clock-PG.fight.t0).toFixed(1)+" s",W/2,104,26,"#ffe6b0")})(drawHUD);
+  if(PG.panel)txt("Paused",W/2,104+(TOUCH.qy||0),30,"#ffc84a");else if(PG.hold>0)txt("Ready "+PG.hold.toFixed(1),W/2,104+(TOUCH.qy||0),30,"#ffc84a");else
+  if(PG.fight)txt((PG.clock-PG.fight.t0).toFixed(1)+" s",W/2,104+(TOUCH.qy||0),26,"#ffe6b0")})(drawHUD);
 /* ---------- the panel ---------- */
 const css=`#pg{position:fixed;right:10px;top:10px;width:300px;max-height:calc(100vh - 20px);overflow:auto;z-index:10;background:#1c1016ee;border:2px solid #a8743a;border-radius:12px;color:#ffe6b0;font:16px/1.25 'Jersey 20',system-ui,sans-serif;padding:10px 12px;scrollbar-width:thin}
 #pg h3{margin:0 0 6px;font-size:24px;letter-spacing:1px;color:#ffc84a;display:flex;justify-content:space-between;align-items:center}

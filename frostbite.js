@@ -79,7 +79,7 @@ const FROST=(()=>{
 window.FROST=FROST;
 drawCat=(f=>k=>{FROST.backIce(k);f(k);FROST.frontIce(k)})(drawCat);
 drawEp=(f=>e=>e.frost>0?FROST.drawShard(e):f(e))(drawEp);
-drawHUD=(f=>()=>{f();const k=cats[0];if(STORY.on&&state==="play"&&STORY.mode==="play"&&!STORY.talk&&!STORY.card&&!paused&&k)FROST.meter(k)})(drawHUD);
+drawHUD=(f=>()=>{f();const k=cats[0];if(STORY.on&&state==="play"&&STORY.mode==="play"&&!STORY.talk&&!STORY.card&&!paused&&k)FROST.meter(k,68,113+(typeof TOUCH!="undefined"&&TOUCH.qy||0))})(drawHUD);
 // Resting clears a combat status; crossing a seamless region boundary does not.
 stDrink=(f=>spot=>{FROST.clear(cats[0]);return f(spot)})(stDrink);
 for(const spot of SPOTS.timber)if(spot.name==="Rest in the leaves"||spot.name==="Rest by the fire"){const act=spot.act;spot.act=()=>{FROST.clear(cats[0]);return act()}}

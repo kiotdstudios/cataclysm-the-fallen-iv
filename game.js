@@ -1,6 +1,7 @@
 "use strict";
 /* Cataclysm: The Fallen IV: co-op wave survival (1-4 players). stage.js holds the room, fx.js the camera and effects. */
-const W=1280,H=720,c=document.getElementById("c"),g=c.getContext("2d");
+/* the picture is 1280 by 720, except on a phone held upright, where touch.js asks for a narrower, taller one */
+let W=1280,H=720;const c=document.getElementById("c"),g=c.getContext("2d");
 let AX0=70,AY0=274,AX1=WW-70,AY1=WH-62;const VMAX=1700;/* the far limits move out for the big story areas */
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -73,7 +74,7 @@ function readDev(dev){
   const o={x:0,y:0,ax:0,ay:0,t:false,a:false,h:false,l:false,k:false,e:false,ok:false,bk:false,sw:false,st:false,run:false,j:false,m:false,sl:false,sr:false};
   if(dev=="kb0"||dev=="kb1"){const k=KM[+dev[2]];o.x=(keys[k.r]?1:0)-(keys[k.l]?1:0);o.y=(keys[k.d]?1:0)-(keys[k.u]?1:0);for(const n in k.b)o[n]=k.b[n].some(tapped);for(const n in k.b)for(const q of k.b[n])KQ[q]=0;o.run=k.run.some(q=>keys[q]);
     if(dev=="kb0"){for(const n in MSB)if(MS.b[MSB[n]]||MS.q[MSB[n]])o[n]=true;if(state=="play")mouseAim(o);MS.q=[0,0,0]}}
-  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;o.t=o.ok=TOUCH.t;o.a=o.bk=TOUCH.a;o.h=TOUCH.h;o.k=TOUCH.k;o.run=TOUCH.run;o.m=undefined}
+  else if(dev=="touch"){o.x=TOUCH.x;o.y=TOUCH.y;/* a tap shorter than a frame still counts */const T=n=>{const v=!!(TOUCH[n]||TOUCH.q[n]);TOUCH.q[n]=0;return v},mn=T("mn"),fi=T("fi");o.t=o.ok=T("t");o.a=o.bk=T("a");o.h=T("h")||mn;o.t=o.t||fi;o.m=mn||fi;o.j=T("j");o.k=T("k");o.sr=T("sr");o.run=TOUCH.run}
   else if(dev&&dev.startsWith("pad")){const p=pads().find(q=>"pad"+q.index==dev);
     if(p){const B=n=>!!(p.buttons[n]&&(p.buttons[n].pressed||p.buttons[n].value>.4));
       const px=dz(p.axes[0]||0),py=dz(p.axes[1]||0);o.x=px;o.y=py;
@@ -609,6 +610,7 @@ function drawSword(k){
   const z=64*(giant?2.3:1.62),fl=ca<0?-1:1;if(act)glow((hx+tx)/2,(hy+ty)/2,64,col.glow,.45+.15*Math.sin(time*30));
   g.save();g.translate(hx,hy);g.rotate(Math.atan2(sa*.8,ca));vfx(12,z*.3,0,z,0,1,1,fl);g.restore()}
 let LC,lg;
+function setView(w,h){if(w==W&&h==H)return;W=c.width=w;H=c.height=h;LC=null;if(typeof hwNight=="function")hwC=null;if(typeof UI!="undefined")UI.cut=0}
 function lightPass(){
   if(!LC){LC=document.createElement("canvas");LC.width=W/2;LC.height=H/2;lg=LC.getContext("2d")}
   const t=clamp(dim,0,1),b=blood,st=calm?0:storm*110,mix=(n,r,d)=>Math.round(clamp(lerp(lerp(n,r,b),d,t)+st,0,255));

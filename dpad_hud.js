@@ -19,7 +19,7 @@ readDev=(f=>dev=>{const o=f(dev);if(STORY.on&&dev&&dev.startsWith("pad")){const 
   o.sl=l;o.sr=r;o.slp=l&&!pv.l;o.srp=r&&!pv.r;pv.l=l;pv.r=r;
   if(STORY.mode=="play"&&[12,13,14,15].some(i=>dpadHeld(p,i))){o.x=dz(p.axes[0]||0);o.y=dz(p.axes[1]||0)}}}return o})(readDev);
 addEventListener("keydown",e=>{if(e.repeat||!STORY.on||paused||PROV.open)return;for(const d of DPAD.dirs){const s=DPAD.slots[d];if(s&&s.key===e.code)dpadUse(d)}});
-function drawDpad(){const pad=pads().length>0,cx=118,cy=TOUCH.on?H-292:H-114,o=57,s=52,now=performance.now()/1000,AR={up:"↑",down:"↓",left:"←",right:"→"},P={up:[0,-o],down:[0,o],left:[-o,0],right:[o,0]};
+function drawDpad(){const pad=pads().length>0;/* a phone has its own fish button */if(TOUCH.on&&!pad)return;const cx=118,cy=H-114,o=57,s=52,now=performance.now()/1000,AR={up:"↑",down:"↓",left:"←",right:"→"},P={up:[0,-o],down:[0,o],left:[-o,0],right:[o,0]};
   g.save();g.globalAlpha=.55;g.fillStyle="#0c0a09";g.beginPath();g.arc(cx,cy,20,0,TAU);g.fill();g.globalAlpha=1;g.fillStyle="#d8ccb4";
   for(let i=0;i<4;i++){g.save();g.translate(cx,cy);g.rotate(i*Math.PI/2);g.globalAlpha=.8;g.beginPath();g.moveTo(0,-15);g.lineTo(-6,-7);g.lineTo(6,-7);g.closePath();g.fill();g.restore()}
   g.fillRect(cx-3,cy-3,6,6);g.restore();

@@ -32,7 +32,7 @@ function hitTick(dt){for(const p of HIT.L)p.t+=dt;HIT.L=HIT.L.filter(p=>p.t<p.m)
 updateFx=(f=>(dt,rdt)=>{f(dt,rdt);hitTick(rdt)})(updateFx);
 newGame=(f=>(...a)=>{HIT.L=[];HIT.all=HIT.allC=0;HIT.wave=0;HIT.amb=false;hitClear();return f(...a)})(newGame);
 freshStage=(f=>(...a)=>{HIT.L=[];HIT.all=HIT.allC=0;hitClear();return f(...a)})(freshStage);
-drawHUD=(f=>()=>{f();if(state!="play"||!HIT.dmg)return;const st=window.STORY&&STORY.on;if(st&&(STORY.card||STORY.talk))return;const a=st&&AMBUSH?1:clamp((4-HIT.t)*2,0,1);if(a<=0)return;const y=158;
+drawHUD=(f=>()=>{f();if(state!="play"||!HIT.dmg)return;const st=window.STORY&&STORY.on;if(st&&(STORY.card||STORY.talk))return;const a=st&&AMBUSH?1:clamp((4-HIT.t)*2,0,1);if(a<=0)return;const y=158+(TOUCH.qy||0);
   g.save();g.globalAlpha=a;const row=(ic,n,t,yy,p,col)=>{const s=1+p*.28;ic?icon(ic,48,yy-9,34,-.1*p):txt("✦",48,yy+1,34,col);g.save();g.translate(74,yy);g.scale(s,s);txt(String(n),0,0,32,col,"left");const w=g.measureText(String(n)).width;g.restore();txt(t,74+w*s+10,yy-1,18,"#e8d6c0","left")};
   row("katanas",HIT.dmg,"damage",y,HIT.pop,"#fff4e0");if(HIT.crit)row("",HIT.crit,HIT.crit==1?"critical hit":"critical hits",y+38,HIT.popC,"#ffb020");g.restore()})(drawHUD);
 

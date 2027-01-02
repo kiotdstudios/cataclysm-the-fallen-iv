@@ -52,10 +52,10 @@ addEventListener("keydown",e=>{if(e.repeat||!STORY.on||paused)return;if(e.code==
 update=(f=>dt=>{if(STORY.on&&state=="play"&&!paused){/* D-pad item bar and R2+down satchel moved to dpad_hud.js */}f(dt)})(update);
 // In story mode the two D-pad shortcuts are reserved; the left stick still moves freely.
 readDev=(f=>dev=>{const o=f(dev);if(STORY.on&&dev&&dev.startsWith("pad")){const p=pads().find(p=>"pad"+p.index==dev);if(p){if(p.buttons[14]?.pressed)o.x=dz(p.axes[0]||0);if(p.buttons[13]?.pressed)o.y=dz(p.axes[1]||0)}}return o})(readDev);
-const provPad=document.getElementById("pad");
-if(provPad){const b=document.createElement("button");b.textContent="Fish";Object.assign(b.style,{right:"234px",bottom:"34px",width:"64px",height:"64px"});provPad.append(b);b.addEventListener("pointerdown",e=>{e.preventDefault();if(PROV.open)provClose();else if(AMBUSH)provUse();else provOpen("satchel")});setInterval(()=>{b.style.display=STORY.on&&state=="play"?"":"none"},150)}
+/* the fish button is in touch.js; this is what it does: in a fight he eats at once, otherwise the satchel opens */
+function touchFish(){if(PROV.open)provClose();else if(AMBUSH)provUse();else provOpen("satchel")}
 /* Map is a clipped, local view of actual walkable polygons (including cut log bridges). */
-function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=TOUCH.on?H-h-200:H-h-48,sc=.14,px=k.x-SX,py=k.y-SY,xx=u=>x+w/2+(u-px)*sc,yy=v=>y+h/2+(v-py)*sc;
+function storyMini(){const k=cats[0],R=ROOMS[STORY.room],w=210,h=142,x=W-w-26,y=TOUCH.tall?46:TOUCH.on?152:H-h-48,sc=.14,px=k.x-SX,py=k.y-SY,xx=u=>x+w/2+(u-px)*sc,yy=v=>y+h/2+(v-py)*sc;
   g.save();nine("panel",x-8,y-26,w+16,h+38,1.2);txt(({village:"SHRINE OF BASTET",stair:"FROSTFALL PEAK",pass:"IRON GATE",timber:"TIMBERFALL FOREST",falls:"THE FALLS",divide:"HEAVEN'S DIVIDE"})[STORY.room]||"INTERIOR",x+2,y-7,14,"#ffd99d","left");g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle="#191722";g.fillRect(x,y,w,h);
   if(typeof streamMiniPaths!="function"||!streamMiniPaths(STORY.room,px,py,sc,xx,yy))for(const p of[R.floor,...(R.more||[])]){g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(xx(a),yy(b)):g.moveTo(xx(a),yy(b)));g.closePath();g.fillStyle="#77705e";g.fill();g.strokeStyle="#b4a282";g.lineWidth=1;g.stroke()}
   for(const s of R.solid){if(AWAY.has(s[4]))continue;g.fillStyle="#302a29";g.beginPath();g.ellipse(xx(s[0]),yy(s[1]),Math.max(1,s[2]*sc),Math.max(1,s[3]*sc),0,0,TAU);g.fill()}
